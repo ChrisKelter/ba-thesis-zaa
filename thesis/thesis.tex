@@ -1,0 +1,75 @@
+\documentclass[a4paper]{theses}
+\usepackage[a4paper]{geometry}
+
+\graphicspath{{./images/}}
+
+\usepackage{listings}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{color}
+\usepackage{tikz}
+\usepackage{verbatim}
+\usepackage{lstautodedent}
+\usepackage{csvsimple,longtable,booktabs}
+\usepackage[strict]{changepage}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{pbox}
+\usepackage{enumitem}\usepackage{selinput}	% Halbautomatische Auswahl der Eingabecodierung
+\usepackage{todonotes}
+\usepackage[titletoc]{appendix}
+\SelectInputMappings{	% mit Hilfe ausgewählter Glyphen
+	adieresis={ä},		% siehe: http://partners.adobe.com/public/developer/en/opentype/glyphlist.txt
+	germandbls={ß},
+	Euro={€}
+}
+
+% *** WATERMARK *********************************************************************************
+\usepackage{savesym}
+\savesymbol{csvloop}
+  \usepackage[printwatermark]{xwatermark}
+  \restoresymbol{WATERMARK}{csvloop}
+
+\include{codeKeywords}
+
+\newcommand*{\showPlots}{}%
+
+% *** CONFIG **************************************************************************************
+\hyphenation{Mi-cro-soft}
+
+\title{Your Title}
+
+\author{NN}
+\mailaddress{xyz@student.uibk.ac.at}
+\supervisor{assoz. Prof. Dr. Michael Felderer}
+\date{\today}
+
+% *** BEGIN ***************************************************************************************
+\begin{document}
+	\maketitle
+	
+	\include{affidavit}
+	% \include{acknowledgements}
+
+	\abstract{\input{abstract}}
+
+	\tableofcontents
+	\listoffigures
+	\listoftables
+	
+	\include{introduction}
+	% more chapters
+	\include{conclusion}
+
+	\bibliographystyle{plain}
+	\bibliography{references}
+	
+	\begin{appendices}
+  
+  	
+  	
+	\end{appendices}
+
+	
+\end{document}
