@@ -89,15 +89,17 @@ chapter%
 \newcommand\@bibfile{biblio}
 \newcommand\bibfile[1]{\renewcommand\@bibfile{#1}}
 \newcommand*\@mailaddress\@empty
+\newcommand*\@mailaddressTwo\@empty
 \global\let\@matriculationnumber\@empty
 \newcommand*\mailaddress[1]{\gdef\@mailaddress{#1}}
+\newcommand*\mailaddressTwo[1]{\gdef\@mailaddressTwo{#1}}
 \newcommand*\matriculationnumber[1]{\gdef\@matriculationnumber{#1}}
 \newcommand*\@plaintitle\@empty
 \newcommand*\@plainauthor\@empty
 \newcommand*\plaintitle[1]{\gdef\@plaintitle{#1}}
 \newcommand*\plainauthor[1]{\gdef\@plainauthor{#1}}
 \newcommand\kindname{%
- \iflanguage{english}{Master~Thesis}{Masterarbeit}%
+ \iflanguage{english}{Bacherlor~Thesis}{Bachelorarbeit}%
 }
 \newcommand\supervisorname{%
  \iflanguage{english}{Supervisor}{Betreuer}%
@@ -105,13 +107,13 @@ chapter%
 
 \newcommand\university{%
  \iflanguage{english}{University of Innsbruck \\ Innsbruck, Austria \\}
- {Universität Innsbruck \\ Innsbruck, Österreich \\}
+ {Universit\"at Innsbruck \\ Innsbruck, \"Osterreich \\}
 }
 
 \newcommand\institute{%
  \iflanguage{english}{Department of Computer Science \\}
  % Research Group Quality Engineering)\\}
- {Institut für Informatik \\}
+ {Institut f\"ur Informatik \\}
  % Forschungsgruppe Quality Engineering \\}%
 }
 
@@ -169,7 +171,7 @@ chapter%
     \ifx\@matriculationnumber\@empty{}\else{~(\@matriculationnumber)}\fi \\ \
     }
    }
-   {\large \\ \href{mailto:\@mailaddress}{\@mailaddress} \\ \ }
+   {\large \\ \href{mailto:\@mailaddress}{\@mailaddress} \\ \href{mailto:\@mailaddressTwo}{\@mailaddressTwo} \\ \ }
    \vspace{\stretch{1}}
    {\large \\ Innsbruck \\ \today{} \\ \ }
   }

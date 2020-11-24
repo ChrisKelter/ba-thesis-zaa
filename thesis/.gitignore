@@ -1,0 +1,10 @@
+*.aux
+*.log
+*.bbl
+*.blg
+*.lof
+*.lot
+*.out
+*.gz
+*.xwm
+*.toc
