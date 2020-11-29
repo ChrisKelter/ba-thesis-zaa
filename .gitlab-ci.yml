@@ -1,0 +1,13 @@
+latex:
+  stage: build
+  only:
+    changes:
+      - thesis/**/*
+  image: blang/latex
+  script:
+    - cd thesis/
+    - latexmk thesis.tex -pdf
+    - mv thesis.pdf ../thesis.pdf
+  artifacts:
+    paths:
+      - thesis.pdf
