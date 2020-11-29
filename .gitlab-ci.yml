@@ -1,4 +1,4 @@
-image: mcr.microsoft.com/dotnet/sdk:5.0
+image: docker.uibk.ac.at:443/csav4726/zaa
 
 before_script:
     - "cd implementation"
