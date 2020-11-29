@@ -1,18 +1,17 @@
+using System;
+using AuthenticationService.Data;
+using AuthenticationService.Data.Service;
+using AuthenticationService.Data.Service.Implementation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.SpaServices.AngularCli;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using authentication_service.Data;
-using Microsoft.EntityFrameworkCore;
-using authentication_service.Data.Service;
-using authentication_service.Data.Service.Implementation;
-using System;
 using Microsoft.OpenApi.Models;
-using System.Collections.Generic;
 
-namespace authentication_service
+namespace AuthenticationService
 {
     public class Startup
     {

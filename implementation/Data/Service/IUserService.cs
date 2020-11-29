@@ -1,11 +1,11 @@
-﻿using authentication_service.Data.Model;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using AuthenticationService.Data.Model;
 
-namespace authentication_service.Data.Service
+namespace AuthenticationService.Data.Service
 {
     public interface IUserService
     {
-        public User Load(int ID);
+        public User? Load(int id);
         public List<User> All();
         public User Save(User user);
         public void Remove(User user);
