@@ -1,72 +1,74 @@
-﻿using authentication_service.Data.Model;
-using authentication_service.Data.Service;
+﻿using System.Collections.Generic;
+using AuthenticationService.Data.Model;
+using AuthenticationService.Data.Service;
 using Microsoft.AspNetCore.Mvc;
-using System.Collections.Generic;
 
-namespace authentication_service.Controllers
+namespace AuthenticationService.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
-        public UserController(IUserService userService) 
+
+        public UserController(IUserService userService)
         {
             _userService = userService;
         }
 
         // GET: api/<UserController>
         [HttpGet]
-        public IEnumerable<User> Get()
+        public ActionResult<IEnumerable<User>> Get()
         {
             return _userService.All();
         }
 
         // GET api/<UserController>/5
         [HttpGet("{id}")]
-        public User Get(int id)
+        public ActionResult<User> Get(int id)
         {
-            return _userService.Load(id);
+            var loaded = _userService.Load(id);
+            return loaded == null ? NotFound() : loaded;
         }
 
         // POST api/<UserController>
         [HttpPost]
-        public User Post([FromBody] User createUser)
+        public ActionResult<User> Post([FromBody] User createUser)
         {
-            if (createUser != null && _userService.Validate(createUser))
-            {
-                var user = new User()
-                {
-                    FirstName = createUser.FirstName,
-                    LastName = createUser.LastName
-                };
-                return _userService.Save(user);
-            }
+            if (!_userService.Validate(createUser))
+                return BadRequest();
 
-            return null;
+            var user = new User(createUser.FirstName, createUser.LastName);
+            
+            return _userService.Save(user);
         }
 
         // PUT api/<UserController>/5
         [HttpPut("{id}")]
-        public User Put(int id, [FromBody] User updateUser)
+        public ActionResult<User> Put(int id, [FromBody] User updateUser)
         {
-            User user = _userService.Load(id);
-            if(user != null && updateUser != null && _userService.Validate(updateUser))
-            {
-                user.FirstName = updateUser.FirstName;
-                user.LastName = updateUser.LastName;
-                return _userService.Save(user);
-            }
+            if (!_userService.Validate(updateUser)) 
+                return BadRequest();
 
-            return null;
+            var user = _userService.Load(id);
+            if (user == null) return NotFound();
+
+            user.FirstName = updateUser.FirstName;
+            user.LastName = updateUser.LastName;
+
+            return _userService.Save(user);
         }
 
         // DELETE api/<UserController>/5
         [HttpDelete("{id}")]
-        public void Delete(int id)
+        public IActionResult Delete(int id)
         {
-            User user = _userService.Load(id);
+            var user = _userService.Load(id);
+            if (user == null) 
+                return NotFound();
+            
             _userService.Remove(user);
+            return Ok();
         }
     }
 }

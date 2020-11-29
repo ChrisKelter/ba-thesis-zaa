@@ -1,20 +1,15 @@
-﻿using authentication_service.Data.Model;
+﻿using AuthenticationService.Data.Model;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
-namespace authentication_service.Data
+namespace AuthenticationService.Data
 {
     public class AuthenticationServiceContext : DbContext
     {
         public AuthenticationServiceContext(DbContextOptions<AuthenticationServiceContext> options) : base(options)
         {
-
         }
 
-        public DbSet<User> Users { get; set; }
+        public DbSet<User> Users { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
