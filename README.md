@@ -1,4 +1,17 @@
 # Zentraler Authentifizierungs- und Authorisierungsserver
-
 Bachelorarbeit von Christopher Kelter und Oskar Neuhuber
+
+## Beschreibung
+
+Das Ziel dieser Arbeit ist es einen zentralen Authenifizierungs- und Authorisierungsservice zu entwickeln, dessen Hauptaufgabe es ist, Benutzeridentitäten inklusive Kennwörter zu sicher und zu verwalten.
+
+Über eine Webanwendung sollen Produkte und Benutzer angelegt und bearbeitet werden können. Nachdem ein Benutzer angelegt wurde, soll sich dieser sofort mithilfe des AuthenticationService an den zugewiesenen Produkten anmelden können.
+
+Basierend auf standarisierten Protokollen und Konzepte werden Schnittstellen zur Verfügung gestellt, um den Zentralen Authenifizierungs- und Authorisierungsservice mit den angelegten Produkten ansprechen zu können.
+
+*Die Bachelorarbeit erfolgt in Zusammenarbeit mit der Firma InfPro.*
+
+## Details
+...
+
 
