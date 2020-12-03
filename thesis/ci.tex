@@ -1,0 +1,25 @@
+\chapter{Projektsetup}
+Um das Projekt zu entwickeln wird die GitLab Instanz der LFU verwendet. 
+
+Die Meilensteine werden mit Fälligkeitsdatum eingetragen und in kleinere Issues unterteilt. 
+Diese Issues werden dann je nach Aufgabengebiet verteilt.
+
+Zur frühzeitigen Erkennung eventueller Fehler beim Verändern des Codes wird Continuous Integration (CI) verwendet. 
+Die Konfiguration dafür erfolgt in GitLab über die \texttt{.gitlab-ci.yml} Datei.
+
+Das Kompilieren und Ausführen der Tests benötigt .NET 5 und NodeJS.
+Um diese in der CI-Umgebung bereitzustellen wird ein Docker Image verwendet auf dem diese installiert sind.
+Dieses baut auf dem offiziellen .NET sdk 5.0 auf und installiert zusätzlich die neueste NodeJs Version 15.x.
+
+Die CI-Konfiguration besteht aus zwei sogenannten Stages:
+\begin{itemize}
+	\item[build] Kompiliervorgang
+	
+					Zwei jobs sind in dieser Stage. Zum Einen \texttt{build-dotnet} welcher die .NET Anwendung kompiliert und zum Anderen \texttt{latex} der die Bachelorarbeit latex Dateien zu einer PDF umwandelt und als Artefakt zum Download bereitstellt.
+	\item[test] Ausführung der Tests
+	
+					Führt die Tests des .NET Projekts aus und gibt die Anzahl der erfolgreichen, übersprungenen und fehlgeschlagenen Tests aus.
+\end{itemize}
+
+Um den Kompiliervorgang des Frontends deutlich zu verschnellern werden die npm Module im Cache zwischengespeichert.
+So müssen nicht bei jedem Vorgang alle Abhängigkeiten aufs neue Heruntergeladen werden.
