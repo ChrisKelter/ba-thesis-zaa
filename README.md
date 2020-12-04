@@ -1,5 +1,4 @@
 # Zentraler Authentifizierungs- und Authorisierungsserver
-Bachelorarbeit von Christopher Kelter und Oskar Neuhuber
 
 ## Beschreibung
 
@@ -11,7 +10,11 @@ Basierend auf standardisierten Protokollen und Konzepten werden Schnittstellen z
 
 *Die Bachelorarbeit erfolgt in Zusammenarbeit mit der Firma InfPro.*
 
-## Details
-...
-
-
+## Sotware Stack
+*  Backend: .net5 Framework
+    * ORM: Entitiy Framework
+    * REST: ASP.net (Core) 5
+    * REST Documentation: Swagger UI
+    * Tests: Oskars part
+*  Frontend: Angular 11+
+    * Komponenten: ??? (noch nicht geklärt) 
