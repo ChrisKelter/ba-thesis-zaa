@@ -1,14 +1,19 @@
 using System;
+using System.Text;
 using AuthenticationService.Data;
+using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Service;
 using AuthenticationService.Data.Service.Implementation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SpaServices.AngularCli;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 namespace AuthenticationService
@@ -26,46 +31,63 @@ namespace AuthenticationService
         public void ConfigureServices(IServiceCollection services)
         {
             // database context
-            services.AddDbContext<ZaaDbContext>(options =>
-                    {
-                        options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
-                    },
-                    ServiceLifetime.Singleton
-                );
+            services.AddDbContext<ZaaDbContext>(
+                options => { options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")); },
+                ServiceLifetime.Singleton
+            );
 
             // provides helpful error information in the development environment
             services.AddDatabaseDeveloperPageExceptionFilter();
 
-      
+
             services.AddSwaggerGen(c =>
             {
                 IConfigurationSection projectDetails = Configuration.GetSection("ProjectDetails");
                 c.SwaggerDoc("v1", new OpenApiInfo
                 {
-                    Version = projectDetails.GetValue<string>("Version"),
-                    Title = projectDetails.GetValue<string>("Title"),
-                    Description = projectDetails.GetValue<string>("Description"),
+                    Version = Configuration["ProjectDetails:Version"],
+                    Title = Configuration["ProjectDetails:Title"],
+                    Description = Configuration["ProjectDetails:Description"],
                     Contact = new OpenApiContact
                     {
-                        Name = projectDetails.GetValue<string>("Authors"),
+                        Name = Configuration["ProjectDetails:Authors"],
                         Email = string.Empty,
-                        Url = new Uri("http://ifi-smb.uibk.ac.at")
+                        Url = new Uri(Configuration["ProjectDetails:Url"])
                     }
                 });
             });
 
-            
-            
-            
+
+            services.AddIdentity<User, UserRole>()
+                .AddEntityFrameworkStores<ZaaDbContext>()
+                .AddDefaultTokenProviders();
+
+            services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+            }).AddJwtBearer(options =>
+            {
+                options.SaveToken = true;
+                options.RequireHttpsMetadata = false;
+                options.TokenValidationParameters = new TokenValidationParameters()
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidAudience = Configuration["JWT:ValidAudience"],
+                    ValidIssuer = Configuration["JWT:ValidIssuer"],
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["JWT:Secret"]))
+                };
+            });
+
+
             // DI
             services.AddSingleton<IUserService, UserService>();
 
             services.AddControllersWithViews();
             // In production, the Angular files will be served from this directory
-            services.AddSpaStaticFiles(configuration =>
-            {
-                configuration.RootPath = "ClientApp/dist";
-            });
+            services.AddSpaStaticFiles(configuration => { configuration.RootPath = "ClientApp/dist"; });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -84,7 +106,8 @@ namespace AuthenticationService
             // specifying the Swagger JSON endpoint.
             app.UseSwaggerUI(c =>
             {
-                c.SwaggerEndpoint("/swagger/v1/swagger.json", Configuration.GetSection("PojektDetails").GetValue<String>("Title"));
+                c.SwaggerEndpoint("/swagger/v1/swagger.json",
+                    Configuration.GetSection("PojektDetails").GetValue<String>("Title"));
                 // sets swagger to root path: 
                 // c.RoutePrefix = string.Empty;
             });
@@ -109,6 +132,9 @@ namespace AuthenticationService
 
             app.UseRouting();
 
+            app.UseAuthentication();
+            app.UseAuthorization();
+
             app.UseEndpoints(endpoints =>
             {
                 /*endpoints.MapControllerRoute(
@@ -116,10 +142,8 @@ namespace AuthenticationService
                     pattern: "{controller}/{action=Index}/{id?}");
                 */
                 endpoints.MapControllers();
-
             });
 
-            
 
             app.UseSpa(spa =>
             {

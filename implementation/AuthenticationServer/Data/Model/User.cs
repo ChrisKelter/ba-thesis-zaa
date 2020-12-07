@@ -1,10 +1,11 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
 
 namespace AuthenticationService.Data.Model
 {
-    public class User
+    public class User : IdentityUser
     {
         [Key]
         public int Id { get; set; }
