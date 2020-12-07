@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AuthenticationService.Data
 {
-    public class AuthenticationServiceContext : DbContext
+    public class ZaaDbContext : DbContext
     {
-        public AuthenticationServiceContext(DbContextOptions<AuthenticationServiceContext> options) : base(options)
+        public ZaaDbContext(DbContextOptions<ZaaDbContext> options) : base(options)
         {
         }
 

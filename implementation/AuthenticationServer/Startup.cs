@@ -26,7 +26,7 @@ namespace AuthenticationService
         public void ConfigureServices(IServiceCollection services)
         {
             // database context
-            services.AddDbContext<AuthenticationServiceContext>(options =>
+            services.AddDbContext<ZaaDbContext>(options =>
                     {
                         options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
                     },
@@ -36,35 +36,10 @@ namespace AuthenticationService
             // provides helpful error information in the development environment
             services.AddDatabaseDeveloperPageExceptionFilter();
 
-            // Register the Swagger generator, defining 1 or more Swagger documents
-            /*services.AddSwaggerGen(c =>
-            {
-                IConfigurationSection projectDetails = Configuration.GetSection("PojektDetails");
-                c.SwaggerDoc(projectDetails.GetValue<string>("Version"), new OpenApiInfo
-                {
-                    Version = projectDetails.GetValue<string>("Version"),
-                    Title = projectDetails.GetValue<string>("Title"),
-                    Description = projectDetails.GetValue<string>("Description"),
-                    Contact = new OpenApiContact
-                    {
-                        Name = "Oskar Neuhber & Christopher Kelter",
-                        Email = string.Empty,
-                        Url = new Uri("https://twitter.com/spboyer")
-
-                    },
-                    License = new OpenApiLicense
-                    {
-                        Name = "Use under LICX",
-                        Url = new Uri("https://example.com/license"),
-                    }
-
-                }); 
-
-              
-            });*/
+      
             services.AddSwaggerGen(c =>
             {
-                IConfigurationSection projectDetails = Configuration.GetSection("PojektDetails");
+                IConfigurationSection projectDetails = Configuration.GetSection("ProjectDetails");
                 c.SwaggerDoc("v1", new OpenApiInfo
                 {
                     Version = projectDetails.GetValue<string>("Version"),
@@ -79,6 +54,9 @@ namespace AuthenticationService
                 });
             });
 
+            
+            
+            
             // DI
             services.AddSingleton<IUserService, UserService>();
 

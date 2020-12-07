@@ -8,28 +8,28 @@ namespace AuthenticationService.Data.Service.Implementation
 {
     public class UserService : IUserService
     {
-        private readonly AuthenticationServiceContext _context;
+        private readonly ZaaDbContext _zaaDbContext;
         private readonly ILogger<UserService> _logger;
 
-        public UserService(ILogger<UserService> logger, AuthenticationServiceContext context)
+        public UserService(ILogger<UserService> logger, ZaaDbContext zaaDbContext)
         {
             _logger = logger;
-            _context = context;
+            _zaaDbContext = zaaDbContext;
         }
 
         public User? Load(int id)
         {
-            return _context.Users.FirstOrDefault(u => u.Id == id);
+            return _zaaDbContext.Users.FirstOrDefault(u => u.Id == id);
         }
 
         public List<User> All()
         {
-            return _context.Users.ToList();
+            return _zaaDbContext.Users.ToList();
         }
 
         public User Save(User user)
         {
-            var saved = _context.Update(user);
+            var saved = _zaaDbContext.Update(user);
             if (Exists(user))
             {
                 user.UpdateDate = DateTime.Now;
@@ -39,22 +39,22 @@ namespace AuthenticationService.Data.Service.Implementation
             {
                 user.CreateDate = DateTime.Now;
                 user.UpdateDate = DateTime.Now;
-                saved = _context.Users.Add(user);
+                saved = _zaaDbContext.Users.Add(user);
             }
 
-            _context.SaveChanges();
+            _zaaDbContext.SaveChanges();
             return saved.Entity;
         }
 
         private bool Exists(User user)
         {
-            return _context.Users.Any(u => u.Equals(user));
+            return _zaaDbContext.Users.Any(u => u.Equals(user));
         }
 
         public void Remove(User user)
         {
-            _context.Users.Remove(user);
-            _context.SaveChanges();
+            _zaaDbContext.Users.Remove(user);
+            _zaaDbContext.SaveChanges();
         }
 
         public bool Validate(User user)
