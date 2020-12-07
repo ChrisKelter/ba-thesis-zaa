@@ -23,7 +23,7 @@ namespace AuthenticationService
                 var services = scope.ServiceProvider;
                 try
                 {
-                    var context = services.GetRequiredService<AuthenticationServiceContext>();
+                    var context = services.GetRequiredService<ZaaDbContext>();
                     DbInitializer.Initialize(context);
                 }
                 catch (Exception ex)
