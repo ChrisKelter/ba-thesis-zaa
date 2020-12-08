@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using AuthenticationService.Controllers.DTO;
 using AuthenticationService.Data.Model;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -16,19 +17,17 @@ using Microsoft.IdentityModel.Tokens;
 namespace AuthenticationService.Controllers
 {
     [ApiController]
-    [Route("/api/[controller]")]
+    [Route("/api/[controller]/[action]")]
     public class AuthenticationController : Controller
     {
         private readonly UserManager<User> _userManager;
-        private readonly RoleManager<UserRole> _roleManager;
         private readonly IConfiguration _configuration;
         private readonly ILogger<AuthenticationController> _logger;
 
-        public AuthenticationController(UserManager<User> userManager, RoleManager<UserRole> roleManager,
+        public AuthenticationController(UserManager<User> userManager,
             IConfiguration configuration, ILogger<AuthenticationController> logger)
         {
             _userManager = userManager;
-            _roleManager = roleManager;
             _configuration = configuration;
             _logger = logger;
         }
@@ -71,5 +70,23 @@ namespace AuthenticationService.Controllers
                 expiration = token.ValidTo
             });
         }
+
+        [HttpGet]
+        [Authorize]
+        public ActionResult Authorized() => Ok("you are authorized");
+
+        [HttpGet]
+        [Authorize(Roles = UserRole.Admin)]
+        public ActionResult Admin() => Ok("you are admin");
+
+        [HttpGet]
+        public ActionResult Info() => Ok(new Dictionary<string, object?>
+            {
+                {"isAuthenticated", User.Identity?.IsAuthenticated},
+                {"name", User.Identity?.Name},
+                {"claims", User.Claims.ToDictionary(c => c.Type, c => c.Value)},
+                {"authenticationType", User.Identity?.AuthenticationType},
+            }
+        );
     }
 }
