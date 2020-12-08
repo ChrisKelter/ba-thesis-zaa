@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Linq;
 using AuthenticationService.Data.Model;
-using Microsoft.AspNetCore.Identity;
 
 namespace AuthenticationService.Data
 {

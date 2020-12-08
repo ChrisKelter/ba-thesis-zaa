@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AuthenticationService.Data
 {
-    public class ZaaDbContext : IdentityDbContext<User,UserRole, string>
+    public class ZaaDbContext : IdentityDbContext<User, UserRole, string>
     {
         public ZaaDbContext(DbContextOptions<ZaaDbContext> options) : base(options)
         {

@@ -42,14 +42,14 @@ namespace AuthenticationService.Controllers
 
         // PUT api/<UserController>/5
         [HttpPut("{id}")]
-        public ActionResult<User> Put(string id, [FromBody,Bind("UserName,Email")] User updateUser)
+        public ActionResult<User> Put(string id, [FromBody, Bind("UserName,Email")] User updateUser)
         {
-            if (!_userService.Validate(updateUser)) 
+            if (!_userService.Validate(updateUser))
                 return BadRequest();
 
             var user = _userService.Load(id);
             if (user == null) return NotFound();
-            
+
             user.UserName = updateUser.UserName;
             user.Email = updateUser.Email;
 
@@ -61,9 +61,9 @@ namespace AuthenticationService.Controllers
         public IActionResult Delete(string id)
         {
             var user = _userService.Load(id);
-            if (user == null) 
+            if (user == null)
                 return NotFound();
-            
+
             _userService.Remove(user);
             return Ok();
         }

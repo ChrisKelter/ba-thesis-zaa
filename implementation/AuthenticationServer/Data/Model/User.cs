@@ -1,6 +1,4 @@
 ﻿using System;
-using System.ComponentModel.DataAnnotations;
-using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 
 namespace AuthenticationService.Data.Model
@@ -12,5 +10,4 @@ namespace AuthenticationService.Data.Model
 
         public override string ToString() => $"{UserName} ({Id})";
     }
-    
 }
