@@ -1,31 +1,35 @@
 ﻿using System;
 using System.Linq;
 using AuthenticationService.Data.Model;
+using Microsoft.AspNetCore.Identity;
 
 namespace AuthenticationService.Data
 {
     public class DbInitializer
     {
-        public static void Initialize(ZaaDbContext zaaDbContext)
+        public static void Initialize(ZaaDbContext context)
         {
-            zaaDbContext.Database.EnsureCreated();
+            context.Database.EnsureCreated();
 
             // Look for any users.
-            if (zaaDbContext.Users.Any())
+            if (context.Users.Any())
             {
                 Console.WriteLine("EXISTS");
                 return; // DB has been seeded
             }
 
-            var users = new User[]
-            {
-                new User("Max", "Mustermann") {CreateDate = DateTime.Now, UpdateDate = DateTime.Now},
-                new User("Susi", "Kauffrau") {CreateDate = DateTime.Now, UpdateDate = DateTime.Now},
-                new User("Admin", "Istrator") {CreateDate = DateTime.Now, UpdateDate = DateTime.Now},
-            };
+            // Passwd1!
+            const string passwordHash =
+                "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==";
 
-            zaaDbContext.Users.AddRange(users);
-            zaaDbContext.SaveChanges();
+            var userNames = new[] {"max", "susi", "admin"};
+            var users = userNames.Select(u => new User
+            {
+                UserName = u, NormalizedUserName = u.ToUpper(), Email = $"{u}@example.com", PasswordHash = passwordHash
+            });
+            context.Users.AddRange(users);
+
+            context.SaveChanges();
         }
     }
 }

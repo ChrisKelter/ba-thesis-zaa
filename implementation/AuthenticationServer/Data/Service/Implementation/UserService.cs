@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using AuthenticationService.Data.Model;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 
 namespace AuthenticationService.Data.Service.Implementation
@@ -17,7 +18,7 @@ namespace AuthenticationService.Data.Service.Implementation
             _zaaDbContext = zaaDbContext;
         }
 
-        public User? Load(int id)
+        public User? Load(string id)
         {
             return _zaaDbContext.Users.FirstOrDefault(u => u.Id == id);
         }
@@ -29,12 +30,12 @@ namespace AuthenticationService.Data.Service.Implementation
 
         public User Save(User user)
         {
-            var saved = _zaaDbContext.Update(user);
+            EntityEntry<User> saved;
             if (Exists(user))
             {
                 user.UpdateDate = DateTime.Now;
+                saved = _zaaDbContext.Update(user);
             }
-
             else
             {
                 user.CreateDate = DateTime.Now;
@@ -48,7 +49,7 @@ namespace AuthenticationService.Data.Service.Implementation
 
         private bool Exists(User user)
         {
-            return _zaaDbContext.Users.Any(u => u.Equals(user));
+            return _zaaDbContext.Users.Any(u => u.UserName == user.UserName);
         }
 
         public void Remove(User user)
@@ -59,11 +60,11 @@ namespace AuthenticationService.Data.Service.Implementation
 
         public bool Validate(User user)
         {
-            var checkFirstName = user.FirstName.Length > 0;
-            if (!checkFirstName) return false;
-            
-            var checkLastName = user.LastName.Length > 0;
-            if (!checkLastName) return false;
+            var checkUserName = user.UserName.Length > 0;
+            if (!checkUserName) return false;
+
+            var checkMail = user.Email.Length > 0;
+            if (!checkMail) return false;
 
             return true;
         }
