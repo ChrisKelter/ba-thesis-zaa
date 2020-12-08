@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace AuthenticationService.Controllers.DTO
 {
     public class LoginRequest
@@ -7,5 +5,4 @@ namespace AuthenticationService.Controllers.DTO
         public string UserName { get; set; } = null!;
         public string Password { get; set; } = null!;
     }
-    
 }

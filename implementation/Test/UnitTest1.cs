@@ -18,7 +18,7 @@ namespace Test
         {
             const string userName = "admin";
             const string email = "admin@example.com";
-            var user = new User(){UserName = userName, Email = email};
+            var user = new User{UserName = userName, Email = email};
             Console.Out.WriteLine(user);
 
             Assert.AreEqual(user.UserName, userName);

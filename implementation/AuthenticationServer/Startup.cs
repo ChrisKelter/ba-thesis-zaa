@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using AuthenticationService.Data;
 using AuthenticationService.Data.Model;
@@ -39,7 +40,28 @@ namespace AuthenticationService
 
             services.AddSwaggerGen(c =>
             {
-                IConfigurationSection projectDetails = Configuration.GetSection("ProjectDetails");
+                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                });
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Id = "Bearer",
+                                Type = ReferenceType.SecurityScheme
+                            }
+                        },
+                        new List<string>()
+                    }
+                });
+
+
                 c.SwaggerDoc("v1", new OpenApiInfo
                 {
                     Version = Configuration["ProjectDetails:Version"],
@@ -92,12 +114,6 @@ namespace AuthenticationService
         {
             // Enable middleware to serve generated Swagger as a JSON endpoint.
             app.UseSwagger();
-
-            /* change to this, if we want to allow beward compatility because std JSON verison = 3.0
-             * app.UseSwagger(c =>
-            {
-                c.SerializeAsV2 = true;
-            });*/
 
             // Enable middleware to serve swagger-ui (HTML, JS, CSS, etc.),
             // specifying the Swagger JSON endpoint.

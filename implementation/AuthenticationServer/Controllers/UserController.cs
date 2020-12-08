@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AuthenticationService.Controllers.DTO;
@@ -49,7 +50,7 @@ namespace AuthenticationService.Controllers
             if (existing != null)
             {
                 _logger.LogInformation($"tried to register existing user {request.UserName}");
-                return BadRequest(new IdentityError{Code = "UserExists",Description = "user already exists"});
+                return BadRequest(new IdentityError {Code = "UserExists", Description = "user already exists"});
             }
 
             var createUser = new User
@@ -64,7 +65,7 @@ namespace AuthenticationService.Controllers
 
             if (!result.Succeeded)
             {
-                _logger.LogWarning($"user creation failed {string.Join(',',result.Errors.Select(e=>e.Code))}");
+                _logger.LogWarning($"user creation failed {string.Join(',', result.Errors.Select(e => e.Code))}");
                 return BadRequest(result.Errors);
             }
 
@@ -90,15 +91,16 @@ namespace AuthenticationService.Controllers
 
         // PUT api/<UserController>/5
         [HttpPut("{id}")]
-        public async Task<ActionResult<User>> Put(string id,  [FromBody] UserEditRequest request)
+        public async Task<ActionResult<User>> Put(string id, [FromBody] UserEditRequest request)
         {
             var user = await _userManager.FindByIdAsync(id);
             if (user == null) return NotFound();
 
-            
+
             user.UserName = request.UserName;
             user.Email = request.Email;
-            
+            user.UpdateDate = DateTime.Now;
+
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded)
             {
