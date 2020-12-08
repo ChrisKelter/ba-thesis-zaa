@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 using AuthenticationService.Controllers.DTO;
 using AuthenticationService.Data.Model;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 
 namespace AuthenticationService.Controllers
@@ -21,87 +22,93 @@ namespace AuthenticationService.Controllers
         private readonly UserManager<User> _userManager;
         private readonly RoleManager<UserRole> _roleManager;
         private readonly IConfiguration _configuration;
-
+        private Logger<AuthenticationController> _logger;
 
         public AuthenticationController(UserManager<User> userManager, RoleManager<UserRole> roleManager,
-            IConfiguration configuration)
+            IConfiguration configuration, Logger<AuthenticationController> logger)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _configuration = configuration;
+            _logger = logger;
         }
 
         [HttpPost]
         public async Task<ActionResult> Login([FromBody] LoginRequest request)
         {
-            var user = await _userManager.FindByNameAsync(request.Username);
-            if (user != null && await _userManager.CheckPasswordAsync(user, request.Password))
+            var user = await _userManager.FindByNameAsync(request.UserName);
+
+            if (user == null || !await _userManager.CheckPasswordAsync(user, request.Password))
             {
-                var userRoles = await _userManager.GetRolesAsync(user);
-
-                var authClaims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.Name, user.UserName),
-                };
-
-                foreach (var userRole in userRoles)
-                {
-                    authClaims.Add(new Claim(ClaimTypes.Role, userRole));
-                }
-
-                var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]));
-
-                var token = new JwtSecurityToken(
-                    issuer: _configuration["JWT:ValidIssuer"],
-                    audience: _configuration["JWT:ValidAudience"],
-                    expires: DateTime.Now.AddHours(3),
-                    claims: authClaims,
-                    signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
-                );
-
-                return Ok(new
-                {
-                    token = new JwtSecurityTokenHandler().WriteToken(token),
-                    expiration = token.ValidTo
-                });
+                _logger.LogInformation($"{user} failed to log in");
+                return Unauthorized();
             }
 
-            return Unauthorized();
+
+            var authClaims = new List<Claim>
+            {
+                new(ClaimTypes.Name, user.UserName),
+                new(JwtRegisteredClaimNames.Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString())
+            };
+
+            var userRoles = await _userManager.GetRolesAsync(user);
+            authClaims.AddRange(userRoles.Select(userRole => new Claim(ClaimTypes.Role, userRole)));
+
+            var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]));
+
+            var token = new JwtSecurityToken(
+                issuer: _configuration["JWT:ValidIssuer"],
+                audience: _configuration["JWT:ValidAudience"],
+                expires: DateTime.Now.AddHours(3),
+                claims: authClaims,
+                signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
+            );
+
+            _logger.LogInformation($"{user} logged in successfully");
+            return Ok(new
+            {
+                token = new JwtSecurityTokenHandler().WriteToken(token),
+                expiration = token.ValidTo
+            });
         }
 
 
         [HttpPost]
         [Route("register-admin")]
-        public async Task<IActionResult> RegisterAdmin([FromBody] RegisterModel model)
+        public async Task<IActionResult> RegisterAdmin([FromBody] RegisterRequest request)
         {
-            var userExists = await _userManager.FindByNameAsync(model.Username);
+            var userExists = await _userManager.FindByNameAsync(request.UserName);
             if (userExists != null)
-                return NotFound("user exists");
-
-            User user = new User(model.Username, model.Username)
             {
-                UserName = model.Username,
+                _logger.LogInformation($"tried to register existing user {request.UserName}");
+                return BadRequest("user already exists");
+            }
+
+            var user = new User
+            {
+                UserName = request.UserName,
+                Email = request.Email,
                 SecurityStamp = Guid.NewGuid().ToString(),
             };
 
-            var result = await _userManager.CreateAsync(user, model.Password);
+            var result = await _userManager.CreateAsync(user, request.Password);
             if (!result.Succeeded)
             {
-                return
-                    NotFound(result
-                        .Errors); //StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User creation failed! Please check user details and try again." });
+                _logger.LogWarning($"user creation failed {result.Errors}");
+                return BadRequest("user creation failed");
             }
 
 
-            if (!await _roleManager.RoleExistsAsync("Admin"))
-                await _roleManager.CreateAsync(new UserRole() {Name = "Admin"});
+            if (!await _roleManager.RoleExistsAsync(UserRole.Admin.Name))
+                await _roleManager.CreateAsync(UserRole.Admin);
 
-            if (await _roleManager.RoleExistsAsync("Admin"))
+            if (await _roleManager.RoleExistsAsync(UserRole.Admin.Name))
             {
-                await _userManager.AddToRoleAsync(user, "Admin");
+                await _userManager.AddToRoleAsync(user, UserRole.Admin.Name);
             }
 
-            return Ok("new Response { Status = " + ", Message = User created successfully!");
+            _logger.LogInformation($"user registered {user}");
+            return Ok("user registered successfully");
         }
     }
 }
