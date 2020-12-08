@@ -22,10 +22,10 @@ namespace AuthenticationService.Controllers
         private readonly UserManager<User> _userManager;
         private readonly RoleManager<UserRole> _roleManager;
         private readonly IConfiguration _configuration;
-        private Logger<AuthenticationController> _logger;
+        private readonly ILogger<AuthenticationController> _logger;
 
         public AuthenticationController(UserManager<User> userManager, RoleManager<UserRole> roleManager,
-            IConfiguration configuration, Logger<AuthenticationController> logger)
+            IConfiguration configuration, ILogger<AuthenticationController> logger)
         {
             _userManager = userManager;
             _roleManager = roleManager;
@@ -40,7 +40,7 @@ namespace AuthenticationService.Controllers
 
             if (user == null || !await _userManager.CheckPasswordAsync(user, request.Password))
             {
-                _logger.LogInformation($"{user} failed to log in");
+                _logger.LogInformation($"{request.UserName} failed to log in");
                 return Unauthorized();
             }
 
@@ -70,45 +70,6 @@ namespace AuthenticationService.Controllers
                 token = new JwtSecurityTokenHandler().WriteToken(token),
                 expiration = token.ValidTo
             });
-        }
-
-
-        [HttpPost]
-        [Route("register-admin")]
-        public async Task<IActionResult> RegisterAdmin([FromBody] RegisterRequest request)
-        {
-            var userExists = await _userManager.FindByNameAsync(request.UserName);
-            if (userExists != null)
-            {
-                _logger.LogInformation($"tried to register existing user {request.UserName}");
-                return BadRequest("user already exists");
-            }
-
-            var user = new User
-            {
-                UserName = request.UserName,
-                Email = request.Email,
-                SecurityStamp = Guid.NewGuid().ToString(),
-            };
-
-            var result = await _userManager.CreateAsync(user, request.Password);
-            if (!result.Succeeded)
-            {
-                _logger.LogWarning($"user creation failed {result.Errors}");
-                return BadRequest("user creation failed");
-            }
-
-
-            if (!await _roleManager.RoleExistsAsync(UserRole.Admin.Name))
-                await _roleManager.CreateAsync(UserRole.Admin);
-
-            if (await _roleManager.RoleExistsAsync(UserRole.Admin.Name))
-            {
-                await _userManager.AddToRoleAsync(user, UserRole.Admin.Name);
-            }
-
-            _logger.LogInformation($"user registered {user}");
-            return Ok("user registered successfully");
         }
     }
 }

@@ -1,7 +1,12 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using AuthenticationService.Controllers.DTO;
 using AuthenticationService.Data.Model;
-using AuthenticationService.Data.Service;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace AuthenticationService.Controllers
 {
@@ -9,62 +14,122 @@ namespace AuthenticationService.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-        private readonly IUserService _userService;
+        private readonly UserManager<User> _userManager;
+        private readonly RoleManager<UserRole> _roleManager;
+        private readonly ILogger<UserController> _logger;
 
-        public UserController(IUserService userService)
+        public UserController(UserManager<User> userManager,
+            RoleManager<UserRole> roleManager, ILogger<UserController> logger)
         {
-            _userService = userService;
+            _userManager = userManager;
+            _roleManager = roleManager;
+            _logger = logger;
         }
 
         // GET: api/<UserController>
         [HttpGet]
-        public ActionResult<IEnumerable<User>> Get()
+        public Task<List<User>> Get()
         {
-            return _userService.All();
+            return _userManager.Users.ToListAsync();
         }
 
         // GET api/<UserController>/5
         [HttpGet("{id}")]
-        public ActionResult<User> Get(string id)
+        public async Task<ActionResult<User>> Get(string id)
         {
-            var loaded = _userService.Load(id);
+            var loaded = await _userManager.FindByIdAsync(id);
             return loaded == null ? NotFound() : loaded;
         }
 
         // POST api/<UserController>
         [HttpPost]
-        public ActionResult<User> Post([FromBody, Bind("UserName,Email")] User user)
+        public async Task<ActionResult<User>> Post([FromBody] UserEditRequest request)
         {
-            if (!_userService.Validate(user))
-                return BadRequest();
-            return _userService.Save(user);
+            var existing = await _userManager.FindByNameAsync(request.UserName);
+            if (existing != null)
+            {
+                _logger.LogInformation($"tried to register existing user {request.UserName}");
+                return BadRequest(new IdentityError{Code = "UserExists",Description = "user already exists"});
+            }
+
+            var createUser = new User
+            {
+                UserName = request.UserName,
+                Email = request.Email
+            };
+
+            var result = await (request.Password == null
+                ? _userManager.CreateAsync(createUser)
+                : _userManager.CreateAsync(createUser, request.Password));
+
+            if (!result.Succeeded)
+            {
+                _logger.LogWarning($"user creation failed {string.Join(',',result.Errors.Select(e=>e.Code))}");
+                return BadRequest(result.Errors);
+            }
+
+            foreach (var roleName in request.Roles)
+            {
+                if (!await _roleManager.RoleExistsAsync(roleName))
+                    await _roleManager.CreateAsync(new UserRole {Name = roleName});
+
+                var userRole = await _roleManager.FindByNameAsync(roleName);
+
+                if (userRole != null)
+                {
+                    await _userManager.AddToRoleAsync(createUser, userRole.Name);
+                }
+                else
+                    _logger.LogWarning($"could not add role {roleName} to user {request.UserName}");
+            }
+
+            var created = await _userManager.FindByNameAsync(createUser.UserName);
+            _logger.LogInformation($"successfully created user {created}");
+            return Ok(created);
         }
 
         // PUT api/<UserController>/5
         [HttpPut("{id}")]
-        public ActionResult<User> Put(string id, [FromBody, Bind("UserName,Email")] User updateUser)
+        public async Task<ActionResult<User>> Put(string id,  [FromBody] UserEditRequest request)
         {
-            if (!_userService.Validate(updateUser))
-                return BadRequest();
-
-            var user = _userService.Load(id);
+            var user = await _userManager.FindByIdAsync(id);
             if (user == null) return NotFound();
 
-            user.UserName = updateUser.UserName;
-            user.Email = updateUser.Email;
+            
+            user.UserName = request.UserName;
+            user.Email = request.Email;
+            
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                _logger.LogWarning($"could not update user {user}: {result.Errors}");
+                return Problem();
+            }
 
-            return _userService.Save(user);
+            _logger.LogInformation($"updated user {user}");
+            return Ok();
         }
 
         // DELETE api/<UserController>/5
         [HttpDelete("{id}")]
-        public IActionResult Delete(string id)
+        public async Task<IActionResult> Delete(string id)
         {
-            var user = _userService.Load(id);
+            var user = await _userManager.FindByIdAsync(id);
             if (user == null)
+            {
+                _logger.LogWarning($"Tried to delete non existing user {id}");
                 return NotFound();
+            }
 
-            _userService.Remove(user);
+
+            var result = await _userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                _logger.LogWarning($"could not delete user {user}: {result.Errors}");
+                return Problem();
+            }
+
+            _logger.LogInformation($"deleted user {user}");
             return Ok();
         }
     }

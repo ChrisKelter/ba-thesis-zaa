@@ -7,14 +7,5 @@ namespace AuthenticationService.Controllers.DTO
         public string UserName { get; set; } = null!;
         public string Password { get; set; } = null!;
     }
-
-
-    public class RegisterRequest
-    {
-        public string UserName { get; set; } = null!;
-
-        [EmailAddress] public string Email { get; set; } = null!;
-
-        public string Password { get; set; } = null!;
-    }
+    
 }
