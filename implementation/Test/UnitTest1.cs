@@ -16,13 +16,13 @@ namespace Test
         [Test]
         public void Test1()
         {
-            const string firstName = "Peter";
-            const string lastName = "Panierer";
-            var user = new User(firstName, lastName);
+            const string userName = "admin";
+            const string email = "admin@example.com";
+            var user = new User(){UserName = userName, Email = email};
             Console.Out.WriteLine(user);
 
-            Assert.AreEqual(user.FirstName, firstName);
-            Assert.AreEqual(user.LastName, lastName);
+            Assert.AreEqual(user.UserName, userName);
+            Assert.AreEqual(user.Email, email);
         }
     }
 }
