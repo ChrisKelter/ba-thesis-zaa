@@ -9,5 +9,6 @@ namespace AuthenticationService.Data
         public ZaaDbContext(DbContextOptions<ZaaDbContext> options) : base(options)
         {
         }
+        public DbSet<Product> Products => Set<Product>();
     }
 }

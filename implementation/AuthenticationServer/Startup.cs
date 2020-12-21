@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using AuthenticationService.Data;
 using AuthenticationService.Data.Model;
+using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -103,6 +104,7 @@ namespace AuthenticationService
 
             // DI
             // services.AddSingleton<IService, Service>();
+            services.AddSingleton<IProductRepository, ProductRepository>();
 
             services.AddControllersWithViews();
             // In production, the Angular files will be served from this directory
