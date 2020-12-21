@@ -33,7 +33,7 @@ namespace AuthenticationService.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> Login([FromBody] LoginRequest request)
+        public async Task<ActionResult> Login([FromBody] DTO.LoginRequest request)
         {
             var user = await _userManager.FindByNameAsync(request.UserName);
 

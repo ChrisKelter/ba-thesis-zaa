@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using AuthenticationService.Data.Model;
 
 namespace AuthenticationService.Controllers.DTO
@@ -9,11 +10,11 @@ namespace AuthenticationService.Controllers.DTO
         {
             Id = p.Id;
             Name = p.Name;
-            RedirectUri = p.RedirectUri;
+            RedirectUris = p.RedirectUris;
         }
 
         public string Id { get; set; }
         public string Name { get; set; }
-        public Uri RedirectUri { get; set; }
+        public List<Uri> RedirectUris { get; set; }
     }
 }
