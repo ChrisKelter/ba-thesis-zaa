@@ -20,11 +20,11 @@ namespace AuthenticationService.Controllers
     [Route("/api/[controller]/[action]")]
     public class AuthenticationController : Controller
     {
-        private readonly UserManager<User> _userManager;
+        private readonly UserManager<Data.Model.User> _userManager;
         private readonly IConfiguration _configuration;
         private readonly ILogger<AuthenticationController> _logger;
 
-        public AuthenticationController(UserManager<User> userManager,
+        public AuthenticationController(UserManager<Data.Model.User> userManager,
             IConfiguration configuration, ILogger<AuthenticationController> logger)
         {
             _userManager = userManager;

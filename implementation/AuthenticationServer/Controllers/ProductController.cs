@@ -41,10 +41,15 @@ namespace AuthenticationService.Controllers
 
         [HttpPost]
         [Authorize(Roles = UserRole.Admin)]
-        public ActionResult<Product> Post([FromBody] Data.Model.Product request)
+        public ActionResult<Product> Post([FromBody] Product request)
         {
-            _logger.LogDebug("saving {Product}", request);
-            var saved = _productRepository.Save(request);
+            var product = new AuthenticationService.Data.Model.Product()
+            {
+                Name = request.Name,
+                RedirectUris = request.RedirectUris,
+            };
+            _logger.LogDebug("saving {Product}", product);
+            var saved = _productRepository.Save(product);
             return new Product(saved);
         }
 

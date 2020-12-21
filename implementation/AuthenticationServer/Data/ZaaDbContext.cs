@@ -1,4 +1,6 @@
-﻿using AuthenticationService.Data.Model;
+﻿using System;
+using System.Linq;
+using AuthenticationService.Data.Model;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +11,17 @@ namespace AuthenticationService.Data
         public ZaaDbContext(DbContextOptions<ZaaDbContext> options) : base(options)
         {
         }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<Product>().Property(p => p.RedirectUris)
+                .HasConversion(
+                    uris => string.Join(" ",uris.Select(u => u.ToString())),
+                    uris => uris.Split(new[] { ' ' }).Select(u => new Uri(u)).ToList()
+                );
+        }
+
         public DbSet<Product> Products => Set<Product>();
     }
 }

@@ -58,18 +58,26 @@ namespace AuthenticationService.Controllers
                 error = "invalid response_type";
             else if (request.code_challenge_method != "S256")
                 error = "unsupported challenge method";
+            else if (request.code_challenge.Length is < 43 or > 128)
+                error = "unsupported challenge method";
+
 
             var product = _productRepository.Load(request.client_id);
 
             if (product == null)
                 error = "invalid client_id";
-            else if (!product.RedirectUris.Contains(new Uri(request.redirect_uri)))
-                error = "invalid redirect_uri";
+            else
+            {
+                Uri.TryCreate(request.redirect_uri, UriKind.Absolute, out var uri);
+                if (uri == null || !product.RedirectUris.Contains(uri))
+                    error = "invalid redirect_uri";
+            }
 
             string redirect;
 
             if (error != null)
             {
+                return BadRequest(error);
                 _logger.LogError(error);
                 _logger.LogError("redirecting back to calling page");
                 var uriBuilder = new UriBuilder(request.redirect_uri);
@@ -105,12 +113,12 @@ namespace AuthenticationService.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> AuthorizationCodeExchange(AccessTokenRequest request)
+        public async Task<ActionResult> AuthorizationCodeExchange([FromForm] AccessTokenRequest request)
         {
             _logger.LogInformation(request.ToString());
 
             string? error = null;
-            if (request.grant_type != "authorization_code ")
+            if (request.grant_type != "authorization_code")
                 error = "invalid_grant";
 
             var sha256 = SHA256.Create();
@@ -127,6 +135,7 @@ namespace AuthenticationService.Controllers
             {
                 _logger.LogError(error);
                 _logger.LogError("redirecting back to calling page");
+                return BadRequest(error);
                 var uriBuilder = new UriBuilder(request.redirect_uri);
                 NameValueCollection responseArguments = HttpUtility.ParseQueryString(uriBuilder.Query);
                 responseArguments["error"] = error;
@@ -160,7 +169,7 @@ namespace AuthenticationService.Controllers
             _logger.LogInformation($"{user} exchanged token successfully");
             return Ok(new
             {
-                token = new JwtSecurityTokenHandler().WriteToken(token),
+                access_token = new JwtSecurityTokenHandler().WriteToken(token),
                 expiration = token.ValidTo
             });
         }
@@ -178,7 +187,7 @@ namespace AuthenticationService.Controllers
             const string chars = "abcdefghijklmnopqrstuvwxyz0123456789";
             for (var i = 0; i < length; i++)
             {
-                builder.Append(chars[randomBytes[i % length]]);
+                builder.Append(chars[randomBytes[i] % length]);
             }
 
             return builder.ToString();
@@ -203,23 +212,23 @@ namespace AuthenticationService.Controllers
     [BindProperties]
     public record AccessTokenRequest
     {
-        public string grant_type { get; set; }
-        public string code { get; set; }
-        public string redirect_uri { get; set; }
-        public string client_id { get; set; }
-        public string code_verifier { get; set; }
+        public string grant_type { get; set; } = null!;
+        public string code { get; set; } = null!;
+        public string redirect_uri { get; set; } = null!;
+        public string client_id { get; set; } = null!;
+        public string code_verifier { get; set; } = null!;
     }
 
 
     [BindProperties]
     public record AuthorizationRequest
     {
-        public string response_type { get; set; }
-        public string client_id { get; set; }
-        public string redirect_uri { get; set; }
-        public string code_challenge { get; set; }
-        public string code_challenge_method { get; set; }
-        public string? state { get; set; }
-        public string? scope { get; set; }
+        public string response_type { get; set; } = null!;
+        public string client_id { get; set; } = null!;
+        public string redirect_uri { get; set; } = null!;
+        public string code_challenge { get; set; } = null!;
+        public string code_challenge_method { get; set; } = null!;
+        public string? state { get; set; } = null!;
+        public string? scope { get; set; } = null!;
     }
 }

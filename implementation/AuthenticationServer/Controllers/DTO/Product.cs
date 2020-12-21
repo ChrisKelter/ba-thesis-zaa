@@ -6,6 +6,7 @@ namespace AuthenticationService.Controllers.DTO
 {
     public class Product
     {
+        public Product(){}
         public Product(Data.Model.Product p)
         {
             Id = p.Id;
@@ -13,8 +14,10 @@ namespace AuthenticationService.Controllers.DTO
             RedirectUris = p.RedirectUris;
         }
 
-        public string Id { get; set; }
+        public string? Id { get; set; }
         public string Name { get; set; }
         public List<Uri> RedirectUris { get; set; }
+
+        public override string ToString() => $"{Name} ({Id})";
     }
 }
