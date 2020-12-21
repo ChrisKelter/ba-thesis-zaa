@@ -9,6 +9,6 @@ namespace AuthenticationService.Data.Model
         [Key] public string Id { get; set; } = Guid.NewGuid().ToString();
         public HashSet<User> Users { get; set; } = new();
         public string Name { get; set; } = null!;
-        public Uri RedirectUri { get; set; } = null!;
+        public List<Uri> RedirectUris { get; set; } = null!;
     }
 }
