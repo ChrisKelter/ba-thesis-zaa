@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using User = AuthenticationService.Controllers.DTO.User;
 
 namespace AuthenticationService.Controllers
 {
@@ -15,11 +16,11 @@ namespace AuthenticationService.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-        private readonly UserManager<User> _userManager;
+        private readonly UserManager<Data.Model.User> _userManager;
         private readonly RoleManager<UserRole> _roleManager;
         private readonly ILogger<UserController> _logger;
 
-        public UserController(UserManager<User> userManager,
+        public UserController(UserManager<Data.Model.User> userManager,
             RoleManager<UserRole> roleManager, ILogger<UserController> logger)
         {
             _userManager = userManager;
@@ -29,9 +30,12 @@ namespace AuthenticationService.Controllers
 
         // GET: api/<UserController>
         [HttpGet]
-        public Task<List<User>> Get()
+        public async Task<List<User>> Get()
         {
-            return _userManager.Users.ToListAsync();
+            return (await _userManager.Users.ToListAsync()).Select(async u =>
+                    new DTO.User(u, await _userManager.GetRolesAsync(u)))
+                .Select(t => t.Result)
+                .ToList();
         }
 
         // GET api/<UserController>/5
@@ -39,7 +43,7 @@ namespace AuthenticationService.Controllers
         public async Task<ActionResult<User>> Get(string id)
         {
             var loaded = await _userManager.FindByIdAsync(id);
-            return loaded == null ? NotFound() : loaded;
+            return loaded == null ? NotFound() : new User(loaded, await _userManager.GetRolesAsync(loaded));
         }
 
         // POST api/<UserController>
@@ -53,7 +57,7 @@ namespace AuthenticationService.Controllers
                 return BadRequest(new IdentityError {Code = "UserExists", Description = "user already exists"});
             }
 
-            var createUser = new User
+            var createUser = new Data.Model.User
             {
                 UserName = request.UserName,
                 Email = request.Email
