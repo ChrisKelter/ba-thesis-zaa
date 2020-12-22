@@ -44,7 +44,15 @@ namespace AuthenticationService.Controllers
         [HttpGet("authorize")]
         public IActionResult Login([FromQuery] AuthorizationRequest request)
         {
-            return View("login");
+            var product = _productRepository.Load(request.client_id);
+
+            var model = new LoginViewModel
+            {
+                product = product?.Name,
+                message = product == null ? "invalid product url!" : null
+            };
+
+            return View("login", model);
         }
 
         [HttpPost("authorize")]
@@ -78,16 +86,8 @@ namespace AuthenticationService.Controllers
 
             if (error != null)
             {
-                return BadRequest(error);
                 _logger.LogError(error);
-                _logger.LogError("redirecting back to calling page");
-                var uriBuilder = new UriBuilder(request.redirect_uri);
-                NameValueCollection responseArguments = HttpUtility.ParseQueryString(uriBuilder.Query);
-                responseArguments["state"] = request.state;
-                responseArguments["error"] = error;
-                uriBuilder.Query = responseArguments.ToString();
-                redirect = uriBuilder.ToString();
-                return Redirect(redirect);
+                return View("Login", new LoginViewModel {product = product?.Name, message = error});
             }
 
 
@@ -98,7 +98,7 @@ namespace AuthenticationService.Controllers
             if (dbUser == null || !await _userManager.CheckPasswordAsync(dbUser, password))
             {
                 _logger.LogWarning($"{user} tried to log in with invalid credentials");
-                return View("Login");
+                return View("Login", new LoginViewModel {product = product?.Name, message = "invalid credentials"});
             }
 
             // when authenticated generate authorisation code
@@ -231,5 +231,11 @@ namespace AuthenticationService.Controllers
         public string code_challenge_method { get; set; } = null!;
         public string? state { get; set; } = null!;
         public string? scope { get; set; } = null!;
+    }
+
+    public record LoginViewModel
+    {
+        public string? product { get; set; }
+        public string? message { get; set; }
     }
 }
