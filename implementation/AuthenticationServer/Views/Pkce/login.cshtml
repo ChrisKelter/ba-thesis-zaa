@@ -1,4 +1,14 @@
+@model AuthenticationService.Controllers.LoginViewModel
 <h1>Login</h1>
+
+@if (Model.product != null)
+{
+    <p>@Model.product</p>
+}
+@if (Model.message != null)
+{
+    <p style="color: red">@Model.message</p>
+}
 <form method="post">
     <label for="user">User</label>
     <input id="user" type="text" name="user">
