@@ -132,6 +132,8 @@ namespace AuthenticationService
                 // sets swagger to root path: 
                 // c.RoutePrefix = string.Empty;
                 c.OAuthUsePkce();
+                c.OAuthClientId("swagger");
+                c.OAuthClientSecret("");
             });
 
             if (env.IsDevelopment())
