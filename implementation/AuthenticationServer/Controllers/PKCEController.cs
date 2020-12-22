@@ -25,7 +25,7 @@ namespace AuthenticationService.Controllers
         //TODO: store in db
         private static readonly Dictionary<string, string> _challenges = new();
         private static readonly Dictionary<string, User> _challengeUsers = new();
-
+        private static readonly Dictionary<string, Product> _challengeProducts = new();
 
         private readonly IProductRepository _productRepository;
         private readonly UserManager<User> _userManager;
@@ -46,22 +46,17 @@ namespace AuthenticationService.Controllers
         {
             var product = _productRepository.Load(request.client_id);
 
-            var model = new LoginViewModel
+            return View("login", new LoginViewModel
             {
                 product = product?.Name,
-                message = product == null ? "invalid product url!" : null
-            };
-
-            return View("login", model);
+                message = product == null ? "invalid client_id!" : null
+            });
         }
 
         [HttpPost("authorize")]
         public async Task<IActionResult> Login([FromForm] string user, [FromForm] string password,
             [FromQuery] AuthorizationRequest request)
         {
-            _logger.LogInformation(request.ToString());
-            _logger.LogInformation($"{user} {password}");
-
             string? error = null;
             if (request.response_type != "code")
                 error = "invalid response_type";
@@ -74,22 +69,19 @@ namespace AuthenticationService.Controllers
             var product = _productRepository.Load(request.client_id);
 
             if (product == null)
+            {
                 error = "invalid client_id";
-            else
-            {
-                Uri.TryCreate(request.redirect_uri, UriKind.Absolute, out var uri);
-                if (uri == null || !product.RedirectUris.Contains(uri))
-                    error = "invalid redirect_uri";
-            }
-
-            string redirect;
-
-            if (error != null)
-            {
                 _logger.LogError(error);
-                return View("Login", new LoginViewModel {product = product?.Name, message = error});
+                return View("Login", new LoginViewModel {message = error});
             }
 
+            if (request.redirect_uri == null || !product.RedirectUris.Contains(request.redirect_uri))
+            {
+                error = "invalid redirect_uri";
+                _logger.LogError(error);
+                return View("Login", new LoginViewModel {message = error});
+            }
+            
 
             //check if user exists and password matches
 
@@ -98,7 +90,7 @@ namespace AuthenticationService.Controllers
             if (dbUser == null || !await _userManager.CheckPasswordAsync(dbUser, password))
             {
                 _logger.LogWarning($"{user} tried to log in with invalid credentials");
-                return View("Login", new LoginViewModel {product = product?.Name, message = "invalid credentials"});
+                return View("Login", new LoginViewModel {product = product.Name, message = "invalid credentials"});
             }
 
             // when authenticated generate authorisation code
@@ -106,9 +98,10 @@ namespace AuthenticationService.Controllers
             // save challenge and code to verify later on
             _challenges.Add(request.code_challenge, code);
             _challengeUsers.Add(request.code_challenge, dbUser);
+            _challengeProducts.Add(request.code_challenge, product);
 
             // redirect to redirect uri with code and optional state as parameter
-            redirect = AppendArguments(request.redirect_uri,
+            string redirect = AppendArguments(request.redirect_uri.ToString(),
                 new Dictionary<string, string?> {{"code", code}, {"state", request.state}});
             return Redirect(redirect);
         }
@@ -118,9 +111,12 @@ namespace AuthenticationService.Controllers
         {
             _logger.LogInformation(request.ToString());
 
-            string? error = null;
             if (request.grant_type != "authorization_code")
-                error = "invalid_grant";
+            {
+                const string error = "invalid_grant";
+                _logger.LogError(error);
+                return BadRequest(error);
+            }
 
             var sha256 = SHA256.Create();
             var hashed = sha256.ComputeHash(Encoding.UTF8.GetBytes(request.code_verifier));
@@ -129,25 +125,27 @@ namespace AuthenticationService.Controllers
             var code = _challenges[encoded];
             if (code != request.code)
             {
-                error = "invalid_grant code";
-            }
-
-            if (error != null)
-            {
+                const string error = "invalid_grant code";
                 _logger.LogError(error);
-                _logger.LogError("redirecting back to calling page");
                 return BadRequest(error);
-                var uriBuilder = new UriBuilder(request.redirect_uri);
-                NameValueCollection responseArguments = HttpUtility.ParseQueryString(uriBuilder.Query);
-                responseArguments["error"] = error;
-                uriBuilder.Query = responseArguments.ToString();
-                var redirect = uriBuilder.ToString();
-                return Redirect(redirect);
             }
 
             var user = _challengeUsers[encoded];
             if (user == null) return BadRequest();
 
+            var product = _challengeProducts[encoded];
+            var accessToken = await GenerateAccessToken(user,product);
+
+            _logger.LogInformation($"{user} exchanged token successfully");
+            return Ok(new
+            {
+                access_token = new JwtSecurityTokenHandler().WriteToken(accessToken),
+                expiration = accessToken.ValidTo
+            });
+        }
+
+        private async Task<JwtSecurityToken> GenerateAccessToken(User user, Product product)
+        {
             var authClaims = new List<Claim>
             {
                 new(ClaimTypes.Name, user.UserName),
@@ -161,22 +159,16 @@ namespace AuthenticationService.Controllers
 
             var token = new JwtSecurityToken(
                 issuer: _configuration["JWT:ValidIssuer"],
-                audience: _configuration["JWT:ValidAudience"],
+                audience: product.Id,
                 expires: DateTime.Now.AddHours(3),
                 claims: authClaims,
                 signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
             );
-
-            _logger.LogInformation($"{user} exchanged token successfully");
-            return Ok(new
-            {
-                access_token = new JwtSecurityTokenHandler().WriteToken(token),
-                expiration = token.ValidTo
-            });
+            return token;
         }
 
 
-        private string CreateAuthorisationCode() => RandomString(32);
+        private static string CreateAuthorisationCode() => RandomString(32);
 
         private static string RandomString(int length)
         {
@@ -226,7 +218,7 @@ namespace AuthenticationService.Controllers
     {
         public string response_type { get; set; } = null!;
         public string client_id { get; set; } = null!;
-        public string redirect_uri { get; set; } = null!;
+        public Uri redirect_uri { get; set; } = null!;
         public string code_challenge { get; set; } = null!;
         public string code_challenge_method { get; set; } = null!;
         public string? state { get; set; } = null!;
