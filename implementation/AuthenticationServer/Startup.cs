@@ -41,11 +41,17 @@ namespace AuthenticationService
 
             services.AddSwaggerGen(c =>
             {
-                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                c.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
                 {
-                    In = ParameterLocation.Header,
-                    Type = SecuritySchemeType.Http,
-                    Scheme = "bearer",
+                    Type = SecuritySchemeType.OAuth2,
+                    Flows = new OpenApiOAuthFlows
+                    {
+                        AuthorizationCode = new OpenApiOAuthFlow
+                        {
+                            AuthorizationUrl = new Uri("/pkce/authorize", UriKind.Relative),
+                            TokenUrl = new Uri("/pkce/token", UriKind.Relative)
+                        }
+                    }
                 });
                 c.AddSecurityRequirement(new OpenApiSecurityRequirement
                 {
@@ -54,7 +60,7 @@ namespace AuthenticationService
                         {
                             Reference = new OpenApiReference
                             {
-                                Id = "Bearer",
+                                Id = "oauth2",
                                 Type = ReferenceType.SecurityScheme
                             }
                         },
@@ -125,6 +131,7 @@ namespace AuthenticationService
                     Configuration.GetSection("PojektDetails").GetValue<String>("Title"));
                 // sets swagger to root path: 
                 // c.RoutePrefix = string.Empty;
+                c.OAuthUsePkce();
             });
 
             if (env.IsDevelopment())
@@ -160,18 +167,18 @@ namespace AuthenticationService
             });
 
 
-            // app.UseSpa(spa =>
-            // {
-            //     // To learn more about options for serving an Angular SPA from ASP.NET Core,
-            //     // see https://go.microsoft.com/fwlink/?linkid=864501
-            //
-            //     spa.Options.SourcePath = "ClientApp";
-            //     if (env.IsDevelopment())
-            //     {
-            //         spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
-            //         // spa.UseAngularCliServer(npmScript: "start");
-            //     }
-            // });
+            app.UseSpa(spa =>
+            {
+                // To learn more about options for serving an Angular SPA from ASP.NET Core,
+                // see https://go.microsoft.com/fwlink/?linkid=864501
+
+                spa.Options.SourcePath = "ClientApp";
+                if (env.IsDevelopment())
+                {
+                    spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
+                    // spa.UseAngularCliServer(npmScript: "start");
+                }
+            });
         }
     }
 }

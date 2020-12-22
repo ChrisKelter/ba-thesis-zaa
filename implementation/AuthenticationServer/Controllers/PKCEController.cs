@@ -19,9 +19,10 @@ using Microsoft.IdentityModel.Tokens;
 namespace AuthenticationService.Controllers
 {
     [ApiController]
-    [Route("[controller]/[action]")]
+    [Route("[controller]")]
     public class PkceController : Controller
     {
+        //TODO: store in db
         private static readonly Dictionary<string, string> _challenges = new();
         private static readonly Dictionary<string, User> _challengeUsers = new();
 
@@ -40,13 +41,13 @@ namespace AuthenticationService.Controllers
             _configuration = configuration;
         }
 
-        [HttpGet]
+        [HttpGet("authorize")]
         public IActionResult Login([FromQuery] AuthorizationRequest request)
         {
             return View("login");
         }
 
-        [HttpPost]
+        [HttpPost("authorize")]
         public async Task<IActionResult> Login([FromForm] string user, [FromForm] string password,
             [FromQuery] AuthorizationRequest request)
         {
@@ -112,7 +113,7 @@ namespace AuthenticationService.Controllers
             return Redirect(redirect);
         }
 
-        [HttpPost]
+        [HttpPost("token")]
         public async Task<ActionResult> AuthorizationCodeExchange([FromForm] AccessTokenRequest request)
         {
             _logger.LogInformation(request.ToString());
