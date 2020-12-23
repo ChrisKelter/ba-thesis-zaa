@@ -8,6 +8,8 @@
   <thead>
     <tr>
       <th>ID</th>
+      <th>Username</th>
+      <th>Email</th>
       <th>First name. (C)</th>
       <th>LastName. (F)</th>
       <th>Update Date</th>
@@ -17,6 +19,8 @@
   <tbody>
     <tr *ngFor="let user of users">
       <td>{{ user.id }}</td>
+      <td>{{ user.username }}</td>
+      <td>{{ user.email }}</td>
       <td>{{ user.firstName }}</td>
       <td>{{ user.lastName }}</td>
       <td>{{ user.updateDate }}</td>

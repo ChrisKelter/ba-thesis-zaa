@@ -9,7 +9,7 @@ import { UserService } from '../data/service/user.service';
   styleUrls: ['./users-db.component.css']
 })
 export class UsersDbComponent implements OnInit {
-  public users: User[];
+  public users: User[] = [];
 
   constructor(private userService: UserService) { }
 
