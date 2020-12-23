@@ -16,7 +16,7 @@ export class UserService {
     params.set('id', String(ID));
     return this.httpClient.get<User>(this.baseUrl + 'api/user', { params }).pipe(map(
       res => { return res },
-      error => {
+        (error: any) => {
         console.log(error);
         return of(new User()); // empty user
       }
@@ -24,10 +24,10 @@ export class UserService {
   }
 
   allUsers(): Observable<User[]> {
-    return this.httpClient.get<User[]>(this.baseUrl + 'api/user').pipe(map(res => {
+    return this.httpClient.get<User[]>(this.baseUrl + 'api/user').pipe(map((res: User[]) => {
       return res;
     },
-      error => {
+        (error: any) => {
         console.error(error);
         return of(new Array<User>()); // empty user
       }));
