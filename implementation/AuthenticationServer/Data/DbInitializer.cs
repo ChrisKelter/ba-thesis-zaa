@@ -35,13 +35,13 @@ namespace AuthenticationService.Data
             {
                 UserName = "admin", NormalizedUserName = "admin".ToUpper(), Email = "admin@example.com",
                 PasswordHash = passwordHash
-            });
-            var adminRole = context.Roles.Add(new UserRole {Name = UserRole.Admin});
+            }).Entity;
+            var adminRole = context.Roles.Add(new UserRole {Name = UserRole.Admin}).Entity;
 
             context.UserRoles.Add(new IdentityUserRole<string>
             {
-                RoleId = adminRole.Entity.Id,
-                UserId = adminUser.Entity.Id
+                RoleId = adminRole.Id,
+                UserId = adminUser.Id
             });
 
             var swaggerProduct = new Product
@@ -49,9 +49,18 @@ namespace AuthenticationService.Data
                 Name = "swagger",
                 Id = "swagger",
                 RedirectUris = new List<Uri> {new("https://localhost:5001/swagger/oauth2-redirect.html")},
-                Users = new HashSet<User> {adminUser.Entity}
+                Users = new HashSet<User> {adminUser}
             };
             context.Products.Add(swaggerProduct);
+            
+            var managementProduct = new Product
+            {
+                Name = "management",
+                Id = "management",
+                RedirectUris = new List<Uri> {new("https://localhost:4200/oauth2-redirect")},
+                Users = new HashSet<User> {adminUser}
+            };
+            context.Products.Add(managementProduct);
 
             context.SaveChanges();
         }
