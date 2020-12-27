@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using AuthenticationService.Data;
 using AuthenticationService.Data.Model;
@@ -101,7 +102,7 @@ namespace AuthenticationService
                 {
                     ValidateIssuer = true,
                     ValidateAudience = true,
-                    ValidAudience = Configuration["JWT:ValidAudience"],
+                    ValidAudiences = Configuration.GetSection("JWT:ValidAudiences").Get<List<string>>(),
                     ValidIssuer = Configuration["JWT:ValidIssuer"],
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["JWT:Secret"]))
                 };
