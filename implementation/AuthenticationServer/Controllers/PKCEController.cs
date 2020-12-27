@@ -22,23 +22,25 @@ namespace AuthenticationService.Controllers
     [Route("[controller]")]
     public class PkceController : Controller
     {
-        //TODO: store in db
-        private static readonly Dictionary<string, string> _challenges = new();
-        private static readonly Dictionary<string, User> _challengeUsers = new();
-        private static readonly Dictionary<string, Product> _challengeProducts = new();
-
+        private readonly IPkceChallengeRepository _challengeRepository;
         private readonly IProductRepository _productRepository;
         private readonly UserManager<User> _userManager;
         private readonly ILogger<PkceController> _logger;
         private readonly IConfiguration _configuration;
 
+        private readonly TimeSpan _pkceLifespan;
+        private readonly TimeSpan _accessTokenLifespan;
+
         public PkceController(UserManager<User> userManager, IProductRepository productRepository,
-            ILogger<PkceController> logger, IConfiguration configuration)
+            ILogger<PkceController> logger, IConfiguration configuration, IPkceChallengeRepository challengeRepository)
         {
             _userManager = userManager;
             _productRepository = productRepository;
             _logger = logger;
             _configuration = configuration;
+            _challengeRepository = challengeRepository;
+            _pkceLifespan = TimeSpan.FromMinutes(_configuration.GetSection("Oauth:PkceLifespanMinutes").Get<double>());
+            _accessTokenLifespan = TimeSpan.FromMinutes(_configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
         }
 
         [HttpGet("authorize")]
@@ -81,7 +83,7 @@ namespace AuthenticationService.Controllers
                 _logger.LogError(error);
                 return View("Login", new LoginViewModel {message = error});
             }
-            
+
 
             //check if user exists and password matches
 
@@ -96,9 +98,16 @@ namespace AuthenticationService.Controllers
             // when authenticated generate authorisation code
             var code = CreateAuthorisationCode();
             // save challenge and code to verify later on
-            _challenges.Add(request.code_challenge, code);
-            _challengeUsers.Add(request.code_challenge, dbUser);
-            _challengeProducts.Add(request.code_challenge, product);
+
+
+            _challengeRepository.Save(new PkceChallenge
+            {
+                CodeChallenge = request.code_challenge,
+                Code = code,
+                User = dbUser,
+                Product = product,
+                Expiration = DateTime.Now.Add(_pkceLifespan)
+            });
 
             // redirect to redirect uri with code and optional state as parameter
             string redirect = AppendArguments(request.redirect_uri.ToString(),
@@ -120,23 +129,34 @@ namespace AuthenticationService.Controllers
 
             var sha256 = SHA256.Create();
             var hashed = sha256.ComputeHash(Encoding.UTF8.GetBytes(request.code_verifier));
-            var encoded = Base64UrlEncoder.Encode(hashed);
+            var challenge = Base64UrlEncoder.Encode(hashed);
 
-            var code = _challenges[encoded];
-            if (code != request.code)
+            var pkceChallenge = _challengeRepository.Load(challenge);
+            if (pkceChallenge == null)
+            {
+                const string error = "invalid_grant verifier";
+                _logger.LogError(error);
+                return BadRequest(error);
+            }
+
+            if (pkceChallenge.Expiration < DateTime.Now)
+            {
+                const string error = "invalid_grant verifier";
+                _logger.LogError(error);
+                return BadRequest(error);
+            }
+            
+            if (pkceChallenge.Code != request.code)
             {
                 const string error = "invalid_grant code";
                 _logger.LogError(error);
                 return BadRequest(error);
             }
 
-            var user = _challengeUsers[encoded];
-            if (user == null) return BadRequest();
+            var product = pkceChallenge.Product;
+            var accessToken = await GenerateAccessToken(pkceChallenge.User, product);
 
-            var product = _challengeProducts[encoded];
-            var accessToken = await GenerateAccessToken(user,product);
-
-            _logger.LogInformation($"{user} exchanged token successfully");
+            _logger.LogInformation($"{pkceChallenge.User} exchanged token successfully");
             return Ok(new
             {
                 access_token = new JwtSecurityTokenHandler().WriteToken(accessToken),
@@ -157,10 +177,11 @@ namespace AuthenticationService.Controllers
 
             var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]));
 
+
             var token = new JwtSecurityToken(
                 issuer: _configuration["JWT:ValidIssuer"],
                 audience: product.Id,
-                expires: DateTime.Now.AddHours(3),
+                expires: DateTime.Now.Add(_accessTokenLifespan),
                 claims: authClaims,
                 signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
             );
@@ -203,6 +224,7 @@ namespace AuthenticationService.Controllers
 
 
     [BindProperties]
+    // ReSharper disable class InconsistentNaming
     public record AccessTokenRequest
     {
         public string grant_type { get; set; } = null!;
