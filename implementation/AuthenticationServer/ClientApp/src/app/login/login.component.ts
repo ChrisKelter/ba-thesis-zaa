@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {OAuthService} from 'angular-oauth2-oidc';
 import {authConfig} from '../oauth.config';
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -9,22 +10,20 @@ import {authConfig} from '../oauth.config';
 })
 export class LoginComponent implements OnInit {
 
-  constructor(private oauthService: OAuthService) { }
-
-  ngOnInit(): void {
-    this.oauthService.configure(authConfig);
-    console.log('loaded');
+  constructor(private oAuthService: OAuthService, private router: Router) {
   }
 
-  async login(): Promise<void> {
-    console.log('login start');
+  ngOnInit(): void {
+    this.oAuthService.configure(authConfig);
+    if (this.oAuthService.hasValidAccessToken()) {
+      this.router.navigate(['/'], {replaceUrl: true});
+    } else {
+      this.oAuthService.tryLoginCodeFlow();
+    }
+  }
 
-    console.log("token before:", this.oauthService.getAccessToken());
-    this.oauthService.initLoginFlow();
-    console.log("token after:", this.oauthService.getAccessToken());
-
-
-    console.log('login started');
+  login(): void {
+    this.oAuthService.initLoginFlow();
   }
 
 }
