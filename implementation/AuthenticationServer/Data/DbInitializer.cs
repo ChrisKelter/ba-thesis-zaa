@@ -57,7 +57,7 @@ namespace AuthenticationService.Data
             {
                 Name = "management",
                 Id = "management",
-                RedirectUris = new List<Uri> {new("https://localhost:5001/index.html")},
+                RedirectUris = new List<Uri> {new("https://localhost:5001/login")},
                 Users = new HashSet<User> {adminUser}
             };
             context.Products.Add(managementProduct);
