@@ -112,6 +112,7 @@ namespace AuthenticationService
             // DI
             // services.AddSingleton<IService, Service>();
             services.AddSingleton<IProductRepository, ProductRepository>();
+            services.AddSingleton<IPkceChallengeRepository, PkceChallengeRepository>();
 
             services.AddControllersWithViews();
             // In production, the Angular files will be served from this directory
