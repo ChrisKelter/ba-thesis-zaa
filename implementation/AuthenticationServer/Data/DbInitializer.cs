@@ -15,9 +15,12 @@ namespace AuthenticationService.Data
             // Look for any users.
             if (context.Users.Any())
             {
-                Console.WriteLine("EXISTS");
+                Console.WriteLine("Database already initialized");
                 return; // DB has been seeded
             }
+
+            Console.WriteLine("Initializing database");
+
 
             // Passwd1!
             const string passwordHash =
