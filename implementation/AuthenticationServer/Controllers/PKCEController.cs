@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
+using AuthenticationService.Controllers.DTO;
 using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Identity;
@@ -15,6 +16,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using Product = AuthenticationService.Data.Model.Product;
+using User = AuthenticationService.Data.Model.User;
 
 namespace AuthenticationService.Controllers
 {
@@ -66,7 +69,11 @@ namespace AuthenticationService.Controllers
                 error = "unsupported challenge method";
             else if (request.code_challenge.Length is < 43 or > 128)
                 error = "unsupported challenge method";
-
+            if (error != null)
+            {
+                _logger.LogError(error);
+                return View("Login", new LoginViewModel {message = error});
+            }
 
             var product = _productRepository.Load(request.client_id);
 
@@ -134,9 +141,7 @@ namespace AuthenticationService.Controllers
             var pkceChallenge = _challengeRepository.Load(challenge);
             if (pkceChallenge == null)
             {
-                const string error = "invalid_grant verifier";
-                _logger.LogError(error);
-                return BadRequest(error);
+                return OAuthError.InvalidGrant();
             }
 
             if (pkceChallenge.Expiration < DateTime.Now)
@@ -149,6 +154,13 @@ namespace AuthenticationService.Controllers
             if (pkceChallenge.Code != request.code)
             {
                 const string error = "invalid_grant code";
+                _logger.LogError(error);
+                return BadRequest(error);
+            }
+
+            if (pkceChallenge.Product.Id != request.client_id)
+            {
+                const string error = "invalid_grant client";
                 _logger.LogError(error);
                 return BadRequest(error);
             }
@@ -222,34 +234,5 @@ namespace AuthenticationService.Controllers
         }
     }
 
-
-    [BindProperties]
-    // ReSharper disable class InconsistentNaming
-    public record AccessTokenRequest
-    {
-        public string grant_type { get; set; } = null!;
-        public string code { get; set; } = null!;
-        public string redirect_uri { get; set; } = null!;
-        public string client_id { get; set; } = null!;
-        public string code_verifier { get; set; } = null!;
-    }
-
-
-    [BindProperties]
-    public record AuthorizationRequest
-    {
-        public string response_type { get; set; } = null!;
-        public string client_id { get; set; } = null!;
-        public Uri redirect_uri { get; set; } = null!;
-        public string code_challenge { get; set; } = null!;
-        public string code_challenge_method { get; set; } = null!;
-        public string? state { get; set; } = null!;
-        public string? scope { get; set; } = null!;
-    }
-
-    public record LoginViewModel
-    {
-        public string? product { get; set; }
-        public string? message { get; set; }
-    }
+    
 }

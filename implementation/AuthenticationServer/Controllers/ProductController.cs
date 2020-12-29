@@ -13,6 +13,7 @@ namespace AuthenticationService.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = UserRole.Admin)]
     public class ProductController : Controller
     {
         private readonly ILogger<UserController> _logger;
@@ -28,7 +29,6 @@ namespace AuthenticationService.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = UserRole.Admin)]
         public ActionResult<Product> Get(string id)
         {
             var loaded = _productRepository.Load(id);
@@ -36,11 +36,9 @@ namespace AuthenticationService.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = UserRole.Admin)]
         public ActionResult<List<Product>> Get() => _productRepository.All().Select(p => new Product(p)).ToList();
 
         [HttpPost]
-        [Authorize(Roles = UserRole.Admin)]
         public ActionResult<Product> Post([FromBody] Product request)
         {
             var product = new AuthenticationService.Data.Model.Product()
@@ -54,7 +52,6 @@ namespace AuthenticationService.Controllers
         }
 
         [HttpPost("addUser")]
-        [Authorize(Roles = UserRole.Admin)]
         public async Task<ActionResult<Product>> AddUser(string productId, string userId)
         {
             var product = _productRepository.Load(productId);
