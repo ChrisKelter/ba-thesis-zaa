@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
@@ -233,6 +232,4 @@ namespace AuthenticationService.Controllers
             return uriBuilder.ToString();
         }
     }
-
-    
 }

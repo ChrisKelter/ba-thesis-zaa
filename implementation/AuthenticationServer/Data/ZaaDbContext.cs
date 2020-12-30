@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using AuthenticationService.Data.Model;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace AuthenticationService.Data
 {
@@ -17,9 +19,9 @@ namespace AuthenticationService.Data
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<Product>().Property(p => p.RedirectUris)
                 .HasConversion(
-                    uris => string.Join(" ",uris.Select(u => u.ToString())),
-                    uris => uris.Split(new[] { ' ' }).Select(u => new Uri(u)).ToList()
-                );
+                    uris => string.Join(' ', uris.Select(u => u.ToString())),
+                    uris => uris.Split(new[] {' '}).Select(u => new Uri(u, UriKind.Absolute)).ToList()
+                ).Metadata.SetValueComparer(new ValueComparer<List<Uri>>(false));
         }
 
         public DbSet<Product> Products => Set<Product>();
