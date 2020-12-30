@@ -15,9 +15,10 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
-    "authentication_service": {
+    "AuthenticationService": {
       "commandName": "Project",
       "launchBrowser": true,
+      "launchUrl": "https://localhost:5001/swagger",
       "applicationUrl": "https://localhost:5001;http://localhost:5000",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"

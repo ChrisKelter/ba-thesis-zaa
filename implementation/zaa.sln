@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test", "Test\Test.csproj", "{B655A97D-9E04-4C8D-8CCD-BA00D2D2621E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuthenticationService", "AuthenticationServer\AuthenticationService.csproj", "{994A5BC1-AF1F-4374-8380-FD27272BD608}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B655A97D-9E04-4C8D-8CCD-BA00D2D2621E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B655A97D-9E04-4C8D-8CCD-BA00D2D2621E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B655A97D-9E04-4C8D-8CCD-BA00D2D2621E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B655A97D-9E04-4C8D-8CCD-BA00D2D2621E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{994A5BC1-AF1F-4374-8380-FD27272BD608}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{994A5BC1-AF1F-4374-8380-FD27272BD608}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{994A5BC1-AF1F-4374-8380-FD27272BD608}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{994A5BC1-AF1F-4374-8380-FD27272BD608}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
