@@ -43,14 +43,15 @@ namespace AuthenticationService.Controllers.DTO
                     new("error", error),
                     new("error_description", errorDescription),
                     new("state", authorizationRequest.state)));
-            else
+
+            if (errorDescription == null)
+                return new BadRequestObjectResult(new {error});
+            
+            return new BadRequestObjectResult(new
             {
-                return new BadRequestObjectResult(new
-                {
-                    error,
-                    error_description = errorDescription,
-                });
-            }
+                error,
+                error_description = errorDescription,
+            });
         }
     }
 }
