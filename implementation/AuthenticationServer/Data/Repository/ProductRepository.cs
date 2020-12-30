@@ -9,7 +9,7 @@ namespace AuthenticationService.Data.Repository
     public interface IProductRepository
     {
         public Product? Load(string id);
-        public List<Product> All();
+        public IEnumerable<Product> All();
         public bool Exists(Product product);
         public Product Save(Product product);
         public void Remove(Product product);
@@ -29,7 +29,7 @@ namespace AuthenticationService.Data.Repository
 
         public Product? Load(string id) => _context.Products.FirstOrDefault(p => p.Id == id);
 
-        public List<Product> All() => _context.Products.ToList();
+        public IEnumerable<Product> All() => _context.Products.ToList();
 
         public bool Exists(Product product) => _context.Products.Any(p => p.Id == product.Id);
 

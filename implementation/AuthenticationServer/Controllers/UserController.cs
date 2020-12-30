@@ -35,7 +35,7 @@ namespace AuthenticationService.Controllers
         public async Task<List<User>> Get()
         {
             return (await _userManager.Users.ToListAsync()).Select(async u =>
-                    new DTO.User(u, await _userManager.GetRolesAsync(u)))
+                    new User(u, await _userManager.GetRolesAsync(u)))
                 .Select(t => t.Result)
                 .ToList();
         }
