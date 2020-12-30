@@ -1,11 +1,44 @@
+default:
+    image: docker.uibk.ac.at:443/csav4726/zaa
+    # Cache node modules
+    cache:
+      key: node-cache
+      paths:
+        - .npm/
+    # set npm cache to .npm/ directory
+    before_script:
+        - "npm set cache .npm"
+        - "cd implementation"
+        - "dotnet restore"
+
+dotnet-build:
+    stage: build
+    script:
+        - "dotnet build"
+    only:
+        changes: 
+            - implementation/**/*
+
+dotnet-test:
+    stage: test
+    script: 
+        - "cd Test"
+        - "dotnet test"
+    needs: [dotnet-build]
+    only:
+        changes: 
+            - implementation/**/*
+    
+
 latex:
   stage: build
   only:
     changes:
       - thesis/**/*
   image: blang/latex
+  before_script:
+    - cd thesis
   script:
-    - cd thesis/
     - latexmk thesis.tex -pdf
     - mv thesis.pdf ../thesis.pdf
   artifacts:
