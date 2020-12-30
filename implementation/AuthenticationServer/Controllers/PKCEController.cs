@@ -83,9 +83,14 @@ namespace AuthenticationService.Controllers
             if (request.code_challenge?.Length is null or < 43 or > 128)
                 return OAuthError.InvalidRequest("invalid challenge length", request);
 
+            if (user == null || password == null)
+            {
+                return View("Login", new LoginViewModel {product = product.Name, message = "user and password required"});
+            }
+            
             // oauth parameters are all valid -> try to log in 
             //check if user exists and password matches
-            var dbUser = await _userManager.FindByNameAsync(user);
+            var dbUser =await _userManager.FindByNameAsync(user);
             if (dbUser == null || !await _userManager.CheckPasswordAsync(dbUser, password))
             {
                 _logger.LogWarning($"{user} tried to log in with invalid credentials");
