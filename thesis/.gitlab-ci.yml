@@ -1,0 +1,18 @@
+stages:
+  - triggers
+
+trigger_implementation:
+  stage: triggers
+  trigger:
+    include: implementation/.gitlab-ci.yml
+  rules:
+    - changes:
+        - implementation/*
+
+trigger_thesis:
+  stage: triggers
+  trigger:
+    include: thesis/.gitlab-ci.yml
+  rules:
+    - changes:
+        - thesis/*
