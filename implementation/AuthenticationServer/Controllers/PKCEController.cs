@@ -6,7 +6,6 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web;
 using AuthenticationService.Controllers.DTO;
 using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
@@ -42,13 +41,14 @@ namespace AuthenticationService.Controllers
             _configuration = configuration;
             _challengeRepository = challengeRepository;
             _pkceLifespan = TimeSpan.FromMinutes(_configuration.GetSection("Oauth:PkceLifespanMinutes").Get<double>());
-            _accessTokenLifespan = TimeSpan.FromMinutes(_configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
+            _accessTokenLifespan =
+                TimeSpan.FromMinutes(_configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
         }
 
         [HttpGet("authorize")]
         public IActionResult Login([FromQuery] AuthorizationRequest request)
         {
-            var product = _productRepository.Load(request.client_id);
+            var product = request.client_id != null ? _productRepository.Load(request.client_id) : null;
 
             return View("login", new LoginViewModel
             {
@@ -58,53 +58,52 @@ namespace AuthenticationService.Controllers
         }
 
         [HttpPost("authorize")]
-        public async Task<IActionResult> Login([FromForm] string user, [FromForm] string password,
+        public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password,
             [FromQuery] AuthorizationRequest request)
         {
-            string? error = null;
-            if (request.response_type != "code")
-                error = "invalid response_type";
-            else if (request.code_challenge_method != "S256")
-                error = "unsupported challenge method";
-            else if (request.code_challenge.Length is < 43 or > 128)
-                error = "unsupported challenge method";
-            if (error != null)
-            {
-                _logger.LogError(error);
-                return View("Login", new LoginViewModel {message = error});
-            }
-
+            // check if product with given id exists
+            if (request.client_id == null)
+                return View("login", new LoginViewModel {message = "invalid client_id"});
             var product = _productRepository.Load(request.client_id);
-
             if (product == null)
-            {
-                error = "invalid client_id";
-                _logger.LogError(error);
-                return View("Login", new LoginViewModel {message = error});
-            }
+                return View("login", new LoginViewModel {message = "invalid client_id"});
 
+            // check if redirect uri is valid
             if (request.redirect_uri == null || !product.RedirectUris.Contains(request.redirect_uri))
-            {
-                error = "invalid redirect_uri";
-                _logger.LogError(error);
-                return View("Login", new LoginViewModel {message = error});
-            }
+                return View("login", new LoginViewModel {product = product.Name, message = "invalid redirect_uri"});
 
+            // Redirect url is valid -> other errors are returned in redirect
 
+            if (request.response_type != "code")
+                return OAuthError.InvalidRequest("invalid response type", request);
+
+            if (request.code_challenge_method != "S256")
+                return OAuthError.InvalidRequest("unsupported challenge method", request);
+
+            if (request.code_challenge?.Length is null or < 43 or > 128)
+                return OAuthError.InvalidRequest("invalid challenge length", request);
+
+            // oauth parameters are all valid -> try to log in 
             //check if user exists and password matches
-
             var dbUser = await _userManager.FindByNameAsync(user);
-
             if (dbUser == null || !await _userManager.CheckPasswordAsync(dbUser, password))
             {
                 _logger.LogWarning($"{user} tried to log in with invalid credentials");
                 return View("Login", new LoginViewModel {product = product.Name, message = "invalid credentials"});
             }
 
+            
+            if (!_productRepository.HasUser(product, dbUser))
+            {
+                _logger.LogWarning($"{user} tried to access unauthorized product");
+                return View("Login", new LoginViewModel {product = product.Name, message = "invalid credentials"});
+            }
+
             // when authenticated generate authorisation code
             var code = CreateAuthorisationCode();
             // save challenge and code to verify later on
-
+            if (_challengeRepository.Exists(request.code_challenge))
+                return OAuthError.InvalidRequest("duplicate challenge", request);
 
             _challengeRepository.Save(new PkceChallenge
             {
@@ -116,9 +115,8 @@ namespace AuthenticationService.Controllers
             });
 
             // redirect to redirect uri with code and optional state as parameter
-            string redirect = AppendArguments(request.redirect_uri.ToString(),
-                new Dictionary<string, string?> {{"code", code}, {"state", request.state}});
-            return Redirect(redirect);
+            string redirectUrl = request.redirect_uri.AppendArguments(new("code", code), new("state", request.state));
+            return Redirect(redirectUrl);
         }
 
         [HttpPost("token")]
@@ -126,12 +124,8 @@ namespace AuthenticationService.Controllers
         {
             _logger.LogInformation(request.ToString());
 
-            if (request.grant_type != "authorization_code")
-            {
-                const string error = "invalid_grant";
-                _logger.LogError(error);
-                return BadRequest(error);
-            }
+            if (request.grant_type != "authorization_code" || request.code_verifier == null)
+                return OAuthError.InvalidGrant();
 
             var sha256 = SHA256.Create();
             var hashed = sha256.ComputeHash(Encoding.UTF8.GetBytes(request.code_verifier));
@@ -139,38 +133,26 @@ namespace AuthenticationService.Controllers
 
             var pkceChallenge = _challengeRepository.Load(challenge);
             if (pkceChallenge == null)
-            {
-                return OAuthError.InvalidGrant();
-            }
+                return OAuthError.InvalidRequest();
 
             if (pkceChallenge.Expiration < DateTime.Now)
-            {
-                const string error = "invalid_grant verifier";
-                _logger.LogError(error);
-                return BadRequest(error);
-            }
-            
+                return OAuthError.InvalidGrant("challenge expired");
+
             if (pkceChallenge.Code != request.code)
-            {
-                const string error = "invalid_grant code";
-                _logger.LogError(error);
-                return BadRequest(error);
-            }
+                return OAuthError.InvalidGrant("invalid code");
 
             if (pkceChallenge.Product.Id != request.client_id)
-            {
-                const string error = "invalid_grant client";
-                _logger.LogError(error);
-                return BadRequest(error);
-            }
+                return OAuthError.InvalidGrant("invalid client_id");
 
             var product = pkceChallenge.Product;
             var accessToken = await GenerateAccessToken(pkceChallenge.User, product);
+            var refreshToken = await GenerateRefreshToken(pkceChallenge.User, product);
 
             _logger.LogInformation($"{pkceChallenge.User} exchanged token successfully");
             return Ok(new
             {
                 access_token = new JwtSecurityTokenHandler().WriteToken(accessToken),
+                refresh_token = refreshToken,
                 expiration = accessToken.ValidTo
             });
         }
@@ -199,6 +181,12 @@ namespace AuthenticationService.Controllers
             return token;
         }
 
+        private async Task<string> GenerateRefreshToken(User pkceChallengeUser, Product product)
+        {
+            // TODO
+            return "refresh token goes here";
+        }
+
 
         private static string CreateAuthorisationCode() => RandomString(32);
 
@@ -216,20 +204,6 @@ namespace AuthenticationService.Controllers
             }
 
             return builder.ToString();
-        }
-
-        private static string AppendArguments(string uri, Dictionary<string, string?> args)
-        {
-            var uriBuilder = new UriBuilder(uri);
-            var query = HttpUtility.ParseQueryString(uriBuilder.Query);
-            foreach (var (key, value) in args)
-            {
-                if (value != null)
-                    query[key] = value;
-            }
-
-            uriBuilder.Query = query.ToString();
-            return uriBuilder.ToString();
         }
     }
 }

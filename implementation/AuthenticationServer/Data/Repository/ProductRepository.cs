@@ -13,6 +13,7 @@ namespace AuthenticationService.Data.Repository
         public bool Exists(Product product);
         public Product Save(Product product);
         public void Remove(Product product);
+        public bool HasUser(Product product, User dbUser);
     }
 
     public class ProductRepository : IProductRepository
@@ -45,6 +46,12 @@ namespace AuthenticationService.Data.Repository
             _context.Products.Remove(product);
             _context.SaveChanges();
             _logger.LogInformation("Product deleted: {Product}", product);
+        }
+
+        public bool HasUser(Product product, User user)
+        {
+            _context.Entry(user).Collection(u=>u.Products).Load();
+            return user.Products.Contains(product);
         }
     }
 }
