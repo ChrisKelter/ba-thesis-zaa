@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SpaServices.AngularCli;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,8 +33,10 @@ namespace AuthenticationService
         {
             // database context
             services.AddDbContext<ZaaDbContext>(
-                options => { options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")); },
-                ServiceLifetime.Singleton
+                options =>
+                {
+                    options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
+                }
             );
 
             // provides helpful error information in the development environment
@@ -110,9 +113,9 @@ namespace AuthenticationService
 
 
             // DI
-            // services.AddSingleton<IService, Service>();
-            services.AddSingleton<IProductRepository, ProductRepository>();
-            services.AddSingleton<IPkceChallengeRepository, PkceChallengeRepository>();
+            // services.AddScoped<IService, Service>();
+            services.AddScoped<IProductRepository, ProductRepository>();
+            services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
 
             services.AddControllersWithViews();
             // In production, the Angular files will be served from this directory
@@ -181,7 +184,7 @@ namespace AuthenticationService
                 if (env.IsDevelopment())
                 {
                     spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
-                    // spa.UseAngularCliServer(npmScript: "start");
+                    // spa.UseAngularCliServer(npmScript: "start");    
                 }
             });
         }

@@ -1,31 +1,56 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace AuthenticationService.Controllers.DTO
 {
-    public class OAuthError : BadRequestObjectResult
+    public static class OAuthError
     {
-        public static OAuthError InvalidRequest(string? errorDescription = null) =>
-            new("invalid_request", errorDescription);
+        public static ActionResult InvalidRequest(string? errorDescription = null,
+            AuthorizationRequest? request = null) =>
+            Error("invalid_request", errorDescription, request);
 
-        public static OAuthError InvalidClient(string? errorDescription = null) =>
-            new("invalid_client", errorDescription);
+        public static ActionResult AccessDenied(AuthorizationRequest? request = null,
+            string? errorDescription = null) =>
+            Error("access_denied", errorDescription, request);
 
-        public static OAuthError InvalidGrant(string? errorDescription = null) =>
-            new("invalid_grant", errorDescription);
+        public static ActionResult
+            InvalidClient(string? errorDescription = null, AuthorizationRequest? request = null) =>
+            Error("invalid_client", errorDescription, request);
 
-        public static OAuthError InvalidScope(string? errorDescription = null) =>
-            new("invalid_scope", errorDescription);
+        public static ActionResult
+            InvalidGrant(string? errorDescription = null, AuthorizationRequest? request = null) =>
+            Error("invalid_grant", errorDescription, request);
 
-        public static OAuthError UnauthorizedClient(string? errorDescription = null) =>
-            new("unauthorized_client", errorDescription);
+        public static ActionResult
+            InvalidScope(string? errorDescription = null, AuthorizationRequest? request = null) =>
+            Error("invalid_scope", errorDescription, request);
 
-        public static OAuthError UnsupportedGrantType(string? errorDescription = null) =>
-            new("unsupported_grant_type", errorDescription);
+        public static ActionResult UnauthorizedClient(string? errorDescription = null,
+            AuthorizationRequest? request = null) =>
+            Error("unauthorized_client", errorDescription, request);
 
-        private OAuthError(string error, string? errorDescription = null) : base(new
+        public static ActionResult UnsupportedGrantType(string? errorDescription = null,
+            AuthorizationRequest? request = null) =>
+            Error("unsupported_grant_type", errorDescription, request);
+
+
+        private static ActionResult Error(string error, string? errorDescription = null,
+            AuthorizationRequest? authorizationRequest = null)
         {
-            error, error_description = errorDescription
-        }){}
+            if (authorizationRequest != null)
+                return new RedirectResult(authorizationRequest.redirect_uri.AppendArguments(
+                    new("error", error),
+                    new("error_description", errorDescription),
+                    new("state", authorizationRequest.state)));
+            else
+            {
+                return new BadRequestObjectResult(new
+                {
+                    error,
+                    error_description = errorDescription,
+                });
+            }
+        }
     }
 }
