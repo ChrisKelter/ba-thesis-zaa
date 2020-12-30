@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using AuthenticationService.Data.Model;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +12,7 @@ namespace AuthenticationService.Data.Repository
         public bool Exists(string challenge);
         public PkceChallenge? Load(string challenge);
         public PkceChallenge Save(PkceChallenge pkceChallenge);
-        public void RemoveExpired(PkceChallenge pkceChallenge);
+        public void RemoveExpired();
     }
 
     public class PkceChallengeRepository : IPkceChallengeRepository
@@ -40,7 +39,7 @@ namespace AuthenticationService.Data.Repository
             return saved.Entity;
         }
 
-        public void RemoveExpired(PkceChallenge pkceChallenge)
+        public void RemoveExpired()
         {
             var now = DateTime.Now;
             var expired = _context.Challenges.Where(c => c.Expiration < now).ToList();
