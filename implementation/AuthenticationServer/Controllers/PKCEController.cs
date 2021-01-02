@@ -8,14 +8,12 @@ using System.Text;
 using System.Threading.Tasks;
 using AuthenticationService.Controllers.DTO;
 using AuthenticationService.Data.Manager;
-using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using static AuthenticationService.Util;
 using Product = AuthenticationService.Data.Model.Product;
 using User = AuthenticationService.Data.Model.User;
 
@@ -26,10 +24,10 @@ namespace AuthenticationService.Controllers
     public class PkceController : Controller
     {
         private readonly IProductRepository _productRepository;
-        
+
         private readonly IRefreshTokenManager _refreshTokenManager;
         private readonly IChallengeManager _challengeManager;
-        
+
 
         private readonly UserManager<User> _userManager;
         private readonly ILogger<PkceController> _logger;
@@ -38,7 +36,8 @@ namespace AuthenticationService.Controllers
         private readonly TimeSpan _accessTokenLifespan;
 
         public PkceController(UserManager<User> userManager, IProductRepository productRepository,
-            ILogger<PkceController> logger, IConfiguration configuration, IPkceChallengeRepository challengeRepository, IRefreshTokenManager refreshTokenManager, IChallengeManager challengeManager)
+            ILogger<PkceController> logger, IConfiguration configuration, IRefreshTokenManager refreshTokenManager,
+            IChallengeManager challengeManager)
         {
             _userManager = userManager;
             _productRepository = productRepository;
@@ -91,41 +90,70 @@ namespace AuthenticationService.Controllers
 
             if (user == null || password == null)
             {
-                return View("Login", new LoginViewModel {product = product.Name, message = "user and password required"});
+                return View("Login",
+                    new LoginViewModel {product = product.Name, message = "user and password required"});
             }
-            
+
             // oauth parameters are all valid -> try to log in 
             //check if user exists and password matches
-            var dbUser =await _userManager.FindByNameAsync(user);
+            var dbUser = await _userManager.FindByNameAsync(user);
             if (dbUser == null || !await _userManager.CheckPasswordAsync(dbUser, password))
             {
                 _logger.LogWarning($"{user} tried to log in with invalid credentials");
                 return View("Login", new LoginViewModel {product = product.Name, message = "invalid credentials"});
             }
 
-            
+
             if (!_productRepository.HasUser(product, dbUser))
             {
                 _logger.LogWarning($"{user} tried to access unauthorized product");
                 return View("Login", new LoginViewModel {product = product.Name, message = "invalid credentials"});
             }
-            
+
             if (_challengeManager.Exists(request.code_challenge))
                 return OAuthError.InvalidRequest("duplicate challenge", request);
 
             var pkceChallenge = _challengeManager.Create(request.code_challenge, dbUser, product);
-            
+
             // redirect to redirect uri with code and optional state as parameter
-            string redirectUrl = request.redirect_uri.AppendArguments(new("code", pkceChallenge.Code), new("state", request.state));
+            string redirectUrl =
+                request.redirect_uri.AppendArguments(new("code", pkceChallenge.Code), new("state", request.state));
             return Redirect(redirectUrl);
         }
 
         [HttpPost("token")]
-        public async Task<ActionResult> AuthorizationCodeExchange([FromForm] AccessTokenRequest request)
-        {
-            _logger.LogInformation(request.ToString());
+        public async Task<ActionResult> Token([FromForm] TokenRequest request) =>
+            request.grant_type switch
+            {
+                "refresh_token" => await Refresh(request),
+                "authorization_code" => await AuthorizationCodeExchange(request),
+                _ => OAuthError.InvalidGrant()
+            };
 
-            if (request.grant_type != "authorization_code" || request.code_verifier == null)
+        private async Task<ActionResult> Refresh(TokenRequest request)
+        {
+            if (request.refresh_token == null)
+                return OAuthError.InvalidRequest("refresh_token is required");
+
+            var refreshToken = _refreshTokenManager.FindAndRemove(request.refresh_token);
+            if (refreshToken == null)
+                return OAuthError.InvalidGrant("refresh_token invalid");
+
+            var newAccessToken = await GenerateAccessToken(refreshToken.User, refreshToken.Product);
+            var newRefreshToken = _refreshTokenManager.Create(refreshToken.User, refreshToken.Product);
+
+            return Ok(new
+            {
+                access_token = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
+                refresh_token = newRefreshToken,
+                expiration = newAccessToken.ValidTo
+            });
+        }
+
+
+        private async Task<ActionResult> AuthorizationCodeExchange(TokenRequest request)
+        {
+            if (request.code_verifier == null)
                 return OAuthError.InvalidGrant();
 
             var sha256 = SHA256.Create();
@@ -144,7 +172,7 @@ namespace AuthenticationService.Controllers
 
             if (pkceChallenge.Product.Id != request.client_id)
                 return OAuthError.InvalidGrant("invalid client_id");
-            
+
             // challenge completed successfully -> delete one time challenge and return access/refresh tokens
             _challengeManager.Remove(pkceChallenge);
 
@@ -183,8 +211,5 @@ namespace AuthenticationService.Controllers
             );
             return token;
         }
-
-
-        
     }
 }
