@@ -25,6 +25,8 @@ namespace AuthenticationService.Controllers
     {
         private readonly IPkceChallengeRepository _challengeRepository;
         private readonly IProductRepository _productRepository;
+        private readonly IRefreshRepository _refreshRepository;
+
         private readonly UserManager<User> _userManager;
         private readonly ILogger<PkceController> _logger;
         private readonly IConfiguration _configuration;
@@ -33,13 +35,14 @@ namespace AuthenticationService.Controllers
         private readonly TimeSpan _accessTokenLifespan;
 
         public PkceController(UserManager<User> userManager, IProductRepository productRepository,
-            ILogger<PkceController> logger, IConfiguration configuration, IPkceChallengeRepository challengeRepository)
+            ILogger<PkceController> logger, IConfiguration configuration, IPkceChallengeRepository challengeRepository, IRefreshRepository refreshRepository)
         {
             _userManager = userManager;
             _productRepository = productRepository;
             _logger = logger;
             _configuration = configuration;
             _challengeRepository = challengeRepository;
+            _refreshRepository = refreshRepository;
             _pkceLifespan = TimeSpan.FromMinutes(_configuration.GetSection("Oauth:PkceLifespanMinutes").Get<double>());
             _accessTokenLifespan =
                 TimeSpan.FromMinutes(_configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
@@ -186,10 +189,11 @@ namespace AuthenticationService.Controllers
             return token;
         }
 
-        private async Task<string> GenerateRefreshToken(User pkceChallengeUser, Product product)
+        private async Task<string> GenerateRefreshToken(User user, Product product)
         {
-            // TODO
-            return "refresh token goes here";
+            var token = RandomString(128);
+            _refreshRepository.Save(token, user, product);
+            return token;
         }
 
 
