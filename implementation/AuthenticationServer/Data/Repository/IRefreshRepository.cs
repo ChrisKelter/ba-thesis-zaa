@@ -1,3 +1,4 @@
+using System.Linq;
 using AuthenticationService.Data.Model;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,10 +27,10 @@ namespace AuthenticationService.Data.Repository
             return savedRefreshToken;
         }
 
-        public RefreshToken? Find(string token)
-        {
-            return _context.RefreshTokens.Find(token);
-        }
+        public RefreshToken? Find(string token) => _context.RefreshTokens
+            .Include(t => t.User)
+            .Include(t => t.Product)
+            .FirstOrDefault(t => t.Token == token);
 
         public void Remove(RefreshToken refreshToken)
         {
