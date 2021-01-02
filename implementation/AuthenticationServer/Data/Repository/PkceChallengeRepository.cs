@@ -14,6 +14,7 @@ namespace AuthenticationService.Data.Repository
         PkceChallenge Save(PkceChallenge pkceChallenge);
         void RemoveExpired();
         void Remove(string challenge);
+        void Remove(PkceChallenge pkceChallenge);
     }
 
     public class PkceChallengeRepository : IPkceChallengeRepository
@@ -53,7 +54,9 @@ namespace AuthenticationService.Data.Repository
         {
             var pkceChallenge = _context.Challenges.Find(challenge);
             if (pkceChallenge != null)
-                _context.Challenges.Remove(pkceChallenge);
+                Remove(pkceChallenge);
         }
+
+        public void Remove(PkceChallenge pkceChallenge) => _context.Challenges.Remove(pkceChallenge);
     }
 }

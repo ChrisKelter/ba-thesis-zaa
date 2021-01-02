@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Web;
 
 namespace AuthenticationService
@@ -17,6 +18,24 @@ namespace AuthenticationService
             }
             uriBuilder.Query = query.ToString();
             return uriBuilder.ToString();
+        }
+        
+        public static string RandomString(int length)
+        {
+            const string chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+            
+            using var rng = new RNGCryptoServiceProvider();
+            byte[] randomBytes = new byte[length];
+            var randomString = new char[length];
+            
+            rng.GetBytes(randomBytes);
+            
+            for (var i = 0; i < length; i++)
+            {
+                randomString[i] = chars[randomBytes[i] % length];
+            }
+
+            return new string(randomString);
         }
     }
 }
