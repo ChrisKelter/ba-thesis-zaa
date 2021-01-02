@@ -47,7 +47,7 @@ namespace AuthenticationService.Data.Manager
         }
 
         public PkceChallenge? Load(string challenge) => _repository.Load(challenge);
-        
+
         public void Remove(PkceChallenge pkceChallenge) => _repository.Remove(pkceChallenge);
 
         private string CreateAuthorisationCode() => RandomString(_authCodeLength);

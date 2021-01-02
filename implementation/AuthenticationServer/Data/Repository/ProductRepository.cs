@@ -50,7 +50,7 @@ namespace AuthenticationService.Data.Repository
 
         public bool HasUser(Product product, User user)
         {
-            _context.Entry(user).Collection(u=>u.Products).Load();
+            _context.Entry(user).Collection(u => u.Products).Load();
             return user.Products.Contains(product);
         }
     }

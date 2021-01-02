@@ -59,7 +59,7 @@ namespace AuthenticationService.Controllers
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null) return NotFound($"User {userId}");
-            
+
             product.Users.Add(user);
             var saved = _productRepository.Save(product);
             return new Product(saved);
