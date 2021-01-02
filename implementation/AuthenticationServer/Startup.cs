@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using AuthenticationService.Data;
+using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
+using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -23,15 +25,17 @@ namespace AuthenticationService
             Configuration = configuration;
         }
 
-        public IConfiguration Configuration { get; }
+        private IConfiguration Configuration { get; }
 
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
             // database context
             services.AddDbContext<ZaaDbContext>(
-                options => { options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")); },
-                ServiceLifetime.Singleton
+                options =>
+                {
+                    options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
+                }
             );
 
             // provides helpful error information in the development environment
@@ -40,11 +44,17 @@ namespace AuthenticationService
 
             services.AddSwaggerGen(c =>
             {
-                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                c.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
                 {
-                    In = ParameterLocation.Header,
-                    Type = SecuritySchemeType.Http,
-                    Scheme = "bearer",
+                    Type = SecuritySchemeType.OAuth2,
+                    Flows = new OpenApiOAuthFlows
+                    {
+                        AuthorizationCode = new OpenApiOAuthFlow
+                        {
+                            AuthorizationUrl = new Uri("/pkce/authorize", UriKind.Relative),
+                            TokenUrl = new Uri("/pkce/token", UriKind.Relative)
+                        }
+                    }
                 });
                 c.AddSecurityRequirement(new OpenApiSecurityRequirement
                 {
@@ -53,7 +63,7 @@ namespace AuthenticationService
                         {
                             Reference = new OpenApiReference
                             {
-                                Id = "Bearer",
+                                Id = "oauth2",
                                 Type = ReferenceType.SecurityScheme
                             }
                         },
@@ -90,11 +100,11 @@ namespace AuthenticationService
             {
                 options.SaveToken = true;
                 options.RequireHttpsMetadata = false;
-                options.TokenValidationParameters = new TokenValidationParameters()
+                options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
                     ValidateAudience = true,
-                    ValidAudience = Configuration["JWT:ValidAudience"],
+                    ValidAudiences = Configuration.GetSection("JWT:ValidAudiences").Get<List<string>>(),
                     ValidIssuer = Configuration["JWT:ValidIssuer"],
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["JWT:Secret"]))
                 };
@@ -102,7 +112,12 @@ namespace AuthenticationService
 
 
             // DI
-            // services.AddSingleton<IService, Service>();
+            // services.AddScoped<IService, Service>();
+            services.AddScoped<IProductRepository, ProductRepository>();
+            services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
+            services.AddScoped<IRefreshRepository, RefreshRepository>();
+            services.AddScoped<IRefreshTokenManager, RefreshTokenManager>();
+            services.AddScoped<IChallengeManager, ChallengeManager>();
 
             services.AddControllersWithViews();
             // In production, the Angular files will be served from this directory
@@ -112,22 +127,26 @@ namespace AuthenticationService
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            // Enable middleware to serve generated Swagger as a JSON endpoint.
-            app.UseSwagger();
-
-            // Enable middleware to serve swagger-ui (HTML, JS, CSS, etc.),
-            // specifying the Swagger JSON endpoint.
-            app.UseSwaggerUI(c =>
-            {
-                c.SwaggerEndpoint("/swagger/v1/swagger.json",
-                    Configuration.GetSection("PojektDetails").GetValue<String>("Title"));
-                // sets swagger to root path: 
-                // c.RoutePrefix = string.Empty;
-            });
-
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
+                
+                // Enable middleware to serve generated Swagger as a JSON endpoint.
+                app.UseSwagger();
+
+                // Enable middleware to serve swagger-ui (HTML, JS, CSS, etc.),
+                // specifying the Swagger JSON endpoint.
+                app.UseSwaggerUI(c =>
+                {
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json",
+                        Configuration.GetSection("ProjectDetails").GetValue<string>("Title"));
+                    // sets swagger to root path: 
+                    // c.RoutePrefix = string.Empty;
+                    c.OAuthUsePkce();
+                    c.OAuthClientId("swagger");
+                    c.OAuthClientSecret("");
+                });
+
             }
             else
             {
@@ -167,7 +186,7 @@ namespace AuthenticationService
                 if (env.IsDevelopment())
                 {
                     spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
-                    // spa.UseAngularCliServer(npmScript: "start");
+                    // spa.UseAngularCliServer(npmScript: "start");    
                 }
             });
         }
