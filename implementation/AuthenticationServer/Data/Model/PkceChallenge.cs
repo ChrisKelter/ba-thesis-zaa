@@ -12,5 +12,4 @@ namespace AuthenticationService.Data.Model
         public string Code { get; set; }
         public DateTime Expiration { get; set; }
     }
-    
 }

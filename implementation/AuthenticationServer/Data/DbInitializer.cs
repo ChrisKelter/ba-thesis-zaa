@@ -39,7 +39,8 @@ namespace AuthenticationService.Data
                 UserName = "admin", NormalizedUserName = "admin".ToUpper(), Email = "admin@example.com",
                 PasswordHash = passwordHash
             }).Entity;
-            var adminRole = context.Roles.Add(new UserRole {Name = UserRole.Admin, NormalizedName = UserRole.Admin.ToUpper()}).Entity;
+            var adminRole = context.Roles.Add(new UserRole
+                {Name = UserRole.Admin, NormalizedName = UserRole.Admin.ToUpper()}).Entity;
 
             context.UserRoles.Add(new IdentityUserRole<string>
             {
@@ -55,7 +56,7 @@ namespace AuthenticationService.Data
                 Users = new HashSet<User> {adminUser}
             };
             context.Products.Add(swaggerProduct);
-            
+
             var managementProduct = new Product
             {
                 Name = "management",

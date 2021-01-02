@@ -44,7 +44,7 @@ namespace AuthenticationService.Controllers.DTO
 
             if (errorDescription == null)
                 return new BadRequestObjectResult(new {error});
-            
+
             return new BadRequestObjectResult(new
             {
                 error,

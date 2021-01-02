@@ -30,7 +30,7 @@ namespace AuthenticationService.Data.Manager
         {
             var refreshToken = _repository.Find(token);
             if (refreshToken == null) return null;
-            
+
             _repository.Remove(refreshToken);
             return refreshToken;
         }
