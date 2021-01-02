@@ -32,7 +32,7 @@ namespace AuthenticationService
             
             for (var i = 0; i < length; i++)
             {
-                randomString[i] = chars[randomBytes[i] % length];
+                randomString[i] = chars[randomBytes[i] % chars.Length];
             }
 
             return new string(randomString);
