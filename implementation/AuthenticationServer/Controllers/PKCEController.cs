@@ -151,6 +151,9 @@ namespace AuthenticationService.Controllers
 
             if (pkceChallenge.Product.Id != request.client_id)
                 return OAuthError.InvalidGrant("invalid client_id");
+            
+            // challenge completed successfully -> delete one time challenge and return access/refresh tokens
+            _challengeRepository.Remove(challenge);
 
             var product = pkceChallenge.Product;
             var accessToken = await GenerateAccessToken(pkceChallenge.User, product);
@@ -195,7 +198,6 @@ namespace AuthenticationService.Controllers
             _refreshRepository.Save(token, user, product);
             return token;
         }
-
 
         private static string CreateAuthorisationCode() => RandomString(32);
 

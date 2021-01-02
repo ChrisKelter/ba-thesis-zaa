@@ -9,10 +9,11 @@ namespace AuthenticationService.Data.Repository
 {
     public interface IPkceChallengeRepository
     {
-        public bool Exists(string challenge);
-        public PkceChallenge? Load(string challenge);
-        public PkceChallenge Save(PkceChallenge pkceChallenge);
-        public void RemoveExpired();
+        bool Exists(string challenge);
+        PkceChallenge? Load(string challenge);
+        PkceChallenge Save(PkceChallenge pkceChallenge);
+        void RemoveExpired();
+        void Remove(string challenge);
     }
 
     public class PkceChallengeRepository : IPkceChallengeRepository
@@ -46,6 +47,13 @@ namespace AuthenticationService.Data.Repository
             _context.Challenges.RemoveRange(expired);
             _logger.LogDebug($"removed {expired.Count} expired challenges");
             _context.SaveChanges();
+        }
+
+        public void Remove(string challenge)
+        {
+            var pkceChallenge = _context.Challenges.Find(challenge);
+            if (pkceChallenge != null)
+                _context.Challenges.Remove(pkceChallenge);
         }
     }
 }
