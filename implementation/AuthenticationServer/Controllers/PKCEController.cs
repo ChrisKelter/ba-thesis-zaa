@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using AuthenticationService.Controllers.DTO;
+using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Identity;
@@ -14,6 +15,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using static AuthenticationService.Util;
 using Product = AuthenticationService.Data.Model.Product;
 using User = AuthenticationService.Data.Model.User;
 
@@ -23,27 +25,28 @@ namespace AuthenticationService.Controllers
     [Route("[controller]")]
     public class PkceController : Controller
     {
-        private readonly IPkceChallengeRepository _challengeRepository;
         private readonly IProductRepository _productRepository;
-        private readonly IRefreshRepository _refreshRepository;
+        
+        private readonly IRefreshTokenManager _refreshTokenManager;
+        private readonly IChallengeManager _challengeManager;
+        
 
         private readonly UserManager<User> _userManager;
         private readonly ILogger<PkceController> _logger;
         private readonly IConfiguration _configuration;
 
-        private readonly TimeSpan _pkceLifespan;
         private readonly TimeSpan _accessTokenLifespan;
 
         public PkceController(UserManager<User> userManager, IProductRepository productRepository,
-            ILogger<PkceController> logger, IConfiguration configuration, IPkceChallengeRepository challengeRepository, IRefreshRepository refreshRepository)
+            ILogger<PkceController> logger, IConfiguration configuration, IPkceChallengeRepository challengeRepository, IRefreshTokenManager refreshTokenManager, IChallengeManager challengeManager)
         {
             _userManager = userManager;
             _productRepository = productRepository;
             _logger = logger;
             _configuration = configuration;
-            _challengeRepository = challengeRepository;
-            _refreshRepository = refreshRepository;
-            _pkceLifespan = TimeSpan.FromMinutes(_configuration.GetSection("Oauth:PkceLifespanMinutes").Get<double>());
+            _refreshTokenManager = refreshTokenManager;
+            _challengeManager = challengeManager;
+
             _accessTokenLifespan =
                 TimeSpan.FromMinutes(_configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
         }
@@ -106,24 +109,14 @@ namespace AuthenticationService.Controllers
                 _logger.LogWarning($"{user} tried to access unauthorized product");
                 return View("Login", new LoginViewModel {product = product.Name, message = "invalid credentials"});
             }
-
-            // when authenticated generate authorisation code
-            var code = CreateAuthorisationCode();
-            // save challenge and code to verify later on
-            if (_challengeRepository.Exists(request.code_challenge))
+            
+            if (_challengeManager.Exists(request.code_challenge))
                 return OAuthError.InvalidRequest("duplicate challenge", request);
 
-            _challengeRepository.Save(new PkceChallenge
-            {
-                CodeChallenge = request.code_challenge,
-                Code = code,
-                User = dbUser,
-                Product = product,
-                Expiration = DateTime.Now.Add(_pkceLifespan)
-            });
-
+            var pkceChallenge = _challengeManager.Create(request.code_challenge, dbUser, product);
+            
             // redirect to redirect uri with code and optional state as parameter
-            string redirectUrl = request.redirect_uri.AppendArguments(new("code", code), new("state", request.state));
+            string redirectUrl = request.redirect_uri.AppendArguments(new("code", pkceChallenge.Code), new("state", request.state));
             return Redirect(redirectUrl);
         }
 
@@ -139,7 +132,7 @@ namespace AuthenticationService.Controllers
             var hashed = sha256.ComputeHash(Encoding.UTF8.GetBytes(request.code_verifier));
             var challenge = Base64UrlEncoder.Encode(hashed);
 
-            var pkceChallenge = _challengeRepository.Load(challenge);
+            var pkceChallenge = _challengeManager.Load(challenge);
             if (pkceChallenge == null)
                 return OAuthError.InvalidRequest();
 
@@ -153,11 +146,10 @@ namespace AuthenticationService.Controllers
                 return OAuthError.InvalidGrant("invalid client_id");
             
             // challenge completed successfully -> delete one time challenge and return access/refresh tokens
-            _challengeRepository.Remove(challenge);
+            _challengeManager.Remove(pkceChallenge);
 
-            var product = pkceChallenge.Product;
-            var accessToken = await GenerateAccessToken(pkceChallenge.User, product);
-            var refreshToken = await GenerateRefreshToken(pkceChallenge.User, product);
+            var accessToken = await GenerateAccessToken(pkceChallenge.User, pkceChallenge.Product);
+            var refreshToken = _refreshTokenManager.Create(pkceChallenge.User, pkceChallenge.Product);
 
             _logger.LogInformation($"{pkceChallenge.User} exchanged token successfully");
             return Ok(new
@@ -192,29 +184,7 @@ namespace AuthenticationService.Controllers
             return token;
         }
 
-        private async Task<string> GenerateRefreshToken(User user, Product product)
-        {
-            var token = RandomString(128);
-            _refreshRepository.Save(token, user, product);
-            return token;
-        }
 
-        private static string CreateAuthorisationCode() => RandomString(32);
-
-        private static string RandomString(int length)
-        {
-            using var rng = new RNGCryptoServiceProvider();
-            byte[] randomBytes = new byte[length];
-            rng.GetBytes(randomBytes);
-
-            var builder = new StringBuilder(length);
-            const string chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-            for (var i = 0; i < length; i++)
-            {
-                builder.Append(chars[randomBytes[i] % length]);
-            }
-
-            return builder.ToString();
-        }
+        
     }
 }

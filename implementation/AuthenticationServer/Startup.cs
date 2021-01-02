@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using AuthenticationService.Data;
+using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -115,6 +116,8 @@ namespace AuthenticationService
             services.AddScoped<IProductRepository, ProductRepository>();
             services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
             services.AddScoped<IRefreshRepository, RefreshRepository>();
+            services.AddScoped<IRefreshTokenManager, RefreshTokenManager>();
+            services.AddScoped<IChallengeManager, ChallengeManager>();
 
             services.AddControllersWithViews();
             // In production, the Angular files will be served from this directory

@@ -1,10 +1,13 @@
 using AuthenticationService.Data.Model;
+using Microsoft.EntityFrameworkCore;
 
 namespace AuthenticationService.Data.Repository
 {
     public interface IRefreshRepository
     {
-        void Save(string token, User user, Product product);
+        RefreshToken Save(RefreshToken refreshToken);
+        RefreshToken? Find(string token);
+        void Remove(RefreshToken refreshToken);
     }
 
     public class RefreshRepository : IRefreshRepository
@@ -16,9 +19,21 @@ namespace AuthenticationService.Data.Repository
             _context = context;
         }
 
-        public void Save(string token, User user, Product product)
+        public RefreshToken Save(RefreshToken token)
         {
-            _context.RefreshTokens.Add(new RefreshToken {Token = token, User = user, Product = product});
+            var savedRefreshToken = _context.RefreshTokens.Add(token).Entity;
+            _context.SaveChanges();
+            return savedRefreshToken;
+        }
+
+        public RefreshToken? Find(string token)
+        {
+            return _context.RefreshTokens.Find(token);
+        }
+
+        public void Remove(RefreshToken refreshToken)
+        {
+            _context.Remove(refreshToken);
             _context.SaveChanges();
         }
     }
