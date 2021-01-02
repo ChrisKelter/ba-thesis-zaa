@@ -6,8 +6,8 @@ namespace AuthenticationService.Data.Manager
 {
     public interface IRefreshTokenManager
     {
-        RefreshToken Create(User user, Product product);
-        bool Verify(string token);
+        string Create(User user, Product product);
+        RefreshToken? FindAndRemove(string token);
     }
 
     public class RefreshTokenManager : IRefreshTokenManager
@@ -19,20 +19,20 @@ namespace AuthenticationService.Data.Manager
             _repository = repository;
         }
 
-        public RefreshToken Create(User user, Product product)
+        public string Create(User user, Product product)
         {
             var token = RandomString(128);
             var refreshToken = new RefreshToken {Token = token, User = user, Product = product};
-            return _repository.Save(refreshToken);
+            return _repository.Save(refreshToken).Token;
         }
 
-        public bool Verify(string token)
+        public RefreshToken? FindAndRemove(string token)
         {
             var refreshToken = _repository.Find(token);
-            if (refreshToken == null) return false;
+            if (refreshToken == null) return null;
             
             _repository.Remove(refreshToken);
-            return true;
+            return refreshToken;
         }
     }
 }
