@@ -51,8 +51,8 @@ namespace AuthenticationService
                     {
                         AuthorizationCode = new OpenApiOAuthFlow
                         {
-                            AuthorizationUrl = new Uri("/pkce/authorize", UriKind.Relative),
-                            TokenUrl = new Uri("/pkce/token", UriKind.Relative)
+                            AuthorizationUrl = new Uri("/auth/authorize", UriKind.Relative),
+                            TokenUrl = new Uri("/auth/token", UriKind.Relative)
                         }
                     }
                 });

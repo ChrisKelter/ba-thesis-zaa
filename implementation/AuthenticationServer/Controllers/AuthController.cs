@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using AuthenticationService.Controllers.DTO;
 using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Repository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -20,8 +21,8 @@ using User = AuthenticationService.Data.Model.User;
 namespace AuthenticationService.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
-    public class PkceController : Controller
+    [Route("auth")]
+    public class AuthController : Controller
     {
         private readonly IProductRepository _productRepository;
 
@@ -30,13 +31,13 @@ namespace AuthenticationService.Controllers
 
 
         private readonly UserManager<User> _userManager;
-        private readonly ILogger<PkceController> _logger;
+        private readonly ILogger<AuthController> _logger;
         private readonly IConfiguration _configuration;
 
         private readonly TimeSpan _accessTokenLifespan;
 
-        public PkceController(UserManager<User> userManager, IProductRepository productRepository,
-            ILogger<PkceController> logger, IConfiguration configuration, IRefreshTokenManager refreshTokenManager,
+        public AuthController(UserManager<User> userManager, IProductRepository productRepository,
+            ILogger<AuthController> logger, IConfiguration configuration, IRefreshTokenManager refreshTokenManager,
             IChallengeManager challengeManager)
         {
             _userManager = userManager;
@@ -139,15 +140,7 @@ namespace AuthenticationService.Controllers
             if (refreshToken == null)
                 return OAuthError.InvalidGrant("refresh_token invalid");
 
-            var newAccessToken = await GenerateAccessToken(refreshToken.User, refreshToken.Product);
-            var newRefreshToken = _refreshTokenManager.Create(refreshToken.User, refreshToken.Product);
-
-            return Ok(new
-            {
-                access_token = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
-                refresh_token = newRefreshToken,
-                expiration = newAccessToken.ValidTo
-            });
+            return await TokenResponse(refreshToken.User, refreshToken.Product);
         }
 
 
@@ -176,10 +169,15 @@ namespace AuthenticationService.Controllers
             // challenge completed successfully -> delete one time challenge and return access/refresh tokens
             _challengeManager.Remove(pkceChallenge);
 
-            var accessToken = await GenerateAccessToken(pkceChallenge.User, pkceChallenge.Product);
-            var refreshToken = _refreshTokenManager.Create(pkceChallenge.User, pkceChallenge.Product);
+            return await TokenResponse(pkceChallenge.User, pkceChallenge.Product);
+        }
 
-            _logger.LogInformation($"{pkceChallenge.User} exchanged token successfully");
+        private async Task<ActionResult> TokenResponse(User user, Product product)
+        {
+            var accessToken = await GenerateAccessToken(user, product);
+            var refreshToken = _refreshTokenManager.Create(user, product);
+
+            _logger.LogInformation($"{user} retrieved token successfully");
             return Ok(new
             {
                 access_token = new JwtSecurityTokenHandler().WriteToken(accessToken),
