@@ -52,7 +52,7 @@ namespace AuthenticationService.Data
             {
                 Name = "swagger",
                 Id = "swagger",
-                RedirectUris = new List<Uri> {new("https://localhost:5001/swagger/oauth2-redirect.html")},
+                RedirectUris = new List<Uri> {new("https://localhost:5001/swagger/oauth2-redirect.html"), new("https://localhost:44346/swagger/oauth2-redirect.html")},
                 Users = new HashSet<User> {adminUser}
             };
             context.Products.Add(swaggerProduct);

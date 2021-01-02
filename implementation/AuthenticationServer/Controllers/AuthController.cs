@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using AuthenticationService.Controllers.DTO;
 using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Repository;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -27,28 +26,25 @@ namespace AuthenticationService.Controllers
         private readonly IProductRepository _productRepository;
 
         private readonly IRefreshTokenManager _refreshTokenManager;
+        private readonly ITokenManager _tokenManager;
         private readonly IChallengeManager _challengeManager;
 
 
         private readonly UserManager<User> _userManager;
         private readonly ILogger<AuthController> _logger;
-        private readonly IConfiguration _configuration;
 
-        private readonly TimeSpan _accessTokenLifespan;
+        
 
         public AuthController(UserManager<User> userManager, IProductRepository productRepository,
             ILogger<AuthController> logger, IConfiguration configuration, IRefreshTokenManager refreshTokenManager,
-            IChallengeManager challengeManager)
+            IChallengeManager challengeManager, ITokenManager tokenManager)
         {
             _userManager = userManager;
             _productRepository = productRepository;
             _logger = logger;
-            _configuration = configuration;
             _refreshTokenManager = refreshTokenManager;
             _challengeManager = challengeManager;
-
-            _accessTokenLifespan =
-                TimeSpan.FromMinutes(_configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
+            _tokenManager = tokenManager;
         }
 
         [HttpGet("authorize")]
@@ -140,7 +136,7 @@ namespace AuthenticationService.Controllers
             if (refreshToken == null)
                 return OAuthError.InvalidGrant("refresh_token invalid");
 
-            return await TokenResponse(refreshToken.User, refreshToken.Product);
+            return Ok(await _tokenManager.GenerateTokenResponse(refreshToken.User, refreshToken.Product));
         }
 
 
@@ -169,45 +165,9 @@ namespace AuthenticationService.Controllers
             // challenge completed successfully -> delete one time challenge and return access/refresh tokens
             _challengeManager.Remove(pkceChallenge);
 
-            return await TokenResponse(pkceChallenge.User, pkceChallenge.Product);
+            return Ok(await _tokenManager.GenerateTokenResponse(pkceChallenge.User, pkceChallenge.Product));
         }
 
-        private async Task<ActionResult> TokenResponse(User user, Product product)
-        {
-            var accessToken = await GenerateAccessToken(user, product);
-            var refreshToken = _refreshTokenManager.Create(user, product);
-
-            _logger.LogInformation($"{user} retrieved token successfully");
-            return Ok(new
-            {
-                access_token = new JwtSecurityTokenHandler().WriteToken(accessToken),
-                refresh_token = refreshToken,
-                expiration = accessToken.ValidTo
-            });
-        }
-
-        private async Task<JwtSecurityToken> GenerateAccessToken(User user, Product product)
-        {
-            var authClaims = new List<Claim>
-            {
-                new(ClaimTypes.Name, user.UserName),
-                new(JwtRegisteredClaimNames.Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString())
-            };
-
-            var userRoles = await _userManager.GetRolesAsync(user);
-            authClaims.AddRange(userRoles.Select(userRole => new Claim(ClaimTypes.Role, userRole)));
-
-            var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]));
-
-
-            var token = new JwtSecurityToken(
-                issuer: _configuration["JWT:ValidIssuer"],
-                audience: product.Id,
-                expires: DateTime.Now.Add(_accessTokenLifespan),
-                claims: authClaims,
-                signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
-            );
-            return token;
-        }
+       
     }
 }
