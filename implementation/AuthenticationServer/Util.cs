@@ -13,7 +13,7 @@ namespace AuthenticationService
             var query = HttpUtility.ParseQueryString(uriBuilder.Query);
             foreach (var (key, value) in args)
             {
-                if (value != null)
+                if (value is not null)
                     query[key] = value;
             }
             uriBuilder.Query = query.ToString();

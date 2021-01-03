@@ -29,7 +29,7 @@ namespace AuthenticationService.Data.Manager
         public RefreshToken? FindAndRemove(string token)
         {
             var refreshToken = _repository.Find(token);
-            if (refreshToken == null) return null;
+            if (refreshToken is null) return null;
 
             _repository.Remove(refreshToken);
             return refreshToken;
