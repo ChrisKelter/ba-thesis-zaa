@@ -25,7 +25,6 @@ namespace Test
         {
             await _zaaDbContext.Database.EnsureDeletedAsync();
             await _zaaDbContext.Database.EnsureCreatedAsync();
-            CreateAndInitDbTestContext();
         }
 
         private void CreateAndInitDbTestContext()
