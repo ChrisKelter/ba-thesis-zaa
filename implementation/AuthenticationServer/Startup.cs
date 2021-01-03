@@ -120,7 +120,7 @@ namespace AuthenticationService
             services.AddScoped<IChallengeManager, ChallengeManager>();
             services.AddScoped<ITokenManager, TokenManager>();
 
-            services.AddControllersWithViews();
+            services.AddControllers();
             // In production, the Angular files will be served from this directory
             services.AddSpaStaticFiles(configuration => { configuration.RootPath = "ClientApp/dist"; });
         }
@@ -169,10 +169,6 @@ namespace AuthenticationService
 
             app.UseEndpoints(endpoints =>
             {
-                /*endpoints.MapControllerRoute(
-                    name: "default",
-                    pattern: "{controller}/{action=Index}/{id?}");
-                */
                 endpoints.MapControllers();
             });
 

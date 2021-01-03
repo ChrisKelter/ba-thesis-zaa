@@ -19,7 +19,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
 
-namespace WindowsAuth
+namespace Auth
 {
     public class Startup
     {
@@ -41,10 +41,10 @@ namespace WindowsAuth
                 }
             );
             
-            services.AddControllers();
+            services.AddControllersWithViews();
             services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new OpenApiInfo {Title = "WindowsAuth", Version = "v1"});
+                c.SwaggerDoc("v1", new OpenApiInfo {Title = "Auth", Version = "v1"});
             });
 
             services.AddIdentity<User, UserRole>()
@@ -71,7 +71,7 @@ namespace WindowsAuth
             {
                 app.UseDeveloperExceptionPage();
                 app.UseSwagger();
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "WindowsAuth v1"));
+                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Auth v1"));
             }
 
             app.UseHttpsRedirection();
@@ -79,6 +79,7 @@ namespace WindowsAuth
             app.UseRouting();
 
             app.UseAuthorization();
+            app.UseAuthentication();
 
             app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
         }

@@ -32,7 +32,7 @@ namespace AuthenticationService.Controllers
         public ActionResult<Product> Get(string id)
         {
             var loaded = _productRepository.Load(id);
-            return loaded == null ? NotFound() : new Product(loaded);
+            return loaded is null ? NotFound() : new Product(loaded);
         }
 
         [HttpGet]
@@ -55,10 +55,10 @@ namespace AuthenticationService.Controllers
         public async Task<ActionResult<Product>> AddUser(string productId, string userId)
         {
             var product = _productRepository.Load(productId);
-            if (product == null) return NotFound($"product {productId}");
+            if (product is null) return NotFound($"product {productId}");
 
             var user = await _userManager.FindByIdAsync(userId);
-            if (user == null) return NotFound($"User {userId}");
+            if (user is null) return NotFound($"User {userId}");
 
             product.Users.Add(user);
             var saved = _productRepository.Save(product);

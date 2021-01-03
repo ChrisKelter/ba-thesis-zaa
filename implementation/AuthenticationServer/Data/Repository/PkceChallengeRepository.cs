@@ -53,7 +53,7 @@ namespace AuthenticationService.Data.Repository
         public void Remove(string challenge)
         {
             var pkceChallenge = _context.Challenges.Find(challenge);
-            if (pkceChallenge != null)
+            if (pkceChallenge is not null)
                 Remove(pkceChallenge);
         }
 

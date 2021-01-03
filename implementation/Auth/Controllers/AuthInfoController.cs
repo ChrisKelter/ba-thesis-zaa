@@ -10,7 +10,7 @@ namespace AuthenticationService.Controllers
 {
     [ApiController]
     [Route("/api/[controller]/[action]")]
-    public class AuthenticationController : Controller
+    public class AuthInfoController : Controller
     {
         [HttpGet]
         [Authorize]

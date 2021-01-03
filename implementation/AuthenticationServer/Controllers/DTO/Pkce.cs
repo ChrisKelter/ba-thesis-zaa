@@ -29,7 +29,7 @@ namespace AuthenticationService.Controllers.DTO
 
     public record LoginViewModel
     {
-        public string? product { get; set; }
+        public Data.Model.Product? product { get; set; }
         public string? message { get; set; }
     }
 }
