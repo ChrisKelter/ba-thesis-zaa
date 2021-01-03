@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using AuthenticationService.Data.Model;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Server.IISIntegration;
 
-namespace AuthenticationService.Controllers
+namespace Auth.Controllers
 {
     [ApiController]
     [Route("/api/[controller]/[action]")]

@@ -8,7 +8,7 @@ import {UsersDbComponent} from './users-db/users-db.component';
 import {HomeComponent} from './home/home.component';
 import {HttpClientModule} from '@angular/common/http';
 import {FormsModule} from '@angular/forms';
-import { LoginComponent } from './login/login.component';
+import {LoginComponent} from './login/login.component';
 import {OAuthModule} from 'angular-oauth2-oidc';
 
 @NgModule({

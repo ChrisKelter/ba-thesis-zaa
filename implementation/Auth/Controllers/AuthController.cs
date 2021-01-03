@@ -1,49 +1,40 @@
 using System;
-using System.Collections.Generic;
-using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
-using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using AuthenticationService.Controllers.DTO;
-using AuthenticationService.Data.Manager;
+using Auth.DTO;
+using Auth.Manager;
+using AuthenticationService;
+using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using Product = AuthenticationService.Data.Model.Product;
-using User = AuthenticationService.Data.Model.User;
 
-namespace AuthenticationService.Controllers
+namespace Auth.Controllers
 {
     [ApiController]
     [Route("auth")]
+    [AllowAnonymous]
     public class AuthController : Controller
     {
+        // TODO: use product manager?
         private readonly IProductRepository _productRepository;
 
-        private readonly IRefreshTokenManager _refreshTokenManager;
         private readonly ITokenManager _tokenManager;
         private readonly IChallengeManager _challengeManager;
-
-
         private readonly UserManager<User> _userManager;
+
         private readonly ILogger<AuthController> _logger;
 
-
         public AuthController(UserManager<User> userManager, IProductRepository productRepository,
-            ILogger<AuthController> logger, IConfiguration configuration, IRefreshTokenManager refreshTokenManager,
-            IChallengeManager challengeManager, ITokenManager tokenManager)
+            ILogger<AuthController> logger, IChallengeManager challengeManager, ITokenManager tokenManager)
         {
             _userManager = userManager;
             _productRepository = productRepository;
             _logger = logger;
-            _refreshTokenManager = refreshTokenManager;
             _challengeManager = challengeManager;
             _tokenManager = tokenManager;
         }
@@ -91,12 +82,13 @@ namespace AuthenticationService.Controllers
                 _logger.LogWarning($"{dbUser} tried to access unauthorized product");
                 return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
             }
-            
+
             return RedirectToCode(req, dbUser, product);
         }
 
         [Authorize]
         [HttpPost("windows-authorize")]
+        [HttpGet("windows-authorize")]
         public async Task<IActionResult> WindowsAuth([FromQuery] AuthorizationRequest req)
         {
             if (!ValidateRedirectUri(req, out var product, out var message))
@@ -116,7 +108,7 @@ namespace AuthenticationService.Controllers
             // TODO? assert domain is correct / store user with domain? or is it sufficiently handled by IIS and AD
 
             _logger.LogInformation($"User from domain {domain} with name {name} authenticated with windows auth");
-            
+
             // oauth parameters are all valid -> try to log in 
             //check if user exists and password matches
             var dbUser = await _userManager.FindByNameAsync(name);
@@ -133,7 +125,7 @@ namespace AuthenticationService.Controllers
                 _logger.LogWarning($"{dbUser} tried to access unauthorized product");
                 return Unauthorized();
             }
-            
+
             return RedirectToCode(req, dbUser, product);
         }
 
@@ -214,7 +206,7 @@ namespace AuthenticationService.Controllers
             {
                 "refresh_token" => await Refresh(request),
                 "authorization_code" => await AuthorizationCodeExchange(request),
-                _ => OAuthError.InvalidGrant()
+                _ => OAuthError.UnsupportedGrantType()
             };
 
         private async Task<ActionResult> Refresh(TokenRequest request)
@@ -222,7 +214,7 @@ namespace AuthenticationService.Controllers
             if (request.refresh_token is null)
                 return OAuthError.InvalidRequest("refresh_token is required");
 
-            var refreshToken = _refreshTokenManager.FindAndRemove(request.refresh_token);
+            var refreshToken = _tokenManager.FindAndRemoveRefreshToken(request.refresh_token);
             if (refreshToken is null)
                 return OAuthError.InvalidGrant("refresh_token invalid");
 

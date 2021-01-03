@@ -1,6 +1,7 @@
+using AuthenticationService;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AuthenticationService.Controllers.DTO
+namespace Auth.DTO
 {
     public static class OAuthError
     {

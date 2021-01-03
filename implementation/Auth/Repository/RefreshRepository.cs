@@ -1,8 +1,9 @@
 using System.Linq;
+using AuthenticationService.Data;
 using AuthenticationService.Data.Model;
 using Microsoft.EntityFrameworkCore;
 
-namespace AuthenticationService.Data.Repository
+namespace Auth.Repository
 {
     public interface IRefreshRepository
     {

@@ -5,37 +5,39 @@ using System.Linq;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
-using AuthenticationService.Controllers.DTO;
+using Auth.DTO;
+using Auth.Repository;
+using AuthenticationService.Data.Model;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using Product = AuthenticationService.Data.Model.Product;
-using User = AuthenticationService.Data.Model.User;
+using static AuthenticationService.Util;
 
-namespace AuthenticationService.Data.Manager
+namespace Auth.Manager
 {
     public interface ITokenManager
     {
         Task<TokenResponse> GenerateTokenResponse(User user, Product product);
+        public RefreshToken? FindAndRemoveRefreshToken(string token);
     }
 
     public class TokenManager : ITokenManager
     {
         private readonly UserManager<User> _userManager;
-        private readonly IRefreshTokenManager _refreshTokenManager;
         private readonly ILogger<TokenManager> _logger;
         private readonly TimeSpan _accessTokenLifespan;
         private readonly string _issuer;
         private readonly string _secret;
+        private readonly IRefreshRepository _repository;
 
-        public TokenManager(UserManager<User> userManager, IRefreshTokenManager refreshTokenManager,
-            ILogger<TokenManager> logger, IConfiguration configuration)
+
+        public TokenManager(UserManager<User> userManager,
+            ILogger<TokenManager> logger, IConfiguration configuration, IRefreshRepository repository)
         {
             _userManager = userManager;
-            _refreshTokenManager = refreshTokenManager;
             _logger = logger;
+            _repository = repository;
             _accessTokenLifespan =
                 TimeSpan.FromMinutes(configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
             _issuer = configuration["JWT:ValidIssuer"];
@@ -46,7 +48,7 @@ namespace AuthenticationService.Data.Manager
         public async Task<TokenResponse> GenerateTokenResponse(User user, Product product)
         {
             var accessToken = await GenerateAccessToken(user, product);
-            var refreshToken = _refreshTokenManager.Create(user, product);
+            var refreshToken = GenerateRefreshToken(user, product);
 
             _logger.LogInformation($"{user} retrieved token successfully");
             return new TokenResponse(new JwtSecurityTokenHandler().WriteToken(accessToken), refreshToken,
@@ -75,6 +77,23 @@ namespace AuthenticationService.Data.Manager
                 signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
             );
             return token;
+        }
+
+
+        private string GenerateRefreshToken(User user, Product product)
+        {
+            var token = RandomString(128);
+            var refreshToken = new RefreshToken {Token = token, User = user, Product = product};
+            return _repository.Save(refreshToken).Token;
+        }
+
+        public RefreshToken? FindAndRemoveRefreshToken(string token)
+        {
+            var refreshToken = _repository.Find(token);
+            if (refreshToken is null) return null;
+
+            _repository.Remove(refreshToken);
+            return refreshToken;
         }
     }
 }
