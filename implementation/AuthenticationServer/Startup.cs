@@ -147,7 +147,6 @@ namespace AuthenticationService
                     c.OAuthClientId("swagger");
                     c.OAuthClientSecret("");
                 });
-
             }
             else
             {

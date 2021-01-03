@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
@@ -29,11 +30,11 @@ namespace WindowsAuth.Controllers
         [HttpGet("info")]
         [HttpPost("info")]
         [Authorize]
-        public IActionResult Information([FromQuery] string client_id)
+        public IActionResult Information()
         {
-            if (HttpContext == null) return Ok($"no httpcontext {client_id}");
-            if (HttpContext.User.Identity == null) return Ok($"no identity {client_id}");
-            return Ok($"{(HttpContext.User.Identity.Name ?? "no name")} {client_id}");
+            if (HttpContext == null) return Ok($"no httpcontext");
+            if (HttpContext.User.Identity == null) return Ok($"no identity");
+            return Ok(HttpContext.User.Identity.Name ?? "no name");
         }
         
 
@@ -44,7 +45,15 @@ namespace WindowsAuth.Controllers
             var username = User?.Identity?.Name;
             if (username == null) return Unauthorized("username null");
 
-            var user = await _userManager.FindByNameAsync(username);
+            var split = username.Split('\\');
+            var domain = split[0];
+            var name = split[1];
+            
+            // TODO? assert domain is correct / store user with domain?
+
+            _logger.LogInformation($"User from domain {domain} with name {name} authenticated with windows auth");
+            
+            var user = await _userManager.FindByNameAsync(name);
             if (user == null) return Unauthorized("user not registered");
             
             // check if product with given id exists
