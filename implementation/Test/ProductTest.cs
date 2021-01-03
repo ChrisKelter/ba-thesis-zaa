@@ -24,6 +24,7 @@ namespace Test
         public async Task TearDown()
         {
             await _zaaDbContext.Database.EnsureDeletedAsync();
+            await _zaaDbContext.Database.EnsureCreatedAsync();
             CreateAndInitDbTestContext();
         }
 
