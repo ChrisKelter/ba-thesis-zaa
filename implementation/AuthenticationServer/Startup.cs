@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.IO;
 using System.Text;
 using AuthenticationService.Data;
 using AuthenticationService.Data.Model;
@@ -22,7 +22,15 @@ namespace AuthenticationService
     {
         public Startup(IConfiguration configuration)
         {
-            Configuration = configuration;
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true, reloadOnChange:true)
+                .AddEnvironmentVariables();
+
+            Configuration = builder.Build();
+            
+            //Configuration = configuration;
         }
 
         public IConfiguration Configuration { get; }
@@ -39,7 +47,8 @@ namespace AuthenticationService
             // provides helpful error information in the development environment
             services.AddDatabaseDeveloperPageExceptionFilter();
 
-
+            services.AddScoped<ProductRep>();
+            
             services.AddSwaggerGen(c =>
             {
                 c.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
