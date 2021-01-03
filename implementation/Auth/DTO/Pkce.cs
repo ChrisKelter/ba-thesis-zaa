@@ -1,8 +1,9 @@
 using System;
+using AuthenticationService.Data.Model;
 using Microsoft.AspNetCore.Mvc;
 
 // ReSharper disable InconsistentNaming
-namespace AuthenticationService.Controllers.DTO
+namespace Auth.DTO
 {
     [BindProperties]
     public record TokenRequest
@@ -29,7 +30,7 @@ namespace AuthenticationService.Controllers.DTO
 
     public record LoginViewModel
     {
-        public Data.Model.Product? product { get; set; }
+        public Product? product { get; set; }
         public string? message { get; set; }
     }
 }

@@ -1,6 +1,6 @@
 using System;
 
-namespace AuthenticationService.Controllers.DTO
+namespace Auth.DTO
 {
     public class TokenResponse
     {

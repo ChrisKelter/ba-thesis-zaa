@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Auth.Manager;
+using Auth.Repository;
 using AuthenticationService.Data;
-using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Builder;
@@ -58,7 +59,7 @@ namespace Auth
             services.AddScoped<IProductRepository, ProductRepository>();
             services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
             services.AddScoped<IRefreshRepository, RefreshRepository>();
-            services.AddScoped<IRefreshTokenManager, RefreshTokenManager>();
+            
             services.AddScoped<IChallengeManager, ChallengeManager>();
             services.AddScoped<ITokenManager, TokenManager>();
 
@@ -71,7 +72,10 @@ namespace Auth
             {
                 app.UseDeveloperExceptionPage();
                 app.UseSwagger();
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Auth v1"));
+                app.UseSwaggerUI(c =>
+                {
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Auth v1");
+                });
             }
 
             app.UseHttpsRedirection();
