@@ -34,15 +34,17 @@ namespace AuthenticationService
             //Configuration = configuration;
         }
 
-        public IConfiguration Configuration { get; }
+        private IConfiguration Configuration { get; }
 
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
             // database context
             services.AddDbContext<ZaaDbContext>(
-                options => { options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")); },
-                ServiceLifetime.Singleton
+                options =>
+                {
+                    options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
+                }
             );
 
             // provides helpful error information in the development environment
@@ -57,8 +59,8 @@ namespace AuthenticationService
                     {
                         AuthorizationCode = new OpenApiOAuthFlow
                         {
-                            AuthorizationUrl = new Uri("/pkce/authorize", UriKind.Relative),
-                            TokenUrl = new Uri("/pkce/token", UriKind.Relative)
+                            AuthorizationUrl = new Uri("https://localhost:44320/auth/authorize", UriKind.Absolute),
+                            TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute)
                         }
                     }
                 });
@@ -70,6 +72,34 @@ namespace AuthenticationService
                             Reference = new OpenApiReference
                             {
                                 Id = "oauth2",
+                                Type = ReferenceType.SecurityScheme
+                            }
+                        },
+                        new List<string>()
+                    }
+                });
+
+                c.AddSecurityDefinition("windows-oauth2", new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.OAuth2,
+                    Flows = new OpenApiOAuthFlows
+                    {
+                        AuthorizationCode = new OpenApiOAuthFlow
+                        {
+                            AuthorizationUrl = new Uri("https://localhost:44320/auth/windows-authorize", UriKind.Absolute),
+                            TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute)
+                        }
+                    }
+                });
+                
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Id = "windows-oauth2",
                                 Type = ReferenceType.SecurityScheme
                             }
                         },
@@ -106,7 +136,7 @@ namespace AuthenticationService
             {
                 options.SaveToken = true;
                 options.RequireHttpsMetadata = false;
-                options.TokenValidationParameters = new TokenValidationParameters()
+                options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
                     ValidateAudience = true,
@@ -119,12 +149,11 @@ namespace AuthenticationService
 
             // DI
             // services.AddSingleton<IService, Service>();
-            services.AddSingleton<IPkceChallengeRepository, PkceChallengeRepository>();
 
             services.AddScoped<ProductRepository>();
             services.AddSingleton<IProductManager, ProductManager>();
 
-            services.AddControllersWithViews().AddNewtonsoftJson(x =>
+            services.AddControllers().AddNewtonsoftJson(x =>
                 x.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore);
             // In production, the Angular files will be served from this directory
             services.AddSpaStaticFiles(configuration => { configuration.RootPath = "ClientApp/dist"; });
@@ -145,14 +174,13 @@ namespace AuthenticationService
                 app.UseSwaggerUI(c =>
                 {
                     c.SwaggerEndpoint("/swagger/v1/swagger.json",
-                        Configuration.GetSection("PojectDetails").GetValue<string>("Title"));
+                        Configuration.GetSection("ProjectDetails").GetValue<string>("Title"));
                     // sets swagger to root path: 
                     // c.RoutePrefix = string.Empty;
                     c.OAuthUsePkce();
                     c.OAuthClientId("swagger");
                     c.OAuthClientSecret("");
                 });
-
             }
             else
             {
@@ -175,10 +203,6 @@ namespace AuthenticationService
 
             app.UseEndpoints(endpoints =>
             {
-                /*endpoints.MapControllerRoute(
-                    name: "default",
-                    pattern: "{controller}/{action=Index}/{id?}");
-                */
                 endpoints.MapControllers();
             });
 
@@ -192,7 +216,7 @@ namespace AuthenticationService
                 if (env.IsDevelopment())
                 {
                     spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
-                    // spa.UseAngularCliServer(npmScript: "start");
+                    // spa.UseAngularCliServer(npmScript: "start");    
                 }
             });
         }

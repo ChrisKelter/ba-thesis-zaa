@@ -47,7 +47,7 @@ namespace AuthenticationService.Controllers
         [HttpPost]
         public async Task<ActionResult<Product>> Post([FromBody] Product request)
         {
-            var product = new AuthenticationService.Data.Model.Product()
+            var product = new AuthenticationService.Data.Model.Product
             {
                 Name = request.Name,
                 RedirectUris = request.RedirectUris,

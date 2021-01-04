@@ -35,7 +35,7 @@ namespace AuthenticationService.Controllers
         public async Task<List<User>> Get()
         {
             return (await _userManager.Users.ToListAsync()).Select(async u =>
-                    new DTO.User(u, await _userManager.GetRolesAsync(u)))
+                    new User(u, await _userManager.GetRolesAsync(u)))
                 .Select(t => t.Result)
                 .ToList();
         }
@@ -45,7 +45,7 @@ namespace AuthenticationService.Controllers
         public async Task<ActionResult<User>> Get(string id)
         {
             var loaded = await _userManager.FindByIdAsync(id);
-            return loaded == null ? NotFound() : new User(loaded, await _userManager.GetRolesAsync(loaded));
+            return loaded is null ? NotFound() : new User(loaded, await _userManager.GetRolesAsync(loaded));
         }
 
         // POST api/<UserController>
@@ -53,7 +53,7 @@ namespace AuthenticationService.Controllers
         public async Task<ActionResult<User>> Post([FromBody] UserEditRequest request)
         {
             var existing = await _userManager.FindByNameAsync(request.UserName);
-            if (existing != null)
+            if (existing is not null)
             {
                 _logger.LogInformation($"tried to register existing user {request.UserName}");
                 return BadRequest(new IdentityError {Code = "UserExists", Description = "user already exists"});
@@ -65,7 +65,7 @@ namespace AuthenticationService.Controllers
                 Email = request.Email
             };
 
-            var result = await (request.Password == null
+            var result = await (request.Password is null
                 ? _userManager.CreateAsync(createUser)
                 : _userManager.CreateAsync(createUser, request.Password));
 
@@ -82,7 +82,7 @@ namespace AuthenticationService.Controllers
 
                 var userRole = await _roleManager.FindByNameAsync(roleName);
 
-                if (userRole != null)
+                if (userRole is not null)
                 {
                     await _userManager.AddToRoleAsync(createUser, userRole.Name);
                 }
@@ -100,7 +100,7 @@ namespace AuthenticationService.Controllers
         public async Task<ActionResult<User>> Put(string id, [FromBody] UserEditRequest request)
         {
             var user = await _userManager.FindByIdAsync(id);
-            if (user == null) return NotFound();
+            if (user is null) return NotFound();
 
 
             user.UserName = request.UserName;
@@ -123,7 +123,7 @@ namespace AuthenticationService.Controllers
         public async Task<IActionResult> Delete(string id)
         {
             var user = await _userManager.FindByIdAsync(id);
-            if (user == null)
+            if (user is null)
             {
                 _logger.LogWarning($"Tried to delete non existing user {id}");
                 return NotFound();

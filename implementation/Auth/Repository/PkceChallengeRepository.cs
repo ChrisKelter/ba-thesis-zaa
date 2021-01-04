@@ -1,17 +1,20 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using AuthenticationService.Data;
 using AuthenticationService.Data.Model;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 
-namespace AuthenticationService.Data.Repository
+namespace Auth.Repository
 {
     public interface IPkceChallengeRepository
     {
-        public PkceChallenge? Load(string challenge);
-        public PkceChallenge Save(PkceChallenge pkceChallenge);
-        public void RemoveExpired(PkceChallenge pkceChallenge);
+        bool Exists(string challenge);
+        PkceChallenge? Load(string challenge);
+        PkceChallenge Save(PkceChallenge pkceChallenge);
+        void RemoveExpired(); // TODO: call in interval 
+        void Remove(PkceChallenge pkceChallenge);
     }
 
     public class PkceChallengeRepository : IPkceChallengeRepository
@@ -25,16 +28,20 @@ namespace AuthenticationService.Data.Repository
             _logger = logger;
         }
 
-        public PkceChallenge? Load(string challenge) => _context.Challenges.FirstOrDefault(c => c.CodeChallenge == challenge);
-        
+        public bool Exists(string challenge) => _context.Challenges.Any(c => c.CodeChallenge == challenge);
+
+        public PkceChallenge? Load(string challenge) => _context.Challenges
+            .Include(c => c.Product).Include(c => c.User)
+            .FirstOrDefault(c => c.CodeChallenge == challenge);
+
         public PkceChallenge Save(PkceChallenge pkceChallenge)
         {
-            EntityEntry<PkceChallenge> saved =  _context.Challenges.Add(pkceChallenge);
+            EntityEntry<PkceChallenge> saved = _context.Challenges.Add(pkceChallenge);
             _context.SaveChanges();
             return saved.Entity;
         }
-        
-        public void RemoveExpired(PkceChallenge pkceChallenge)
+
+        public void RemoveExpired()
         {
             var now = DateTime.Now;
             var expired = _context.Challenges.Where(c => c.Expiration < now).ToList();
@@ -42,5 +49,7 @@ namespace AuthenticationService.Data.Repository
             _logger.LogDebug($"removed {expired.Count} expired challenges");
             _context.SaveChanges();
         }
+
+        public void Remove(PkceChallenge pkceChallenge) => _context.Challenges.Remove(pkceChallenge);
     }
 }

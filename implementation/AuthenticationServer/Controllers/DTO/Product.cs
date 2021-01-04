@@ -6,7 +6,10 @@ namespace AuthenticationService.Controllers.DTO
 {
     public class Product
     {
-        public Product(){}
+        public Product()
+        {
+        }
+
         public Product(Data.Model.Product p)
         {
             Id = p.Id;

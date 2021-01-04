@@ -23,5 +23,11 @@ namespace AuthenticationService.Data.Repository
             Product stored = await _zaaDbContext.Products.FindAsync(product.Id);
             return stored != null;
         }
+
+        public bool HasUser(Product product, User user)
+        {
+            _zaaDbContext.Entry(user).Collection(u => u.Products).Load();
+            return user.Products.Contains(product);
+        }
     }
 }
