@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using AuthenticationService.Data;
-using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -51,8 +50,8 @@ namespace AuthenticationService
                     {
                         AuthorizationCode = new OpenApiOAuthFlow
                         {
-                            AuthorizationUrl = new Uri("/pkce/authorize", UriKind.Relative),
-                            TokenUrl = new Uri("/pkce/token", UriKind.Relative)
+                            AuthorizationUrl = new Uri("https://localhost:44320/auth/authorize", UriKind.Absolute),
+                            TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute)
                         }
                     }
                 });
@@ -64,6 +63,34 @@ namespace AuthenticationService
                             Reference = new OpenApiReference
                             {
                                 Id = "oauth2",
+                                Type = ReferenceType.SecurityScheme
+                            }
+                        },
+                        new List<string>()
+                    }
+                });
+
+                c.AddSecurityDefinition("windows-oauth2", new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.OAuth2,
+                    Flows = new OpenApiOAuthFlows
+                    {
+                        AuthorizationCode = new OpenApiOAuthFlow
+                        {
+                            AuthorizationUrl = new Uri("https://localhost:44320/auth/windows-authorize", UriKind.Absolute),
+                            TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute)
+                        }
+                    }
+                });
+                
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Id = "windows-oauth2",
                                 Type = ReferenceType.SecurityScheme
                             }
                         },
@@ -114,12 +141,8 @@ namespace AuthenticationService
             // DI
             // services.AddScoped<IService, Service>();
             services.AddScoped<IProductRepository, ProductRepository>();
-            services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
-            services.AddScoped<IRefreshRepository, RefreshRepository>();
-            services.AddScoped<IRefreshTokenManager, RefreshTokenManager>();
-            services.AddScoped<IChallengeManager, ChallengeManager>();
-
-            services.AddControllersWithViews();
+            
+            services.AddControllers();
             // In production, the Angular files will be served from this directory
             services.AddSpaStaticFiles(configuration => { configuration.RootPath = "ClientApp/dist"; });
         }
@@ -146,7 +169,6 @@ namespace AuthenticationService
                     c.OAuthClientId("swagger");
                     c.OAuthClientSecret("");
                 });
-
             }
             else
             {
@@ -169,10 +191,6 @@ namespace AuthenticationService
 
             app.UseEndpoints(endpoints =>
             {
-                /*endpoints.MapControllerRoute(
-                    name: "default",
-                    pattern: "{controller}/{action=Index}/{id?}");
-                */
                 endpoints.MapControllers();
             });
 

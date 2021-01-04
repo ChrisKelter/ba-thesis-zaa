@@ -1,11 +1,10 @@
 using System;
+using Auth.Repository;
 using AuthenticationService.Data.Model;
-using AuthenticationService.Data.Repository;
 using Microsoft.Extensions.Configuration;
-using SQLitePCL;
 using static AuthenticationService.Util;
 
-namespace AuthenticationService.Data.Manager
+namespace Auth.Manager
 {
     public interface IChallengeManager
     {

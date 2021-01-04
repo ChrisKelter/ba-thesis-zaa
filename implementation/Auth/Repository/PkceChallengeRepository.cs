@@ -1,19 +1,19 @@
 using System;
 using System.Linq;
+using AuthenticationService.Data;
 using AuthenticationService.Data.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 
-namespace AuthenticationService.Data.Repository
+namespace Auth.Repository
 {
     public interface IPkceChallengeRepository
     {
         bool Exists(string challenge);
         PkceChallenge? Load(string challenge);
         PkceChallenge Save(PkceChallenge pkceChallenge);
-        void RemoveExpired();
-        void Remove(string challenge);
+        void RemoveExpired(); // TODO: call in interval 
         void Remove(PkceChallenge pkceChallenge);
     }
 
@@ -48,13 +48,6 @@ namespace AuthenticationService.Data.Repository
             _context.Challenges.RemoveRange(expired);
             _logger.LogDebug($"removed {expired.Count} expired challenges");
             _context.SaveChanges();
-        }
-
-        public void Remove(string challenge)
-        {
-            var pkceChallenge = _context.Challenges.Find(challenge);
-            if (pkceChallenge != null)
-                Remove(pkceChallenge);
         }
 
         public void Remove(PkceChallenge pkceChallenge) => _context.Challenges.Remove(pkceChallenge);
