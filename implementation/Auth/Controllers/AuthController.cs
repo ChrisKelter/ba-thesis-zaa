@@ -8,6 +8,7 @@ using AuthenticationService;
 using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -201,6 +202,7 @@ namespace Auth.Controllers
 
 
         [HttpPost("token")]
+        [EnableCors("any")]
         public async Task<ActionResult> Token([FromForm] TokenRequest request) =>
             request.grant_type switch
             {
