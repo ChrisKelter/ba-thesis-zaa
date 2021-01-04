@@ -9,10 +9,10 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="5.0.1" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.8.3" />
+        <PackageReference Include="Moq" Version="4.15.2" />
         <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="5.0.1" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="5.0.1" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.5.0" />
-        <PackageReference Include="Moq" Version="4.15.2" />
         <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
         <PackageReference Include="NUnit" Version="3.12.0" />
         <PackageReference Include="NUnit3TestAdapter" Version="3.17.0" />
@@ -20,6 +20,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\AuthenticationServer\AuthenticationService.csproj" />
+      <ProjectReference Include="..\Auth\Auth.csproj" />
     </ItemGroup>
 
 </Project>
