@@ -1,6 +1,7 @@
+using AuthenticationService;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AuthenticationService.Controllers.DTO
+namespace Auth.DTO
 {
     public static class OAuthError
     {
@@ -36,13 +37,13 @@ namespace AuthenticationService.Controllers.DTO
         private static ActionResult Error(string error, string? errorDescription = null,
             AuthorizationRequest? authorizationRequest = null)
         {
-            if (authorizationRequest != null)
+            if (authorizationRequest?.redirect_uri is not null)
                 return new RedirectResult(authorizationRequest.redirect_uri.AppendArguments(
                     new("error", error),
                     new("error_description", errorDescription),
                     new("state", authorizationRequest.state)));
 
-            if (errorDescription == null)
+            if (errorDescription is null)
                 return new BadRequestObjectResult(new {error});
 
             return new BadRequestObjectResult(new

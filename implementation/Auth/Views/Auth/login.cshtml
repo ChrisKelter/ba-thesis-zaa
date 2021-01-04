@@ -1,13 +1,13 @@
-@model AuthenticationService.Controllers.DTO.LoginViewModel
+@model Auth.DTO.LoginViewModel
 
 <main>
     <h1>Login</h1>
 
-    @if (Model.product != null)
+    @if (Model.product is not null)
     {
-        <p>@Model.product</p>
+        <p>@Model.product.Name</p>
     }
-    @if (Model.message != null)
+    @if (Model.message is not null)
     {
         <p style="color: red">@Model.message</p>
     }
