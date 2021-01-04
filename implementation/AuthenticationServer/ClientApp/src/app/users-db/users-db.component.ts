@@ -1,7 +1,6 @@
-import { error } from '@angular/compiler/src/util';
-import { Component, OnInit } from '@angular/core';
-import { User } from '../data/model/user';
-import { UserService } from '../data/service/user.service';
+import {Component, OnInit} from '@angular/core';
+import {User} from '../data/model/user';
+import {UserService} from '../data/service/user.service';
 
 @Component({
   selector: 'app-users-db',

@@ -26,5 +26,6 @@ namespace AuthenticationService.Data
 
         public DbSet<Product> Products => Set<Product>();
         public DbSet<PkceChallenge> Challenges => Set<PkceChallenge>();
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     }
 }

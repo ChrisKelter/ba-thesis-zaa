@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { UsersDbComponent } from './users-db.component';
+import {UsersDbComponent} from './users-db.component';
 
 describe('UsersDbComponent', () => {
   let component: UsersDbComponent;

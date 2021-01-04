@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test", "Test\Test.csproj", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuthenticationService", "AuthenticationServer\AuthenticationService.csproj", "{994A5BC1-AF1F-4374-8380-FD27272BD608}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Auth", "Auth\Auth.csproj", "{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{994A5BC1-AF1F-4374-8380-FD27272BD608}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{994A5BC1-AF1F-4374-8380-FD27272BD608}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{994A5BC1-AF1F-4374-8380-FD27272BD608}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

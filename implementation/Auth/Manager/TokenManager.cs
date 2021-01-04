@@ -1,0 +1,99 @@
+using System;
+using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
+using System.Security.Claims;
+using System.Text;
+using System.Threading.Tasks;
+using Auth.DTO;
+using Auth.Repository;
+using AuthenticationService.Data.Model;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
+using static AuthenticationService.Util;
+
+namespace Auth.Manager
+{
+    public interface ITokenManager
+    {
+        Task<TokenResponse> GenerateTokenResponse(User user, Product product);
+        public RefreshToken? FindAndRemoveRefreshToken(string token);
+    }
+
+    public class TokenManager : ITokenManager
+    {
+        private readonly UserManager<User> _userManager;
+        private readonly ILogger<TokenManager> _logger;
+        private readonly TimeSpan _accessTokenLifespan;
+        private readonly string _issuer;
+        private readonly string _secret;
+        private readonly IRefreshRepository _repository;
+
+
+        public TokenManager(UserManager<User> userManager,
+            ILogger<TokenManager> logger, IConfiguration configuration, IRefreshRepository repository)
+        {
+            _userManager = userManager;
+            _logger = logger;
+            _repository = repository;
+            _accessTokenLifespan =
+                TimeSpan.FromMinutes(configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
+            _issuer = configuration["JWT:ValidIssuer"];
+            _secret = configuration["JWT:Secret"];
+        }
+
+
+        public async Task<TokenResponse> GenerateTokenResponse(User user, Product product)
+        {
+            var accessToken = await GenerateAccessToken(user, product);
+            var refreshToken = GenerateRefreshToken(user, product);
+
+            _logger.LogInformation($"{user} retrieved token successfully");
+            return new TokenResponse(new JwtSecurityTokenHandler().WriteToken(accessToken), refreshToken,
+                accessToken.ValidTo);
+        }
+
+        private async Task<JwtSecurityToken> GenerateAccessToken(User user, Product product)
+        {
+            var authClaims = new List<Claim>
+            {
+                new(ClaimTypes.Name, user.UserName),
+                new(JwtRegisteredClaimNames.Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString())
+            };
+
+            var userRoles = await _userManager.GetRolesAsync(user);
+            authClaims.AddRange(userRoles.Select(userRole => new Claim(ClaimTypes.Role, userRole)));
+
+            var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
+
+
+            var token = new JwtSecurityToken(
+                issuer: _issuer,
+                audience: product.Id,
+                expires: DateTime.Now.Add(_accessTokenLifespan),
+                claims: authClaims,
+                signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
+            );
+            return token;
+        }
+
+
+        private string GenerateRefreshToken(User user, Product product)
+        {
+            var token = RandomString(128);
+            var refreshToken = new RefreshToken {Token = token, User = user, Product = product};
+            return _repository.Save(refreshToken).Token;
+        }
+
+        public RefreshToken? FindAndRemoveRefreshToken(string token)
+        {
+            var refreshToken = _repository.Find(token);
+            if (refreshToken is null) return null;
+
+            _repository.Remove(refreshToken);
+            return refreshToken;
+        }
+    }
+}
