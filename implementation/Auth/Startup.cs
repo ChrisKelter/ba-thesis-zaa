@@ -54,6 +54,12 @@ namespace Auth
             
             services.AddAuthentication(IISDefaults.AuthenticationScheme);
             
+            services.AddCors(o => o.AddPolicy("any", builder =>
+            {
+                builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
+            }));
+
+            
             // DI
             // services.AddScoped<IService, Service>();
             services.AddScoped<IProductRepository, ProductRepository>();
@@ -84,6 +90,7 @@ namespace Auth
 
             app.UseAuthorization();
             app.UseAuthentication();
+            app.UseCors();
 
             app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
         }
