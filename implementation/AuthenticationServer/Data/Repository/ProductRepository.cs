@@ -1,50 +1,27 @@
-using System.Collections.Generic;
-using System.Linq;
+﻿using System;
+using System.Threading.Tasks;
 using AuthenticationService.Data.Model;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Microsoft.Extensions.Logging;
 
 namespace AuthenticationService.Data.Repository
 {
-    public interface IProductRepository
+    public class ProductRepository : Repository<Product, string>
     {
-        public Product? Load(string id);
-        public List<Product> All();
-        public bool Exists(Product product);
-        public Product Save(Product product);
-        public void Remove(Product product);
-    }
-
-    public class ProductRepository : IProductRepository
-    {
-        private readonly ZaaDbContext _context;
-        private readonly ILogger<ProductRepository> _logger;
-
-        public ProductRepository(ZaaDbContext context, ILogger<ProductRepository> logger)
+        private readonly ZaaDbContext _zaaDbContext;
+        
+        public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext)
         {
-            _context = context;
-            _logger = logger;
+            _zaaDbContext = zaaDbContext;
         }
 
-        public Product? Load(string id) => _context.Products.FirstOrDefault(p => p.Id == id);
-
-        public List<Product> All() => _context.Products.ToList();
-
-        public bool Exists(Product product) => _context.Products.Any(p => p.Id == product.Id);
-
-        public Product Save(Product product)
+        public async Task<bool> Exists(Product product)
         {
-            EntityEntry<Product> saved = Exists(product) ? _context.Update(product) : _context.Products.Add(product);
-            _context.SaveChanges();
-            _logger.LogInformation("Product saved: {Product}", saved.Entity);
-            return saved.Entity;
-        }
+            if (product == null)
+            {
+                throw new Exception($"{nameof(Exists)} product must not be null");
+            }
 
-        public void Remove(Product product)
-        {
-            _context.Products.Remove(product);
-            _context.SaveChanges();
-            _logger.LogInformation("Product deleted: {Product}", product);
+            Product stored = await _zaaDbContext.Products.FindAsync(product.Id);
+            return stored != null;
         }
     }
 }

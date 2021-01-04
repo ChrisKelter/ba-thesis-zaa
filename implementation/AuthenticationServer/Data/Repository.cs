@@ -95,5 +95,10 @@ namespace AuthenticationService.Data
             await _zaaDbContext.SaveChangesAsync();
             return entity;
         }
+
+        public async Task<bool> Exists(TK key)
+        {
+            return await _zaaDbContext.Set<TE>().FindAsync(key) != null;
+        }
     }
 }

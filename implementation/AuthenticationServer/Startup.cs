@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using AuthenticationService.Data;
+using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -47,8 +48,6 @@ namespace AuthenticationService
             // provides helpful error information in the development environment
             services.AddDatabaseDeveloperPageExceptionFilter();
 
-            services.AddScoped<ProductRep>();
-            
             services.AddSwaggerGen(c =>
             {
                 c.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
@@ -120,10 +119,13 @@ namespace AuthenticationService
 
             // DI
             // services.AddSingleton<IService, Service>();
-            services.AddSingleton<IProductRepository, ProductRepository>();
             services.AddSingleton<IPkceChallengeRepository, PkceChallengeRepository>();
 
-            services.AddControllersWithViews();
+            services.AddScoped<ProductRepository>();
+            services.AddSingleton<IProductManager, ProductManager>();
+
+            services.AddControllersWithViews().AddNewtonsoftJson(x =>
+                x.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore);
             // In production, the Angular files will be served from this directory
             services.AddSpaStaticFiles(configuration => { configuration.RootPath = "ClientApp/dist"; });
         }
