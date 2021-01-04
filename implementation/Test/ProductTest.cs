@@ -13,22 +13,11 @@ namespace Test
     {
         private ProductRep _productRep;
         private ZaaDbContext _zaaDbContext;
-        
+
         [SetUp]
-        public void Setup()
+        public async Task Setup()
         {
-            CreateAndInitDbTestContext();
-        }
-
-        [TearDown]
-        public async Task TearDown()
-        {
-            await _zaaDbContext.Database.EnsureDeletedAsync();
-            await _zaaDbContext.Database.EnsureCreatedAsync();
-        }
-
-        private void CreateAndInitDbTestContext()
-        {
+            // initialize test db context and repository 
             var options = new DbContextOptionsBuilder<ZaaDbContext>()
                 .UseInMemoryDatabase(databaseName: "ZAA_TESTDB")
                 .Options;
@@ -36,22 +25,30 @@ namespace Test
             _zaaDbContext = new ZaaDbContext(options);
             _productRep = new ProductRep(_zaaDbContext);
             
-            // Insert seed data into the database using one instance of the context
+            // Insert test data
             var managementProduct = new Product
             {
                 Name = "management",
                 Id = "management",
                 RedirectUris = new List<Uri> {new("https://localhost:5001/login")},
             };
-            _zaaDbContext.Products.Add(managementProduct);
-            _zaaDbContext.SaveChanges();
+            await _zaaDbContext.Products.AddAsync(managementProduct);
+            await _zaaDbContext.SaveChangesAsync();
+        }
+
+        [TearDown]
+        public async Task TearDown()
+        {
+            // delete database after running each test method
+            await _zaaDbContext.Database.EnsureDeletedAsync();
+            await _zaaDbContext.DisposeAsync();
         }
 
         [Test]
         public async Task CheckInitialisation()
         {
             var products = await _productRep.GetAll();
-            Assert.IsTrue(products.Count == 1);
+            Assert.AreEqual(1, products.Count, "There should just be 1 product stored.");
         }
 
         [Test]
@@ -63,10 +60,12 @@ namespace Test
                 Name = "Test 2.0"
             };
             var saved = await _productRep.Add(newProduct);
-            Assert.NotNull(saved);
+            Assert.NotNull(saved, "The saved product should not be null");
+            Assert.AreEqual(2, _productRep.GetAll().Result.Count, "The number of products should be 2");
+            StringAssert.AreEqualIgnoringCase("Test 2.0", saved.Name, "The name of the stored Product should be 'Test 2.0'", null);
             Assert.IsTrue(saved.Name.Equals("Test 2.0"));
             var loaded = await _productRep.Get(saved.Id);
-            Assert.NotNull(loaded);
+            Assert.NotNull(loaded, "The loaded product should not be null");
         }
     }
 }
