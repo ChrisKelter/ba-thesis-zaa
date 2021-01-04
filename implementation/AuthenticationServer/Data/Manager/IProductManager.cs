@@ -10,5 +10,6 @@ namespace AuthenticationService.Data.Manager
         public Task<List<Product>> All();
         public Task<Product> Save(Product product);
         public Task Remove(Product product);
+        public Task<bool> HasUser(Product product, User user);
     }
 }

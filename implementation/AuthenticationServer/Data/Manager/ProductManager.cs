@@ -38,5 +38,10 @@ namespace AuthenticationService.Data.Manager
             await _productRepository.Delete(product);
             _logger.LogInformation("Product deleted: {Product}", product);
         }
+
+        public async Task<bool> HasUser(Product product, User user)
+        {
+            return await _productRepository.HasUser(product, user);
+        }
     }
 }

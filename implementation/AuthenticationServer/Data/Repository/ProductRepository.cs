@@ -24,10 +24,15 @@ namespace AuthenticationService.Data.Repository
             return stored != null;
         }
 
-        public bool HasUser(Product product, User user)
+        public async Task<bool> HasUser(Product product, User user)
         {
-            _zaaDbContext.Entry(user).Collection(u => u.Products).Load();
-            return user.Products.Contains(product);
+            if (product == null)
+            {
+                throw new Exception($"{nameof(HasUser)} product must not be null");
+            }
+            
+            Product stored = await Get(product.Id);
+            return stored.Users.Contains(user);
         }
     }
 }

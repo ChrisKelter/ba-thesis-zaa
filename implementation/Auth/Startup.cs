@@ -62,7 +62,6 @@ namespace Auth
             
             // DI
             // services.AddScoped<IService, Service>();
-            services.AddScoped<IProductRepository, ProductRepository>();
             services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
             services.AddScoped<IRefreshRepository, RefreshRepository>();
             
