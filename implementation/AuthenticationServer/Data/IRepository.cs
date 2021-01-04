@@ -10,5 +10,7 @@ namespace AuthenticationService.Data
         Task<TE> Add(TE entity);
         Task<TE> Update(TE entity);
         Task<TE> Delete(TE entity);
+
+        Task<bool> Exists(TK key);
     }
 }

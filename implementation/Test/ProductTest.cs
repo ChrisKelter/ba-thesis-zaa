@@ -11,7 +11,7 @@ namespace Test
 {
     public class ProductTest
     {
-        private ProductRep _productRep;
+        private ProductRepository _productRepository;
         private ZaaDbContext _zaaDbContext;
 
         [SetUp]
@@ -23,7 +23,7 @@ namespace Test
                 .Options;
             
             _zaaDbContext = new ZaaDbContext(options);
-            _productRep = new ProductRep(_zaaDbContext);
+            _productRepository = new ProductRepository(_zaaDbContext);
             
             // Insert test data
             var managementProduct = new Product
@@ -47,7 +47,7 @@ namespace Test
         [Test]
         public async Task CheckInitialisation()
         {
-            var products = await _productRep.GetAll();
+            var products = await _productRepository.GetAll();
             Assert.AreEqual(1, products.Count, "There should just be 1 product stored.");
         }
 
@@ -59,12 +59,12 @@ namespace Test
                 Id = "TEST 30000000",
                 Name = "Test 2.0"
             };
-            var saved = await _productRep.Add(newProduct);
+            var saved = await _productRepository.Add(newProduct);
             Assert.NotNull(saved, "The saved product should not be null");
-            Assert.AreEqual(2, _productRep.GetAll().Result.Count, "The number of products should be 2");
+            Assert.AreEqual(2, _productRepository.GetAll().Result.Count, "The number of products should be 2");
             StringAssert.AreEqualIgnoringCase("Test 2.0", saved.Name, "The name of the stored Product should be 'Test 2.0'", null);
             Assert.IsTrue(saved.Name.Equals("Test 2.0"));
-            var loaded = await _productRep.Get(saved.Id);
+            var loaded = await _productRepository.Get(saved.Id);
             Assert.NotNull(loaded, "The loaded product should not be null");
         }
     }
