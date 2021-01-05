@@ -44,7 +44,7 @@ namespace Auth.Repository
 
         public async Task RemoveExpired()
         {
-            var now = DateTime.Now;
+            var now = DateTime.UtcNow;
             var expired = _context.Challenges.Where(c => c.Expiration < now);
             _context.RemoveRange(expired);
             _logger.LogDebug($"removed expired challenges");

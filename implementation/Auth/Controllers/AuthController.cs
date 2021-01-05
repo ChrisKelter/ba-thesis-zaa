@@ -63,7 +63,7 @@ namespace Auth.Controllers
             
             // Redirect url is valid -> other errors are returned in redirect
             var validationError = await ValidateRequest(req);
-            if (validationError!=null)
+            if (validationError is not null)
                 return OAuthError.InvalidRequest(validationError, req);
 
             if (user is null || password is null)
@@ -102,7 +102,7 @@ namespace Auth.Controllers
             
             // Redirect url is valid -> other errors are returned in redirect
             var validationError = await ValidateRequest(req);
-            if (validationError!=null)
+            if (validationError is not null)
                 return OAuthError.InvalidRequest(validationError, req);
 
             var identityName = User?.Identity?.Name;
@@ -211,7 +211,7 @@ namespace Auth.Controllers
             if (refreshToken is null)
                 return OAuthError.InvalidGrant("refresh_token invalid");
             
-            if(!refreshToken.User.Products.Contains(refreshToken.Product))
+            if(!await _productManager.HasUser(refreshToken.Product, refreshToken.User))
                 return OAuthError.InvalidGrant("can't access product anymore");
 
             return Ok(await _tokenManager.GenerateTokenResponse(refreshToken.User, refreshToken.Product));
@@ -230,7 +230,7 @@ namespace Auth.Controllers
             if (pkceChallenge is null)
                 return OAuthError.InvalidRequest();
 
-            if (pkceChallenge.Expiration < DateTime.Now)
+            if (pkceChallenge.Expiration < DateTime.UtcNow)
                 return OAuthError.InvalidGrant("challenge expired");
 
             if (pkceChallenge.Code != request.code)

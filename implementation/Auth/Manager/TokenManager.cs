@@ -78,7 +78,7 @@ namespace Auth.Manager
             var token = new JwtSecurityToken(
                 issuer: _issuer,
                 audience: product.Id,
-                expires: DateTime.Now.Add(_accessTokenLifespan),
+                expires: DateTime.UtcNow.Add(_accessTokenLifespan),
                 claims: authClaims,
                 signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
             );
@@ -94,7 +94,7 @@ namespace Auth.Manager
                 Token = token,
                 User = user,
                 Product = product,
-                Expiration = DateTime.Now.Add(_refreshTokenLifespan)
+                Expiration = DateTime.UtcNow.Add(_refreshTokenLifespan)
             };
             return (await _repository.Save(refreshToken)).Token;
         }
@@ -108,6 +108,6 @@ namespace Auth.Manager
             return IsExpired(refreshToken.Expiration) ? null : refreshToken;
         }
 
-        private static bool IsExpired(DateTime expiration) => expiration < DateTime.Now;
+        private static bool IsExpired(DateTime expiration) => expiration < DateTime.UtcNow;
     }
 }

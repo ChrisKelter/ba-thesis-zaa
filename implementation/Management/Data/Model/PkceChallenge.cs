@@ -9,6 +9,6 @@ namespace Management.Data.Model
         public User User { get; set; } = null!;
         public Product Product { get; set; } = null!;
         public string Code { get; set; } = null!;
-        public DateTime Expiration { get; set; } = DateTime.Now;
+        public DateTime Expiration { get; set; } = DateTime.UtcNow;
     }
 }

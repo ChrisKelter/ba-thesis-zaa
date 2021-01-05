@@ -41,7 +41,7 @@ namespace Management.Data
 
         public async Task<TE> Add(TE entity)
         {
-            if (entity == null)
+            if (entity is null)
             {
                 throw new ArgumentNullException($"{nameof(Add)} entity must not be null");
             }
@@ -61,7 +61,7 @@ namespace Management.Data
 
         public async Task<TE> Update(TE entity)
         {
-            if (entity == null)
+            if (entity is null)
             {
                 throw new ArgumentNullException($"{nameof(Update)} entity must not be null");
             }
@@ -82,7 +82,7 @@ namespace Management.Data
 
         public async Task<TE> Delete(TE entity)
         {
-            if (entity == null)
+            if (entity is null)
             {
                 throw new ArgumentNullException($"{nameof(Delete)} entity must not be null");
             }

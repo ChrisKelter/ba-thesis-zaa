@@ -40,7 +40,7 @@ namespace Auth.Manager
                 Code = code,
                 User = user,
                 Product = product,
-                Expiration = DateTime.Now.Add(_lifespan)
+                Expiration = DateTime.UtcNow.Add(_lifespan)
             };
 
             return _repository.Save(pkceChallenge);

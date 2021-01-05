@@ -11,7 +11,7 @@ namespace Test
         public static void InitializeDbForTests(ZaaDbContext dbContext)
         {
             // Insert 2 user with password: Passwd1!
-            var uSusi = dbContext.Users.Add(new User()
+            var uSusi = dbContext.Users.Add(new User
             {
                 UserName =  "susi",
                 NormalizedUserName = "SUSI",
@@ -19,7 +19,7 @@ namespace Test
                 PasswordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==",
             }).Entity;
 
-            var uAdmin = dbContext.Users.Add(new User()
+            var uAdmin = dbContext.Users.Add(new User
             {
                 UserName = "admin",
                 NormalizedEmail = "ADMIN",

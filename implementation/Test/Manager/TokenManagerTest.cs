@@ -45,8 +45,8 @@ namespace Test.Manager
             var user = await _userManager.FindByNameAsync("susi");
             var product = await _productManager.Load("product-test-id");
             var token = await _tokenManager.GenerateTokenResponse(user, product);
-            Assert.AreEqual(128,token.refresh_token);
-            Assert.IsTrue(token.expiration > DateTime.Now);
+            Assert.AreEqual(128,token.refresh_token.Length);
+            Assert.IsTrue(token.expiration > DateTime.UtcNow);
         }
     }
 }

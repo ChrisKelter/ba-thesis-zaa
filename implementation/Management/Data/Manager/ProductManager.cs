@@ -57,7 +57,7 @@ namespace Management.Data.Manager
 
         private async Task<bool> usersExists(List<User> users)
         {
-            if (users == null)
+            if (users is null)
             {
                 throw new Exception($"{nameof(usersExists)} users is null");
             }
@@ -65,7 +65,7 @@ namespace Management.Data.Manager
             foreach (var user in users)
             {
                 User stored = await _userManager.Users.FirstOrDefaultAsync(u => u.UserName.Equals(user.UserName));
-                if (stored == null)
+                if (stored is null)
                 {
                     return false;
                 }
