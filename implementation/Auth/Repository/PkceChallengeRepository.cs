@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
-using AuthenticationService.Data;
-using AuthenticationService.Data.Model;
+using Management.Data;
+using Management.Data.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;

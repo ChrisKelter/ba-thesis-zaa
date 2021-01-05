@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using AuthenticationService.Data;
-using AuthenticationService.Data.Model;
+using Management.Data;
+using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
 
 namespace Test

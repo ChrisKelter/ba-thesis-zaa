@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AuthenticationService;
-using AuthenticationService.Data.Manager;
-using AuthenticationService.Data.Model;
+using Management;
+using Management.Data.Manager;
+using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
