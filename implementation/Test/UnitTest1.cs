@@ -1,6 +1,6 @@
 using System;
-using AuthenticationService;
-using AuthenticationService.Data.Model;
+using Management;
+using Management.Data.Model;
 using NUnit.Framework;
 
 

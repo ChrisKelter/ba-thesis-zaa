@@ -1,5 +1,5 @@
 using System;
-using AuthenticationService.Data.Model;
+using Management.Data.Model;
 using Microsoft.AspNetCore.Mvc;
 
 // ReSharper disable InconsistentNaming

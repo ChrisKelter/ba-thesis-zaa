@@ -13,7 +13,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\AuthenticationServer\AuthenticationService.csproj" />
+      <ProjectReference Include="..\Management\Management.csproj" />
     </ItemGroup>
 
 </Project>

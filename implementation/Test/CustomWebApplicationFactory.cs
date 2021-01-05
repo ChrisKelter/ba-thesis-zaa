@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Data.Common;
 using System.Linq;
-using AuthenticationService.Data;
+using Management.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
