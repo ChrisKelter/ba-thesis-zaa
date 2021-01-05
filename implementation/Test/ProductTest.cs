@@ -107,7 +107,7 @@ namespace Test
         }
 
         [Test]
-        public async Task addNotExistingUserTest()
+        public async Task AddNotExistingUserTest()
         {
             var product = await _productManager.Load("product-test-id");
             Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
