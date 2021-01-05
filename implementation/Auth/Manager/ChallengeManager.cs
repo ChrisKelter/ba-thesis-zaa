@@ -1,8 +1,8 @@
 using System;
 using Auth.Repository;
-using AuthenticationService.Data.Model;
+using Management.Data.Model;
 using Microsoft.Extensions.Configuration;
-using static AuthenticationService.Util;
+using static Management.Util;
 
 namespace Auth.Manager
 {

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using AuthenticationService.Data.Model;
+using Management.Data.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

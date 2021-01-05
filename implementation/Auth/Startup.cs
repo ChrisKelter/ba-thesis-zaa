@@ -4,9 +4,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using Auth.Manager;
 using Auth.Repository;
-using AuthenticationService.Data;
-using AuthenticationService.Data.Model;
-using AuthenticationService.Data.Repository;
+using Management.Data;
+using Management.Data.Manager;
+using Management.Data.Model;
+using Management.Data.Repository;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
@@ -64,9 +65,11 @@ namespace Auth
             // services.AddScoped<IService, Service>();
             services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
             services.AddScoped<IRefreshRepository, RefreshRepository>();
+            services.AddScoped<ProductRepository>();
             
             services.AddScoped<IChallengeManager, ChallengeManager>();
             services.AddScoped<ITokenManager, TokenManager>();
+            services.AddScoped<IProductManager, ProductManager>();
 
         }
 

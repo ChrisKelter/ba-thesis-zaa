@@ -1,4 +1,4 @@
-using AuthenticationService;
+using Management;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Auth.DTO
