@@ -82,9 +82,9 @@ namespace Test
         public void RemoveCreated()
         {
             const string codeChallenge = "12345678901232456789";
-            _challengeManager.Create(codeChallenge, new(), new());
+            var created = _challengeManager.Create(codeChallenge, new(), new());
 
-            _challengeManager.Remove(codeChallenge);
+            _challengeManager.Remove(created);
             var afterRemove = _challengeManager.Load(codeChallenge);
 
             Assert.IsNull(afterRemove);
@@ -97,7 +97,7 @@ namespace Test
             var beforeRemove = _challengeManager.Load(codeChallenge);
             Assert.IsNull(beforeRemove);
 
-            _challengeManager.Remove(codeChallenge);
+            _challengeManager.Remove(new(){CodeChallenge = codeChallenge});
             var afterRemove = _challengeManager.Load(codeChallenge);
 
             Assert.IsNull(afterRemove);

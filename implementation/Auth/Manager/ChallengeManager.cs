@@ -11,7 +11,7 @@ namespace Auth.Manager
         bool Exists(string challenge);
         PkceChallenge Create(string challenge, User user, Product product);
         PkceChallenge? Load(string challenge);
-        void Remove(string challenge);
+        void Remove(PkceChallenge challenge);
     }
 
     public class ChallengeManager : IChallengeManager
@@ -47,7 +47,7 @@ namespace Auth.Manager
 
         public PkceChallenge? Load(string challenge) => _repository.Load(challenge);
 
-        public void Remove(string challenge) => _repository.Remove(challenge);
+        public void Remove(PkceChallenge challenge) => _repository.Remove(challenge);
 
         private string CreateAuthorisationCode() => RandomString(_authCodeLength);
     }

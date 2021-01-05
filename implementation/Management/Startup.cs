@@ -148,7 +148,7 @@ namespace Management
 
 
             // DI
-            // services.AddSingleton<IService, Service>();
+            // services.AddScoped<IService, Service>();
 
             services.AddScoped<ProductRepository>();
             services.AddScoped<IProductManager, ProductManager>();

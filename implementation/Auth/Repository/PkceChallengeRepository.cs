@@ -14,7 +14,7 @@ namespace Auth.Repository
         PkceChallenge? Load(string challenge);
         PkceChallenge Save(PkceChallenge pkceChallenge);
         void RemoveExpired(); // TODO: call in interval 
-        void Remove(string pkceChallenge);
+        void Remove(PkceChallenge pkceChallenge);
     }
 
     public class PkceChallengeRepository : IPkceChallengeRepository
@@ -50,12 +50,12 @@ namespace Auth.Repository
             _context.SaveChanges();
         }
 
-        public void Remove(string challenge)
+        public void Remove(PkceChallenge challenge)
         {
-            var pkceChallenge = Load(challenge);
-            if (pkceChallenge == null) return;
-            _context.Challenges.Remove(pkceChallenge);
+            if (!_context.Challenges.Any(c => c == challenge)) return;
+            _context.Challenges.Remove(challenge);
             _context.SaveChanges();
+
         }
     }
 }
