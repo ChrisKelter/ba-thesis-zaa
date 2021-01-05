@@ -17,9 +17,9 @@ namespace Management.Controllers.DTO
             RedirectUris = p.RedirectUris;
         }
 
-        public string? Id { get; set; }
-        public string Name { get; set; }
-        public List<Uri> RedirectUris { get; set; }
+        public string? Id { get; set; } = null!;
+        public string Name { get; set; } = null!;
+        public List<Uri> RedirectUris { get; set; } = null!;
 
         public override string ToString() => $"{Name} ({Id})";
     }

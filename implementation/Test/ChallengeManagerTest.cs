@@ -9,9 +9,9 @@ namespace Test
 {
     public class ChallengeManagerTest
     {
-        private IChallengeManager _challengeManager;
-        private WebApplicationFactory<Startup> _factory;
-        private IConfiguration _configuration;
+        private WebApplicationFactory<Startup>? _factory;
+        private IChallengeManager _challengeManager = null!;
+        private IConfiguration _configuration = null!;
 
 
         [SetUp]
@@ -19,14 +19,14 @@ namespace Test
         {
             _factory = new CustomWebApplicationFactory<Startup>();
             var scope = _factory.Services.CreateScope();
-            _challengeManager = scope.ServiceProvider.GetService<IChallengeManager>();
-            _configuration = scope.ServiceProvider.GetService<IConfiguration>();
+            _challengeManager = scope.ServiceProvider.GetRequiredService<IChallengeManager>();
+            _configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
         }
 
         [TearDown]
         public void TearDownTest()
         {
-            _factory.Dispose();
+            _factory?.Dispose();
             _factory = null;
         }
 
@@ -54,7 +54,7 @@ namespace Test
         public void ExistsCreated()
         {
             const string codeChallenge = "12345678901232456789";
-            var created = _challengeManager.Create(codeChallenge, new(), new());
+            _challengeManager.Create(codeChallenge, new(), new());
             var exists = _challengeManager.Exists(codeChallenge);
             Assert.IsTrue(exists);
         }

@@ -56,10 +56,11 @@ namespace Auth.Controllers
         public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password,
             [FromQuery] AuthorizationRequest req)
         {
-            var (product, error) = await ValidateRedirectUri(req);
+            var (prod, error) = await ValidateRedirectUri(req);
             if (error != null)
-                return View("login", new LoginViewModel {product = product, message = error});
-
+                return View("login", new LoginViewModel {product = prod, message = error});
+            var product = prod!;
+            
             // Redirect url is valid -> other errors are returned in redirect
             if (!ValidateRequest(req, out var errorDescription))
                 return OAuthError.InvalidRequest(errorDescription, req);
@@ -93,10 +94,11 @@ namespace Auth.Controllers
         [HttpGet("windows-authorize")]
         public async Task<IActionResult> WindowsAuth([FromQuery] AuthorizationRequest req)
         {
-            var (product, error) = await ValidateRedirectUri(req);
+            var (prod, error) = await ValidateRedirectUri(req);
             if (error != null)
                 return Unauthorized(error);
-
+            var product = prod!;
+            
             // Redirect url is valid -> other errors are returned in redirect
             if (!ValidateRequest(req, out var errorDescription))
                 return OAuthError.InvalidRequest(errorDescription, req);
@@ -123,7 +125,7 @@ namespace Auth.Controllers
 
             // check if user is allowed to use product and generate challenge
 
-            if (!_productManager.HasUser(product!, dbUser).Result)
+            if (!_productManager.HasUser(product, dbUser).Result)
             {
                 _logger.LogWarning($"{dbUser} tried to access unauthorized product");
                 return Unauthorized();

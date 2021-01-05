@@ -33,9 +33,8 @@ namespace Management.Controllers
         [HttpGet]
         public async Task<List<UserDTO>> Get()
         {
-            return (await _userManager.Users.ToListAsync()).Select(async u =>
-                    new UserDTO(u, await _userManager.GetRolesAsync(u)))
-                .Select(t => t.Result)
+            return (await _userManager.Users.ToListAsync()).Select(u =>
+                    new UserDTO(u, _userManager.GetRolesAsync(u).Result))
                 .ToList();
         }
 
