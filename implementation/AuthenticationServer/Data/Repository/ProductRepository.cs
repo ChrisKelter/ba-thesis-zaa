@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using AuthenticationService.Data.Model;
+using Microsoft.EntityFrameworkCore;
 
 namespace AuthenticationService.Data.Repository
 {
@@ -11,6 +13,34 @@ namespace AuthenticationService.Data.Repository
         public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext)
         {
             _zaaDbContext = zaaDbContext;
+        }
+        
+        public new async Task<List<Product>> GetAll()
+        {
+            try
+            {
+                return await _zaaDbContext.Set<Product>()
+                    .Include(p => p.Users)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Couldn't retrieve entities: {ex.Message}");
+            }
+        }
+
+        public new async Task<Product> Get(string key)
+        {
+            try
+            {
+                return await _zaaDbContext.Set<Product>()
+                    .Include(p => p.Users)
+                    .SingleAsync(p => p.Id.Equals(key));
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Couldn't retrieve entity: {ex.Message}");
+            }
         }
 
         public async Task<bool> Exists(Product product)
