@@ -151,7 +151,7 @@ namespace AuthenticationService
             // services.AddSingleton<IService, Service>();
 
             services.AddScoped<ProductRepository>();
-            services.AddSingleton<IProductManager, ProductManager>();
+            services.AddScoped<IProductManager, ProductManager>();
 
             services.AddControllers().AddNewtonsoftJson(x =>
                 x.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore);

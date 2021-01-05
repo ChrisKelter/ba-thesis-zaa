@@ -2,90 +2,38 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AuthenticationService.Data;
+using AuthenticationService;
 using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
-using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Moq;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
 namespace Test
 {
     public class ProductTest
     {
-        private ProductManager _productManager;
-        private ZaaDbContext _zaaDbContext;
-
+        private IProductManager _productManager;
+        private WebApplicationFactory<Startup> _factory;
+        private UserManager<User> _userManager;
+        
+        
         [SetUp]
-        public void Setup()
+        public void SetupTest()
         {
-            // initialize test db context and repository 
-            var options = new DbContextOptionsBuilder<ZaaDbContext>()
-                .UseInMemoryDatabase(databaseName: "ZAA_TESTDB")
-                .Options;
-            
-            var mockProductManagerLogger = new Mock<ILogger<ProductManager>>();
-            _zaaDbContext = new ZaaDbContext(options);
-            var productRepository = new ProductRepository(_zaaDbContext);
-            _productManager = new ProductManager(productRepository, mockProductManagerLogger.Object);
-            
-            // Insert 2 user with password: Passwd1!
-            var uSusi = _zaaDbContext.Users.Add(new User()
-            {
-                UserName =  "susi",
-                NormalizedUserName = "SUSI",
-                Email = "susi@example.com",
-                PasswordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==",
-            }).Entity;
+            _factory = new CustomWebApplicationFactory<Startup>();
+            var scope = _factory.Services.CreateScope();
 
-            var uAdmin = _zaaDbContext.Users.Add(new User()
-            {
-                UserName = "admin",
-                NormalizedEmail = "ADMIN",
-                Email = "susi@example.com",
-                PasswordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==",
-            }).Entity;
-            var adminRole = _zaaDbContext.Roles.Add(new UserRole
-            {
-                Name = UserRole.Admin, 
-                NormalizedName = UserRole.Admin.ToUpper()
-            }).Entity;
-
-            _zaaDbContext.UserRoles.Add(new IdentityUserRole<string>
-            {
-                RoleId = adminRole.Id,
-                UserId = uAdmin.Id
-            });
-
-            // Insert 2 Product Test data
-            var managementProduct = _zaaDbContext.Products.Add(new Product
-            {
-                Name = "management",
-                Id = "management",
-                RedirectUris = new List<Uri> {new("https://management.example.com/login")},
-                Users = {uAdmin}
-            }).Entity;
-            
-            var testProduct = _zaaDbContext.Products.Add(new Product
-            {
-                Name = "testProduct",
-                Id = "product-test-id",
-                RedirectUris = new List<Uri> {new("https://example.com/login")},
-                Users = {uAdmin, uSusi}
-            }).Entity;
-            
-            _zaaDbContext.SaveChanges();
+            _productManager = scope.ServiceProvider.GetService<IProductManager>();
+            _userManager = scope.ServiceProvider.GetService<UserManager<User>>();
         }
 
         [TearDown]
-        public async Task TearDown()
+        public void TearDownTest()
         {
-            // delete database after running each test method
-            await _zaaDbContext.Database.EnsureDeletedAsync();
-            await _zaaDbContext.DisposeAsync();
+            _factory.Dispose();
+            _factory = null;
         }
 
         [Test]
@@ -135,6 +83,56 @@ namespace Test
             Assert.Contains(new Uri("https://2.example.com/login"), storedProduct.RedirectUris, "The new created product with id 'product-test-2' should contain the uri 'https://2.example.com/login'");
             Assert.AreEqual(1, storedProduct.Users.Count, "The new created product with id 'product-test-2' should be assigned to one user");
             Assert.Contains(new User(){UserName = "susi"}, storedProduct.Users.ToList(), "The new created product with id 'product-test-2' should be assigned to the user with username 'susi'");
+        }
+
+        [Test]
+        public async Task UpdateProductTest()
+        {
+            var product = await _productManager.Load("product-test-id");
+            Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
+            product.Name = "Product 33";
+            product.Users.Remove(new User() {UserName = "susi"});
+            product.RedirectUris.Add(new Uri("http://example.com/login"));
+            var stored = await _productManager.Save(product);
+            Assert.NotNull(product, "The updated product with id 'product-test-id' should not be null!");
+            StringAssert.AreEqualIgnoringCase("Product 33", stored.Name,
+                "The updated product with id 'product-test-id' should have the new name 'Product 33'");
+            Assert.AreEqual(2, stored.RedirectUris.Count,
+                "The updated product with id 'product-test-id' should now have 2 uris");
+            Assert.Contains(new Uri("https://example.com/login"), stored.RedirectUris, "The updated product with id 'product-test-id' should have the old uri 'https://example.com/login'");
+            Assert.Contains(new Uri("http://example.com/login"), stored.RedirectUris, "The updated product with id 'product-test-id' should have the new uri 'http://example.com/login'");
+            Assert.AreEqual(1, stored.Users.Count, "The updated product with id 'product-test-id' should now have just 1 user");
+            Assert.Contains(new User(){UserName = "admin"}, stored.Users.ToList(), "The updated product with the id 'product-test-id' should contain the user with username 'admin'");
+            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User(){UserName = "susi"}, "The updated product with id 'product-test-id' should not be assigned to the user with username 'susi'");
+        }
+
+        [Test]
+        public async Task addNotExistingUserTest()
+        {
+            var product = await _productManager.Load("product-test-id");
+            Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
+            product.Users.Add(new User() {UserName = "max"});
+            Product stored = null;
+            Assert.ThrowsAsync<Exception>(async delegate
+            {
+                stored = await _productManager.Save(product);
+            });
+            stored = await _productManager.Load("product-test-id");
+            Assert.AreEqual(2, stored.Users.Count, "The updated product 'test-product-id' should have the old 2 users");
+            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User(){UserName = "max"}, "the updated test product 'test-product-id' should not have the not existing user 'max'");
+        }
+        
+        private async Task StoreProductAsync(Product product)
+        {
+            try
+            {
+                var stored = await _productManager.Save(product);
+            }
+
+            catch (Exception ex)
+            {
+                throw ex.GetBaseException();
+            }
         }
     }
 }
