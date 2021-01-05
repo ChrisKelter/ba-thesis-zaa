@@ -17,7 +17,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
-    "AuthenticationService": {
+    "Management": {
       "commandName": "Project",
       "launchBrowser": false,
       "launchUrl": "swagger",
