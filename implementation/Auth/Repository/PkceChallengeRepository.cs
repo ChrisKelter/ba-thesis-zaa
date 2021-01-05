@@ -50,6 +50,12 @@ namespace Auth.Repository
             _context.SaveChanges();
         }
 
-        public void Remove(PkceChallenge pkceChallenge) => _context.Challenges.Remove(pkceChallenge);
+        public void Remove(PkceChallenge challenge)
+        {
+            if (!_context.Challenges.Any(c => c == challenge)) return;
+            _context.Challenges.Remove(challenge);
+            _context.SaveChanges();
+
+        }
     }
 }
