@@ -241,7 +241,7 @@ namespace Auth.Controllers
                 return OAuthError.InvalidGrant("invalid client_id");
 
             // challenge completed successfully -> delete one time challenge and return access/refresh tokens
-            _challengeManager.Remove(pkceChallenge);
+            _challengeManager.Remove(challenge);
 
             return Ok(await _tokenManager.GenerateTokenResponse(pkceChallenge.User, pkceChallenge.Product));
         }
