@@ -60,7 +60,8 @@ namespace Management
                         AuthorizationCode = new OpenApiOAuthFlow
                         {
                             AuthorizationUrl = new Uri("https://localhost:44320/auth/authorize", UriKind.Absolute),
-                            TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute)
+                            TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute),
+                            RefreshUrl = new Uri("https://localhost:44320/auth/token",UriKind.Absolute),
                         }
                     }
                 });
@@ -87,7 +88,8 @@ namespace Management
                         AuthorizationCode = new OpenApiOAuthFlow
                         {
                             AuthorizationUrl = new Uri("https://localhost:44320/auth/windows-authorize", UriKind.Absolute),
-                            TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute)
+                            TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute),
+                            RefreshUrl = new Uri("https://localhost:44320/auth/token",UriKind.Absolute),
                         }
                     }
                 });

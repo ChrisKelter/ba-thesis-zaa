@@ -56,14 +56,15 @@ namespace Auth.Controllers
         public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password,
             [FromQuery] AuthorizationRequest req)
         {
-            var (prod, error) = await ValidateRedirectUri(req);
-            if (error != null)
-                return View("login", new LoginViewModel {product = prod, message = error});
+            var (prod, uriError) = await ValidateRedirectUri(req);
+            if (uriError != null)
+                return View("login", new LoginViewModel {product = prod, message = uriError});
             var product = prod!;
             
             // Redirect url is valid -> other errors are returned in redirect
-            if (!ValidateRequest(req, out var errorDescription))
-                return OAuthError.InvalidRequest(errorDescription, req);
+            var validationError = await ValidateRequest(req);
+            if (validationError!=null)
+                return OAuthError.InvalidRequest(validationError, req);
 
             if (user is null || password is null)
             {
@@ -86,7 +87,7 @@ namespace Auth.Controllers
                 return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
             }
 
-            return RedirectToCode(req, dbUser, product);
+            return await RedirectToCode(req, dbUser, product);
         }
 
         [Authorize]
@@ -100,8 +101,9 @@ namespace Auth.Controllers
             var product = prod!;
             
             // Redirect url is valid -> other errors are returned in redirect
-            if (!ValidateRequest(req, out var errorDescription))
-                return OAuthError.InvalidRequest(errorDescription, req);
+            var validationError = await ValidateRequest(req);
+            if (validationError!=null)
+                return OAuthError.InvalidRequest(validationError, req);
 
             var identityName = User?.Identity?.Name;
             if (identityName is null) return Unauthorized();
@@ -131,12 +133,12 @@ namespace Auth.Controllers
                 return Unauthorized();
             }
 
-            return RedirectToCode(req, dbUser, product);
+            return await RedirectToCode(req, dbUser, product);
         }
 
-        private RedirectResult RedirectToCode(AuthorizationRequest req, User dbUser, Product product)
+        private async Task<RedirectResult> RedirectToCode(AuthorizationRequest req, User dbUser, Product product)
         {
-            var pkceChallenge = _challengeManager.Create(req.code_challenge!, dbUser, product);
+            var pkceChallenge = await _challengeManager.Create(req.code_challenge!, dbUser, product);
             // redirect to redirect uri with code and optional state as parameter
             string redirectUrl = req.redirect_uri!.AppendArguments(
                 new("code", pkceChallenge.Code),
@@ -145,35 +147,29 @@ namespace Auth.Controllers
             return Redirect(redirectUrl);
         }
 
-        private bool ValidateRequest(AuthorizationRequest request, out string? error)
+        private async Task<string?> ValidateRequest(AuthorizationRequest request)
         {
             if (request.response_type != "code")
             {
-                error = "invalid response type";
-                return false;
+                return "invalid response type";
             }
 
             if (request.code_challenge_method != "S256")
             {
-                error = "unsupported challenge method";
-                return false;
+                return "unsupported challenge method";
             }
 
             if (request.code_challenge?.Length is null or < 43 or > 128)
             {
-                error = "invalid challenge length";
-                return false;
+                return  "invalid challenge length";
             }
 
-            if (_challengeManager.Exists(request.code_challenge))
+            if (await _challengeManager.Exists(request.code_challenge))
             {
-                error = "duplicate challenge";
-                return false;
+               return  "duplicate challenge";
             }
-
-
-            error = null;
-            return true;
+            
+            return  null;
         }
 
         private async Task<(Product? product, string? error)> ValidateRedirectUri(AuthorizationRequest request)
@@ -211,7 +207,7 @@ namespace Auth.Controllers
             if (request.refresh_token is null)
                 return OAuthError.InvalidRequest("refresh_token is required");
 
-            var refreshToken = _tokenManager.FindAndRemoveRefreshToken(request.refresh_token);
+            var refreshToken = await _tokenManager.FindAndRemoveRefreshToken(request.refresh_token);
             if (refreshToken is null)
                 return OAuthError.InvalidGrant("refresh_token invalid");
             
@@ -230,7 +226,7 @@ namespace Auth.Controllers
             var hashed = sha256.ComputeHash(Encoding.UTF8.GetBytes(request.code_verifier));
             var challenge = Base64UrlEncoder.Encode(hashed);
 
-            var pkceChallenge = _challengeManager.Load(challenge);
+            var pkceChallenge =await _challengeManager.Load(challenge);
             if (pkceChallenge is null)
                 return OAuthError.InvalidRequest();
 
@@ -244,7 +240,7 @@ namespace Auth.Controllers
                 return OAuthError.InvalidGrant("invalid client_id");
 
             // challenge completed successfully -> delete one time challenge and return access/refresh tokens
-            _challengeManager.Remove(pkceChallenge);
+            await _challengeManager.Remove(pkceChallenge);
 
             return Ok(await _tokenManager.GenerateTokenResponse(pkceChallenge.User, pkceChallenge.Product));
         }

@@ -1,6 +1,4 @@
 using System;
-using System.Linq;
-using System.Text.Json.Serialization;
 using Management;
 using Management.Data.Model;
 using Newtonsoft.Json;
@@ -40,10 +38,10 @@ namespace Test
         }
 
         [Test]
-        public void jsonLoop()
+        public void JsonLoop()
         {
-            var user = new User() {UserName = "u"};
-            var product = new Product() {Name = "p"};
+            var user = new User {UserName = "u"};
+            var product = new Product {Name = "p"};
 
             user.Products.Add(product);
             product.Users.Add(user);

@@ -63,7 +63,7 @@ namespace Management.Controllers
             {
                 var product = await _productManager.Load(productId);
                 var user = await _userManager.FindByIdAsync(userId);
-                if (user == null)
+                if (user is null)
                 {
                     return NotFound($"User {userId}");
                 }

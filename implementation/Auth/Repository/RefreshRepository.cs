@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Management.Data;
 using Management.Data.Model;
 using Microsoft.EntityFrameworkCore;
@@ -9,10 +10,10 @@ namespace Auth.Repository
 {
     public interface IRefreshRepository
     {
-        RefreshToken Save(RefreshToken refreshToken);
-        RefreshToken? Find(string token);
-        void Remove(RefreshToken refreshToken);
-        void RemoveExpired(); // TODO: call in interval 
+        Task<RefreshToken> Save(RefreshToken refreshToken);
+        Task<RefreshToken?> Find(string token);
+        Task Remove(RefreshToken refreshToken);
+        Task RemoveExpired(); // TODO: call in interval 
     }
 
     public class RefreshRepository : IRefreshRepository
@@ -26,31 +27,31 @@ namespace Auth.Repository
             _logger = logger;
         }
 
-        public RefreshToken Save(RefreshToken token)
+        public async Task<RefreshToken> Save(RefreshToken token)
         {
-            var savedRefreshToken = _context.RefreshTokens.Add(token).Entity;
-            _context.SaveChanges();
-            return savedRefreshToken;
+            var saved = _context.Add(token);
+            await _context.SaveChangesAsync();
+            return saved.Entity;
         }
 
-        public RefreshToken? Find(string token) => _context.RefreshTokens
+        public async Task<RefreshToken?> Find(string token) => await _context.RefreshTokens
             .Include(t => t.User)
             .Include(t => t.Product)
-            .FirstOrDefault(t => t.Token == token);
+            .FirstOrDefaultAsync(t => t.Token == token);
 
-        public void Remove(RefreshToken refreshToken)
+        public async Task Remove(RefreshToken refreshToken)
         {
             _context.Remove(refreshToken);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
-        
-        public void RemoveExpired()
+
+        public async Task RemoveExpired()
         {
             var now = DateTime.Now;
-            var expired = _context.RefreshTokens.Where(t => t.Expiration < now).ToList();
-            _context.RefreshTokens.RemoveRange(expired);
-            _logger.LogDebug($"removed {expired.Count} expired refreshTokens");
-            _context.SaveChanges();
+            var expired = _context.RefreshTokens.Where(t => t.Expiration < now);
+            _context.RemoveRange(expired);
+            _logger.LogDebug($"removed expired refreshTokens");
+            await _context.SaveChangesAsync();
         }
     }
 }

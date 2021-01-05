@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Auth.Repository;
 using Management.Data.Model;
 using Microsoft.Extensions.Configuration;
@@ -8,10 +9,10 @@ namespace Auth.Manager
 {
     public interface IChallengeManager
     {
-        bool Exists(string challenge);
-        PkceChallenge Create(string challenge, User user, Product product);
-        PkceChallenge? Load(string challenge);
-        void Remove(PkceChallenge challenge);
+        Task<bool> Exists(string challenge);
+        Task<PkceChallenge> Create(string challenge, User user, Product product);
+        Task<PkceChallenge?> Load(string challenge);
+        Task Remove(PkceChallenge challenge);
     }
 
     public class ChallengeManager : IChallengeManager
@@ -27,9 +28,9 @@ namespace Auth.Manager
             _authCodeLength = configuration.GetSection("Oauth:PkceAuthorizationCodeLength").Get<int>();
         }
 
-        public bool Exists(string challenge) => _repository.Exists(challenge);
+        public Task<bool> Exists(string challenge) => _repository.Exists(challenge);
 
-        public PkceChallenge Create(string challenge, User user, Product product)
+        public Task<PkceChallenge> Create(string challenge, User user, Product product)
         {
             var code = CreateAuthorisationCode();
 
@@ -45,9 +46,9 @@ namespace Auth.Manager
             return _repository.Save(pkceChallenge);
         }
 
-        public PkceChallenge? Load(string challenge) => _repository.Load(challenge);
+        public Task<PkceChallenge?> Load(string challenge) => _repository.Load(challenge);
 
-        public void Remove(PkceChallenge challenge) => _repository.Remove(challenge);
+        public Task Remove(PkceChallenge challenge) => _repository.Remove(challenge);
 
         private string CreateAuthorisationCode() => RandomString(_authCodeLength);
     }

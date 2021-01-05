@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Management.Data;
 using Management.Data.Model;
 using Microsoft.EntityFrameworkCore;
@@ -10,11 +11,11 @@ namespace Auth.Repository
 {
     public interface IPkceChallengeRepository
     {
-        bool Exists(string challenge);
-        PkceChallenge? Load(string challenge);
-        PkceChallenge Save(PkceChallenge pkceChallenge);
-        void RemoveExpired(); // TODO: call in interval 
-        void Remove(PkceChallenge pkceChallenge);
+        Task<bool> Exists(string challenge);
+        Task<PkceChallenge?> Load(string challenge);
+        Task<PkceChallenge> Save(PkceChallenge pkceChallenge);
+        Task RemoveExpired(); // TODO: call in interval 
+        Task Remove(PkceChallenge pkceChallenge);
     }
 
     public class PkceChallengeRepository : IPkceChallengeRepository
@@ -28,34 +29,33 @@ namespace Auth.Repository
             _logger = logger;
         }
 
-        public bool Exists(string challenge) => _context.Challenges.Any(c => c.CodeChallenge == challenge);
+        public Task<bool> Exists(string challenge) => _context.Challenges.AnyAsync(c => c.CodeChallenge == challenge);
 
-        public PkceChallenge? Load(string challenge) => _context.Challenges
+        public async Task<PkceChallenge?> Load(string challenge) => await _context.Challenges
             .Include(c => c.Product).Include(c => c.User)
-            .FirstOrDefault(c => c.CodeChallenge == challenge);
+            .FirstOrDefaultAsync(c => c.CodeChallenge == challenge);
 
-        public PkceChallenge Save(PkceChallenge pkceChallenge)
+        public async Task<PkceChallenge> Save(PkceChallenge pkceChallenge)
         {
-            EntityEntry<PkceChallenge> saved = _context.Challenges.Add(pkceChallenge);
-            _context.SaveChanges();
+            EntityEntry<PkceChallenge> saved = await _context.AddAsync(pkceChallenge);
+            await _context.SaveChangesAsync();
             return saved.Entity;
         }
 
-        public void RemoveExpired()
+        public async Task RemoveExpired()
         {
             var now = DateTime.Now;
-            var expired = _context.Challenges.Where(c => c.Expiration < now).ToList();
-            _context.Challenges.RemoveRange(expired);
-            _logger.LogDebug($"removed {expired.Count} expired challenges");
-            _context.SaveChanges();
+            var expired = _context.Challenges.Where(c => c.Expiration < now);
+            _context.RemoveRange(expired);
+            _logger.LogDebug($"removed expired challenges");
+            await _context.SaveChangesAsync();
         }
 
-        public void Remove(PkceChallenge challenge)
+        public async Task Remove(PkceChallenge challenge)
         {
             if (!_context.Challenges.Any(c => c == challenge)) return;
             _context.Challenges.Remove(challenge);
-            _context.SaveChanges();
-
+            await _context.SaveChangesAsync();
         }
     }
 }

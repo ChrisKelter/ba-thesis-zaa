@@ -26,8 +26,10 @@ namespace Test
 
                 services.AddDbContext<ZaaDbContext>(options =>
                 {
-                    //options.UseSqlite(CreateInMemoryDatabase());
-                    options.UseInMemoryDatabase("ZaaTestDB");
+                    options.UseSqlServer(
+                        "Server=(localdb)\\mssqllocaldb;Database=ZAA-Test;Trusted_Connection=True;MultipleActiveResultSets=true");
+                    // options.UseSqlite(CreateInMemoryDatabase());
+                    // options.UseInMemoryDatabase("ZaaTestDB");
                     options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
                 });
 
@@ -58,7 +60,7 @@ namespace Test
         private static DbConnection CreateInMemoryDatabase()
         {
             //var connection = new SqliteConnection("DataSource=file::memory:?cache=shared");
-            var connection = new SqliteConnection("DataSource=zaaDB.db");
+            var connection = new SqliteConnection("Server=(localdb)\\mssqllocaldb;Database=ZAA-Test;Trusted_Connection=True;MultipleActiveResultSets=true");
             connection.Open();
             return connection;
         }
