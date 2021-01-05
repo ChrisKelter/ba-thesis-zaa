@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test", "Test\Test.csproj", "{B655A97D-9E04-4C8D-8CCD-BA00D2D2621E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuthenticationService", "AuthenticationServer\AuthenticationService.csproj", "{994A5BC1-AF1F-4374-8380-FD27272BD608}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Management", "Management\Management.csproj", "{994A5BC1-AF1F-4374-8380-FD27272BD608}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Auth", "Auth\Auth.csproj", "{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}"
 EndProject

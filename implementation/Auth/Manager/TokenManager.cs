@@ -7,12 +7,12 @@ using System.Text;
 using System.Threading.Tasks;
 using Auth.DTO;
 using Auth.Repository;
-using AuthenticationService.Data.Model;
+using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using static AuthenticationService.Util;
+using static Management.Util;
 
 namespace Auth.Manager
 {
@@ -27,6 +27,7 @@ namespace Auth.Manager
         private readonly UserManager<User> _userManager;
         private readonly ILogger<TokenManager> _logger;
         private readonly TimeSpan _accessTokenLifespan;
+        private readonly TimeSpan _refreshTokenLifespan;
         private readonly string _issuer;
         private readonly string _secret;
         private readonly IRefreshRepository _repository;
@@ -40,6 +41,8 @@ namespace Auth.Manager
             _repository = repository;
             _accessTokenLifespan =
                 TimeSpan.FromMinutes(configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
+            _refreshTokenLifespan =
+                TimeSpan.FromDays(configuration.GetSection("Oauth:RefreshTokenLifespanDays").Get<double>());
             _issuer = configuration["JWT:ValidIssuer"];
             _secret = configuration["JWT:Secret"];
         }
@@ -83,7 +86,13 @@ namespace Auth.Manager
         private string GenerateRefreshToken(User user, Product product)
         {
             var token = RandomString(128);
-            var refreshToken = new RefreshToken {Token = token, User = user, Product = product};
+            var refreshToken = new RefreshToken
+            {
+                Token = token,
+                User = user,
+                Product = product,
+                Expiration = DateTime.Now.Add(_refreshTokenLifespan)
+            };
             return _repository.Save(refreshToken).Token;
         }
 
@@ -93,7 +102,10 @@ namespace Auth.Manager
             if (refreshToken is null) return null;
 
             _repository.Remove(refreshToken);
-            return refreshToken;
+            return IsExpired(refreshToken.Expiration) ? null : refreshToken;
         }
+
+        private static bool IsExpired(DateTime expiration) => expiration < DateTime.Now;
+
     }
 }
