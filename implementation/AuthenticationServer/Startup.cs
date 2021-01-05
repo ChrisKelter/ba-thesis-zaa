@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using AuthenticationService.Data;
+using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
 using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -21,7 +23,15 @@ namespace AuthenticationService
     {
         public Startup(IConfiguration configuration)
         {
-            Configuration = configuration;
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true, reloadOnChange:true)
+                .AddEnvironmentVariables();
+
+            Configuration = builder.Build();
+            
+            //Configuration = configuration;
         }
 
         private IConfiguration Configuration { get; }
@@ -39,7 +49,6 @@ namespace AuthenticationService
 
             // provides helpful error information in the development environment
             services.AddDatabaseDeveloperPageExceptionFilter();
-
 
             services.AddSwaggerGen(c =>
             {
@@ -139,10 +148,13 @@ namespace AuthenticationService
 
 
             // DI
-            // services.AddScoped<IService, Service>();
-            services.AddScoped<IProductRepository, ProductRepository>();
-            
-            services.AddControllers();
+            // services.AddSingleton<IService, Service>();
+
+            services.AddScoped<ProductRepository>();
+            services.AddScoped<IProductManager, ProductManager>();
+
+            services.AddControllers().AddNewtonsoftJson(x =>
+                x.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore);
             // In production, the Angular files will be served from this directory
             services.AddSpaStaticFiles(configuration => { configuration.RootPath = "ClientApp/dist"; });
         }

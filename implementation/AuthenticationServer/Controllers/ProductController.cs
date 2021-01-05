@@ -1,13 +1,12 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
+using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
-using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Product = AuthenticationService.Controllers.DTO.Product;
 
 namespace AuthenticationService.Controllers
 {
@@ -17,29 +16,36 @@ namespace AuthenticationService.Controllers
     public class ProductController : Controller
     {
         private readonly ILogger<UserController> _logger;
-        private readonly IProductRepository _productRepository;
+        private readonly IProductManager _productManager;
         private readonly UserManager<User> _userManager;
 
-        public ProductController(ILogger<UserController> logger, IProductRepository productRepository,
+        public ProductController(ILogger<UserController> logger, IProductManager productManager,
             UserManager<User> userManager)
         {
             _logger = logger;
-            _productRepository = productRepository;
+            _productManager = productManager;
             _userManager = userManager;
         }
 
         [HttpGet("{id}")]
-        public ActionResult<Product> Get(string id)
+        public async Task<ActionResult<Product>> Get(string id)
         {
-            var loaded = _productRepository.Load(id);
-            return loaded is null ? NotFound() : new Product(loaded);
+            try
+            {
+                return await _productManager.Load(id);
+            }
+
+            catch (Exception ex)
+            {
+                return NotFound();
+            }
         }
 
         [HttpGet]
-        public ActionResult<List<Product>> Get() => _productRepository.All().Select(p => new Product(p)).ToList();
+        public async Task<List<Product>> Get() => await _productManager.All();
 
         [HttpPost]
-        public ActionResult<Product> Post([FromBody] Product request)
+        public async Task<ActionResult<Product>> Post([FromBody] Product request)
         {
             var product = new AuthenticationService.Data.Model.Product
             {
@@ -47,22 +53,28 @@ namespace AuthenticationService.Controllers
                 RedirectUris = request.RedirectUris,
             };
             _logger.LogDebug("saving {Product}", product);
-            var saved = _productRepository.Save(product);
-            return new Product(saved);
+           return await _productManager.Save(product);
         }
 
         [HttpPost("addUser")]
         public async Task<ActionResult<Product>> AddUser(string productId, string userId)
         {
-            var product = _productRepository.Load(productId);
-            if (product is null) return NotFound($"product {productId}");
-
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user is null) return NotFound($"User {userId}");
-
-            product.Users.Add(user);
-            var saved = _productRepository.Save(product);
-            return new Product(saved);
+            try
+            {
+                var product = await _productManager.Load(productId);
+                var user = await _userManager.FindByIdAsync(userId);
+                if (user == null)
+                {
+                    return NotFound($"User {userId}");
+                }
+                
+                product.Users.Add(user);
+                return await _productManager.Save(product);
+            }
+            catch (Exception e)
+            {
+                return NotFound($"product {productId}");
+            }
         }
     }
 }

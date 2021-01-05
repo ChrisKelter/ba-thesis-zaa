@@ -5,8 +5,8 @@ using System.Threading.Tasks;
 using Auth.DTO;
 using Auth.Manager;
 using AuthenticationService;
+using AuthenticationService.Data.Manager;
 using AuthenticationService.Data.Model;
-using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Identity;
@@ -22,7 +22,7 @@ namespace Auth.Controllers
     public class AuthController : Controller
     {
         // TODO: use product manager?
-        private readonly IProductRepository _productRepository;
+        private readonly IProductManager _productManager;
 
         private readonly ITokenManager _tokenManager;
         private readonly IChallengeManager _challengeManager;
@@ -30,20 +30,20 @@ namespace Auth.Controllers
 
         private readonly ILogger<AuthController> _logger;
 
-        public AuthController(UserManager<User> userManager, IProductRepository productRepository,
+        public AuthController(UserManager<User> userManager, IProductManager productManager,
             ILogger<AuthController> logger, IChallengeManager challengeManager, ITokenManager tokenManager)
         {
             _userManager = userManager;
-            _productRepository = productRepository;
+            _productManager = productManager;
             _logger = logger;
             _challengeManager = challengeManager;
             _tokenManager = tokenManager;
         }
 
         [HttpGet("authorize")]
-        public IActionResult Login([FromQuery] AuthorizationRequest request)
+        public async Task<IActionResult> Login([FromQuery] AuthorizationRequest request)
         {
-            var product = request.client_id is not null ? _productRepository.Load(request.client_id) : null;
+            var product = request.client_id is not null ? await _productManager.Load(request.client_id) : null;
 
             return View("login", new LoginViewModel
             {
@@ -56,7 +56,8 @@ namespace Auth.Controllers
         public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password,
             [FromQuery] AuthorizationRequest req)
         {
-            if (!ValidateRedirectUri(req, out var product, out var message))
+            (var validRedirectUrl, Product product, string message) = await ValidateRedirectUri(req);
+            if (!validRedirectUrl)
                 return View("login", new LoginViewModel {product = product, message = message});
 
             // Redirect url is valid -> other errors are returned in redirect
@@ -78,7 +79,7 @@ namespace Auth.Controllers
             }
 
             // check if user is allowed to use product and generate challenge
-            if (!_productRepository.HasUser(product!, dbUser))
+            if (!_productManager.HasUser(product!, dbUser).Result)
             {
                 _logger.LogWarning($"{dbUser} tried to access unauthorized product");
                 return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
@@ -92,7 +93,8 @@ namespace Auth.Controllers
         [HttpGet("windows-authorize")]
         public async Task<IActionResult> WindowsAuth([FromQuery] AuthorizationRequest req)
         {
-            if (!ValidateRedirectUri(req, out var product, out var message))
+            (var validRedirectUrl, Product product, string message) = await ValidateRedirectUri(req);
+            if (!validRedirectUrl)
                 return Unauthorized(message);
 
             // Redirect url is valid -> other errors are returned in redirect
@@ -121,7 +123,7 @@ namespace Auth.Controllers
 
             // check if user is allowed to use product and generate challenge
 
-            if (!_productRepository.HasUser(product!, dbUser))
+            if (!_productManager.HasUser(product!, dbUser).Result)
             {
                 _logger.LogWarning($"{dbUser} tried to access unauthorized product");
                 return Unauthorized();
@@ -172,32 +174,31 @@ namespace Auth.Controllers
             return true;
         }
 
-        private bool ValidateRedirectUri(AuthorizationRequest request, out Product? product, out string? message)
+        private async Task<Tuple<bool, Product, string>> ValidateRedirectUri(AuthorizationRequest request)
         {
             // check if product with given id exists
             if (request.client_id is null)
             {
-                product = null;
-                message = "invalid client_id";
-                return false;
+                return new Tuple<bool, Product, string>(false, null!, "invalid client_id");
             }
 
-            product = _productRepository.Load(request.client_id);
-            if (product is null)
+            try
             {
-                message = "invalid client_id";
-                return false;
+                Product product = await _productManager.Load(request.client_id);
+                
+                // check if redirect uri is valid
+                if (request.redirect_uri is null || !product.RedirectUris.Contains(request.redirect_uri))
+                {
+                    return new Tuple<bool, Product, string>(false, null!, "invalid redirect_uri");
+                }
+                
+                return new Tuple<bool, Product, string>(false, product, null!);
             }
 
-            // check if redirect uri is valid
-            if (request.redirect_uri is null || !product.RedirectUris.Contains(request.redirect_uri))
+            catch (Exception e)
             {
-                message = "invalid redirect_uri";
-                return false;
+                return new Tuple<bool, Product, string>(false, null!, "invalid client_id");
             }
-
-            message = null;
-            return true;
         }
 
 

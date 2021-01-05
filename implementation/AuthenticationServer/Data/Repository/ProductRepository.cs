@@ -1,57 +1,68 @@
+﻿using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Threading.Tasks;
 using AuthenticationService.Data.Model;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 
 namespace AuthenticationService.Data.Repository
 {
-    public interface IProductRepository
+    public class ProductRepository : Repository<Product, string>
     {
-        public Product? Load(string id);
-        public IEnumerable<Product> All();
-        public bool Exists(Product product);
-        public Product Save(Product product);
-        public void Remove(Product product);
-        public bool HasUser(Product product, User dbUser);
-    }
-
-    public class ProductRepository : IProductRepository
-    {
-        private readonly ZaaDbContext _context;
-        private readonly ILogger<ProductRepository> _logger;
-
-        public ProductRepository(ZaaDbContext context, ILogger<ProductRepository> logger)
+        private readonly ZaaDbContext _zaaDbContext;
+        
+        public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext)
         {
-            _context = context;
-            _logger = logger;
+            _zaaDbContext = zaaDbContext;
+        }
+        
+        public new async Task<List<Product>> GetAll()
+        {
+            try
+            {
+                return await _zaaDbContext.Set<Product>()
+                    .Include(p => p.Users)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Couldn't retrieve entities: {ex.Message}");
+            }
         }
 
-        public Product? Load(string id) => _context.Products.FirstOrDefault(p => p.Id == id);
-
-        public IEnumerable<Product> All() => _context.Products.ToList();
-
-        public bool Exists(Product product) => _context.Products.Any(p => p.Id == product.Id);
-
-        public Product Save(Product product)
+        public new async Task<Product> Get(string key)
         {
-            EntityEntry<Product> saved = Exists(product) ? _context.Update(product) : _context.Products.Add(product);
-            _context.SaveChanges();
-            _logger.LogInformation("Product saved: {Product}", saved.Entity);
-            return saved.Entity;
+            try
+            {
+                return await _zaaDbContext.Set<Product>()
+                    .Include(p => p.Users)
+                    .SingleAsync(p => p.Id.Equals(key));
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Couldn't retrieve entity: {ex.Message}");
+            }
         }
 
-        public void Remove(Product product)
+        public async Task<bool> Exists(Product product)
         {
-            _context.Products.Remove(product);
-            _context.SaveChanges();
-            _logger.LogInformation("Product deleted: {Product}", product);
+            if (product == null)
+            {
+                throw new Exception($"{nameof(Exists)} product must not be null");
+            }
+
+            Product stored = await _zaaDbContext.Products.FindAsync(product.Id);
+            return stored != null;
         }
 
-        public bool HasUser(Product product, User user)
+        public async Task<bool> HasUser(Product product, User user)
         {
-            _context.Entry(user).Collection(u => u.Products).Load();
-            return user.Products.Contains(product);
+            if (product == null)
+            {
+                throw new Exception($"{nameof(HasUser)} product must not be null");
+            }
+            
+            Product stored = await Get(product.Id);
+            return stored.Users.Contains(user);
         }
     }
 }
