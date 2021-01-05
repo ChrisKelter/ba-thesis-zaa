@@ -4,13 +4,13 @@ using AuthenticationService.Data.Model;
 
 namespace AuthenticationService.Controllers.DTO
 {
-    public class Product
+    public class ProductDTO
     {
-        public Product()
+        public ProductDTO()
         {
         }
 
-        public Product(Data.Model.Product p)
+        public ProductDTO(Product p)
         {
             Id = p.Id;
             Name = p.Name;

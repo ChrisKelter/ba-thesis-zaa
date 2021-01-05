@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using User = AuthenticationService.Controllers.DTO.User;
 
 namespace AuthenticationService.Controllers
 {
@@ -18,11 +17,11 @@ namespace AuthenticationService.Controllers
     [Authorize(Roles = UserRole.Admin)]
     public class UserController : ControllerBase
     {
-        private readonly UserManager<Data.Model.User> _userManager;
+        private readonly UserManager<User> _userManager;
         private readonly RoleManager<UserRole> _roleManager;
         private readonly ILogger<UserController> _logger;
 
-        public UserController(UserManager<Data.Model.User> userManager,
+        public UserController(UserManager<User> userManager,
             RoleManager<UserRole> roleManager, ILogger<UserController> logger)
         {
             _userManager = userManager;
@@ -32,25 +31,25 @@ namespace AuthenticationService.Controllers
 
         // GET: api/<UserController>
         [HttpGet]
-        public async Task<List<User>> Get()
+        public async Task<List<UserDTO>> Get()
         {
             return (await _userManager.Users.ToListAsync()).Select(async u =>
-                    new User(u, await _userManager.GetRolesAsync(u)))
+                    new UserDTO(u, await _userManager.GetRolesAsync(u)))
                 .Select(t => t.Result)
                 .ToList();
         }
 
         // GET api/<UserController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<User>> Get(string id)
+        public async Task<ActionResult<UserDTO>> Get(string id)
         {
             var loaded = await _userManager.FindByIdAsync(id);
-            return loaded is null ? NotFound() : new User(loaded, await _userManager.GetRolesAsync(loaded));
+            return loaded is null ? NotFound() : new UserDTO(loaded, await _userManager.GetRolesAsync(loaded));
         }
 
         // POST api/<UserController>
         [HttpPost]
-        public async Task<ActionResult<User>> Post([FromBody] UserEditRequest request)
+        public async Task<ActionResult<UserDTO>> Post([FromBody] UserEditRequest request)
         {
             var existing = await _userManager.FindByNameAsync(request.UserName);
             if (existing is not null)
@@ -97,7 +96,7 @@ namespace AuthenticationService.Controllers
 
         // PUT api/<UserController>/5
         [HttpPut("{id}")]
-        public async Task<ActionResult<User>> Put(string id, [FromBody] UserEditRequest request)
+        public async Task<ActionResult<UserDTO>> Put(string id, [FromBody] UserEditRequest request)
         {
             var user = await _userManager.FindByIdAsync(id);
             if (user is null) return NotFound();
