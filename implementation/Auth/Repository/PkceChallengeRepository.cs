@@ -37,9 +37,16 @@ namespace Auth.Repository
 
         public async Task<PkceChallenge> Save(PkceChallenge pkceChallenge)
         {
-            EntityEntry<PkceChallenge> saved = await _context.AddAsync(pkceChallenge);
+            EntityEntry<PkceChallenge> saved = _context.Add(pkceChallenge);
             await _context.SaveChangesAsync();
             return saved.Entity;
+            
+            /*
+            var entityEntry = _context.Attach(pkceChallenge);
+            entityEntry.State = EntityState.Added;
+            await _context.SaveChangesAsync();
+            return entityEntry.Entity;
+            */
         }
 
         public async Task RemoveExpired()

@@ -14,9 +14,14 @@ namespace Test
 {
     public class CustomWebApplicationFactory<TStartup> : WebApplicationFactory<TStartup> where TStartup : class
     {
+        private DbConnection? _inMemoryDatabase;
+
+        const string ConnectionString =
+            "Server=(localdb)\\mssqllocaldb;Database=ZAA-Test;Trusted_Connection=True;MultipleActiveResultSets=true";
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder.ConfigureTestServices(services => 
+            builder.ConfigureTestServices(services =>
             {
                 // remove the existing context configuration
                 var descriptor = services.SingleOrDefault(d =>
@@ -24,45 +29,54 @@ namespace Test
                 if (descriptor != null)
                     services.Remove(descriptor);
 
-                services.AddDbContext<ZaaDbContext>(options =>
-                {
-                    options.UseSqlServer(
-                        "Server=(localdb)\\mssqllocaldb;Database=ZAA-Test;Trusted_Connection=True;MultipleActiveResultSets=true");
-                    // options.UseSqlite(CreateInMemoryDatabase());
-                    // options.UseInMemoryDatabase("ZaaTestDB");
-                    options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
-                });
+                // database context
+                services.AddDbContext<ZaaDbContext>(
+                    options =>
+                    {
+                        options.UseSqlServer(ConnectionString);
+
+                        // _inMemoryDatabase = CreateInMemoryDatabase();
+                        // options.UseSqlite(_inMemoryDatabase);
+
+                        // options.UseInMemoryDatabase("ZaaTestDB");
+                        
+                        // options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTrackingWithIdentityResolution);
+                    });
 
                 // INSERT TEST DATA
                 var sp = services.BuildServiceProvider();
-                using (var scope = sp.CreateScope())
+                using var scope = sp.CreateScope();
+                var scopedServices = scope.ServiceProvider;
+                var db = scopedServices.GetRequiredService<ZaaDbContext>();
+                var logger = scopedServices
+                    .GetRequiredService<ILogger<CustomWebApplicationFactory<TStartup>>>();
+                db.Database.EnsureDeleted();
+                db.Database.EnsureCreated();
+                try
                 {
-                    var scopedServices = scope.ServiceProvider;
-                    var db = scopedServices.GetRequiredService<ZaaDbContext>();
-                    var logger = scopedServices
-                        .GetRequiredService<ILogger<CustomWebApplicationFactory<TStartup>>>();
-                    db.Database.EnsureDeleted();
-                    db.Database.EnsureCreated();
-                    try
-                    {
-                        Utilities.InitializeDbForTests(db);
-                    }
-                    catch (Exception ex)
-                    {
-                        logger.LogError(ex, "An error occurred seeding the " +
-                                            "database with test messages. Error: {Message}", ex.Message);
-                    }
+                    Utilities.InitializeDbForTests(db);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "An error occurred seeding the " +
+                                        "database with test messages. Error: {Message}", ex.Message);
                 }
             });
             base.ConfigureWebHost(builder);
         }
-        
+
         private static DbConnection CreateInMemoryDatabase()
         {
-            //var connection = new SqliteConnection("DataSource=file::memory:?cache=shared");
-            var connection = new SqliteConnection("Server=(localdb)\\mssqllocaldb;Database=ZAA-Test;Trusted_Connection=True;MultipleActiveResultSets=true");
+            var connection = new SqliteConnection("DataSource=file::memory:?cache=shared");
+            // var connection = new SqliteConnection("DataSource=zaaDB.db");
             connection.Open();
             return connection;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            _inMemoryDatabase?.Close();
         }
     }
 }
