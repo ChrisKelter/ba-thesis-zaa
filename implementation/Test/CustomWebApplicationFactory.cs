@@ -1,13 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Data.Common;
 using System.Linq;
 using AuthenticationService.Data;
-using AuthenticationService.Data.Manager;
-using AuthenticationService.Data.Model;
-using AuthenticationService.Data.Repository;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
@@ -31,8 +26,9 @@ namespace Test
 
                 services.AddDbContext<ZaaDbContext>(options =>
                 {
-                    options.UseSqlite(CreateInMemoryDatabase());
-                    //options.UseInMemoryDatabase("ZaaTestDB");
+                    //options.UseSqlite(CreateInMemoryDatabase());
+                    options.UseInMemoryDatabase("ZaaTestDB");
+                    options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
                 });
 
                 // INSERT TEST DATA
@@ -61,8 +57,8 @@ namespace Test
         
         private static DbConnection CreateInMemoryDatabase()
         {
-            var connection = new SqliteConnection("DataSource=file::memory:?cache=shared");
-            //var connection = new SqliteConnection("DataSource=zaaDB.db");
+            //var connection = new SqliteConnection("DataSource=file::memory:?cache=shared");
+            var connection = new SqliteConnection("DataSource=zaaDB.db");
             connection.Open();
             return connection;
         }

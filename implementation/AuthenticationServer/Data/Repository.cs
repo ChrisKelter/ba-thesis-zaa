@@ -68,6 +68,7 @@ namespace AuthenticationService.Data
 
             try
             {
+                _zaaDbContext.Attach(entity).State = EntityState.Modified;
                 _zaaDbContext.Update(entity);
                 await _zaaDbContext.SaveChangesAsync();
 
