@@ -1,4 +1,3 @@
-using Auth;
 using Auth.Manager;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -9,22 +8,22 @@ namespace Test
 {
     public class ChallengeManagerTest
     {
-        private WebApplicationFactory<Startup>? _factory;
+        private WebApplicationFactory<Auth.Startup>? _factory;
         private IChallengeManager _challengeManager = null!;
         private IConfiguration _configuration = null!;
 
 
         [SetUp]
-        public void SetupTest()
+        public void Setup()
         {
-            _factory = new CustomWebApplicationFactory<Startup>();
+            _factory = new CustomWebApplicationFactory<Auth.Startup>();
             var scope = _factory.Services.CreateScope();
             _challengeManager = scope.ServiceProvider.GetRequiredService<IChallengeManager>();
             _configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
         }
 
         [TearDown]
-        public void TearDownTest()
+        public void TearDown()
         {
             _factory?.Dispose();
             _factory = null;

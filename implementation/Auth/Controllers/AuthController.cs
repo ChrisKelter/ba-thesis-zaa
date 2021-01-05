@@ -214,6 +214,9 @@ namespace Auth.Controllers
             var refreshToken = _tokenManager.FindAndRemoveRefreshToken(request.refresh_token);
             if (refreshToken is null)
                 return OAuthError.InvalidGrant("refresh_token invalid");
+            
+            if(!refreshToken.User.Products.Contains(refreshToken.Product))
+                return OAuthError.InvalidGrant("can't access product anymore");
 
             return Ok(await _tokenManager.GenerateTokenResponse(refreshToken.User, refreshToken.Product));
         }
