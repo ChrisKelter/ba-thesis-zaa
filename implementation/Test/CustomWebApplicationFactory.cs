@@ -14,11 +14,6 @@ namespace Test
 {
     public class CustomWebApplicationFactory<TStartup> : WebApplicationFactory<TStartup> where TStartup : class
     {
-        private DbConnection? _inMemoryDatabase;
-
-        const string ConnectionString =
-            "Server=(localdb)\\mssqllocaldb;Database=ZAA-Test;Trusted_Connection=True;MultipleActiveResultSets=true";
-
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.ConfigureTestServices(services =>
@@ -33,13 +28,9 @@ namespace Test
                 services.AddDbContext<ZaaDbContext>(
                     options =>
                     {
-                        options.UseSqlServer(ConnectionString);
-
-                        // _inMemoryDatabase = CreateInMemoryDatabase();
-                        // options.UseSqlite(_inMemoryDatabase);
-
-                        // options.UseInMemoryDatabase("ZaaTestDB");
-                        
+                        // const string connectionString = "Server=(localdb)\\mssqllocaldb;Database=ZAA-Test;Trusted_Connection=True;MultipleActiveResultSets=true";
+                        // options.UseSqlServer(connectionString);
+                        options.UseInMemoryDatabase("ZaaTestDB");
                         // options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTrackingWithIdentityResolution);
                     });
 
@@ -63,20 +54,6 @@ namespace Test
                 }
             });
             base.ConfigureWebHost(builder);
-        }
-
-        private static DbConnection CreateInMemoryDatabase()
-        {
-            var connection = new SqliteConnection("DataSource=file::memory:?cache=shared");
-            // var connection = new SqliteConnection("DataSource=zaaDB.db");
-            connection.Open();
-            return connection;
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
-            _inMemoryDatabase?.Close();
         }
     }
 }
