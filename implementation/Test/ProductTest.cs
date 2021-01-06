@@ -53,7 +53,7 @@ namespace Test
             Assert.Contains(new Uri("https://management.example.com/login"), managementProduct.RedirectUris,
                 "The product with id 'management' should contain the 'https://management.example.com/login' URI");
             Assert.AreEqual(1, managementProduct.Users.Count, "Product with id 'management' should just have 1 user");
-            Assert.Contains(new User() {UserName = "admin"}, managementProduct.Users.ToList(),
+            Assert.Contains(new User {UserName = "admin"}, managementProduct.Users.ToList(),
                 "The product with id 'management' should contain the user with username 'admin'");
 
             //check values of 'management' product
@@ -67,21 +67,21 @@ namespace Test
             Assert.Contains(new Uri("https://example.com/login"), testProduct.RedirectUris,
                 "The product with id 'product-test-id' should contain the 'https://example.com/login' URI");
             Assert.AreEqual(2, testProduct.Users.Count, "Product with id 'product-test-id' should just have 2 users");
-            Assert.Contains(new User() {UserName = "admin"}, testProduct.Users.ToList(),
+            Assert.Contains(new User {UserName = "admin"}, testProduct.Users.ToList(),
                 "The product with id 'product-test-id' should contain the user with username 'admin'");
-            Assert.Contains(new User() {UserName = "susi"}, testProduct.Users.ToList(),
+            Assert.Contains(new User {UserName = "susi"}, testProduct.Users.ToList(),
                 "The product with id 'product-test-id' should contain the user with username 'susi'");
         }
 
         [Test]
         public async Task AddProductTest()
         {
-            var rawProduct = new Product()
+            var rawProduct = new Product
             {
                 Id = "product-test-2",
                 Name = "Product 2",
                 RedirectUris = new List<Uri> {new("https://2.example.com/login")},
-                Users = {new User() {UserName = "susi"}}
+                Users = {new User {UserName = "susi"}}
             };
 
             var storedProduct = await _productManager.Save(rawProduct);
@@ -96,7 +96,7 @@ namespace Test
                 "The new created product with id 'product-test-2' should contain the uri 'https://2.example.com/login'");
             Assert.AreEqual(1, storedProduct.Users.Count,
                 "The new created product with id 'product-test-2' should be assigned to one user");
-            Assert.Contains(new User() {UserName = "susi"}, storedProduct.Users.ToList(),
+            Assert.Contains(new User {UserName = "susi"}, storedProduct.Users.ToList(),
                 "The new created product with id 'product-test-2' should be assigned to the user with username 'susi'");
         }
 
@@ -106,9 +106,11 @@ namespace Test
             var product = await _productManager.Load("product-test-id");
             Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
             product.Name = "Product 33";
-            product.Users.Remove(new User() {UserName = "susi"});
+            product.Users.Remove(new User {UserName = "susi"});
             product.RedirectUris.Add(new Uri("http://example.com/login"));
+            
             var stored = await _productManager.Save(product);
+            
             Assert.NotNull(product, "The updated product with id 'product-test-id' should not be null!");
             StringAssert.AreEqualIgnoringCase("Product 33", stored.Name,
                 "The updated product with id 'product-test-id' should have the new name 'Product 33'");
@@ -120,9 +122,9 @@ namespace Test
                 "The updated product with id 'product-test-id' should have the new uri 'http://example.com/login'");
             Assert.AreEqual(1, stored.Users.Count,
                 "The updated product with id 'product-test-id' should now have just 1 user");
-            Assert.Contains(new User() {UserName = "admin"}, stored.Users.ToList(),
+            Assert.Contains(new User {UserName = "admin"}, stored.Users.ToList(),
                 "The updated product with the id 'product-test-id' should contain the user with username 'admin'");
-            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User() {UserName = "susi"},
+            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User {UserName = "susi"},
                 "The updated product with id 'product-test-id' should not be assigned to the user with username 'susi'");
         }
 
@@ -131,11 +133,11 @@ namespace Test
         {
             var product = await _productManager.Load("product-test-id");
             Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
-            product.Users.Add(new User() {UserName = "max"});
+            product.Users.Add(new User {UserName = "max"});
             Assert.ThrowsAsync<Exception>(async delegate { await _productManager.Save(product); });
             Product stored = await _productManager.Load("product-test-id");
             Assert.AreEqual(2, stored.Users.Count, "The updated product 'test-product-id' should have the old 2 users");
-            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User() {UserName = "max"},
+            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User {UserName = "max"},
                 "the updated test product 'test-product-id' should not have the not existing user 'max'");
         }
 

@@ -19,7 +19,7 @@ namespace Auth.Manager
     public interface ITokenManager
     {
         Task<TokenResponse> GenerateTokenResponse(User user, Product product);
-        public RefreshToken? FindAndRemoveRefreshToken(string token);
+        public Task<RefreshToken?> FindAndRemoveRefreshToken(string token);
     }
 
     public class TokenManager : ITokenManager
@@ -51,11 +51,14 @@ namespace Auth.Manager
         public async Task<TokenResponse> GenerateTokenResponse(User user, Product product)
         {
             var accessToken = await GenerateAccessToken(user, product);
-            var refreshToken = GenerateRefreshToken(user, product);
+            var refreshToken = await GenerateRefreshToken(user, product);
 
             _logger.LogInformation($"{user} retrieved token successfully");
-            return new TokenResponse(new JwtSecurityTokenHandler().WriteToken(accessToken), refreshToken,
-                accessToken.ValidTo);
+            return new TokenResponse(
+                new JwtSecurityTokenHandler().WriteToken(accessToken),
+                refreshToken,
+                accessToken.ValidTo
+            );
         }
 
         private async Task<JwtSecurityToken> GenerateAccessToken(User user, Product product)
@@ -75,7 +78,7 @@ namespace Auth.Manager
             var token = new JwtSecurityToken(
                 issuer: _issuer,
                 audience: product.Id,
-                expires: DateTime.Now.Add(_accessTokenLifespan),
+                expires: DateTime.UtcNow.Add(_accessTokenLifespan),
                 claims: authClaims,
                 signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
             );
@@ -83,7 +86,7 @@ namespace Auth.Manager
         }
 
 
-        private string GenerateRefreshToken(User user, Product product)
+        private async Task<string> GenerateRefreshToken(User user, Product product)
         {
             var token = RandomString(128);
             var refreshToken = new RefreshToken
@@ -91,21 +94,20 @@ namespace Auth.Manager
                 Token = token,
                 User = user,
                 Product = product,
-                Expiration = DateTime.Now.Add(_refreshTokenLifespan)
+                Expiration = DateTime.UtcNow.Add(_refreshTokenLifespan)
             };
-            return _repository.Save(refreshToken).Token;
+            return (await _repository.Save(refreshToken)).Token;
         }
 
-        public RefreshToken? FindAndRemoveRefreshToken(string token)
+        public async Task<RefreshToken?> FindAndRemoveRefreshToken(string token)
         {
-            var refreshToken = _repository.Find(token);
+            var refreshToken = await _repository.Find(token);
             if (refreshToken is null) return null;
 
-            _repository.Remove(refreshToken);
+            await _repository.Remove(refreshToken);
             return IsExpired(refreshToken.Expiration) ? null : refreshToken;
         }
 
-        private static bool IsExpired(DateTime expiration) => expiration < DateTime.Now;
-
+        private static bool IsExpired(DateTime expiration) => expiration < DateTime.UtcNow;
     }
 }

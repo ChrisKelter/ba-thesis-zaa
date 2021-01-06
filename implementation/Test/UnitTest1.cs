@@ -1,6 +1,7 @@
 using System;
 using Management;
 using Management.Data.Model;
+using Newtonsoft.Json;
 using NUnit.Framework;
 
 
@@ -19,7 +20,7 @@ namespace Test
         {
             const string userName = "admin";
             const string email = "admin@example.com";
-            var user = new User{UserName = userName, Email = email};
+            var user = new User {UserName = userName, Email = email};
             Console.Out.WriteLine(user);
 
             Assert.AreEqual(user.UserName, userName);
@@ -34,7 +35,23 @@ namespace Test
                 var s = Util.RandomString(len);
                 Assert.AreEqual(s.Length, len);
             }
-            
+        }
+
+        [Test]
+        public void JsonLoop()
+        {
+            var user = new User {UserName = "u"};
+            var product = new Product {Name = "p"};
+
+            user.Products.Add(product);
+            product.Users.Add(user);
+
+            var settings = new JsonSerializerSettings
+            {
+                ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+            };
+            var s = JsonConvert.SerializeObject(product, settings);
+            Console.WriteLine(s);
         }
     }
 }

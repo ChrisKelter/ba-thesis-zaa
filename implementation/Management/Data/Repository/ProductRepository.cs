@@ -43,7 +43,7 @@ namespace Management.Data.Repository
 
         public async Task<bool> Exists(Product product)
         {
-            if (product == null)
+            if (product is null)
             {
                 throw new Exception($"{nameof(Exists)} product must not be null");
             }
@@ -54,7 +54,7 @@ namespace Management.Data.Repository
 
         public async Task<bool> HasUser(Product product, User user)
         {
-            if (product == null)
+            if (product is null)
             {
                 throw new Exception($"{nameof(HasUser)} product must not be null");
             }

@@ -1,11 +1,15 @@
+using System.Threading.Tasks;
 using Auth;
 using Auth.Manager;
+using Management.Data.Manager;
+using Management.Data.Model;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
-namespace Test
+namespace Test.Manager
 {
     public class ChallengeManagerTest
     {
@@ -13,18 +17,27 @@ namespace Test
         private IChallengeManager _challengeManager = null!;
         private IConfiguration _configuration = null!;
 
+        private User _user = null!;
+        private Product _product = null!;
+
 
         [SetUp]
-        public void SetupTest()
+        public async Task Setup()
         {
             _factory = new CustomWebApplicationFactory<Startup>();
             var scope = _factory.Services.CreateScope();
             _challengeManager = scope.ServiceProvider.GetRequiredService<IChallengeManager>();
             _configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            var productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+
+            _user = await userManager.FindByNameAsync("susi");
+            _product = await productManager.Load("product-test-id");
         }
 
         [TearDown]
-        public void TearDownTest()
+        public void TearDown()
         {
             _factory?.Dispose();
             _factory = null;
@@ -32,17 +45,17 @@ namespace Test
 
 
         [Test]
-        public void ExistsEmpty()
+        public async Task ExistsEmpty()
         {
-            var exists = _challengeManager.Exists("");
+            var exists = await _challengeManager.Exists("");
             Assert.IsFalse(exists);
         }
 
         [Test]
-        public void Create()
+        public async Task Create()
         {
             const string codeChallenge = "12345678901232456789";
-            var created = _challengeManager.Create(codeChallenge, new(), new());
+            var created = await _challengeManager.Create(codeChallenge, _user, _product);
             Assert.AreEqual(created.CodeChallenge, codeChallenge);
 
             Assert.NotNull(created.Code);
@@ -51,54 +64,54 @@ namespace Test
         }
 
         [Test]
-        public void ExistsCreated()
+        public async Task ExistsCreated()
         {
             const string codeChallenge = "12345678901232456789";
-            _challengeManager.Create(codeChallenge, new(), new());
-            var exists = _challengeManager.Exists(codeChallenge);
+            await _challengeManager.Create(codeChallenge, _user, _product);
+            var exists = await _challengeManager.Exists(codeChallenge);
             Assert.IsTrue(exists);
         }
 
         [Test]
-        public void LoadEmpty()
+        public async Task LoadEmpty()
         {
-            var loaded = _challengeManager.Load("");
+            var loaded = await _challengeManager.Load("");
             Assert.IsNull(loaded);
         }
 
         [Test]
-        public void LoadCreated()
+        public async Task LoadCreated()
         {
             const string codeChallenge = "12345678901232456789";
-            _challengeManager.Create(codeChallenge, new(), new());
+            await _challengeManager.Create(codeChallenge, _user, _product);
 
-            var loaded = _challengeManager.Load(codeChallenge);
+            var loaded = await _challengeManager.Load(codeChallenge);
 
             Assert.NotNull(loaded);
             Assert.AreEqual(codeChallenge, loaded!.CodeChallenge);
         }
 
         [Test]
-        public void RemoveCreated()
+        public async Task RemoveCreated()
         {
             const string codeChallenge = "12345678901232456789";
-            var created = _challengeManager.Create(codeChallenge, new(), new());
+            var created = await _challengeManager.Create(codeChallenge, _user, _product);
 
-            _challengeManager.Remove(created);
-            var afterRemove = _challengeManager.Load(codeChallenge);
+            await _challengeManager.Remove(created);
+            var afterRemove = await _challengeManager.Load(codeChallenge);
 
             Assert.IsNull(afterRemove);
         }
 
         [Test]
-        public void RemoveNonExisting()
+        public async Task RemoveNonExisting()
         {
             const string codeChallenge = "12345678901232456789";
-            var beforeRemove = _challengeManager.Load(codeChallenge);
+            var beforeRemove = await _challengeManager.Load(codeChallenge);
             Assert.IsNull(beforeRemove);
 
-            _challengeManager.Remove(new(){CodeChallenge = codeChallenge});
-            var afterRemove = _challengeManager.Load(codeChallenge);
+            await _challengeManager.Remove(new PkceChallenge {CodeChallenge = codeChallenge});
+            var afterRemove = await _challengeManager.Load(codeChallenge);
 
             Assert.IsNull(afterRemove);
         }
