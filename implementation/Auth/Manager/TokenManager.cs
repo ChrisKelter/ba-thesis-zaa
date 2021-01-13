@@ -31,6 +31,7 @@ namespace Auth.Manager
         private readonly string _issuer;
         private readonly string _secret;
         private readonly IRefreshRepository _repository;
+        private uint _refreshTokenLength;
 
 
         public TokenManager(UserManager<User> userManager,
@@ -45,6 +46,7 @@ namespace Auth.Manager
                 TimeSpan.FromDays(configuration.GetSection("Oauth:RefreshTokenLifespanDays").Get<double>());
             _issuer = configuration["JWT:ValidIssuer"];
             _secret = configuration["JWT:Secret"];
+            _refreshTokenLength = configuration.GetSection("Oauth:RefreshTokenLength").Get<uint>();
         }
 
 
@@ -88,7 +90,8 @@ namespace Auth.Manager
 
         private async Task<string> GenerateRefreshToken(User user, Product product)
         {
-            var token = RandomString(128);
+            _refreshTokenLength = 128;
+            var token = RandomString(_refreshTokenLength);
             var refreshToken = new RefreshToken
             {
                 Token = token,

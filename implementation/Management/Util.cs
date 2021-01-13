@@ -20,7 +20,7 @@ namespace Management
             return uriBuilder.ToString();
         }
         
-        public static string RandomString(int length)
+        public static string RandomString(uint length)
         {
             const string chars = "abcdefghijklmnopqrstuvwxyz0123456789";
             

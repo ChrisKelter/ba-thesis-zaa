@@ -19,13 +19,13 @@ namespace Auth.Manager
     {
         private readonly IPkceChallengeRepository _repository;
         private readonly TimeSpan _lifespan;
-        private readonly int _authCodeLength;
+        private readonly uint _authCodeLength;
 
         public ChallengeManager(IPkceChallengeRepository repository, IConfiguration configuration)
         {
             _repository = repository;
             _lifespan = TimeSpan.FromMinutes(configuration.GetSection("Oauth:PkceLifespanMinutes").Get<double>());
-            _authCodeLength = configuration.GetSection("Oauth:PkceAuthorizationCodeLength").Get<int>();
+            _authCodeLength = configuration.GetSection("Oauth:PkceAuthorizationCodeLength").Get<uint>();
         }
 
         public Task<bool> Exists(string challenge) => _repository.Exists(challenge);
