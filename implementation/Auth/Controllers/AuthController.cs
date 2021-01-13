@@ -194,7 +194,7 @@ namespace Auth.Controllers
 
         [HttpPost("token")]
         [EnableCors("any")]
-        public async Task<ActionResult> Token([FromForm] TokenRequest request) =>
+        public async Task<ActionResult<TokenResponse>> Token([FromForm] TokenRequest request) =>
             request.grant_type switch
             {
                 "refresh_token" => await Refresh(request),
@@ -202,7 +202,7 @@ namespace Auth.Controllers
                 _ => OAuthError.UnsupportedGrantType()
             };
 
-        private async Task<ActionResult> Refresh(TokenRequest request)
+        private async Task<ActionResult<TokenResponse>> Refresh(TokenRequest request)
         {
             if (request.refresh_token is null)
                 return OAuthError.InvalidRequest("refresh_token is required");
@@ -217,7 +217,7 @@ namespace Auth.Controllers
             return Ok(await _tokenManager.GenerateTokenResponse(refreshToken.User, refreshToken.Product));
         }
 
-        private async Task<ActionResult> AuthorizationCodeExchange(TokenRequest request)
+        private async Task<ActionResult<TokenResponse>> AuthorizationCodeExchange(TokenRequest request)
         {
             if (request.code_verifier is null)
                 return OAuthError.InvalidGrant();
@@ -242,7 +242,7 @@ namespace Auth.Controllers
             // challenge completed successfully -> delete one time challenge and return access/refresh tokens
             await _challengeManager.Remove(pkceChallenge);
 
-            return Ok(await _tokenManager.GenerateTokenResponse(pkceChallenge.User, pkceChallenge.Product));
+            return await _tokenManager.GenerateTokenResponse(pkceChallenge.User, pkceChallenge.Product);
         }
     }
 }

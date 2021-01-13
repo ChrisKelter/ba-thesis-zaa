@@ -39,6 +39,8 @@ namespace Auth
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo {Title = "Auth", Version = "v1"});
+                c.CustomSchemaIds(type => type.FullName);
+                c.DocumentFilter<SwaggerControllerFilter>();
             });
 
             services.AddIdentity<User, UserRole>()
