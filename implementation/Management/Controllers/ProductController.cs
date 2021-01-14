@@ -41,6 +41,11 @@ namespace Management.Controllers
         [HttpPost]
         public async Task<ActionResult<Product>> Post([FromBody] Product request)
         {
+            if (request.Name.Replace(" ", "").Length == 0)
+            {
+                return BadRequest("New Product should have a name");
+            }
+            
             var product = new Product
             {
                 Name = request.Name,

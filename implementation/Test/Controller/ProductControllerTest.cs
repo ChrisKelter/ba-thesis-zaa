@@ -2,14 +2,12 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
 using Management;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using NUnit.Framework;
@@ -301,6 +299,79 @@ namespace Test.Controller
             Assert.AreEqual(2, productResponse.RedirectUris.Count);
             CollectionAssert.AreEquivalent(product.Users, productResponse.Users);
             CollectionAssert.AreEquivalent(product.RedirectUris, productResponse.RedirectUris);
+        }
+        
+        [Test]
+        public async Task CreateProductWithEmptyName()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            List<Uri> redirectUris = new List<Uri>()
+            {
+                new Uri("http://new.example.com/login"), 
+                new Uri("https://new.example.com/login")
+            };
+            Product product = new Product()
+            {
+                RedirectUris = redirectUris
+            };
+            
+            
+            var productJson = new StringContent(
+                JsonConvert.SerializeObject(product),
+                Encoding.UTF8,
+                "application/json");
+            
+            var response = await client.PostAsync($"/api/product", productJson);
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+
+            product = new Product()
+            {
+                Name = " ",
+                RedirectUris = new List<Uri>()
+            };
+            productJson = new StringContent(
+                JsonConvert.SerializeObject(product),
+                Encoding.UTF8,
+                "application/json");
+            
+            response = await client.PostAsync("/api/product", productJson);
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+            
+            product = new Product()
+            {
+                Name = "",
+                RedirectUris = new List<Uri>()
+            };
+            productJson = new StringContent(
+                JsonConvert.SerializeObject(product),
+                Encoding.UTF8,
+                "application/json");
+            
+            response = await client.PostAsync($"/api/product", productJson);
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        [Test]
+        public async Task RemoveProduct()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            
+            string productId = "product-test-id";
+            var response = await client.DeleteAsync($"/api/product/{productId}");
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Test]
+        public async Task RemoveNotExistingProduct()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            
+            string productId = "product-test-id2";
+            var response = await client.DeleteAsync($"/api/product/{productId}");
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
         }
     }
 }
