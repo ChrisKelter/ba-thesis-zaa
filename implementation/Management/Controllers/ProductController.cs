@@ -41,6 +41,11 @@ namespace Management.Controllers
         [HttpPost]
         public async Task<ActionResult<Product>> Post([FromBody] Product request)
         {
+            if (request.Name.Replace(" ", "").Length == 0)
+            {
+                return BadRequest("New Product should have a name");
+            }
+            
             var product = new Product
             {
                 Name = request.Name,
@@ -48,19 +53,6 @@ namespace Management.Controllers
             };
             _logger.LogDebug("saved {Product}", product);
            return await _productManager.Save(product);
-        }
-
-        [HttpPost("addUser")]
-        public async Task<ActionResult<Product>> AddUser(string productId, string userId)
-        {
-            var product = await _productManager.Load(productId);
-            if (product is null) return NotFound($"product {productId}");
-            
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user is null) return NotFound($"User {userId}");
-
-            product.Users.Add(user);
-            return await _productManager.Save(product);
         }
 
         // PUT api/<ProductController>/5
@@ -74,6 +66,23 @@ namespace Management.Controllers
             dbProduct.RedirectUris = request.RedirectUris;
             dbProduct = await _productManager.UpdateUsers(request);
             return await _productManager.Save(dbProduct);
+        }
+        
+        // DELETE api/<ProductController>/5
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(string id)
+        {
+            var product = await _productManager.Load(id);
+            if (product is null)
+            {
+                _logger.LogWarning($"Tried to delete non existing product {id}");
+                return NotFound();
+            }
+
+
+            await _productManager.Remove(product);
+            _logger.LogInformation($"deleted product {product}");
+            return Ok();
         }
     }
 }
