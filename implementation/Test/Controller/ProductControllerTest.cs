@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
@@ -6,6 +7,7 @@ using System.Threading.Tasks;
 using Management;
 using Management.Data.Manager;
 using Management.Data.Model;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
@@ -125,5 +127,147 @@ namespace Test.Controller
             CollectionAssert.AreEquivalent(loadedAfterRequest.Users, product.Users, $"The users of the product {productId} should not be changed");
             CollectionAssert.AreEquivalent(loadedAfterRequest.RedirectUris, product.RedirectUris, $"The redirect uris of hte product {productId} should not be changed");
         }
+
+        [Test]
+        public async Task addUserToProduct()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            UserManager<User> userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            var productId = "product-test-id";
+            Product loaded = (await productManager.Load(productId))!;
+            User? userToAdd = await userManager.FindByNameAsync("franz");
+            Assert.NotNull(userToAdd, "The user 'franz' should not be null");
+            Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
+            Assert.AreEqual("testProduct", loaded.Name, $"The name of the loaded product is wrong");
+            loaded.Users.Add(userToAdd);
+
+            var productJson = new StringContent(
+                JsonConvert.SerializeObject(loaded),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PutAsync($"/api/product/{productId}", productJson);
+            var responseString = await response.Content.ReadAsStringAsync();
+            var product = JsonConvert.DeserializeObject<Product>(responseString);
+            
+            Assert.NotNull(responseString, "The result of the request should not be null");
+            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
+            Assert.NotNull(product, "The converted product should not be null");
+            Assert.AreEqual(loaded.Name, product.Name, "The name should be the updated name");
+            Assert.AreEqual(3, product.Users.Count, $"The product {productId} should be assigned to 3 users");
+            Assert.AreEqual(1, product.RedirectUris.Count, $"The product {productId} should have 1 redirect uri");
+            CollectionAssert.Contains(product.Users, userToAdd, $"The user {userToAdd.UserName} should be in the set");
+            CollectionAssert.AreEquivalent(loaded.Users, product.Users, $"The users of the product {productId} form the database should be equal to the product from the request result");
+            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
+        }
+
+        [Test]
+        public async Task removeUserFromProduct()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            UserManager<User> userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            var productId = "product-test-id";
+            Product loaded = (await productManager.Load(productId))!;
+            User? usertoRemove = await userManager.FindByNameAsync("susi");
+            Assert.NotNull(usertoRemove, "The user 'susi' should not be null");
+            Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
+            Assert.AreEqual("testProduct", loaded.Name, $"The name of the loaded product is wrong");
+            loaded.Users.Remove(usertoRemove);
+
+            var productJson = new StringContent(
+                JsonConvert.SerializeObject(loaded),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PutAsync($"/api/product/{productId}", productJson);
+            var responseString = await response.Content.ReadAsStringAsync();
+            var product = JsonConvert.DeserializeObject<Product>(responseString);
+            
+            Assert.NotNull(responseString, "The result of the request should not be null");
+            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
+            Assert.NotNull(product, "The converted product should not be null");
+            Assert.AreEqual(loaded.Name, product.Name, "The name should be the updated name");
+            Assert.AreEqual(1, product.Users.Count, $"The product {productId} should be assigned to 1 users");
+            Assert.AreEqual(1, product.RedirectUris.Count, $"The product {productId} should have 1 redirect uri");
+            CollectionAssert.DoesNotContain(product.Users, usertoRemove, "The user 'susi' should be in the set");
+            CollectionAssert.AreEquivalent(loaded.Users, product.Users, $"The users of the product {productId} before the request should be equal to the product from the request result");
+            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} before the request should be equal to the product from the request result");
+        }
+        
+        [Test]
+        public async Task addRedirectUriToProduct()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            var productId = "product-test-id";
+            var uriToAdd = new Uri("http://example.com/login");
+            Product loaded = (await productManager.Load(productId))!;
+            Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
+            Assert.AreEqual("testProduct", loaded.Name, $"The name of the loaded product is wrong");
+            loaded.RedirectUris.Add(uriToAdd);
+
+            var productJson = new StringContent(
+                JsonConvert.SerializeObject(loaded),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PutAsync($"/api/product/{productId}", productJson);
+            var responseString = await response.Content.ReadAsStringAsync();
+            var product = JsonConvert.DeserializeObject<Product>(responseString);
+            
+            Assert.NotNull(responseString, "The result of the request should not be null");
+            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
+            Assert.NotNull(product, "The converted product should not be null");
+            Assert.AreEqual(loaded.Name, product.Name, "The name should be the updated name");
+            Assert.AreEqual(2, product.Users.Count, $"The product {productId} should be assigned to 2 users");
+            Assert.AreEqual(2, product.RedirectUris.Count, $"The product {productId} should have 2 redirect uri");
+            CollectionAssert.Contains(product.RedirectUris, uriToAdd, $"The new uri {uriToAdd} should be in the set");
+            CollectionAssert.AreEquivalent(loaded.Users, product.Users, $"The users of the product {productId} form the database should be equal to the product from the request result");
+            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
+        }
+
+        [Test]
+        public async Task removeRedirectUriFromProduct()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            var productId = "product-test-id";
+            var uriToRemove = new Uri("https://example.com/login");
+            Product loaded = (await productManager.Load(productId))!;
+            Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
+            Assert.AreEqual("testProduct", loaded.Name, $"The name of the loaded product is wrong");
+            loaded.RedirectUris.Remove(uriToRemove);
+
+            var productJson = new StringContent(
+                JsonConvert.SerializeObject(loaded),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PutAsync($"/api/product/{productId}", productJson);
+            var responseString = await response.Content.ReadAsStringAsync();
+            var product = JsonConvert.DeserializeObject<Product>(responseString);
+            
+            Assert.NotNull(responseString, "The result of the request should not be null");
+            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
+            Assert.NotNull(product, "The converted product should not be null");
+            Assert.AreEqual(loaded.Name, product.Name, "The name should be the updated name");
+            Assert.AreEqual(2, product.Users.Count, $"The product {productId} should be assigned to 2 users");
+            Assert.AreEqual(0, product.RedirectUris.Count, $"The product {productId} should have 0 redirect uri");
+            CollectionAssert.DoesNotContain(product.RedirectUris, uriToRemove, $"The new uri {uriToRemove} should be in the set");
+            CollectionAssert.AreEquivalent(loaded.Users, product.Users, $"The users of the product {productId} form the database should be equal to the product from the request result");
+            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
+        }
+        
+        
     }
 }
