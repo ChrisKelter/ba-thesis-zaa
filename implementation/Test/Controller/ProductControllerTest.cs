@@ -267,7 +267,5 @@ namespace Test.Controller
             CollectionAssert.AreEquivalent(loaded.Users, product.Users, $"The users of the product {productId} form the database should be equal to the product from the request result");
             CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
         }
-        
-        
     }
 }

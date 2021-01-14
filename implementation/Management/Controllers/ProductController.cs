@@ -50,19 +50,6 @@ namespace Management.Controllers
            return await _productManager.Save(product);
         }
 
-        [HttpPost("addUser")]
-        public async Task<ActionResult<Product>> AddUser(string productId, string userId)
-        {
-            var product = await _productManager.Load(productId);
-            if (product is null) return NotFound($"product {productId}");
-            
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user is null) return NotFound($"User {userId}");
-
-            product.Users.Add(user);
-            return await _productManager.Save(product);
-        }
-
         // PUT api/<ProductController>/5
         [HttpPut("{id}")]
         public async Task<ActionResult<Product>> Put(string id, [FromBody] Product request)
@@ -74,6 +61,23 @@ namespace Management.Controllers
             dbProduct.RedirectUris = request.RedirectUris;
             dbProduct = await _productManager.UpdateUsers(request);
             return await _productManager.Save(dbProduct);
+        }
+        
+        // DELETE api/<ProductController>/5
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(string id)
+        {
+            var product = await _productManager.Load(id);
+            if (product is null)
+            {
+                _logger.LogWarning($"Tried to delete non existing product {id}");
+                return NotFound();
+            }
+
+
+            await _productManager.Remove(product);
+            _logger.LogInformation($"deleted product {product}");
+            return Ok();
         }
     }
 }
