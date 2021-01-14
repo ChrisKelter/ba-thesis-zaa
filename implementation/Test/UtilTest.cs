@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Web;
 using Management;
 using Management.Data.Model;
 using Newtonsoft.Json;
@@ -18,7 +20,21 @@ namespace Test
                 Assert.AreEqual(s.Length, len);
             }
         }
-        
+
+        [Test]
+        public void AppendArgument()
+        {
+            var uriString = "https://example.com";
+            var uri = new Uri(uriString);
+            
+            var uriWithArguments = uri.AppendArguments(new ("kA", "vA"), new("kB", "vB"));
+
+            var arguments = HttpUtility.ParseQueryString(new Uri(uriWithArguments).Query);
+            Assert.IsTrue(uriWithArguments.StartsWith(uriString));
+            Assert.AreEqual(arguments["kA"], "vA");
+            Assert.AreEqual(arguments["kB"], "vB");
+        }
+
         [Test]
         public void JsonLoop()
         {
