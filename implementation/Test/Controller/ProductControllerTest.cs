@@ -114,10 +114,16 @@ namespace Test.Controller
             var response = await client.PutAsync($"/api/product/{productId}", productJson);
             var responseString = await response.Content.ReadAsStringAsync();
             var product = JsonConvert.DeserializeObject<Product>(responseString);
+            
+            Product loadedAfterRequest = (await productManager.Load(productId))!;
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
             Assert.AreEqual("New Testname", product.Name, "The name should be the updated name");
+            Assert.AreEqual(2, product.Users.Count, $"The product {productId} should be assigned to 2 users");
+            Assert.AreEqual(1, product.RedirectUris.Count, $"The product {productId} should have 1 redirect uri");
+            CollectionAssert.AreEquivalent(loadedAfterRequest.Users, product.Users, $"The users of the product {productId} should not be changed");
+            CollectionAssert.AreEquivalent(loadedAfterRequest.RedirectUris, product.RedirectUris, $"The redirect uris of hte product {productId} should not be changed");
         }
     }
 }
