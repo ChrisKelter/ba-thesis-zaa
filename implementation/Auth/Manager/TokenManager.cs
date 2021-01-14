@@ -90,7 +90,6 @@ namespace Auth.Manager
 
         private async Task<string> GenerateRefreshToken(User user, Product product)
         {
-            _refreshTokenLength = 128;
             var token = RandomString(_refreshTokenLength);
             var refreshToken = new RefreshToken
             {
