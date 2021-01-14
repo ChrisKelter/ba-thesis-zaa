@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Management.Data.Manager;
 using Management.Data.Model;
@@ -30,15 +31,8 @@ namespace Management.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<Product>> Get(string id)
         {
-            try
-            {
-                return await _productManager.Load(id);
-            }
-
-            catch (Exception ex)
-            {
-                return NotFound();
-            }
+            var product = await _productManager.Load(id);
+            return product is not null ? product : NotFound();
         }
 
         [HttpGet]
@@ -52,29 +46,34 @@ namespace Management.Controllers
                 Name = request.Name,
                 RedirectUris = request.RedirectUris,
             };
-            _logger.LogDebug("saving {Product}", product);
+            _logger.LogDebug("saved {Product}", product);
            return await _productManager.Save(product);
         }
 
         [HttpPost("addUser")]
         public async Task<ActionResult<Product>> AddUser(string productId, string userId)
         {
-            try
-            {
-                var product = await _productManager.Load(productId);
-                var user = await _userManager.FindByIdAsync(userId);
-                if (user is null)
-                {
-                    return NotFound($"User {userId}");
-                }
-                
-                product.Users.Add(user);
-                return await _productManager.Save(product);
-            }
-            catch (Exception e)
-            {
-                return NotFound($"product {productId}");
-            }
+            var product = await _productManager.Load(productId);
+            if (product is null) return NotFound($"product {productId}");
+            
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user is null) return NotFound($"User {userId}");
+
+            product.Users.Add(user);
+            return await _productManager.Save(product);
+        }
+
+        // PUT api/<ProductController>/5
+        [HttpPut("{id}")]
+        public async Task<ActionResult<Product>> Put(string id, [FromBody] Product request)
+        {
+            var dbProduct = await _productManager.Load(id); 
+            if (dbProduct is null) return NotFound($"Product {id}");
+            
+            dbProduct.Name = request.Name;
+            dbProduct.RedirectUris = request.RedirectUris;
+            dbProduct = await _productManager.UpdateUsers(request);
+            return await _productManager.Save(dbProduct);
         }
     }
 }

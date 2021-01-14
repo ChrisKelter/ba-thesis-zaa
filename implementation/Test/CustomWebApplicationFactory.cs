@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Data.Common;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using Management.Data;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -9,15 +12,48 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Test.Authentication;
 
 namespace Test
 {
     public class CustomWebApplicationFactory<TStartup> : WebApplicationFactory<TStartup> where TStartup : class
     {
+        private AuthType _authType = AuthType.NO_AUTH;
+
+        public CustomWebApplicationFactory()
+        {
+            
+        }
+
+        private CustomWebApplicationFactory(AuthType authType)
+        {
+            _authType = authType;
+        }
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.ConfigureTestServices(services =>
             {
+                if (_authType != AuthType.NO_AUTH)
+                {
+                    switch (_authType)
+                    {
+                        case AuthType.USER_AUTH:
+                            services.AddScoped<TestClaimsProvider>(_ => TestClaimsProvider.WithUserClaims());
+                            break;
+                        case AuthType.ADMIN_AUTH: 
+                            services.AddScoped<TestClaimsProvider>(_ => TestClaimsProvider.WithAdminClaims());
+                            break;
+                    }
+
+                    services.AddAuthentication(x =>
+                    {
+                        x.DefaultAuthenticateScheme = TestAuthHandler.DefaultScheme;
+                        x.DefaultScheme = TestAuthHandler.DefaultScheme;
+                    }).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(
+                        TestAuthHandler.DefaultScheme, options => { });
+                }
+                
+
                 // remove the existing context configuration
                 var descriptor = services.SingleOrDefault(d =>
                     d.ServiceType == typeof(DbContextOptions<ZaaDbContext>));
@@ -55,5 +91,41 @@ namespace Test
             });
             base.ConfigureWebHost(builder);
         }
+
+        public static CustomWebApplicationFactory<TStartup> CreateFactoryWithUser()
+        {
+            return new(AuthType.USER_AUTH);
+        }
+        
+        public static CustomWebApplicationFactory<TStartup> CreateFactoryWithAdmin()
+        {
+            return new(AuthType.ADMIN_AUTH);
+        }
+        
+        public HttpClient CreateClientWithTestAuth()
+        {
+            var client = CreateClient(new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false
+            });
+ 
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Test");
+            return client;
+        }
+        
+        public new HttpClient CreateClientWithoutTestAuth()
+        {
+            return CreateClient(new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false
+            });
+        }
+    }
+
+    enum AuthType
+    {
+        NO_AUTH,
+        USER_AUTH,
+        ADMIN_AUTH
     }
 }

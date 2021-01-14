@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 
 namespace Management.Data.Model
 {
@@ -12,9 +13,9 @@ namespace Management.Data.Model
         public string Name { get; set; } = null!;
         public List<Uri> RedirectUris { get; set; } = null!;
         
-        protected bool Equals(User other)
+        protected bool Equals(Product other)
         {
-            return this.Id.Equals(other.Id);
+            return this.Id == other.Id;
         }
 
         public override bool Equals(object? obj)

@@ -16,7 +16,7 @@ namespace Management.Data.Model
 
         protected bool Equals(User other)
         {
-            return this.UserName.Equals(other.UserName);
+            return this.UserName == other.UserName;
         }
 
         public override bool Equals(object? obj)

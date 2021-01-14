@@ -33,7 +33,7 @@ namespace Test.Manager
             var productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
 
             _user = await userManager.FindByNameAsync("susi");
-            _product = await productManager.Load("product-test-id");
+            _product = (await productManager.Load("product-test-id"))!;
         }
 
         [TearDown]

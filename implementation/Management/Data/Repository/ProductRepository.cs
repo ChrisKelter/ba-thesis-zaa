@@ -8,58 +8,35 @@ namespace Management.Data.Repository
 {
     public class ProductRepository : Repository<Product, string>
     {
+        private readonly ZaaDbContext _zaaDbContext;
         
         public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext)
         {
+            _zaaDbContext = zaaDbContext;
         }
         
         public new async Task<List<Product>> GetAll()
         {
-            try
-            {
-                return await _zaaDbContext.Set<Product>()
-                    .Include(p => p.Users)
-                    .ToListAsync();
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Couldn't retrieve entities: {ex.Message}");
-            }
+            return await _zaaDbContext.Set<Product>()
+                .Include(p => p.Users)
+                .ToListAsync();
         }
 
-        public new async Task<Product> Get(string key)
+        public new async Task<Product?> Get(string key)
         {
-            try
-            {
-                return await _zaaDbContext.Set<Product>()
-                    .Include(p => p.Users)
-                    .SingleAsync(p => p.Id.Equals(key));
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Couldn't retrieve entity: {ex.Message}");
-            }
+            return await _zaaDbContext.Set<Product>()
+                .Include(p => p.Users)
+                .FirstOrDefaultAsync(p => p.Id.Equals(key));
         }
 
         public async Task<bool> Exists(Product product)
         {
-            if (product is null)
-            {
-                throw new Exception($"{nameof(Exists)} product must not be null");
-            }
-
-            Product stored = await _zaaDbContext.Products.FindAsync(product.Id);
-            return stored != null;
+            return await _zaaDbContext.Products.AnyAsync(p => p.Equals(product));
         }
 
         public async Task<bool> HasUser(Product product, User user)
         {
-            if (product is null)
-            {
-                throw new Exception($"{nameof(HasUser)} product must not be null");
-            }
-            
-            Product stored = await Get(product.Id);
+            Product stored = await Get(product.Id) ?? throw new InvalidOperationException("Product not stored in database");
             return stored.Users.Contains(user);
         }
     }
