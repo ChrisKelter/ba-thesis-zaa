@@ -180,10 +180,10 @@ namespace Auth.Controllers
                 return (null, "invalid client_id");
             }
 
-            Product product = await _productManager.Load(request.client_id);
-
+            Product? product = await _productManager.Load(request.client_id);
+            
             // check if redirect uri is valid
-            if (request.redirect_uri is null || !product.RedirectUris.Contains(request.redirect_uri))
+            if (request.redirect_uri is null || product is null || !product.RedirectUris.Contains(request.redirect_uri))
             {
                 return (product, "invalid redirect_uri");
             }

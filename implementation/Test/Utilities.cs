@@ -10,7 +10,7 @@ namespace Test
     {
         public static void InitializeDbForTests(ZaaDbContext dbContext)
         {
-            // Insert 2 user with password: Passwd1!
+            // Insert 3 user with password: Passwd1!
             var uSusi = dbContext.Users.Add(new User
             {
                 UserName =  "susi",
@@ -18,11 +18,19 @@ namespace Test
                 Email = "susi@example.com",
                 PasswordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==",
             }).Entity;
+            
+            var uFranz = dbContext.Users.Add(new User()
+            {
+                UserName =  "franz",
+                NormalizedUserName = "FRANZ",
+                Email = "franz@example.com",
+                PasswordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==",
+            }).Entity;
 
             var uAdmin = dbContext.Users.Add(new User
             {
                 UserName = "admin",
-                NormalizedEmail = "ADMIN",
+                NormalizedUserName = "ADMIN",
                 Email = "susi@example.com",
                 PasswordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==",
             }).Entity;
@@ -31,14 +39,12 @@ namespace Test
                 Name = UserRole.Admin, 
                 NormalizedName = UserRole.Admin.ToUpper()
             }).Entity;
-            dbContext.SaveChanges();
 
             dbContext.UserRoles.Add(new IdentityUserRole<string>
             {
                 RoleId = adminRole.Id,
                 UserId = uAdmin.Id
             });
-            dbContext.SaveChanges();
 
             // Insert 2 Product Test data
             var managementProduct = dbContext.Products.Add(new Product
