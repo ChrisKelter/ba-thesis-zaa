@@ -106,12 +106,12 @@ namespace Test.Controller
             loaded.Name = "New Testname";
             var tmp = JsonConvert.SerializeObject(loaded);
             
-            var todoItemJson = new StringContent(
+            var productJson = new StringContent(
                 tmp,
                 Encoding.UTF8,
                 "application/json");
 
-            var response = await client.PutAsync($"/api/product/{productId}", todoItemJson);
+            var response = await client.PutAsync($"/api/product/{productId}", productJson);
             var responseString = await response.Content.ReadAsStringAsync();
             var product = JsonConvert.DeserializeObject<Product>(responseString);
             Assert.NotNull(responseString, "The result of the request should not be null");
