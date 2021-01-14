@@ -22,7 +22,7 @@ namespace Management.Data.Manager
             _logger = logger;
         }
 
-        public Task<Product> Load(string id)
+        public Task<Product?> Load(string id)
         {
             return _productRepository.Get(id);
         }
@@ -34,11 +34,7 @@ namespace Management.Data.Manager
 
         public async Task<Product> Save(Product product)
         {
-            if (!usersExists(product.Users.ToList()).Result)
-            {
-                throw new Exception("A user does not exist in the database");
-            }
-            
+            product.Users = product.Users.Where(u => userExists(u).Result).ToHashSet();
             Product saved =  await _productRepository.Exists(product) ? await _productRepository.Update(product) : await _productRepository.Add(product);
             _logger.LogInformation("Product saved: {Product}", saved);
             return saved;
@@ -55,23 +51,30 @@ namespace Management.Data.Manager
             return await _productRepository.HasUser(product, user);
         }
 
-        private async Task<bool> usersExists(List<User> users)
+        private async Task<bool> userExists(User user)
         {
-            if (users is null)
-            {
-                throw new Exception($"{nameof(usersExists)} users is null");
-            }
+            return await _userManager.Users.AnyAsync(u => u.Id == user.Id);
+        }
+
+        public async Task<Product> UpdateUsers(Product request)
+        {
+            var dbProduct = await Load(request.Id);
+            if (dbProduct is null)
+                return request;
             
-            foreach (var user in users)
+            
+            HashSet<User> newUsers = request.Users.Where(u => request.Users.Contains(u)).ToHashSet();
+            dbProduct.Users.RemoveWhere(u => !request.Users.Contains(u));
+            foreach (var user in newUsers)
             {
-                User stored = await _userManager.Users.FirstOrDefaultAsync(u => u.UserName.Equals(user.UserName));
-                if (stored is null)
+                User loadedUser = await _userManager.FindByIdAsync(user.Id);
+                if (loadedUser is not null)
                 {
-                    return false;
+                    dbProduct.Users.Add(loadedUser);
                 }
             }
 
-            return true;
+            return dbProduct;
         }
     }
 }
