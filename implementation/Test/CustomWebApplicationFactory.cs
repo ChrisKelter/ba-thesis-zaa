@@ -94,12 +94,12 @@ namespace Test
 
         public static CustomWebApplicationFactory<TStartup> CreateFactoryWithUser()
         {
-            return new CustomWebApplicationFactory<TStartup>(AuthType.USER_AUTH);
+            return new(AuthType.USER_AUTH);
         }
         
         public static CustomWebApplicationFactory<TStartup> CreateFactoryWithAdmin()
         {
-            return new CustomWebApplicationFactory<TStartup>(AuthType.ADMIN_AUTH);
+            return new(AuthType.ADMIN_AUTH);
         }
         
         public HttpClient CreateClientWithTestAuth()
