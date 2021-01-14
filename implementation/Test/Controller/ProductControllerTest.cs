@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -266,6 +267,40 @@ namespace Test.Controller
             CollectionAssert.DoesNotContain(product.RedirectUris, uriToRemove, $"The new uri {uriToRemove} should be in the set");
             CollectionAssert.AreEquivalent(loaded.Users, product.Users, $"The users of the product {productId} form the database should be equal to the product from the request result");
             CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
+        }
+
+        [Test]
+        public async Task CreateProduct()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            List<Uri> redirectUris = new List<Uri>()
+            {
+                new Uri("http://new.example.com/login"), 
+                new Uri("https://new.example.com/login")
+            };
+            Product product = new Product()
+            {
+                Name = "New product name",
+                RedirectUris = redirectUris
+            };
+            
+            
+            var productJson = new StringContent(
+                JsonConvert.SerializeObject(product),
+                Encoding.UTF8,
+                "application/json");
+            
+            var response = await client.PostAsync($"/api/product", productJson);
+            var responseString = await response.Content.ReadAsStringAsync();
+            var productResponse = JsonConvert.DeserializeObject<Product>(responseString);
+            Assert.IsNotNull(product.Id);
+            Assert.IsTrue(product.Id.Length > 0);
+            Assert.AreEqual(product.Name, productResponse.Name);
+            Assert.AreEqual(0, productResponse.Users.Count);
+            Assert.AreEqual(2, productResponse.RedirectUris.Count);
+            CollectionAssert.AreEquivalent(product.Users, productResponse.Users);
+            CollectionAssert.AreEquivalent(product.RedirectUris, productResponse.RedirectUris);
         }
     }
 }
