@@ -1,11 +1,8 @@
 ﻿using System.Collections.Generic;
-using System.Globalization;
 using System.Threading.Tasks;
 using Auth;
 using Management.Data.Manager;
 using Management.Data.Model;
-using Microsoft.AspNetCore.Connections;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
@@ -292,6 +289,28 @@ namespace Test.Manager
             await _userManager.Remove(franz);
             var loadedAfterRemove = (await _userManager.Load("franz"))!;
             Assert.Null(loadedAfterRemove);
+        }
+
+        [Test]
+        public async Task UserExists()
+        {
+            var resultAdmin = await _userManager.Exists("admin");
+            var resultNils = await _userManager.Exists("nils");
+
+            var susi = (await _userManager.Load("susi"))!;
+            var klaus = new User()
+            {
+                Id = "hallo",
+                UserName = "gamer10002",
+                Email = "klaus@fake.com",
+            };
+            var resultSusi = await _userManager.Exists(susi);
+            var resultKlaus = await _userManager.Exists(klaus);
+            
+            Assert.IsTrue(resultAdmin);
+            Assert.IsTrue(resultSusi);
+            Assert.IsFalse(resultNils);
+            Assert.IsFalse(resultKlaus);
         }
     }
 }
