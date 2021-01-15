@@ -106,6 +106,9 @@ namespace Management.Data.Manager
         private async Task UpdateRoles(User user)
         {
             var currentRoles = await GetRolesAsync(user);
+            var rolesToRemove = currentRoles.Where(r => !user.Roles.Contains(r));
+            await RemoveFromRolesAsync(user, rolesToRemove);
+            
             foreach (var userRole in user.Roles)
             {
                 if (currentRoles.Contains(userRole)) continue;
@@ -123,6 +126,20 @@ namespace Management.Data.Manager
                 {
                     Logger.LogWarning($"Could not create and add '{userRole}' to user '{user.UserName}'");
                 }
+            }
+        }
+
+        public async Task Remove(User user)
+        {
+            var result = await DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                Logger.LogWarning($"Failed to delete user {user}: {result.Errors}");
+            }
+
+            else
+            {
+                Logger.LogInformation($"User successfully deleted: {user}");
             }
         }
 

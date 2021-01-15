@@ -188,8 +188,11 @@ namespace Management.Controllers
                 return NotFound();
             }
 
+            await _userManager.Remove(user);
+            return Ok();
 
-            var result = await _userManager.DeleteAsync(user);
+
+            /*var result = await _userManager.DeleteAsync(user);
             if (!result.Succeeded)
             {
                 _logger.LogWarning($"could not delete user {user}: {result.Errors}");
@@ -197,7 +200,8 @@ namespace Management.Controllers
             }
 
             _logger.LogInformation($"deleted user {user}");
-            return Ok();
+            return Ok();*/
+
         }
     }
 }
