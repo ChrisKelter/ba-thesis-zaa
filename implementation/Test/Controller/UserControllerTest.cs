@@ -1,4 +1,6 @@
-﻿using System.Net;
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using Management;
 using Management.Controllers.DTO;
@@ -65,11 +67,52 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
+            
             Assert.NotNull(responseUser, "The converted product should not be null");
             Assert.AreEqual(dbUser.Id, responseUser.Id, "The id of the requested user and the directly loaded user should be equal");
             Assert.AreEqual(dbUser.UserName, responseUser.Username, "The username of the requested user and the directly loaded user should be equal");
             CollectionAssert.AreEquivalent(dbUser.Roles, responseUser.Roles, "The roles of the requested user and the directly loaded user should be equal");
             CollectionAssert.AreEquivalent(dbUser.Products, responseUser.Products, "The products of the requested user and the directly loaded user should be equal");
+        }
+        
+        [Test]
+        public async Task GetNotExistingUserById()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+            var userId = "user-not-existing-id";
+
+            var dbUser = (await userManager.Load(userId))!;
+            Assert.IsNull(dbUser, $"The loaded user with id '{userId}' should be null");
+
+            var response = await client.GetAsync($"/api/user/{userId}");
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Test]
+        public async Task GetAllUsers()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+
+            var dbUsers = (await userManager.All())!.Select( u => new UserDTO(u, u.Roles)).ToList();
+            Assert.NotNull(dbUsers);
+            
+            var response = await client.GetAsync($"/api/user");
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(responseString, "The result of the request should not be null");
+            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
+            var responseUsers = JsonConvert.DeserializeObject<List<UserDTO>>(responseString);
+            Assert.NotNull(responseUsers);
+            
+            Assert.AreEqual(dbUsers.Count, responseUsers.Count);
+            CollectionAssert.AreEquivalent(dbUsers, responseUsers);
         }
     }
 }
