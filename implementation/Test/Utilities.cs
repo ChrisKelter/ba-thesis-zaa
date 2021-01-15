@@ -29,6 +29,7 @@ namespace Test
 
             var uAdmin = dbContext.Users.Add(new User
             {
+                Id = "user-id-admin",
                 UserName = "admin",
                 NormalizedUserName = "ADMIN",
                 Email = "admin@example.com",

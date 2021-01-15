@@ -6,12 +6,12 @@ namespace Management.Controllers.DTO
 {
     public class UserDTO
     {
-        public string Id { get; set; }
-        public string Username { get; set; }
+        public string Id { get; set; } = null!;
+        public string Username { get; set; } = null!;
 
-        public string Email { get; set; }
-        public IList<ProductDTO> Products { get; set; }
-        public IList<string> Roles { get; set; }
+        public string Email { get; set; } = null!;
+        public IList<ProductDTO> Products { get; set; } = new List<ProductDTO>();
+        public IList<string> Roles { get; set; } = new List<string>();
 
         public UserDTO(User u, IList<string>? roles)
         {
@@ -21,5 +21,7 @@ namespace Management.Controllers.DTO
             Email = u.Email;
             Roles = roles ?? new List<string>();
         }
+        
+        public UserDTO() {}
     }
 }

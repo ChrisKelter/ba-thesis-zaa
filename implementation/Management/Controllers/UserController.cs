@@ -46,7 +46,7 @@ namespace Management.Controllers
         public async Task<ActionResult<UserDTO>> Get(string id)
         {
             //var loaded = await _userManager.FindByIdAsync(id);
-            var loaded = await _userManager.Load(id);
+            var loaded = await _userManager.LoadById(id);
             return loaded is null ? NotFound() : new UserDTO(loaded, await _userManager.GetRolesAsync(loaded));
         }
         

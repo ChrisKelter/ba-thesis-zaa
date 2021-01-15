@@ -1,0 +1,75 @@
+﻿using System.Net;
+using System.Threading.Tasks;
+using Management;
+using Management.Controllers.DTO;
+using Management.Data.Manager;
+using Management.Data.Model;
+using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
+using NUnit.Framework;
+
+namespace Test.Controller
+{
+    public class UserControllerTest
+    {
+        [Test]
+        public async Task TestAdminOk()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            var response = await client.GetAsync("/api/user");
+            
+            // Assert
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        }
+        
+        [Test]
+        public async Task TestUserForbidden()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithUser();
+            var client = factory.CreateClientWithTestAuth();
+            var response = await client.GetAsync("/api/user");
+            
+            // Assert
+            Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode);
+        }
+        
+        [Test]
+        public async Task TestWithoutAuth()
+        {
+            var factory = new CustomWebApplicationFactory<Startup>();
+            var client = factory.CreateClient();
+            var response = await client.GetAsync("/api/user");
+            
+            // Assert
+            Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
+        }
+        
+        // Real Test
+        [Test]
+        public async Task GetUserById()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+            var userId = "user-id-admin";
+            
+            var dbUser = (await userManager.LoadById(userId))!;
+            Assert.NotNull(userId, $"The loaded user with id '{userId}' should not be null");
+            
+            var response = await client.GetAsync($"/api/user/{userId}");
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(responseString, "The result of the request should not be null");
+            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
+            var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
+            Assert.NotNull(responseUser, "The converted product should not be null");
+            Assert.AreEqual(dbUser.Id, responseUser.Id, "The id of the requested user and the directly loaded user should be equal");
+            Assert.AreEqual(dbUser.UserName, responseUser.Username, "The username of the requested user and the directly loaded user should be equal");
+            CollectionAssert.AreEquivalent(dbUser.Roles, responseUser.Roles, "The roles of the requested user and the directly loaded user should be equal");
+            CollectionAssert.AreEquivalent(dbUser.Products, responseUser.Products, "The products of the requested user and the directly loaded user should be equal");
+        }
+    }
+}
