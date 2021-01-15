@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.CompilerServices;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
@@ -12,6 +13,8 @@ namespace Management.Data.Model
         public DateTime UpdateDate { get; set; } = DateTime.Now;
 
         public HashSet<Product> Products { get; set; } = new();
+
+        [NotMapped] public List<string> Roles { get; set; } = new();
         public override string ToString() => $"{UserName} ({Id})";
 
         protected bool Equals(User other)

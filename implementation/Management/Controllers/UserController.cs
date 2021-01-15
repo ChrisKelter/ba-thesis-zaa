@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Management.Controllers.DTO;
+using Management.Data.Manager;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -17,11 +18,12 @@ namespace Management.Controllers
     [Authorize(Roles = UserRole.Admin)]
     public class UserController : ControllerBase
     {
-        private readonly UserManager<User> _userManager;
+        //private readonly UserManager<User> _userManager;
+        private readonly UserManager _userManager;
         private readonly RoleManager<UserRole> _roleManager;
         private readonly ILogger<UserController> _logger;
 
-        public UserController(UserManager<User> userManager,
+        public UserController(UserManager userManager,
             RoleManager<UserRole> roleManager, ILogger<UserController> logger)
         {
             _userManager = userManager;
@@ -31,22 +33,55 @@ namespace Management.Controllers
 
         // GET: api/<UserController>
         [HttpGet]
-        public async Task<List<UserDTO>> Get()
+        public async Task<List<User>> Get()
         {
-            return (await _userManager.Users.ToListAsync()).Select(u =>
+            /*return (await _userManager.Users.ToListAsync()).Select(u =>
                     new UserDTO(u, _userManager.GetRolesAsync(u).Result))
-                .ToList();
+                .ToList();*/
+            return await _userManager.LoadAll();
         }
 
         // GET api/<UserController>/5
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDTO>> Get(string id)
         {
-            var loaded = await _userManager.FindByIdAsync(id);
+            //var loaded = await _userManager.FindByIdAsync(id);
+            var loaded = await _userManager.Load(id);
             return loaded is null ? NotFound() : new UserDTO(loaded, await _userManager.GetRolesAsync(loaded));
         }
-
+        
         // POST api/<UserController>
+        [HttpPost]
+        public async Task<ActionResult<UserDTO>> Post([FromBody] UserDTO request)
+        {
+            bool existing = await _userManager.Exists(request.Username);
+            if (existing)
+            {
+                return BadRequest(new IdentityError
+                    {Code = "UserExists", Description = $"User with username {request.Username} already exits"});
+            }
+
+            var createUser = new User()
+            {
+                UserName = request.Username,
+                Email = request.Email,
+                Roles = request.Roles.ToList(),
+            };
+
+            User? createdUser = await _userManager.Save(createUser);
+            if (createdUser is null)
+            {
+                return BadRequest(new IdentityError
+                {
+                    Code = "SaveError",
+                    Description = $"Failed to save user with username {request.Username} into database"
+                });
+            }
+
+            return Ok(new UserDTO(createdUser, createdUser.Roles));
+        }
+
+        /*// POST api/<UserController>
         [HttpPost]
         public async Task<ActionResult<UserDTO>> Post([FromBody] UserEditRequest request)
         {
@@ -91,8 +126,33 @@ namespace Management.Controllers
             var created = await _userManager.FindByNameAsync(createUser.UserName);
             _logger.LogInformation($"successfully created user {created}");
             return Ok(created);
+        }*/
+        
+        // PUT api/<UserController>/5
+        [HttpPut("{id}")]
+        public async Task<ActionResult<UserDTO>> Put(string id, [FromBody] UserDTO request)
+        {
+            var dbUser = await _userManager.LoadById(id);
+            if (dbUser is null) return NotFound();
+            
+            dbUser.UserName = request.Username;
+            dbUser.Email = request.Email;
+            dbUser.UpdateDate = DateTime.Now;
+
+            var result = await _userManager.Save(dbUser);
+            if (result is null)
+            {
+                return BadRequest(new IdentityError
+                {
+                    Code = "SaveError",
+                    Description = $"Failed to update user with id {id}"
+                });
+            }
+
+            return Ok(new UserDTO(result, result.Roles));
         }
 
+        /*
         // PUT api/<UserController>/5
         [HttpPut("{id}")]
         public async Task<ActionResult<UserDTO>> Put(string id, [FromBody] UserEditRequest request)
@@ -115,6 +175,7 @@ namespace Management.Controllers
             _logger.LogInformation($"updated user {user}");
             return Ok();
         }
+        */
 
         // DELETE api/<UserController>/5
         [HttpDelete("{id}")]
