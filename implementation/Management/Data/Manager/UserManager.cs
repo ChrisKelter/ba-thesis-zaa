@@ -46,7 +46,7 @@ namespace Management.Data.Manager
             return dbUser;
         }
 
-        public async Task<List<User>> LoadAll()
+        public async Task<List<User>> All()
         {
             return (await Users.ToListAsync()).Select(u =>
             {

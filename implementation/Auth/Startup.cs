@@ -44,6 +44,7 @@ namespace Auth
             });
 
             services.AddIdentity<User, UserRole>()
+                .AddUserManager<UserManager>()
                 .AddEntityFrameworkStores<ZaaDbContext>();
 
             

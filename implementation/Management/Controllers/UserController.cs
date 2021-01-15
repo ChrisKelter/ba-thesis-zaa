@@ -33,12 +33,12 @@ namespace Management.Controllers
 
         // GET: api/<UserController>
         [HttpGet]
-        public async Task<List<User>> Get()
+        public async Task<List<UserDTO>> Get()
         {
             /*return (await _userManager.Users.ToListAsync()).Select(u =>
                     new UserDTO(u, _userManager.GetRolesAsync(u).Result))
                 .ToList();*/
-            return await _userManager.LoadAll();
+            return (await _userManager.All()).Select(u => new UserDTO(u, u.Roles)).ToList();
         }
 
         // GET api/<UserController>/5

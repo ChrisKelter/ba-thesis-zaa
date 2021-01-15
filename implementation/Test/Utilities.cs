@@ -31,7 +31,7 @@ namespace Test
             {
                 UserName = "admin",
                 NormalizedUserName = "ADMIN",
-                Email = "susi@example.com",
+                Email = "admin@example.com",
                 PasswordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==",
             }).Entity;
             var adminRole = dbContext.Roles.Add(new UserRole
