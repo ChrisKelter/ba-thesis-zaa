@@ -94,6 +94,7 @@ namespace Management.Data.Manager
             }
 
             await UpdateRoles(user);
+            user.UpdateDate = DateTime.Now;
             var updateResult = await UpdateUserAsync(user);
             if (!updateResult.Succeeded)
             {

@@ -137,7 +137,7 @@ namespace Management.Controllers
             
             dbUser.UserName = request.Username;
             dbUser.Email = request.Email;
-            dbUser.UpdateDate = DateTime.Now;
+            dbUser.Roles = request.Roles.ToList();
 
             var result = await _userManager.Save(dbUser);
             if (result is null)

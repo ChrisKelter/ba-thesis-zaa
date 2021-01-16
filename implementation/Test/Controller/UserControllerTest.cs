@@ -1,6 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
+using System.Text;
 using System.Threading.Tasks;
 using Management;
 using Management.Controllers.DTO;
@@ -113,6 +116,71 @@ namespace Test.Controller
             
             Assert.AreEqual(dbUsers.Count, responseUsers.Count);
             CollectionAssert.AreEquivalent(dbUsers, responseUsers);
+        }
+
+        [Test]
+        public async Task UpdateUser()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+
+            var dbUser = (await userManager.Load("susi"))!;
+            Assert.NotNull(dbUser);
+            dbUser.Email = "susi.neu@example.com";
+            dbUser.UserName = "susi.neu";
+            
+            var userJson = new StringContent(
+                JsonConvert.SerializeObject(dbUser),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PutAsync($"/api/user/{dbUser.Id}", userJson);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(responseString, "The result of the request should not be null");
+            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
+            var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
+            
+            StringAssert.AreEqualIgnoringCase(dbUser.Email, responseUser.Email);
+            StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
+            StringAssert.AreEqualIgnoringCase(dbUser.UserName, responseUser.Username);
+            Assert.AreEqual(dbUser.Roles.Count, responseUser.Roles.Count);
+            CollectionAssert.AreEquivalent(dbUser.Roles, responseUser.Roles);
+        }
+        
+        [Test]
+        public async Task AddExistingRole()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+
+            var dbUser = (await userManager.Load("susi"))!;
+            Assert.NotNull(dbUser);
+            dbUser.Email = "susi.neu@example.com";
+            dbUser.UserName = "susi.neu";
+            dbUser.Roles.Add("Admin");
+            
+            var userJson = new StringContent(
+                JsonConvert.SerializeObject(new UserDTO(dbUser, dbUser.Roles)),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PutAsync($"/api/user/{dbUser.Id}", userJson);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(responseString, "The result of the request should not be null");
+            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
+            var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
+            
+            StringAssert.AreEqualIgnoringCase(dbUser.Email, responseUser.Email);
+            StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
+            StringAssert.AreEqualIgnoringCase(dbUser.UserName, responseUser.Username);
+            Assert.AreEqual(dbUser.Roles.Count, responseUser.Roles.Count);
+            CollectionAssert.AreEquivalent(dbUser.Roles, responseUser.Roles);
         }
     }
 }
