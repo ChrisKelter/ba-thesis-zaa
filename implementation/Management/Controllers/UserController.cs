@@ -139,7 +139,7 @@ namespace Management.Controllers
             dbUser.Email = request.Email;
             dbUser.Roles = request.Roles.ToList();
 
-            var result = await _userManager.Save(dbUser);
+            var result = await _userManager.Save(dbUser, request.Password);
             if (result is null)
             {
                 return BadRequest(new IdentityError

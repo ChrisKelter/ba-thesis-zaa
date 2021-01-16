@@ -11,6 +11,8 @@ namespace Management.Controllers.DTO
         public string Username { get; set; } = null!;
 
         public string Email { get; set; } = null!;
+
+        public string? Password { get; set; } = null!;
         public IList<ProductDTO> Products { get; set; } = new List<ProductDTO>();
         public IList<string> Roles { get; set; } = new List<string>();
 
