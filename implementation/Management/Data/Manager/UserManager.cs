@@ -85,12 +85,14 @@ namespace Management.Data.Manager
         {
             if (password is not null)
             {
-                // TODO validation?
-                var pwResult = await UpdatePasswordHash(user, password, false);
+                /*
+                 // TODO validation?
+                 var pwResult = await UpdatePasswordHash(user, password, false);
                 if (!pwResult.Succeeded)
                 {
                     return null;
-                }
+                }*/
+                user.PasswordHash= PasswordHasher.HashPassword(user, password);
             }
 
             await UpdateRoles(user);
@@ -103,7 +105,6 @@ namespace Management.Data.Manager
 
             return await LoadById(user.Id);
         }
-
         private async Task UpdateRoles(User user)
         {
             var currentRoles = await GetRolesAsync(user);
