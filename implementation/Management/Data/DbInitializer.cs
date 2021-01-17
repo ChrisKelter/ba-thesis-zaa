@@ -52,7 +52,7 @@ namespace Management.Data
             {
                 Name = "swagger",
                 Id = "swagger",
-                RedirectUris = new List<Uri> {new("https://localhost:5001/swagger/oauth2-redirect.html"), new("https://localhost:44346/swagger/oauth2-redirect.html")},
+                RedirectUris = new List<Uri> {new("https://localhost:44346/swagger/oauth2-redirect.html")},
                 Users = new HashSet<User> {adminUser}
             };
             context.Products.Add(swaggerProduct);
@@ -61,7 +61,7 @@ namespace Management.Data
             {
                 Name = "management",
                 Id = "management",
-                RedirectUris = new List<Uri> {new("https://localhost:5001/login")},
+                RedirectUris = new List<Uri> {new("https://localhost:44346/login")},
                 Users = new HashSet<User> {adminUser}
             };
             context.Products.Add(managementProduct);
