@@ -13,6 +13,7 @@ namespace Test
             // Insert 3 user with password: Passwd1!
             var uSusi = dbContext.Users.Add(new User
             {
+                Id = "user-id-susi",
                 UserName =  "susi",
                 NormalizedUserName = "SUSI",
                 Email = "susi@example.com",
@@ -21,6 +22,7 @@ namespace Test
             
             var uFranz = dbContext.Users.Add(new User()
             {
+                Id  = "user-id-franz",
                 UserName =  "franz",
                 NormalizedUserName = "FRANZ",
                 Email = "franz@example.com",

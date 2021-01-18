@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using Management;
@@ -271,6 +272,29 @@ namespace Test.Controller
             StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
             // TODO bugfix password
         }
+        
+        [Test]
+        public async Task UpdateNotExistingUser()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+
+            var dbUser = (await userManager.Load("susi"))!;
+            Assert.NotNull(dbUser);
+            dbUser.Email = "susi.neu@example.com";
+            dbUser.UserName = "susi.neu";
+            var userId = "user-id-susi-2000";
+            
+            var userJson = new StringContent(
+                JsonConvert.SerializeObject(dbUser),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PutAsync($"/api/user/{userId}", userJson);
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
+        }
 
         [Test]
         public async Task CreateUserWithoutRole()
@@ -378,6 +402,36 @@ namespace Test.Controller
             Assert.AreEqual(0, responseUser.Roles.Count);
             Assert.AreEqual(0, responseUser.Products.Count);
             CollectionAssert.AreEquivalent(user.Roles, responseUser.Roles);
+            var dbUser = (await userManager.LoadById(responseUser.Id!))!;
+            Assert.NotNull(dbUser);
+            Assert.IsFalse(await userManager.CheckPasswordAsync(dbUser, null));
+        }
+
+        [Test]
+        public async Task RemoveUser()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+            string userId = "user-id-franz";
+
+            var response = await client.DeleteAsync($"/api/user/{userId}");
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            Assert.IsFalse(await userManager.Exists("franz"));
+        }
+        
+        [Test]
+        public async Task RemoveNotExistingUser()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+            string userId = "user-id-franz200";
+
+            var response = await client.DeleteAsync($"/api/user/{userId}");
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
         }
     }
 }
