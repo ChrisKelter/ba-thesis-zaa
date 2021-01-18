@@ -29,7 +29,7 @@ namespace Management.Controllers
         [HttpGet]
         public async Task<List<UserDTO>> Get()
         {
-            return (await _userManager.All()).Select(u => new UserDTO(u, u.Roles)).ToList();
+            return (await _userManager.All()).Select(u => new UserDTO(u)).ToList();
         }
 
         // GET api/<UserController>/5
@@ -37,7 +37,7 @@ namespace Management.Controllers
         public async Task<ActionResult<UserDTO>> Get(string id)
         {
             var loaded = await _userManager.LoadById(id);
-            return loaded is null ? NotFound() : new UserDTO(loaded, await _userManager.GetRolesAsync(loaded));
+            return loaded is null ? NotFound() : new UserDTO(loaded);
         }
         
         // POST api/<UserController>
@@ -68,7 +68,7 @@ namespace Management.Controllers
                 });
             }
 
-            return Ok(new UserDTO(createdUser, createdUser.Roles));
+            return Ok(new UserDTO(createdUser));
         }
         
         // PUT api/<UserController>/5
@@ -92,7 +92,7 @@ namespace Management.Controllers
                 });
             }
 
-            return Ok(new UserDTO(result, result.Roles));
+            return Ok(new UserDTO(result));
         }
 
         // DELETE api/<UserController>/5

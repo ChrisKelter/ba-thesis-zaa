@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using Management;
@@ -103,7 +101,7 @@ namespace Test.Controller
             var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
 
-            var dbUsers = (await userManager.All())!.Select( u => new UserDTO(u, u.Roles)).ToList();
+            var dbUsers = (await userManager.All())!.Select( u => new UserDTO(u)).ToList();
             Assert.NotNull(dbUsers);
             
             var response = await client.GetAsync($"/api/user");
@@ -166,7 +164,7 @@ namespace Test.Controller
             dbUser.Roles.Add("Admin");
             
             var userJson = new StringContent(
-                JsonConvert.SerializeObject(new UserDTO(dbUser, dbUser.Roles)),
+                JsonConvert.SerializeObject(new UserDTO(dbUser)),
                 Encoding.UTF8,
                 "application/json");
 
@@ -199,7 +197,7 @@ namespace Test.Controller
             dbUser.Roles.Add("NewRole");
             
             var userJson = new StringContent(
-                JsonConvert.SerializeObject(new UserDTO(dbUser, dbUser.Roles)),
+                JsonConvert.SerializeObject(new UserDTO(dbUser)),
                 Encoding.UTF8,
                 "application/json");
 
@@ -230,7 +228,7 @@ namespace Test.Controller
             dbUser.Roles.Remove("Admin");
             
             var userJson = new StringContent(
-                JsonConvert.SerializeObject(new UserDTO(dbUser, dbUser.Roles)),
+                JsonConvert.SerializeObject(new UserDTO(dbUser)),
                 Encoding.UTF8,
                 "application/json");
 
@@ -255,7 +253,7 @@ namespace Test.Controller
 
             var dbUser = (await userManager.Load("admin"))!;
             Assert.NotNull(dbUser);
-            var dtoUser = new UserDTO(dbUser, dbUser.Roles);
+            var dtoUser = new UserDTO(dbUser);
             dtoUser.Password = "1234!Test";
             
             var userJson = new StringContent(
@@ -365,7 +363,7 @@ namespace Test.Controller
             Assert.AreEqual(1, responseUser.Roles.Count);
             Assert.AreEqual(0, responseUser.Products.Count);
             CollectionAssert.AreEquivalent(user.Roles, responseUser.Roles);
-            User dbUser = (await userManager.LoadById(responseUser?.Id!))!;
+            User dbUser = (await userManager.LoadById(responseUser.Id!))!;
             Assert.NotNull(dbUser);
             Assert.IsTrue(await userManager.CheckPasswordAsync(dbUser, user.Password));
         }
@@ -425,9 +423,7 @@ namespace Test.Controller
         public async Task RemoveNotExistingUser()
         {
             var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
             var client = factory.CreateClientWithTestAuth();
-            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
             string userId = "user-id-franz200";
 
             var response = await client.DeleteAsync($"/api/user/{userId}");

@@ -13,16 +13,16 @@ namespace Management.Controllers.DTO
         public string Email { get; set; } = null!;
 
         public string? Password { get; set; } = null!;
-        public IList<ProductDTO> Products { get; set; } = new List<ProductDTO>();
+        public IList<Product> Products { get; set; } = new List<Product>();
         public IList<string> Roles { get; set; } = new List<string>();
 
-        public UserDTO(User u, IList<string>? roles)
+        public UserDTO(User u)
         {
             Id = u.Id;
             Username = u.UserName;
-            Products = u.Products.Select(p => new ProductDTO(p)).ToList();
+            Products = u.Products.ToList();
             Email = u.Email;
-            Roles = roles ?? new List<string>();
+            Roles = u.Roles;
         }
         
         public UserDTO() {}
