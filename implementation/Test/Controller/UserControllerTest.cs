@@ -268,7 +268,28 @@ namespace Test.Controller
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
             StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
-            // TODO bugfix password
+            var dbUserAfterRequest = (await userManager.LoadById(responseUser.Id!))!;
+            Assert.IsTrue(await userManager.CheckPasswordAsync(dbUserAfterRequest, dtoUser.Password));
+        }
+
+        [Test]
+        public async Task UpdateUserWithExistingUsername()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+
+            var dbUser = (await userManager.Load("susi"))!;
+            dbUser.UserName = "franz";
+
+            var userJson = new StringContent(
+                JsonConvert.SerializeObject(new UserDTO(dbUser)),
+                Encoding.UTF8,
+                "application/json");
+            
+            var response = await client.PutAsync($"/api/user/{dbUser.Id}", userJson);
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
         }
         
         [Test]
@@ -403,6 +424,31 @@ namespace Test.Controller
             var dbUser = (await userManager.LoadById(responseUser.Id!))!;
             Assert.NotNull(dbUser);
             Assert.IsFalse(await userManager.CheckPasswordAsync(dbUser, null));
+        }
+        
+        [Test]
+        public async Task CreateUserWithExistingUsername()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+            
+            var user = new UserDTO
+            {
+                Email = "susi@example.com",
+                Username = "susi",
+            };
+            
+            Assert.IsTrue(await userManager.Exists(user.Username));
+            
+            var userJson = new StringContent(
+                JsonConvert.SerializeObject(user),
+                Encoding.UTF8,
+                "application/json");
+            
+            var response = await client.PostAsync($"/api/user", userJson);
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
         }
 
         [Test]

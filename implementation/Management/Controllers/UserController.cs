@@ -78,6 +78,13 @@ namespace Management.Controllers
             var dbUser = await _userManager.LoadById(id);
             if (dbUser is null) return NotFound();
             
+            bool existing = await _userManager.Exists(request.Username);
+            if (existing && request.Username != dbUser.UserName)
+            {
+                return BadRequest(new IdentityError
+                    {Code = "UserExists", Description = $"User with username {request.Username} already exits"});
+            }
+
             dbUser.UserName = request.Username;
             dbUser.Email = request.Email;
             dbUser.Roles = request.Roles.ToList();

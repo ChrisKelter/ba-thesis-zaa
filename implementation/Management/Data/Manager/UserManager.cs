@@ -92,10 +92,15 @@ namespace Management.Data.Manager
                 {
                     return null;
                 }*/
-                user.PasswordHash= PasswordHasher.HashPassword(user, password);
-            }
+                //user.PasswordHash= PasswordHasher.HashPassword(user, password);
+                if (await HasPasswordAsync(user))
+                {
+                    await RemovePasswordAsync(user);
+                }
 
-            await UpdateRoles(user);
+                await AddPasswordAsync(user, password);
+            }
+            
             user.UpdateDate = DateTime.Now;
             var updateResult = await UpdateUserAsync(user);
             if (!updateResult.Succeeded)
@@ -103,6 +108,7 @@ namespace Management.Data.Manager
                 return null;
             }
 
+            await UpdateRoles(user);
             return await LoadById(user.Id);
         }
         private async Task UpdateRoles(User user)
