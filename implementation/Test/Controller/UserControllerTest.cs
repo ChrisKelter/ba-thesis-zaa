@@ -283,7 +283,7 @@ namespace Test.Controller
             var user = new UserDTO
             {
                 Email = "new@example.com",
-                Password = "test1234",
+                Password = "Test1234!",
                 Username = "newUser"
             };
             
@@ -318,7 +318,7 @@ namespace Test.Controller
             var user = new UserDTO
             {
                 Email = "new@example.com",
-                Password = "test1234",
+                Password = "Test1234!",
                 Username = "newUser",
                 Roles = new List<string> {"Admin"}
             };
@@ -339,6 +339,43 @@ namespace Test.Controller
             StringAssert.AreEqualIgnoringCase(user.Username, responseUser.Username);
             StringAssert.AreEqualIgnoringCase(user.Email, responseUser.Email);
             Assert.AreEqual(1, responseUser.Roles.Count);
+            Assert.AreEqual(0, responseUser.Products.Count);
+            CollectionAssert.AreEquivalent(user.Roles, responseUser.Roles);
+            User dbUser = (await userManager.LoadById(responseUser?.Id!))!;
+            Assert.NotNull(dbUser);
+            Assert.IsTrue(await userManager.CheckPasswordAsync(dbUser, user.Password));
+        }
+        
+        [Test]
+        public async Task CreateUserWithoutPassword()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+            
+            var user = new UserDTO
+            {
+                Email = "new@example.com",
+                Username = "newUser",
+            };
+            
+            Assert.IsFalse(await userManager.Exists("newuser"));
+            
+            var userJson = new StringContent(
+                JsonConvert.SerializeObject(user),
+                Encoding.UTF8,
+                "application/json");
+            
+            var response = await client.PostAsync($"/api/user", userJson);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(responseString, "The result of the request should not be null");
+            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
+            var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
+            StringAssert.AreEqualIgnoringCase(user.Username, responseUser.Username);
+            StringAssert.AreEqualIgnoringCase(user.Email, responseUser.Email);
+            Assert.AreEqual(0, responseUser.Roles.Count);
             Assert.AreEqual(0, responseUser.Products.Count);
             CollectionAssert.AreEquivalent(user.Roles, responseUser.Roles);
         }

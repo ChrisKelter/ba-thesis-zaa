@@ -68,7 +68,7 @@ namespace Management.Controllers
                 Roles = request.Roles.ToList(),
             };
 
-            User? createdUser = await _userManager.Save(createUser);
+            User? createdUser = await _userManager.Save(createUser, request.Password);
             if (createdUser is null)
             {
                 return BadRequest(new IdentityError
