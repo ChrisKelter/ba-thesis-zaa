@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Management;
 using Management.Controllers.DTO;
+using Management.Data;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Microsoft.Extensions.DependencyInjection;
@@ -250,7 +251,8 @@ namespace Test.Controller
             var scope = factory.Services.CreateScope();
             var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
-
+            ZaaDbContext zaaDbContext = scope.ServiceProvider.GetRequiredService<ZaaDbContext>();
+            
             var dbUser = (await userManager.Load("admin"))!;
             Assert.NotNull(dbUser);
             var dtoUser = new UserDTO(dbUser);
@@ -266,10 +268,11 @@ namespace Test.Controller
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
+            
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
             StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
-            var dbUserAfterRequest = (await userManager.LoadById(responseUser.Id!))!;
-            Assert.IsTrue(await userManager.CheckPasswordAsync(dbUserAfterRequest, dtoUser.Password));
+            await userManager.Reload(dbUser); // reloading user from dbcontext
+            Assert.IsTrue(await userManager.CheckPasswordAsync(dbUser, dtoUser.Password));
         }
 
         [Test]

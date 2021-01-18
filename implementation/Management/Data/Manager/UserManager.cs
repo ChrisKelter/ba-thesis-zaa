@@ -14,6 +14,7 @@ namespace Management.Data.Manager
     public class UserManager : UserManager<User>
     {
         private readonly RoleManager<UserRole> _roleManager;
+        private readonly ZaaDbContext _zaaDbContext;
         
         public UserManager(RoleManager<UserRole> roleManager,
             IUserStore<User> store, 
@@ -23,9 +24,11 @@ namespace Management.Data.Manager
             IEnumerable<IPasswordValidator<User>> passwordValidators, 
             ILookupNormalizer keyNormalizer, 
             IdentityErrorDescriber errors, 
-            IServiceProvider services, ILogger<UserManager<User>> logger) : base(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
+            IServiceProvider services, ILogger<UserManager<User>> logger,
+            ZaaDbContext zaaDbContext) : base(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
         {
             _roleManager = roleManager;
+            _zaaDbContext = zaaDbContext;
         }
 
         public async Task<User?> Load(string userName)
@@ -35,6 +38,11 @@ namespace Management.Data.Manager
 
             dbUser.Roles = (await GetRolesAsync(dbUser)).ToList();
             return dbUser;
+        }
+
+        public async Task Reload(User user)
+        {
+            await _zaaDbContext.Entry(user).ReloadAsync();
         }
         
         public async Task<User?> LoadById(string id)
@@ -85,20 +93,13 @@ namespace Management.Data.Manager
         {
             if (password is not null)
             {
-                /*
+                
                  // TODO validation?
                  var pwResult = await UpdatePasswordHash(user, password, false);
                 if (!pwResult.Succeeded)
                 {
                     return null;
-                }*/
-                //user.PasswordHash= PasswordHasher.HashPassword(user, password);
-                if (await HasPasswordAsync(user))
-                {
-                    await RemovePasswordAsync(user);
                 }
-
-                await AddPasswordAsync(user, password);
             }
             
             user.UpdateDate = DateTime.Now;
