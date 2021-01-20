@@ -21,5 +21,6 @@ dotnet-build:
 dotnet-test:
     stage: test
     script: 
+        - "./keygen.sh" 
         - "cd Test"
         - "dotnet test"
