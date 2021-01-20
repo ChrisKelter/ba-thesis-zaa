@@ -9,9 +9,12 @@ namespace Management.Data.Model
 {
     public class User : IdentityUser
     {
-        public DateTime CreateDate { get; set; } = DateTime.Now;
-        public DateTime UpdateDate { get; set; } = DateTime.Now;
+        public DateTime ObjectCreatedDateTime { get; set; } = DateTime.Now;
+        public DateTime ObjectChangedDateTime { get; set; } = DateTime.Now;
 
+        public User ObjectCreatedUserID { get; set; } = null!; 
+        public User ObjectChangedUserID { get; set; } = null!; 
+        
         public HashSet<Product> Products { get; set; } = new();
 
         [NotMapped] public List<string> Roles { get; set; } = new();

@@ -7,8 +7,8 @@ using System.Text;
 using System.Threading.Tasks;
 using Auth.DTO;
 using Auth.Repository;
+using Management.Data.Manager;
 using Management.Data.Model;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
@@ -24,7 +24,7 @@ namespace Auth.Manager
 
     public class TokenManager : ITokenManager
     {
-        private readonly UserManager<User> _userManager;
+        private readonly UserManager _userManager;
         private readonly ILogger<TokenManager> _logger;
         private readonly TimeSpan _accessTokenLifespan;
         private readonly TimeSpan _refreshTokenLifespan;
@@ -34,7 +34,7 @@ namespace Auth.Manager
         private uint _refreshTokenLength;
 
 
-        public TokenManager(UserManager<User> userManager,
+        public TokenManager(UserManager userManager,
             ILogger<TokenManager> logger, IConfiguration configuration, IRefreshRepository repository)
         {
             _userManager = userManager;
@@ -71,11 +71,9 @@ namespace Auth.Manager
                 new(JwtRegisteredClaimNames.Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString())
             };
 
-            var userRoles = await _userManager.GetRolesAsync(user);
-            authClaims.AddRange(userRoles.Select(userRole => new Claim(ClaimTypes.Role, userRole)));
+            authClaims.AddRange(user.Roles.Select(userRole => new Claim(ClaimTypes.Role, userRole)));
 
             var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
-
 
             var token = new JwtSecurityToken(
                 issuer: _issuer,

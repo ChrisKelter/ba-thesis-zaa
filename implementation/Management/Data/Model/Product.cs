@@ -8,6 +8,12 @@ namespace Management.Data.Model
 {
     public class Product
     {
+        public DateTime ObjectCreatedDateTime { get; set; } = DateTime.Now;
+        public DateTime ObjectChangedDateTime { get; set; } = DateTime.Now;
+
+        public User ObjectCreatedUserID { get; set; } = null!; 
+        public User ObjectChangedUserID { get; set; } = null!; 
+        
         [Key] public string Id { get; set; } = Guid.NewGuid().ToString();
         public HashSet<User> Users { get; set; } = new();
         public string Name { get; set; } = null!;
