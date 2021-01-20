@@ -10,6 +10,8 @@ import {HttpClientModule} from '@angular/common/http';
 import {FormsModule} from '@angular/forms';
 import {LoginComponent} from './login/login.component';
 import {OAuthModule} from 'angular-oauth2-oidc';
+import {oauthModuleConfig} from './oauth.config';
+
 
 @NgModule({
   declarations: [
@@ -24,12 +26,7 @@ import {OAuthModule} from 'angular-oauth2-oidc';
     HttpClientModule,
     FormsModule,
     AppRoutingModule,
-    OAuthModule.forRoot({
-      resourceServer: {
-        allowedUrls: ['https://localhost:5001/api'],
-        sendAccessToken: true,
-      }
-    })
+    OAuthModule.forRoot(oauthModuleConfig)
   ],
   providers: [],
   bootstrap: [AppComponent]

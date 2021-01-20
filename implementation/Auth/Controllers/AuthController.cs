@@ -21,9 +21,7 @@ namespace Auth.Controllers
     [AllowAnonymous]
     public class AuthController : Controller
     {
-        // TODO: use product manager?
         private readonly IProductManager _productManager;
-
         private readonly ITokenManager _tokenManager;
         private readonly IChallengeManager _challengeManager;
         private readonly UserManager<User> _userManager;
@@ -222,7 +220,7 @@ namespace Auth.Controllers
             if (request.code_verifier is null)
                 return OAuthError.InvalidGrant();
 
-            var sha256 = SHA256.Create();
+            using SHA256 sha256 = SHA256.Create();
             var hashed = sha256.ComputeHash(Encoding.UTF8.GetBytes(request.code_verifier));
             var challenge = Base64UrlEncoder.Encode(hashed);
 

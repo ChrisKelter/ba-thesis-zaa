@@ -9,8 +9,6 @@ namespace Auth
     {
         public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context)
         {
-            Console.WriteLine("Applying Filter!");
-
             var apiDocs = swaggerDoc.Paths.Select(pair => pair.Key).Where(key => !key.StartsWith("/auth/"));
             foreach (var path in apiDocs)
             {
@@ -23,7 +21,6 @@ namespace Auth
             {
                 context.SchemaRepository.Schemas.Remove(schema);
             }
-
         }
     }
 }
