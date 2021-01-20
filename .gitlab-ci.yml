@@ -22,6 +22,7 @@ dotnet-build:
 dotnet-test:
     stage: test
     script: 
+        - "/bin/bash keygen.sh"
         - "cd Test"
         - "dotnet test"
     needs: [dotnet-build]

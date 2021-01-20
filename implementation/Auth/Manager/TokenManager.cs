@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
+using System.IO;
 using System.Linq;
 using System.Security.Claims;
-using System.Text;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Auth.DTO;
 using Auth.Repository;
@@ -13,6 +14,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using static Management.Util;
+using static Microsoft.IdentityModel.Tokens.SecurityAlgorithms;
 
 namespace Auth.Manager
 {
@@ -29,9 +31,9 @@ namespace Auth.Manager
         private readonly TimeSpan _accessTokenLifespan;
         private readonly TimeSpan _refreshTokenLifespan;
         private readonly string _issuer;
-        private readonly string _secret;
         private readonly IRefreshRepository _repository;
         private uint _refreshTokenLength;
+        private string _privateKeyFile;
 
 
         public TokenManager(UserManager<User> userManager,
@@ -45,8 +47,9 @@ namespace Auth.Manager
             _refreshTokenLifespan =
                 TimeSpan.FromDays(configuration.GetSection("Oauth:RefreshTokenLifespanDays").Get<double>());
             _issuer = configuration["JWT:ValidIssuer"];
-            _secret = configuration["JWT:Secret"];
             _refreshTokenLength = configuration.GetSection("Oauth:RefreshTokenLength").Get<uint>();
+            
+            _privateKeyFile = configuration["JWT:PrivateKeyFile"];
         }
 
 
@@ -74,7 +77,8 @@ namespace Auth.Manager
             var userRoles = await _userManager.GetRolesAsync(user);
             authClaims.AddRange(userRoles.Select(userRole => new Claim(ClaimTypes.Role, userRole)));
 
-            var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
+            
+            var signingCredentials =await SigningCredentials();
 
 
             var token = new JwtSecurityToken(
@@ -82,11 +86,20 @@ namespace Auth.Manager
                 audience: product.Id,
                 expires: DateTime.UtcNow.Add(_accessTokenLifespan),
                 claims: authClaims,
-                signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
+                signingCredentials: signingCredentials
             );
             return token;
         }
 
+        private async Task<SigningCredentials> SigningCredentials()
+        {
+            RSA rsa = RSA.Create();
+            var privateKey = await File.ReadAllTextAsync(_privateKeyFile);
+            rsa.ImportFromPem(privateKey);
+            var key = new RsaSecurityKey(rsa);
+            var signingCredentials = new SigningCredentials(key, RsaSha256);
+            return signingCredentials;
+        }
 
         private async Task<string> GenerateRefreshToken(User user, Product product)
         {
