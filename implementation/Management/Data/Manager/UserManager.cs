@@ -101,7 +101,7 @@ namespace Management.Data.Manager
                 }
             }
             
-            user.UpdateDate = DateTime.Now;
+            user.UpdateObjectDateTime = DateTime.Now;
             var updateResult = await UpdateUserAsync(user);
             if (!updateResult.Succeeded)
             {
