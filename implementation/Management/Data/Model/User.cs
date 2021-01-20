@@ -12,8 +12,8 @@ namespace Management.Data.Model
         public DateTime ObjectCreatedDateTime { get; set; } = DateTime.Now;
         public DateTime ObjectChangedDateTime { get; set; } = DateTime.Now;
 
-        public User ObjectCreatedUserID { get; set; } = null!; 
-        public User ObjectChangedUserID { get; set; } = null!; 
+        public string ObjectCreatedUserID { get; set; } = null!; 
+        public string ObjectChangedUserID { get; set; } = null!; 
         
         public HashSet<Product> Products { get; set; } = new();
 
