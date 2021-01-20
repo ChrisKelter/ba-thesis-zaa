@@ -100,5 +100,10 @@ namespace Management.Data
         {
             return await _zaaDbContext.Set<TE>().FindAsync(key) != null;
         }
+
+        public async Task Reload(TE entity)
+        {
+            await _zaaDbContext.Entry(entity).ReloadAsync();
+        }
     }
 }

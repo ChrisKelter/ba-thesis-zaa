@@ -24,11 +24,11 @@ namespace Auth.Controllers
         private readonly IProductManager _productManager;
         private readonly ITokenManager _tokenManager;
         private readonly IChallengeManager _challengeManager;
-        private readonly UserManager<User> _userManager;
+        private readonly UserManager _userManager;
 
         private readonly ILogger<AuthController> _logger;
 
-        public AuthController(UserManager<User> userManager, IProductManager productManager,
+        public AuthController(UserManager userManager, IProductManager productManager,
             ILogger<AuthController> logger, IChallengeManager challengeManager, ITokenManager tokenManager)
         {
             _userManager = userManager;
@@ -71,7 +71,7 @@ namespace Auth.Controllers
 
             // oauth parameters are all valid -> try to log in 
             //check if user exists and password matches
-            var dbUser = await _userManager.FindByNameAsync(user);
+            var dbUser = await _userManager.Load(user);
             if (dbUser is null || !await _userManager.CheckPasswordAsync(dbUser, password))
             {
                 _logger.LogWarning($"{user} tried to log in with invalid credentials");
@@ -116,7 +116,7 @@ namespace Auth.Controllers
 
             // oauth parameters are all valid -> try to log in 
             //check if user exists and password matches
-            var dbUser = await _userManager.FindByNameAsync(name);
+            var dbUser = await _userManager.Load(name);
             if (dbUser is null)
             {
                 _logger.LogWarning($"{identityName} tried to log in but is not in registered");

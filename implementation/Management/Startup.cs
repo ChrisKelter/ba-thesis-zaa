@@ -128,6 +128,7 @@ namespace Management
 
             services.AddIdentity<User, UserRole>()
                 .AddEntityFrameworkStores<ZaaDbContext>()
+                .AddUserManager<UserManager>()
                 .AddDefaultTokenProviders();
 
             services.AddAuthentication(options =>
