@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
-using System.Text;
 using Management.Data;
 using Management.Data.Manager;
 using Management.Data.Model;
@@ -143,7 +142,8 @@ namespace Management
                 options.SaveToken = true;
                 options.RequireHttpsMetadata = false;
                 RSA rsa = RSA.Create();
-                rsa.ImportRSAPublicKey(Convert.FromBase64String(Configuration["JWT:PublicKey"]), out _);
+                var key = File.ReadAllText(Configuration["JWT:PublicKeyFile"]);
+                rsa.ImportFromPem(key);
                 SecurityKey signingKey = new RsaSecurityKey(rsa);
                 
                 options.TokenValidationParameters = new TokenValidationParameters
@@ -159,7 +159,6 @@ namespace Management
 
             // DI
             // services.AddScoped<IService, Service>();
-
             services.AddScoped<ProductRepository>();
             services.AddScoped<IProductManager, ProductManager>();
 

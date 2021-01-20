@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
+using System.IO;
 using System.Linq;
 using System.Security.Claims;
 using System.Security.Cryptography;
-using System.Text;
 using System.Threading.Tasks;
 using Auth.DTO;
 using Auth.Repository;
@@ -31,10 +31,9 @@ namespace Auth.Manager
         private readonly TimeSpan _accessTokenLifespan;
         private readonly TimeSpan _refreshTokenLifespan;
         private readonly string _issuer;
-        private readonly string _secret;
         private readonly IRefreshRepository _repository;
         private uint _refreshTokenLength;
-        private string privateKeyFromConfig;
+        private string _privateKeyFile;
 
 
         public TokenManager(UserManager<User> userManager,
@@ -48,10 +47,9 @@ namespace Auth.Manager
             _refreshTokenLifespan =
                 TimeSpan.FromDays(configuration.GetSection("Oauth:RefreshTokenLifespanDays").Get<double>());
             _issuer = configuration["JWT:ValidIssuer"];
-            _secret = configuration["JWT:Secret"];
             _refreshTokenLength = configuration.GetSection("Oauth:RefreshTokenLength").Get<uint>();
             
-            privateKeyFromConfig = configuration["JWT:PrivateKey"];
+            _privateKeyFile = configuration["JWT:PrivateKeyFile"];
         }
 
 
@@ -80,7 +78,7 @@ namespace Auth.Manager
             authClaims.AddRange(userRoles.Select(userRole => new Claim(ClaimTypes.Role, userRole)));
 
             
-            var signingCredentials = SigningCredentials();
+            var signingCredentials =await SigningCredentials();
 
 
             var token = new JwtSecurityToken(
@@ -93,11 +91,11 @@ namespace Auth.Manager
             return token;
         }
 
-        private SigningCredentials SigningCredentials()
+        private async Task<SigningCredentials> SigningCredentials()
         {
             RSA rsa = RSA.Create();
-            var privateKeyBytes = Convert.FromBase64String(privateKeyFromConfig);
-            rsa.ImportRSAPrivateKey(privateKeyBytes, out _);
+            var privateKey = await File.ReadAllTextAsync(_privateKeyFile);
+            rsa.ImportFromPem(privateKey);
             var key = new RsaSecurityKey(rsa);
             var signingCredentials = new SigningCredentials(key, RsaSha256);
             return signingCredentials;
