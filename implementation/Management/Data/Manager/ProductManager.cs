@@ -58,7 +58,7 @@ namespace Management.Data.Manager
 
         public async Task<Product> UpdateUsers(Product request)
         {
-            var dbProduct = await Load(request.Id);
+            var dbProduct = await Load(request.ID);
             if (dbProduct is null)
                 return request;
             

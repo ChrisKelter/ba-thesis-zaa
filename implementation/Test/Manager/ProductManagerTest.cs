@@ -45,7 +45,7 @@ namespace Test.Manager
             //check values of 'management' product
             var managementProduct = (await _productManager.Load("management"))!;
             Assert.NotNull(managementProduct, "Loaded Product with id 'management' should not be null");
-            StringAssert.AreEqualIgnoringCase("management", managementProduct.Id);
+            StringAssert.AreEqualIgnoringCase("management", managementProduct.ID);
             StringAssert.AreEqualIgnoringCase("management", managementProduct.Name, "The name of the product with id 'management' should be 'management'");
             Assert.AreEqual(1, managementProduct.RedirectUris.Count, "Product with id 'management' should just have 1 redirect url");
             Assert.Contains(new Uri("https://management.example.com/login"), managementProduct.RedirectUris, "The product with id 'management' should contain the 'https://management.example.com/login' URI");
@@ -55,7 +55,7 @@ namespace Test.Manager
             //check values of 'product-test-id' product
             var testProduct = (await _productManager.Load("product-test-id"))!;
             Assert.NotNull(testProduct, "Loaded Product with id 'product-test-id' should not be null");
-            StringAssert.AreEqualIgnoringCase("product-test-id", testProduct.Id);
+            StringAssert.AreEqualIgnoringCase("product-test-id", testProduct.ID);
             StringAssert.AreEqualIgnoringCase("testProduct", testProduct.Name, "The name of the product with id 'product-test-id' should be 'management'");
             Assert.AreEqual(1, testProduct.RedirectUris.Count, "Product with id 'product-test-id' should just have 2 redirect url");
             Assert.Contains(new Uri("https://example.com/login"), testProduct.RedirectUris, "The product with id 'product-test-id' should contain the 'https://example.com/login' URI");
@@ -70,7 +70,7 @@ namespace Test.Manager
             var susi = (await _userManager.FindByNameAsync("susi"))!;
             var rawProduct = new Product()
             {
-                Id = "product-test-2",
+                ID = "product-test-2",
                 Name = "Product 2",
                 RedirectUris = new List<Uri> {new("https://2.example.com/login")},
                 Users = new HashSet<User> {susi}
@@ -78,7 +78,7 @@ namespace Test.Manager
 
             var storedProduct = await _productManager.Save(rawProduct);
             Assert.NotNull(storedProduct, "The new stored product with id 'product-test-2' should not be null");
-            StringAssert.AreEqualIgnoringCase("product-test-2", storedProduct.Id, "The id of the new created product should be 'product-test-2'");
+            StringAssert.AreEqualIgnoringCase("product-test-2", storedProduct.ID, "The id of the new created product should be 'product-test-2'");
             StringAssert.AreEqualIgnoringCase("Product 2", storedProduct.Name, "The name of the new created Product with the id 'product-test-2' should be 'Product 2'");
             Assert.AreEqual(1, storedProduct.RedirectUris.Count, "The new created product with id 'product-test-2' should have 1 redirect uri");
             Assert.Contains(new Uri("https://2.example.com/login"), storedProduct.RedirectUris, "The new created product with id 'product-test-2' should contain the uri 'https://2.example.com/login'");

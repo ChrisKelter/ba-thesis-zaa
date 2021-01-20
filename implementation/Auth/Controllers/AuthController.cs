@@ -234,7 +234,7 @@ namespace Auth.Controllers
             if (pkceChallenge.Code != request.code)
                 return OAuthError.InvalidGrant("invalid code");
 
-            if (pkceChallenge.Product.Id != request.client_id)
+            if (pkceChallenge.Product.ID != request.client_id)
                 return OAuthError.InvalidGrant("invalid client_id");
 
             // challenge completed successfully -> delete one time challenge and return access/refresh tokens

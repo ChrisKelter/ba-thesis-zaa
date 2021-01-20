@@ -26,7 +26,7 @@ namespace Management.Data.Repository
         {
             return await _zaaDbContext.Set<Product>()
                 .Include(p => p.Users)
-                .FirstOrDefaultAsync(p => p.Id.Equals(key));
+                .FirstOrDefaultAsync(p => p.ID.Equals(key));
         }
 
         public async Task<bool> Exists(Product product)
@@ -36,7 +36,7 @@ namespace Management.Data.Repository
 
         public async Task<bool> HasUser(Product product, User user)
         {
-            Product stored = await Get(product.Id) ?? throw new InvalidOperationException("Product not stored in database");
+            Product stored = await Get(product.ID) ?? throw new InvalidOperationException("Product not stored in database");
             return stored.Users.Contains(user);
         }
     }

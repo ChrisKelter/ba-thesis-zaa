@@ -51,7 +51,7 @@ namespace Management.Data
             var swaggerProduct = new Product
             {
                 Name = "swagger",
-                Id = "swagger",
+                ID = "swagger",
                 RedirectUris = new List<Uri> {new("https://localhost:44346/swagger/oauth2-redirect.html")},
                 Users = new HashSet<User> {adminUser}
             };
@@ -60,7 +60,7 @@ namespace Management.Data
             var managementProduct = new Product
             {
                 Name = "management",
-                Id = "management",
+                ID = "management",
                 RedirectUris = new List<Uri> {new("https://localhost:44346/login")},
                 Users = new HashSet<User> {adminUser}
             };

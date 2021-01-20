@@ -53,7 +53,7 @@ namespace Test
             var managementProduct = dbContext.Products.Add(new Product
             {
                 Name = "management",
-                Id = "management",
+                ID = "management",
                 RedirectUris = new List<Uri> {new("https://management.example.com/login")},
                 Users = new HashSet<User> {uAdmin}
             }).Entity;
@@ -61,7 +61,7 @@ namespace Test
             var testProduct = dbContext.Products.Add(new Product
             {
                 Name = "testProduct",
-                Id = "product-test-id",
+                ID = "product-test-id",
                 RedirectUris = new List<Uri> {new("https://example.com/login")},
                 Users = new HashSet<User> {uAdmin, uSusi}
             }).Entity;
