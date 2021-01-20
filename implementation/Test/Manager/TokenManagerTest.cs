@@ -15,7 +15,7 @@ namespace Test.Manager
     {
         private WebApplicationFactory<Auth.Startup>? _factory;
         private ITokenManager _tokenManager = null!;
-        private UserManager<User> _userManager = null!;
+        private UserManager _userManager = null!;
         private IProductManager _productManager = null!;
         private IConfiguration _configuration = null!;
 
@@ -28,7 +28,7 @@ namespace Test.Manager
             _configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
 
             _tokenManager = scope.ServiceProvider.GetRequiredService<ITokenManager>();
-            _userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            _userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
             _productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
         }
 
@@ -42,7 +42,7 @@ namespace Test.Manager
         [Test]
         public async Task GenerateTokenResponse()
         {
-            var user = await _userManager.FindByNameAsync("susi");
+            var user = (await _userManager.Load("susi"))!;
             var product = (await _productManager.Load("product-test-id"))!;
             var token = await _tokenManager.GenerateTokenResponse(user, product);
             Assert.AreEqual(_configuration.GetSection("Oauth:RefreshTokenLength").Get<uint>(),
@@ -53,7 +53,7 @@ namespace Test.Manager
         [Test]
         public async Task FindAndRemoveRefreshToken()
         {
-            var user = await _userManager.FindByNameAsync("admin");
+            var user = (await _userManager.Load("admin"))!;
             var product = (await _productManager.Load("product-test-id"))!;
             var token = await _tokenManager.GenerateTokenResponse(user, product);
 
@@ -69,7 +69,7 @@ namespace Test.Manager
         [Test]
         public async Task FindAndRemoveRemovedRefreshToken()
         {
-            var user = await _userManager.FindByNameAsync("admin");
+            var user = (await _userManager.Load("admin"))!;
             var product = (await _productManager.Load("product-test-id"))!;
             var token = await _tokenManager.GenerateTokenResponse(user, product);
             
