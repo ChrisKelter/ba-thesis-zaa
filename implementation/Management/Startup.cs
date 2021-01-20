@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 using Management.Data;
 using Management.Data.Manager;
@@ -138,15 +139,20 @@ namespace Management
                 options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
             }).AddJwtBearer(options =>
             {
+                options.IncludeErrorDetails = true; // TODO: remove me (just for debugging)
                 options.SaveToken = true;
                 options.RequireHttpsMetadata = false;
+                RSA rsa = RSA.Create();
+                rsa.ImportRSAPublicKey(Convert.FromBase64String(Configuration["JWT:PublicKey"]), out _);
+                SecurityKey signingKey = new RsaSecurityKey(rsa);
+                
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
                     ValidateAudience = true,
                     ValidAudiences = Configuration.GetSection("JWT:ValidAudiences").Get<List<string>>(),
                     ValidIssuer = Configuration["JWT:ValidIssuer"],
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["JWT:Secret"]))
+                    IssuerSigningKey = signingKey,
                 };
             });
 

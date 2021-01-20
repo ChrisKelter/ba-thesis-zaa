@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Web;
 using Management;
 using Management.Data.Model;
@@ -11,6 +12,14 @@ namespace Test
 {
     public class Tests
     {
+        
+        [Test]
+        public void GenerateRsa()
+        {
+           using RSA rsa = RSA.Create();
+           Console.WriteLine($"-----Private key-----{Environment.NewLine}{Convert.ToBase64String(rsa.ExportRSAPrivateKey())}{Environment.NewLine}");
+           Console.WriteLine($"-----Public key-----{Environment.NewLine}{Convert.ToBase64String(rsa.ExportRSAPublicKey())}");
+        }
         [Test]
         public void RandomString()
         {
