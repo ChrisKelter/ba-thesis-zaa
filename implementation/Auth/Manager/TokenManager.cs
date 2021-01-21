@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
-using System.IO;
 using System.Linq;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Auth.DTO;
 using Auth.Repository;
@@ -34,21 +32,23 @@ namespace Auth.Manager
         private readonly IRefreshRepository _repository;
         private uint _refreshTokenLength;
         private string _privateKeyFile;
-
+        private readonly IKeyManager _keyManager;
 
         public TokenManager(UserManager<User> userManager,
-            ILogger<TokenManager> logger, IConfiguration configuration, IRefreshRepository repository)
+            ILogger<TokenManager> logger, IConfiguration configuration, IRefreshRepository repository,
+            IKeyManager keyManager)
         {
             _userManager = userManager;
             _logger = logger;
             _repository = repository;
+            _keyManager = keyManager;
             _accessTokenLifespan =
                 TimeSpan.FromMinutes(configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
             _refreshTokenLifespan =
-                TimeSpan.FromDays(configuration.GetSection("Oauth:RefreshTokenLifespanDays").Get<double>());
-            _issuer = configuration["JWT:ValidIssuer"];
+                TimeSpan.FromHours(configuration.GetSection("Oauth:RefreshTokenLifespanHours").Get<double>());
+            _issuer = configuration["JWT:Issuer"];
             _refreshTokenLength = configuration.GetSection("Oauth:RefreshTokenLength").Get<uint>();
-            
+
             _privateKeyFile = configuration["JWT:PrivateKeyFile"];
         }
 
@@ -77,9 +77,8 @@ namespace Auth.Manager
             var userRoles = await _userManager.GetRolesAsync(user);
             authClaims.AddRange(userRoles.Select(userRole => new Claim(ClaimTypes.Role, userRole)));
 
-            
-            var signingCredentials =await SigningCredentials();
-
+            var privateKey = await _keyManager.PrivateKey();
+            var signingCredentials = new SigningCredentials(privateKey, RsaSha256);
 
             var token = new JwtSecurityToken(
                 issuer: _issuer,
@@ -89,16 +88,6 @@ namespace Auth.Manager
                 signingCredentials: signingCredentials
             );
             return token;
-        }
-
-        private async Task<SigningCredentials> SigningCredentials()
-        {
-            RSA rsa = RSA.Create();
-            var privateKey = await File.ReadAllTextAsync(_privateKeyFile);
-            rsa.ImportFromPem(privateKey);
-            var key = new RsaSecurityKey(rsa);
-            var signingCredentials = new SigningCredentials(key, RsaSha256);
-            return signingCredentials;
         }
 
         private async Task<string> GenerateRefreshToken(User user, Product product)

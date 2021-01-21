@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Auth.Controllers
 {
     [ApiController]
-    [Route("/api/[controller]/[action]")]
+    [Route("[controller]/[action]")]
     public class AuthInfoController : Controller
     {
         [HttpGet]

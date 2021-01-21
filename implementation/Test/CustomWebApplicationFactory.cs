@@ -111,7 +111,7 @@ namespace Test
             return client;
         }
 
-        public new HttpClient CreateClientWithoutTestAuth()
+        public HttpClient CreateClientWithoutTestAuth()
         {
             return CreateClient(new WebApplicationFactoryClientOptions
             {

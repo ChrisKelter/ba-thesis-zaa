@@ -14,13 +14,6 @@ namespace Test
     {
         
         [Test]
-        public void GenerateRsa()
-        {
-           using RSA rsa = RSA.Create();
-           Console.WriteLine($"-----Private key-----{Environment.NewLine}{Convert.ToBase64String(rsa.ExportRSAPrivateKey())}{Environment.NewLine}");
-           Console.WriteLine($"-----Public key-----{Environment.NewLine}{Convert.ToBase64String(rsa.ExportRSAPublicKey())}");
-        }
-        [Test]
         public void RandomString()
         {
             for (uint len = 0; len < 128; len++)

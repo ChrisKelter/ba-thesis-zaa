@@ -141,6 +141,7 @@ namespace Management
                 options.IncludeErrorDetails = true; // TODO: remove me (just for debugging)
                 options.SaveToken = true;
                 options.RequireHttpsMetadata = false;
+                
                 RSA rsa = RSA.Create();
                 var key = File.ReadAllText(Configuration["JWT:PublicKeyFile"]);
                 rsa.ImportFromPem(key);

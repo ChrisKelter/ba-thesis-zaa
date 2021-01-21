@@ -1,53 +1,56 @@
 using System;
+using System.Threading.Tasks;
+using Auth.Manager;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Auth.Controllers
 {
     public class Discovery : Controller
     {
-        private readonly DiscoveryDocument _discoveryDocument;
-        private readonly JWKSDocument _jwksDocument;
+        private readonly IConfiguration _configuration;
+        private readonly IKeyManager _keyManager;
+        
 
-        public Discovery(IConfiguration configuration)
+        public Discovery(IConfiguration configuration, IKeyManager keyManager)
         {
-            string host = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Scheme}";
-            _discoveryDocument = new DiscoveryDocument(host, configuration);
-            _jwksDocument = new JWKSDocument();
+            _configuration = configuration;
+            _keyManager = keyManager;
+        }
+
+        private async Task<JsonWebKeySet> CreateJwks(IConfiguration configuration)
+        {
+            var jsonWebKeySet = new JsonWebKeySet();
+            
+            var publicKey = await _keyManager.PublicKey();
+            var jsonWebKey = JsonWebKeyConverter.ConvertFromRSASecurityKey(publicKey);
+            
+            jsonWebKeySet.Keys.Add(jsonWebKey);
+            return jsonWebKeySet;
         }
 
         [HttpGet("/.well-known/openid-configuration")]
-        public ActionResult<DiscoveryDocument> OpenidConfiguration() => _discoveryDocument;
+        public ActionResult<DiscoveryDocument> OpenidConfiguration()
+        {
+            string host = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
+            return new DiscoveryDocument(host, _configuration);
+        }
 
         [HttpGet("/.well-known/jwks.json")]
-        public ActionResult<JWKSDocument> JWKS() => _jwksDocument;
+        public async Task<ActionResult<JsonWebKeySet>> Jwks() => await CreateJwks(_configuration);
     }
-
-    public record JWKSDocument
-    {
-        public JWKSDocument()
-        {
-            // TODO fill me
-            keys = Array.Empty<JWK>();
-        }
-
-        public JWK[] keys { get; }
-
-        public record JWK
-        {
-            // TODO define me
-        }
-    }
+    
 
 
     public record DiscoveryDocument
     {
         public DiscoveryDocument(string host, IConfiguration configuration)
         {
-            issuer = host;
+            issuer = configuration["JWT:Issuer"];
             authorization_endpoint = $"{host}/auth/authorize";
             token_endpoint = $"{host}/auth/token";
-            jwks_uri = $"{host}/jwks";
+            jwks_uri = $"{host}/.well-known/jwks.json";
         }
 
         public string issuer { get; }
