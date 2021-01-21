@@ -162,6 +162,7 @@ namespace Management
                 options.IncludeErrorDetails = true; // TODO: remove me (just for debugging)
                 options.Authority = Configuration["Auth:Authority"];
                 options.Audience = Configuration["Auth:Audience"];
+                options.AutomaticRefreshInterval = TimeSpan.FromHours(Configuration.GetValue<double>("Auth:RefreshIntervalHours"));
             });
 
 
