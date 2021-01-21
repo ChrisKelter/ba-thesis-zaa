@@ -8,11 +8,9 @@ namespace Management.Data.Repository
 {
     public class ProductRepository : Repository<Product, string>
     {
-        private readonly ZaaDbContext _zaaDbContext;
         
         public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext)
         {
-            _zaaDbContext = zaaDbContext;
         }
         
         public new async Task<List<Product>> GetAll()

@@ -62,10 +62,10 @@ namespace Auth
             services.AddScoped<IRefreshRepository, RefreshRepository>();
             services.AddScoped<ProductRepository>();
             
-            services.AddScoped<IChallengeManager, ChallengeManager>();
+            services.AddScoped<IKeyManager, KeyManager>();
             services.AddScoped<ITokenManager, TokenManager>();
+            services.AddScoped<IChallengeManager, ChallengeManager>();
             services.AddScoped<IProductManager, ProductManager>();
-
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
