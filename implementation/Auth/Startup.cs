@@ -29,13 +29,12 @@ namespace Auth
         {
             // database context
             services.AddDbContext<ZaaDbContext>(
-                options =>
-                {
-                    options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
-                }
+                options => { options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")); }
             );
-            
-            services.AddControllersWithViews();
+
+            services.AddControllersWithViews()
+                .AddJsonOptions(opt => opt.JsonSerializerOptions.IgnoreNullValues = true);
+
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo {Title = "Auth", Version = "v1"});
@@ -47,21 +46,19 @@ namespace Auth
                 .AddUserManager<UserManager>()
                 .AddEntityFrameworkStores<ZaaDbContext>();
 
-            
-            services.AddAuthentication(IISDefaults.AuthenticationScheme);
-            
-            services.AddCors(o => o.AddPolicy("any", builder =>
-            {
-                builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
-            }));
 
-            
+            services.AddAuthentication(IISDefaults.AuthenticationScheme);
+
+            services.AddCors(o =>
+                o.AddPolicy("any", builder => { builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); }));
+
+
             // DI
             // services.AddScoped<IService, Service>();
             services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
             services.AddScoped<IRefreshRepository, RefreshRepository>();
             services.AddScoped<ProductRepository>();
-            
+
             services.AddScoped<IKeyManager, KeyManager>();
             services.AddScoped<ITokenManager, TokenManager>();
             services.AddScoped<IChallengeManager, ChallengeManager>();
@@ -75,10 +72,7 @@ namespace Auth
             {
                 app.UseDeveloperExceptionPage();
                 app.UseSwagger();
-                app.UseSwaggerUI(c =>
-                {
-                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Auth v1");
-                });
+                app.UseSwaggerUI(c => { c.SwaggerEndpoint("/swagger/v1/swagger.json", "Auth v1"); });
             }
 
             app.UseHttpsRedirection();

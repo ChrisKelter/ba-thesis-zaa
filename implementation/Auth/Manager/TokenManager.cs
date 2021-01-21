@@ -45,8 +45,8 @@ namespace Auth.Manager
             _accessTokenLifespan =
                 TimeSpan.FromMinutes(configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
             _refreshTokenLifespan =
-                TimeSpan.FromDays(configuration.GetSection("Oauth:RefreshTokenLifespanDays").Get<double>());
-            _issuer = configuration["JWT:ValidIssuer"];
+                TimeSpan.FromHours(configuration.GetSection("Oauth:RefreshTokenLifespanHours").Get<double>());
+            _issuer = configuration["JWT:Issuer"];
             _refreshTokenLength = configuration.GetSection("Oauth:RefreshTokenLength").Get<uint>();
 
             _privateKeyFile = configuration["JWT:PrivateKeyFile"];

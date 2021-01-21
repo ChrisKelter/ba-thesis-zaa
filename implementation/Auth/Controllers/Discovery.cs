@@ -33,12 +33,12 @@ namespace Auth.Controllers
         [HttpGet("/.well-known/openid-configuration")]
         public ActionResult<DiscoveryDocument> OpenidConfiguration()
         {
-            string host = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Scheme}";
+            string host = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
             return new DiscoveryDocument(host, _configuration);
         }
 
         [HttpGet("/.well-known/jwks.json")]
-        public async Task<ActionResult<JsonWebKeySet>> JWKS() => await CreateJwks(_configuration);
+        public async Task<ActionResult<JsonWebKeySet>> Jwks() => await CreateJwks(_configuration);
     }
     
 
@@ -47,10 +47,10 @@ namespace Auth.Controllers
     {
         public DiscoveryDocument(string host, IConfiguration configuration)
         {
-            issuer = host;
+            issuer = configuration["JWT:Issuer"];
             authorization_endpoint = $"{host}/auth/authorize";
             token_endpoint = $"{host}/auth/token";
-            jwks_uri = $"{host}/jwks";
+            jwks_uri = $"{host}/.well-known/jwks.json";
         }
 
         public string issuer { get; }
