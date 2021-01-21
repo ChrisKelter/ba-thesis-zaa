@@ -13,6 +13,10 @@ export class AuthenticationService {
     //may do not need because of providing in app.module: this.oAuthService.configure(authConfig);
   }
 
+  public tryLoginCodeFlow(): void {
+    this.oAuthService.tryLoginCodeFlow();
+  }
+
   public isAuthenticated(): boolean {
     return this.oAuthService.hasValidAccessToken();
   }
