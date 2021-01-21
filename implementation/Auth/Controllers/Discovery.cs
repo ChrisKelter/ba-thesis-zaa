@@ -11,7 +11,7 @@ namespace Auth.Controllers
     {
         private readonly IConfiguration _configuration;
         private readonly IKeyManager _keyManager;
-        
+
 
         public Discovery(IConfiguration configuration, IKeyManager keyManager)
         {
@@ -22,10 +22,10 @@ namespace Auth.Controllers
         private async Task<JsonWebKeySet> CreateJwks(IConfiguration configuration)
         {
             var jsonWebKeySet = new JsonWebKeySet();
-            
+
             var publicKey = await _keyManager.PublicKey();
             var jsonWebKey = JsonWebKeyConverter.ConvertFromRSASecurityKey(publicKey);
-            
+
             jsonWebKeySet.Keys.Add(jsonWebKey);
             return jsonWebKeySet;
         }
@@ -40,7 +40,6 @@ namespace Auth.Controllers
         [HttpGet("/.well-known/jwks.json")]
         public async Task<ActionResult<JsonWebKeySet>> Jwks() => await CreateJwks(_configuration);
     }
-    
 
 
     public record DiscoveryDocument
@@ -57,10 +56,10 @@ namespace Auth.Controllers
         public string authorization_endpoint { get; }
         public string token_endpoint { get; }
         public string jwks_uri { get; }
-        public string[] id_token_signing_alg_values_supported = {"RS256"};
-        public string[] subject_types_supported = Array.Empty<string>();
-        public string[] response_types_supported = {"code"};
-        public string[] code_challenge_methods_supported = {"S256"};
-        public string[] grant_types_supported = {"authorization_code", "refresh_token"};
+        public string[] id_token_signing_alg_values_supported { get; } = {"RS256"};
+        public string[] subject_types_supported { get; } = Array.Empty<string>();
+        public string[] response_types_supported { get; } = {"code"};
+        public string[] code_challenge_methods_supported { get; } = {"S256"};
+        public string[] grant_types_supported { get; } = {"authorization_code", "refresh_token"};
     }
 }
