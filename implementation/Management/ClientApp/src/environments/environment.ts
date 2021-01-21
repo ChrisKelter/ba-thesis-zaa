@@ -8,7 +8,8 @@ export const environment = {
   authServer: 'https://localhost:44320',
   frontendServer: 'https://localhost:44346',
   clientId: 'management',
-  scope: 'TODO'
+  scope: 'TODO',
+  storageType: 'storage_type'
 };
 
 /*

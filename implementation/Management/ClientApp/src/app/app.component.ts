@@ -1,4 +1,5 @@
 import {Component} from '@angular/core';
+import {AuthenticationService} from "./auth/authentication.service";
 
 @Component({
   selector: 'app-root',
@@ -7,4 +8,10 @@ import {Component} from '@angular/core';
 })
 export class AppComponent {
   title = 'AuthenticationService';
+  constructor(private authService: AuthenticationService) {
+  }
+
+  public doLogin() {
+    this.authService.login();
+  }
 }

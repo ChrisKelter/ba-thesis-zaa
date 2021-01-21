@@ -1,12 +1,13 @@
 import {BrowserModule} from '@angular/platform-browser';
 import {NgModule} from '@angular/core';
-
 import {AppRoutingModule} from './app-routing.module';
 import {AppComponent} from './app.component';
 import {HttpClientModule} from '@angular/common/http';
 import {FormsModule} from '@angular/forms';
-import {OAuthModule} from 'angular-oauth2-oidc';
-import {oauthModuleConfig} from './oauth.config';
+import {AuthConfig, OAuthModule, OAuthModuleConfig, OAuthStorage} from 'angular-oauth2-oidc';
+import {authConfig, oauthModuleConfig} from './oauth.config';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import {StorageService} from "./auth/storage.service";
 
 
 @NgModule({
@@ -18,9 +19,19 @@ import {oauthModuleConfig} from './oauth.config';
     HttpClientModule,
     FormsModule,
     AppRoutingModule,
-    OAuthModule.forRoot(oauthModuleConfig)
+    OAuthModule.forRoot(oauthModuleConfig),
+    BrowserAnimationsModule
   ],
-  providers: [],
+  providers: [
+    {
+      provide: OAuthStorage,
+      useClass: StorageService
+    },
+    {
+      provide: AuthConfig,
+      useValue: authConfig
+    }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule {
