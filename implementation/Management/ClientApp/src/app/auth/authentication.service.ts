@@ -12,8 +12,8 @@ export class AuthenticationService {
               private storageService: StorageService) {
   }
 
-  public tryLoginCodeFlow(): void {
-    this.oAuthService.tryLoginCodeFlow();
+  public tryLoginCodeFlow(): Promise<void>  {
+    return this.oAuthService.tryLoginCodeFlow();
   }
 
   public isAuthenticated(): boolean {
