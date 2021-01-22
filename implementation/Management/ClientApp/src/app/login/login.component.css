@@ -1,0 +1,10 @@
+.login-box {
+  display: flex;
+  justify-content: center;
+}
+
+.login-box .login-div {
+  margin-top: 100px;
+  margin-bottom: 50px;
+  width: 450px;
+}
