@@ -10,7 +10,6 @@ export class AuthenticationService {
 
   constructor(private oAuthService: OAuthService,
               private storageService: StorageService) {
-    //may do not need because of providing in app.module: this.oAuthService.configure(authConfig);
   }
 
   public tryLoginCodeFlow(): void {

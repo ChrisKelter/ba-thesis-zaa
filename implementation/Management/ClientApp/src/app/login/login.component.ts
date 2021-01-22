@@ -8,6 +8,7 @@ import {Router} from "@angular/router";
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent implements OnInit {
+  remember: boolean = false;
 
   constructor(private authService: AuthenticationService,
               private router: Router) { }
@@ -22,6 +23,10 @@ export class LoginComponent implements OnInit {
     } else {
       this.authService.tryLoginCodeFlow();
     }
+  }
+
+  public doLogin(): void {
+    this.authService.login(this.remember);
   }
 
 }
