@@ -54,10 +54,9 @@ namespace Auth.Controllers
         public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password,
             [FromQuery] AuthorizationRequest req)
         {
-            var (prod, uriError) = await ValidateRedirectUri(req);
-            if (uriError != null)
-                return View("login", new LoginViewModel {product = prod, message = uriError});
-            var product = prod!;
+            var (product, uriError) = await ValidateRedirectUri(req);
+            if (uriError is not null || product is null)
+                return View("login", new LoginViewModel {product = product, message = uriError});
             
             // Redirect url is valid -> other errors are returned in redirect
             var validationError = await ValidateRequest(req);
@@ -93,11 +92,10 @@ namespace Auth.Controllers
         [HttpGet("windows-authorize")]
         public async Task<IActionResult> WindowsAuth([FromQuery] AuthorizationRequest req)
         {
-            var (prod, error) = await ValidateRedirectUri(req);
-            if (error != null)
+            var (product, error) = await ValidateRedirectUri(req);
+            if (product is null)
                 return Unauthorized(error);
-            var product = prod!;
-            
+
             // Redirect url is valid -> other errors are returned in redirect
             var validationError = await ValidateRequest(req);
             if (validationError is not null)
@@ -178,7 +176,7 @@ namespace Auth.Controllers
                 return (null, "invalid client_id");
             }
 
-            Product? product = await _productManager.Load(request.client_id);
+            var product = await _productManager.Load(request.client_id);
             
             // check if redirect uri is valid
             if (request.redirect_uri is null || product is null || !product.RedirectUris.Contains(request.redirect_uri))
