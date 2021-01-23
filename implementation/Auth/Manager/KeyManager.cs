@@ -10,6 +10,8 @@ namespace Auth.Manager
     {
         Task<RsaSecurityKey> PublicKey();
         Task<RsaSecurityKey> PrivateKey();
+        Task<JsonWebKeySet> Jwks();
+
     }
 
     public class KeyManager : IKeyManager
@@ -27,7 +29,18 @@ namespace Auth.Manager
 
         public async Task<RsaSecurityKey> PrivateKey() => await ImportKey(_privateKeyPath);
 
-        private async Task<RsaSecurityKey> ImportKey(string path)
+        public async Task<JsonWebKeySet> Jwks()
+        {
+            var jsonWebKeySet = new JsonWebKeySet();
+
+            var publicKey = await PublicKey();
+            var jsonWebKey = JsonWebKeyConverter.ConvertFromRSASecurityKey(publicKey);
+
+            jsonWebKeySet.Keys.Add(jsonWebKey);
+            return jsonWebKeySet;
+        }
+        
+        private static async Task<RsaSecurityKey> ImportKey(string path)
         {
             RSA rsa = RSA.Create();
             var key = await File.ReadAllTextAsync(path);

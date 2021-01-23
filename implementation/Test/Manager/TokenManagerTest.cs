@@ -57,7 +57,7 @@ namespace Test.Manager
             var product = (await _productManager.Load("product-test-id"))!;
             var token = await _tokenManager.GenerateTokenResponse(user, product);
 
-            var timeBeforeGenerate = DateTime.Now;
+            var timeBeforeGenerate = DateTime.UtcNow;
             var found = await _tokenManager.FindAndRemoveRefreshToken(token.refresh_token);
             Assert.IsNotNull(found);
             Assert.AreEqual(token.refresh_token, found!.Token);
