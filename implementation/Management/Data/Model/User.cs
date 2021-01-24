@@ -9,8 +9,8 @@ namespace Management.Data.Model
 {
     public class User : IdentityUser
     {
-        public DateTime CreateDate { get; set; } = DateTime.Now;
-        public DateTime UpdateDate { get; set; } = DateTime.Now;
+        public DateTime CreateDate { get; set; } = DateTime.UtcNow;
+        public DateTime UpdateDate { get; set; } = DateTime.UtcNow;
 
         public HashSet<Product> Products { get; set; } = new();
 

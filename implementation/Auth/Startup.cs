@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using Auth.Manager;
 using Auth.Repository;
 using Management.Data;
@@ -17,19 +19,27 @@ namespace Auth
 {
     public class Startup
     {
+        private readonly IConfiguration _configuration;
+
         public Startup(IConfiguration configuration)
         {
-            Configuration = configuration;
-        }
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
+                    optional: true, reloadOnChange: false)
+                .AddEnvironmentVariables();
 
-        public IConfiguration Configuration { get; }
+            _configuration = builder.Build();
+            // _configuration = configuration;
+        }
 
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
             // database context
             services.AddDbContext<ZaaDbContext>(
-                options => { options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")); }
+                options => { options.UseSqlServer(_configuration.GetConnectionString("DefaultConnection")); }
             );
 
             services.AddControllersWithViews()

@@ -11,13 +11,14 @@ namespace Test
         public static void InitializeDbForTests(ZaaDbContext dbContext)
         {
             // Insert 3 user with password: Passwd1!
+            const string passwordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==";
             var uSusi = dbContext.Users.Add(new User
             {
                 Id = "user-id-susi",
                 UserName =  "susi",
                 NormalizedUserName = "SUSI",
                 Email = "susi@example.com",
-                PasswordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==",
+                PasswordHash = passwordHash,
             }).Entity;
             
             var uFranz = dbContext.Users.Add(new User()
@@ -26,7 +27,7 @@ namespace Test
                 UserName =  "franz",
                 NormalizedUserName = "FRANZ",
                 Email = "franz@example.com",
-                PasswordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==",
+                PasswordHash = passwordHash,
             }).Entity;
 
             var uAdmin = dbContext.Users.Add(new User
@@ -35,7 +36,7 @@ namespace Test
                 UserName = "admin",
                 NormalizedUserName = "ADMIN",
                 Email = "admin@example.com",
-                PasswordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==",
+                PasswordHash = passwordHash,
             }).Entity;
             var adminRole = dbContext.Roles.Add(new UserRole
             {

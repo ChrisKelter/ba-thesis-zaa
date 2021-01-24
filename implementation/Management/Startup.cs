@@ -26,12 +26,13 @@ namespace Management
         {
             var builder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true, reloadOnChange:true)
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
+                    optional: true, reloadOnChange: false)
                 .AddEnvironmentVariables();
 
             Configuration = builder.Build();
-            
+
             //Configuration = configuration;
         }
 
@@ -42,10 +43,7 @@ namespace Management
         {
             // database context
             services.AddDbContext<ZaaDbContext>(
-                options =>
-                {
-                    options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
-                }
+                options => { options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")); }
             );
 
             // provides helpful error information in the development environment
@@ -53,6 +51,29 @@ namespace Management
 
             services.AddSwaggerGen(c =>
             {
+                /*
+                 somehow doesn't request the discovery endpoint :(
+                 c.AddSecurityDefinition("abc", new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.OpenIdConnect,
+                    OpenIdConnectUrl = new Uri(Configuration["Auth:Authority"] + "/.well-known/openid-configuration"),
+                    
+                });
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Id = "abc",
+                                Type = ReferenceType.SecurityScheme
+                            }
+                        },
+                        new List<string>()
+                    }
+                });*/
+
                 c.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
                 {
                     Type = SecuritySchemeType.OAuth2,
@@ -62,7 +83,7 @@ namespace Management
                         {
                             AuthorizationUrl = new Uri("https://localhost:44320/auth/authorize", UriKind.Absolute),
                             TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute),
-                            RefreshUrl = new Uri("https://localhost:44320/auth/token",UriKind.Absolute),
+                            RefreshUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute),
                         }
                     }
                 });
@@ -88,13 +109,14 @@ namespace Management
                     {
                         AuthorizationCode = new OpenApiOAuthFlow
                         {
-                            AuthorizationUrl = new Uri("https://localhost:44320/auth/windows-authorize", UriKind.Absolute),
+                            AuthorizationUrl = new Uri("https://localhost:44320/auth/windows-authorize",
+                                UriKind.Absolute),
                             TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute),
-                            RefreshUrl = new Uri("https://localhost:44320/auth/token",UriKind.Absolute),
+                            RefreshUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute),
                         }
                     }
                 });
-                
+
                 c.AddSecurityRequirement(new OpenApiSecurityRequirement
                 {
                     {
@@ -125,7 +147,6 @@ namespace Management
                 });
             });
 
-
             services.AddIdentity<User, UserRole>()
                 .AddEntityFrameworkStores<ZaaDbContext>()
                 .AddUserManager<UserManager>()
@@ -139,22 +160,9 @@ namespace Management
             }).AddJwtBearer(options =>
             {
                 options.IncludeErrorDetails = true; // TODO: remove me (just for debugging)
-                options.SaveToken = true;
-                options.RequireHttpsMetadata = false;
-                
-                RSA rsa = RSA.Create();
-                var key = File.ReadAllText(Configuration["JWT:PublicKeyFile"]);
-                rsa.ImportFromPem(key);
-                SecurityKey signingKey = new RsaSecurityKey(rsa);
-                
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidAudiences = Configuration.GetSection("JWT:ValidAudiences").Get<List<string>>(),
-                    ValidIssuer = Configuration["JWT:ValidIssuer"],
-                    IssuerSigningKey = signingKey,
-                };
+                options.Authority = Configuration["Auth:Authority"];
+                options.Audience = Configuration["Auth:Audience"];
+                options.AutomaticRefreshInterval = TimeSpan.FromHours(Configuration.GetValue<double>("Auth:RefreshIntervalHours"));
             });
 
 
@@ -165,13 +173,14 @@ namespace Management
 
             services.AddControllers().AddNewtonsoftJson(x =>
                 x.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore);
-            
+
             // new config to ignore loop references 
-            JsonConvert.DefaultSettings = () => new JsonSerializerSettings {
+            JsonConvert.DefaultSettings = () => new JsonSerializerSettings
+            {
                 Formatting = Newtonsoft.Json.Formatting.None,
                 ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
             };
-            
+
             // In production, the Angular files will be served from this directory
             services.AddSpaStaticFiles(configuration => { configuration.RootPath = "ClientApp/dist"; });
         }
@@ -182,7 +191,7 @@ namespace Management
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
-                
+
                 // Enable middleware to serve generated Swagger as a JSON endpoint.
                 app.UseSwagger();
 
@@ -195,7 +204,7 @@ namespace Management
                     // sets swagger to root path: 
                     // c.RoutePrefix = string.Empty;
                     c.OAuthUsePkce();
-                    c.OAuthClientId("swagger");
+                    c.OAuthClientId("management");
                     c.OAuthClientSecret("");
                 });
             }
@@ -218,10 +227,7 @@ namespace Management
             app.UseAuthentication();
             app.UseAuthorization();
 
-            app.UseEndpoints(endpoints =>
-            {
-                endpoints.MapControllers();
-            });
+            app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
 
 
             app.UseSpa(spa =>

@@ -30,8 +30,7 @@ namespace Auth.Manager
         private readonly TimeSpan _refreshTokenLifespan;
         private readonly string _issuer;
         private readonly IRefreshRepository _repository;
-        private uint _refreshTokenLength;
-        private string _privateKeyFile;
+        private readonly uint _refreshTokenLength;
         private readonly IKeyManager _keyManager;
 
         public TokenManager(UserManager<User> userManager,
@@ -48,8 +47,6 @@ namespace Auth.Manager
                 TimeSpan.FromHours(configuration.GetSection("Oauth:RefreshTokenLifespanHours").Get<double>());
             _issuer = configuration["JWT:Issuer"];
             _refreshTokenLength = configuration.GetSection("Oauth:RefreshTokenLength").Get<uint>();
-
-            _privateKeyFile = configuration["JWT:PrivateKeyFile"];
         }
 
 
