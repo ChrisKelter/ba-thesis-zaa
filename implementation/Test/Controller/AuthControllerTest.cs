@@ -16,49 +16,214 @@ namespace Test.Controller
 {
     public class AuthControllerTest
     {
+        private CustomWebApplicationFactory<Startup>? _factory;
+        private HttpClient _client = null!;
+
+        private const string AuthEndpoint = "/auth/authorize";
+        private const string TokenEndpoint = "/auth/token";
+
+        [SetUp]
+        public void SetUp()
+        {
+            _factory = new CustomWebApplicationFactory<Startup>();
+            _client = _factory.CreateClientWithoutTestAuth();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _factory?.Dispose();
+            _factory = null;
+        }
+
         [Test]
         public async Task AuthorizeGetNoParams()
         {
-            var factory = new CustomWebApplicationFactory<Startup>();
-            var client = factory.CreateClientWithoutTestAuth();
-            var response = await client.GetAsync("/auth/authorize");
+            var response = await _client.GetAsync(AuthEndpoint);
 
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
-            Assert.IsTrue(responseString.Contains("invalid client_id!"));
+            Assert.IsTrue(responseString.Contains("invalid client_id"));
         }
+
+        [Test]
+        public async Task InvalidProductId()
+        {
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier, clientId: "invalid");
+            var loginForm = LoginForm("admin", "Passwd1!");
+            var authResponse = await _client.PostAsync(authRequestUri, loginForm);
+
+            Assert.AreEqual(HttpStatusCode.OK, authResponse.StatusCode);
+            Assert.IsNotNull(authResponse.Content);
+
+            var responseString = await authResponse.Content.ReadAsStringAsync();
+
+            Assert.IsTrue(responseString.Contains("invalid client_id"));
+        }
+
+        [Test]
+        public async Task InvalidRedirectUri()
+        {
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier,
+                redirectUri: "https://invalid.example.com");
+            var loginForm = LoginForm("admin", "Passwd1!");
+            var authResponse = await _client.PostAsync(authRequestUri, loginForm);
+
+            Assert.AreEqual(HttpStatusCode.OK, authResponse.StatusCode);
+            Assert.IsNotNull(authResponse.Content);
+
+            var responseString = await authResponse.Content.ReadAsStringAsync();
+
+            Assert.IsTrue(responseString.Contains("invalid redirect_uri"));
+        }
+
+        [Test]
+        public async Task InvalidResponseType()
+        {
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier, responseType: "invalid");
+            var loginForm = LoginForm("admin", "Passwd1!");
+            var authResponse = await _client.PostAsync(authRequestUri, loginForm);
+
+            Assert.AreEqual(HttpStatusCode.Redirect, authResponse.StatusCode);
+            var redirectUri = authResponse.Headers.Location;
+            Assert.IsNotNull(redirectUri);
+            var query = HttpUtility.ParseQueryString(redirectUri!.Query);
+
+            Assert.AreEqual(state,query["state"]);
+            Assert.AreEqual("invalid_request",query["error"]);
+            Assert.AreEqual("invalid response_type",query["error_description"]);
+        }
+        
+        [Test]
+        public async Task InvalidCodeChallengeMethod()
+        {
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier, codeChallengeMethod: "invalid");
+            var loginForm = LoginForm("admin", "Passwd1!");
+            var authResponse = await _client.PostAsync(authRequestUri, loginForm);
+
+            Assert.AreEqual(HttpStatusCode.Redirect, authResponse.StatusCode);
+            var redirectUri = authResponse.Headers.Location;
+            Assert.IsNotNull(redirectUri);
+            var query = HttpUtility.ParseQueryString(redirectUri!.Query);
+
+            Assert.AreEqual(state,query["state"]);
+            Assert.AreEqual("invalid_request",query["error"]);
+            Assert.AreEqual("unsupported code_challenge_method",query["error_description"]);
+        }        
+        
+        [Test]
+        public async Task CodeChallengeTooShort()
+        {
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier, challenge: "too-short");
+            var loginForm = LoginForm("admin", "Passwd1!");
+            var authResponse = await _client.PostAsync(authRequestUri, loginForm);
+
+            Assert.AreEqual(HttpStatusCode.Redirect, authResponse.StatusCode);
+            var redirectUri = authResponse.Headers.Location;
+            Assert.IsNotNull(redirectUri);
+            var query = HttpUtility.ParseQueryString(redirectUri!.Query);
+
+            Assert.AreEqual(state,query["state"]);
+            Assert.AreEqual("invalid_request",query["error"]);
+            Assert.AreEqual("invalid code_challenge length",query["error_description"]);
+        }
+        
+        [Test]
+        public async Task CodeChallengeTooLong()
+        {
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier, challenge: "too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too");
+            var loginForm = LoginForm("admin", "Passwd1!");
+            var authResponse = await _client.PostAsync(authRequestUri, loginForm);
+
+            Assert.AreEqual(HttpStatusCode.Redirect, authResponse.StatusCode);
+            var redirectUri = authResponse.Headers.Location;
+            Assert.IsNotNull(redirectUri);
+            var query = HttpUtility.ParseQueryString(redirectUri!.Query);
+
+            Assert.AreEqual(state,query["state"]);
+            Assert.AreEqual("invalid_request",query["error"]);
+            Assert.AreEqual("invalid code_challenge length",query["error_description"]);
+        }
+
+        [Test]
+        public async Task DuplicateChallenge()
+        {
+            var challenge = Util.RandomString(64);
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier, challenge: challenge);
+            var loginForm = LoginForm("admin", "Passwd1!");
+            
+            var authResponse1 = await _client.PostAsync(authRequestUri, loginForm);
+
+            Assert.AreEqual(HttpStatusCode.Redirect, authResponse1.StatusCode);
+            var redirectUri1 = authResponse1.Headers.Location;
+            Assert.IsNotNull(redirectUri1);
+            var query1 = HttpUtility.ParseQueryString(redirectUri1!.Query);
+
+            Assert.AreEqual(state,query1["state"]);
+            Assert.IsNotNull(query1["code"]);
+            
+            var authResponse2 = await _client.PostAsync(authRequestUri, loginForm);
+            
+            Assert.AreEqual(HttpStatusCode.Redirect, authResponse2.StatusCode);
+            var redirectUri2 = authResponse2.Headers.Location;
+            Assert.IsNotNull(redirectUri2);
+            var query2 = HttpUtility.ParseQueryString(redirectUri2!.Query);
+
+            Assert.AreEqual(state,query2["state"]);
+            
+            Assert.AreEqual("invalid_request",query2["error"]);
+            Assert.AreEqual("duplicate code_challenge",query2["error_description"]);
+        }
+
+        [Test]
+        public async Task InvalidPassword()
+        {
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier);
+            var loginForm = LoginForm("admin", "invalid");
+            
+            var authResponse = await _client.PostAsync(authRequestUri, loginForm);
+
+            Assert.AreEqual(HttpStatusCode.OK, authResponse.StatusCode);
+            var responseString = await authResponse.Content.ReadAsStringAsync();
+
+            Assert.IsTrue(responseString.Contains("invalid credentials"));
+        }
+        
+        [Test]
+        public async Task InvalidUsername()
+        {
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier);
+            var loginForm = LoginForm("invalid", "invalid");
+            
+            var authResponse = await _client.PostAsync(authRequestUri, loginForm);
+
+            Assert.AreEqual(HttpStatusCode.OK, authResponse.StatusCode);
+            var responseString = await authResponse.Content.ReadAsStringAsync();
+
+            Assert.IsTrue(responseString.Contains("invalid credentials"));
+        }
+
+        [Test]
+        public async Task UnauthorizedForProduct()
+        {
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier);
+            var loginForm = LoginForm("franz", "Passwd1!");
+            
+            var authResponse = await _client.PostAsync(authRequestUri, loginForm);
+
+            Assert.AreEqual(HttpStatusCode.OK, authResponse.StatusCode);
+            var responseString = await authResponse.Content.ReadAsStringAsync();
+
+            Assert.IsTrue(responseString.Contains("invalid credentials"));
+        }
+
 
         [Test]
         public async Task AuthorizeAdminFLow()
         {
-            var factory = new CustomWebApplicationFactory<Startup>();
-            var client = factory.CreateClientWithoutTestAuth();
-
-            Uri authEndpoint = new Uri("/auth/authorize", UriKind.Relative);
-            var codeVerifier = Util.RandomString(128);
-
-            using SHA256 hasher = SHA256.Create();
-            var hashed = hasher.ComputeHash(Encoding.UTF8.GetBytes(codeVerifier));
-
-            var challenge = Base64UrlEncoder.Encode(hashed);
-
-            var state = Util.RandomString(16);
-
-            var query = HttpUtility.ParseQueryString(string.Empty);
-            query["response_type"] = "code";
-            query["client_id"] = "management";
-            query["redirect_uri"] = "https://management.example.com/login";
-            query["code_challenge"] = challenge;
-            query["code_challenge_method"] = "S256";
-            query["state"] = state;
-            query["scope"] = "all the access i want";
-
-            var loginForm = new FormUrlEncodedContent(new KeyValuePair<string?, string?>[]
-            {
-                new("user", "admin"),
-                new("password", "Passwd1!"),
-            });
-            var authResponse = await client.PostAsync($"{authEndpoint}?{query}", loginForm);
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier);
+            var loginForm = LoginForm("admin", "Passwd1!");
+            var authResponse = await _client.PostAsync(authRequestUri, loginForm);
 
             Assert.AreEqual(HttpStatusCode.Redirect, authResponse.StatusCode);
             Assert.IsNotNull(authResponse.Headers.Location);
@@ -71,8 +236,6 @@ namespace Test.Controller
             var code = redirectQuery["code"];
             Assert.IsNotNull(code);
 
-            var tokenEndpoint = new Uri("/auth/token", UriKind.Relative);
-
 
             var tokenForm = new FormUrlEncodedContent(new KeyValuePair<string?, string?>[]
             {
@@ -82,7 +245,7 @@ namespace Test.Controller
                 new("client_id", "management"),
             });
 
-            var tokenResponse = await client.PostAsync(tokenEndpoint.ToString(), tokenForm);
+            var tokenResponse = await _client.PostAsync(TokenEndpoint, tokenForm);
             var tokenResponseBody = await tokenResponse.Content.ReadAsStringAsync();
             Assert.AreEqual(HttpStatusCode.OK, tokenResponse.StatusCode, tokenResponseBody);
             JObject jsonToken = JObject.Parse(tokenResponseBody);
@@ -102,7 +265,7 @@ namespace Test.Controller
                 new("refresh_token", refreshToken),
             });
 
-            var refreshResponse = await client.PostAsync(tokenEndpoint.ToString(), refreshForm);
+            var refreshResponse = await _client.PostAsync(TokenEndpoint, refreshForm);
             var refreshResponseBody = await refreshResponse.Content.ReadAsStringAsync();
             Assert.AreEqual(HttpStatusCode.OK, refreshResponse.StatusCode, refreshResponseBody);
             jsonToken = JObject.Parse(refreshResponseBody);
@@ -115,5 +278,42 @@ namespace Test.Controller
             Assert.IsNotNull(refreshToken, jsonToken.ToString());
             Assert.IsNotNull(expiration, jsonToken.ToString());
         }
+
+        private static string AuthRequest(out string state, out string codeVerifier,
+            string clientId = "management",
+            string redirectUri = "https://management.example.com/login",
+            string responseType = "code",
+            string codeChallengeMethod = "S256",
+            string? challenge = null)
+        {
+            if (challenge is null)
+            {
+                codeVerifier = Util.RandomString(128);
+                using SHA256 hasher = SHA256.Create();
+                var hashed = hasher.ComputeHash(Encoding.UTF8.GetBytes(codeVerifier));
+                challenge = Base64UrlEncoder.Encode(hashed);
+            }
+            else codeVerifier = "";
+            
+            state = Util.RandomString(16);
+
+            var query = HttpUtility.ParseQueryString(string.Empty);
+            query["response_type"] = responseType;
+            query["client_id"] = clientId;
+            query["redirect_uri"] = redirectUri;
+            query["code_challenge"] = challenge;
+            query["code_challenge_method"] = codeChallengeMethod;
+            query["state"] = state;
+            query["scope"] = "TODO";
+            
+            return $"{AuthEndpoint}?{query}";
+        }
+
+        private static FormUrlEncodedContent LoginForm(string user, string password) =>
+            new(new KeyValuePair<string?, string?>[]
+            {
+                new("user", user),
+                new("password", password),
+            });
     }
 }
