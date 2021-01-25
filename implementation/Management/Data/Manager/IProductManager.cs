@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using Management.Controllers.DTO;
 using Management.Data.Model;
 
 namespace Management.Data.Manager
@@ -12,5 +13,7 @@ namespace Management.Data.Manager
         public Task Remove(Product product);
         public Task<bool> HasUser(Product product, User user);
         public Task<Product> UpdateUsers(Product request);
+
+        public Task<List<Product>> LoadPaged(PagingDTO paging);
     }
 }

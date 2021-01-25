@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
+using Management.Controllers.DTO;
 using Management.Data.Model;
 using Management.Data.Repository;
 using Microsoft.AspNetCore.Identity;
@@ -75,6 +77,15 @@ namespace Management.Data.Manager
             }
 
             return dbProduct;
+        }
+
+        public Task<List<Product>> LoadPaged(PagingDTO paging)
+        {
+            return _productRepository.Paged(paging.PageNumber, 
+                paging.PageSize,  
+                paging.Filter, 
+                paging.OrderBy, 
+                paging.SortOrder);
         }
     }
 }

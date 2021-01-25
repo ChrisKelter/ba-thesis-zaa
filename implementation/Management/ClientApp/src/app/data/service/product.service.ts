@@ -20,6 +20,16 @@ export class ProductService {
     return this.apiService.get("/api/product", params);
   }
 
+  public loadPaged(filter: string, sortOrder: string, pageNumber: number, pageSize: number) {
+    const params = new HttpParams()
+      .append("filter", filter)
+      .append("sortOrder", sortOrder)
+      .append("pageNumber", String(pageNumber))
+      .append("pageSize", String(pageSize));
+
+    return this.apiService.get("/api/product", params);
+  }
+
   public create(product: Product): Observable<Product> {
     return this.apiService.post("/api/product", product);
   }

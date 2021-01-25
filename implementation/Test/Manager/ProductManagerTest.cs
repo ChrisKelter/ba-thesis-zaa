@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Management;
+using Management.Controllers.DTO;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
@@ -203,6 +204,15 @@ namespace Test.Manager
             bool hasNotProduct = await _productManager.HasUser(product, new User() {UserName = "franz"});
             Assert.IsTrue(hasProduct, "The product 'product-test-id' should be assigned to the user 'admin'");
             Assert.IsFalse(hasNotProduct, "The product 'product-test-id' should not be assigned to the user 'admin'");
+        }
+
+        [Test]
+        public async Task LoadPaged()
+        {
+            var pagingDto = new PagingDTO();
+            pagingDto.PageSize = 1;
+            var productPageOne = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(productPageOne);
         }
     }
 }
