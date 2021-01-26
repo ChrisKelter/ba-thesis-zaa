@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
+using Management.Controllers.DTO;
 using Management.Data.Model;
 using Management.Data.Repository;
 using Microsoft.AspNetCore.Identity;
@@ -58,7 +60,7 @@ namespace Management.Data.Manager
 
         public async Task<Product> UpdateUsers(Product request)
         {
-            var dbProduct = await Load(request.Id);
+            var dbProduct = await Load(request.ID);
             if (dbProduct is null)
                 return request;
             
@@ -75,6 +77,18 @@ namespace Management.Data.Manager
             }
 
             return dbProduct;
+        }
+
+        public async Task<List<Product>> LoadPaged(PagingDTO paging)
+        {
+            
+            if (String.IsNullOrEmpty(paging.Filter))
+            {
+                return await _productRepository.Paged(paging.PageNumber, paging.PageSize, paging.OrderBy, paging.SortOrder);
+            }
+
+            return await _productRepository.PagedAndFiltered(paging.PageNumber, paging.PageSize, paging.OrderBy,
+                paging.SortOrder, paging.Filter);
         }
     }
 }

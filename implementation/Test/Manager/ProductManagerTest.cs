@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Management;
+using Management.Controllers.DTO;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
@@ -45,7 +46,7 @@ namespace Test.Manager
             //check values of 'management' product
             var managementProduct = (await _productManager.Load("management"))!;
             Assert.NotNull(managementProduct, "Loaded Product with id 'management' should not be null");
-            StringAssert.AreEqualIgnoringCase("management", managementProduct.Id);
+            StringAssert.AreEqualIgnoringCase("management", managementProduct.ID);
             StringAssert.AreEqualIgnoringCase("management", managementProduct.Name, "The name of the product with id 'management' should be 'management'");
             Assert.AreEqual(1, managementProduct.RedirectUris.Count, "Product with id 'management' should just have 1 redirect url");
             Assert.Contains(new Uri("https://management.example.com/login"), managementProduct.RedirectUris, "The product with id 'management' should contain the 'https://management.example.com/login' URI");
@@ -55,7 +56,7 @@ namespace Test.Manager
             //check values of 'product-test-id' product
             var testProduct = (await _productManager.Load("product-test-id"))!;
             Assert.NotNull(testProduct, "Loaded Product with id 'product-test-id' should not be null");
-            StringAssert.AreEqualIgnoringCase("product-test-id", testProduct.Id);
+            StringAssert.AreEqualIgnoringCase("product-test-id", testProduct.ID);
             StringAssert.AreEqualIgnoringCase("testProduct", testProduct.Name, "The name of the product with id 'product-test-id' should be 'management'");
             Assert.AreEqual(1, testProduct.RedirectUris.Count, "Product with id 'product-test-id' should just have 2 redirect url");
             Assert.Contains(new Uri("https://example.com/login"), testProduct.RedirectUris, "The product with id 'product-test-id' should contain the 'https://example.com/login' URI");
@@ -70,7 +71,7 @@ namespace Test.Manager
             var susi = (await _userManager.FindByNameAsync("susi"))!;
             var rawProduct = new Product()
             {
-                Id = "product-test-2",
+                ID = "product-test-2",
                 Name = "Product 2",
                 RedirectUris = new List<Uri> {new("https://2.example.com/login")},
                 Users = new HashSet<User> {susi}
@@ -78,7 +79,7 @@ namespace Test.Manager
 
             var storedProduct = await _productManager.Save(rawProduct);
             Assert.NotNull(storedProduct, "The new stored product with id 'product-test-2' should not be null");
-            StringAssert.AreEqualIgnoringCase("product-test-2", storedProduct.Id, "The id of the new created product should be 'product-test-2'");
+            StringAssert.AreEqualIgnoringCase("product-test-2", storedProduct.ID, "The id of the new created product should be 'product-test-2'");
             StringAssert.AreEqualIgnoringCase("Product 2", storedProduct.Name, "The name of the new created Product with the id 'product-test-2' should be 'Product 2'");
             Assert.AreEqual(1, storedProduct.RedirectUris.Count, "The new created product with id 'product-test-2' should have 1 redirect uri");
             Assert.Contains(new Uri("https://2.example.com/login"), storedProduct.RedirectUris, "The new created product with id 'product-test-2' should contain the uri 'https://2.example.com/login'");
@@ -203,6 +204,146 @@ namespace Test.Manager
             bool hasNotProduct = await _productManager.HasUser(product, new User() {UserName = "franz"});
             Assert.IsTrue(hasProduct, "The product 'product-test-id' should be assigned to the user 'admin'");
             Assert.IsFalse(hasNotProduct, "The product 'product-test-id' should not be assigned to the user 'admin'");
+        }
+
+        [Test]
+        public async Task LoadPaged()
+        {
+            var pagingDto = new PagingDTO {PageSize = 1};
+            var productPageOne = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(1, productPageOne.Count);
+            StringAssert.AreEqualIgnoringCase("management", productPageOne.First().Name);
+
+            pagingDto.PageNumber = 2;
+            var productPageTwo = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(1, productPageTwo.Count);
+            StringAssert.AreEqualIgnoringCase("testProduct", productPageTwo.First().Name);
+
+            pagingDto.PageSize = 2;
+            pagingDto.PageNumber = 1;
+            var productsPageSize2 = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(2, productsPageSize2.Count);
+
+            pagingDto.PageNumber = 2;
+            var productsPageSize2Empty = (await _productManager.LoadPaged(pagingDto))!;
+            CollectionAssert.IsEmpty(productsPageSize2Empty);
+        }
+
+        [Test]
+        public void PagedDto()
+        {
+            var pagingDTO = new PagingDTO();
+            Assert.NotNull(pagingDTO);
+            Assert.AreEqual(1, pagingDTO.PageNumber);
+            Assert.AreEqual(5, pagingDTO.PageSize);
+            StringAssert.AreEqualIgnoringCase("asc", pagingDTO.SortOrder);
+            Assert.Null(pagingDTO.OrderBy);
+            Assert.Null(pagingDTO.Filter);
+
+            pagingDTO.PageNumber = 2;
+            Assert.AreEqual(2, pagingDTO.PageNumber);
+            pagingDTO.PageSize = 0;
+            Assert.AreEqual(1, pagingDTO.PageSize);
+            pagingDTO.PageSize = 101;
+            Assert.AreEqual(100, pagingDTO.PageSize);
+            pagingDTO.Filter = "TEST";
+            Assert.NotNull(pagingDTO.Filter);
+            StringAssert.AreEqualIgnoringCase("TEST", pagingDTO.Filter);
+            pagingDTO.OrderBy = "name";
+            StringAssert.AreEqualIgnoringCase("name", pagingDTO.OrderBy);
+        }
+
+        [Test]
+        public async Task LoadPagedFilter()
+        {
+            var pagingDto = new PagingDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                Filter = "nothingToFind"
+            };
+
+            var productsEmpty = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(productsEmpty);
+            CollectionAssert.IsEmpty(productsEmpty);
+
+            pagingDto.Filter = "man";
+            var products = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(products);
+            Assert.AreEqual(1, products.Count);
+            StringAssert.AreEqualIgnoringCase("management", products.First().Name);
+        }
+
+        [Test]
+        public async Task LoadPagedOrderDesc()
+        {
+            var pagingDto = new PagingDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                SortOrder = "desc"
+            };
+
+            var productsDesc = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(productsDesc);
+            Assert.AreEqual(2, productsDesc.Count);
+
+            var product1 = productsDesc[0];
+            Assert.NotNull(product1);
+            var product2 = productsDesc[1];
+            Assert.NotNull(product2);
+            
+            StringAssert.AreEqualIgnoringCase("product-test-id", product1.ID);
+            StringAssert.AreEqualIgnoringCase("management", product2.ID);
+        }
+
+        [Test]
+        public async Task LoadPagedOrderBy()
+        {
+            var pagingDto = new PagingDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                OrderBy = "Name"
+            };
+
+            var productsAsc = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(productsAsc);
+            Assert.AreEqual(2, productsAsc.Count);
+            var product1 = productsAsc[0];
+            Assert.NotNull(product1);
+            var product2 = productsAsc[1];
+            Assert.NotNull(product2);
+            
+            StringAssert.AreEqualIgnoringCase("management", product1.ID);
+            StringAssert.AreEqualIgnoringCase("management", product1.Name);
+            StringAssert.AreEqualIgnoringCase("product-test-id", product2.ID);
+            StringAssert.AreEqualIgnoringCase("testProduct", product2.Name);
+        }
+        
+        [Test]
+        public async Task LoadPagedOrderByDesc()
+        {
+            var pagingDto = new PagingDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                SortOrder = "desc",
+                OrderBy = "Name"
+            };
+
+            var productsAsc = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(productsAsc);
+            Assert.AreEqual(2, productsAsc.Count);
+            var product1 = productsAsc[0];
+            Assert.NotNull(product1);
+            var product2 = productsAsc[1];
+            Assert.NotNull(product2);
+            
+            StringAssert.AreEqualIgnoringCase("product-test-id", product1.ID);
+            StringAssert.AreEqualIgnoringCase("testProduct", product1.Name);
+            StringAssert.AreEqualIgnoringCase("management", product2.ID);
+            StringAssert.AreEqualIgnoringCase("management", product2.Name);
         }
     }
 }

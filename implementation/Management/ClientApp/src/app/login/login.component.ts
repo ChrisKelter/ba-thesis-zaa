@@ -1,7 +1,6 @@
-import {Component, OnInit} from '@angular/core';
-import {OAuthService} from 'angular-oauth2-oidc';
-import {authConfig} from '../oauth.config';
-import {Router} from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import {AuthenticationService} from "../auth/authentication.service";
+import {ActivatedRoute, Router} from "@angular/router";
 
 @Component({
   selector: 'app-login',
@@ -9,21 +8,30 @@ import {Router} from '@angular/router';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent implements OnInit {
+  remember: boolean = false;
+  loginFailed: boolean = false;
 
-  constructor(private oAuthService: OAuthService, private router: Router) {
-  }
+  constructor(private authService: AuthenticationService,
+              private router: Router) { }
 
   ngOnInit(): void {
-    this.oAuthService.configure(authConfig);
-    if (this.oAuthService.hasValidAccessToken()) {
-      this.router.navigate(['/'], {replaceUrl: true});
-    } else {
-      this.oAuthService.tryLoginCodeFlow();
+    this.navigateToSecuredPagesIfLoggedIn();
+    this.doLoginCodeFlowIfCodeIsInParam();
+  }
+
+  private navigateToSecuredPagesIfLoggedIn(): void {
+    if(this.authService.isAuthenticated()) {
+      this.router.navigate(['/secured'], {replaceUrl: true}).then();
     }
   }
 
-  login(): void {
-    this.oAuthService.initLoginFlow();
+  private doLoginCodeFlowIfCodeIsInParam(): void {
+    this.authService.tryLoginCodeFlow()
+      .then(() => this.navigateToSecuredPagesIfLoggedIn())
+      .catch(() => this.loginFailed = true);
   }
 
+  public doLogin(): void {
+    this.authService.login(this.remember);
+  }
 }

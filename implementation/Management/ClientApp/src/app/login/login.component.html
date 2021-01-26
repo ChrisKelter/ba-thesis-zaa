@@ -1,1 +1,31 @@
-<button type="button" (click)="login()">Login</button>
+<div class="login-box">
+  <div class="login-div">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Zentraler Authentifizierung und Authorisierungsservice</mat-card-title>
+        <mat-card-subtitle>Anmelden</mat-card-subtitle>
+      </mat-card-header>
+      <img mat-card-image src="assets/infPro.png" alt="Logo of InfPro.png">
+      <mat-card-content>
+        <p>
+          Für die Authentifizierung werden Sie weitergeleitet.
+        </p>
+        <mat-chip-list *ngIf="loginFailed" aria-label="Color selection">
+          <mat-chip selected color="warn">Anmeldung ist fehlgeschlagen</mat-chip>
+        </mat-chip-list>
+      </mat-card-content>
+      <mat-card-actions>
+        <mat-slide-toggle
+          class="example-margin"
+          color="primary"
+          [(ngModel)]="remember"
+          >
+          Angemeldet bleiben
+        </mat-slide-toggle><br>
+        <button mat-flat-button (click)="doLogin()">Anmelden</button><br>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>
+
+

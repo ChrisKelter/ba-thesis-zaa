@@ -79,7 +79,7 @@ namespace Auth.Manager
 
             var token = new JwtSecurityToken(
                 issuer: _issuer,
-                audience: product.Id,
+                audience: product.ID,
                 expires: DateTime.UtcNow.Add(_accessTokenLifespan),
                 claims: authClaims,
                 signingCredentials: signingCredentials

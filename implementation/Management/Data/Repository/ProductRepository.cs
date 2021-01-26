@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using Management.Data.Model;
 using Microsoft.EntityFrameworkCore;
@@ -8,10 +11,7 @@ namespace Management.Data.Repository
 {
     public class ProductRepository : Repository<Product, string>
     {
-        
-        public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext)
-        {
-        }
+        public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext) { }
         
         public new async Task<List<Product>> GetAll()
         {
@@ -24,7 +24,7 @@ namespace Management.Data.Repository
         {
             return await _zaaDbContext.Set<Product>()
                 .Include(p => p.Users)
-                .FirstOrDefaultAsync(p => p.Id.Equals(key));
+                .FirstOrDefaultAsync(p => p.ID.Equals(key));
         }
 
         public async Task<bool> Exists(Product product)
@@ -34,8 +34,19 @@ namespace Management.Data.Repository
 
         public async Task<bool> HasUser(Product product, User user)
         {
-            Product stored = await Get(product.Id) ?? throw new InvalidOperationException("Product not stored in database");
+            Product stored = await Get(product.ID) ?? throw new InvalidOperationException("Product not stored in database");
             return stored.Users.Contains(user);
+        }
+
+        public async Task<List<Product>> PagedAndFiltered(int page, int pageSize, string? orderBy, string? sortOrder,
+            string filter)
+        {
+            var filterValue = filter.Trim().Normalize();
+            var filteredProducts = _zaaDbContext.Products
+                .Where(p => p.Name.Normalize().Contains(filterValue));
+            
+            // to pagination
+            return await Paged(filteredProducts, page, pageSize, orderBy, sortOrder);
         }
     }
 }

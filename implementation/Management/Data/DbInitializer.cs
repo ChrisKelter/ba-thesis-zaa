@@ -48,10 +48,19 @@ namespace Management.Data
                 UserId = adminUser.Id
             });
 
+            var swaggerProduct = new Product
+            {
+                Name = "swagger",
+                ID = "swagger",
+                RedirectUris = new List<Uri> {new("https://localhost:44346/swagger/oauth2-redirect.html")},
+                Users = new HashSet<User> {adminUser}
+            };
+            context.Products.Add(swaggerProduct);
+
             var managementProduct = new Product
             {
                 Name = "User and Product Management",
-                Id = "management",
+                ID = "management",
                 RedirectUris = new List<Uri>
                 {
                     new("https://localhost:44346/login"),

@@ -71,7 +71,7 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(dbProduct.Id, product.Id, "The id of the requested product and the directly loaded product should be equal");
+            Assert.AreEqual(dbProduct.ID, product.ID, "The id of the requested product and the directly loaded product should be equal");
             Assert.AreEqual(dbProduct.Name, product.Name, "The name of the requested product and the directly loaded product should be equal");
             CollectionAssert.AreEquivalent(dbProduct.Users, product.Users, "The users of the requested product and the directly loaded product should be equal");
             CollectionAssert.AreEquivalent(dbProduct.RedirectUris, product.RedirectUris, "The RedirectUris of the requested product and the directly loaded product should be equal");
@@ -292,8 +292,8 @@ namespace Test.Controller
             var response = await client.PostAsync($"/api/product", productJson);
             var responseString = await response.Content.ReadAsStringAsync();
             var productResponse = JsonConvert.DeserializeObject<Product>(responseString);
-            Assert.IsNotNull(product.Id);
-            Assert.IsTrue(product.Id.Length > 0);
+            Assert.IsNotNull(product.ID);
+            Assert.IsTrue(product.ID.Length > 0);
             Assert.AreEqual(product.Name, productResponse.Name);
             Assert.AreEqual(0, productResponse.Users.Count);
             Assert.AreEqual(2, productResponse.RedirectUris.Count);

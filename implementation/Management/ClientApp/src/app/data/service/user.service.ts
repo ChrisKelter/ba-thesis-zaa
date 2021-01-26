@@ -3,33 +3,35 @@ import {Inject, Injectable} from '@angular/core';
 import {Observable, of} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {User} from '../model/user';
+import {ApiService} from "./api.service";
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
 
-  constructor(private httpClient: HttpClient, @Inject('BASE_URL') private baseUrl: string) { }
+  constructor(private apiService: ApiService) { }
 
-  userByID(ID: number): Observable<User> {
-    const params = new HttpParams();
-    params.set('id', String(ID));
-    return this.httpClient.get<User>(this.baseUrl + 'api/user', { params }).pipe(map(
-      res => { return res },
-        (error: any) => {
-        console.log(error);
-        return of(new User()); // empty user
-      }
-     ));
+  public all(): Observable<User[]> {
+    return this.apiService.get("/api/user");
   }
 
-  allUsers(): Observable<User[]> {
-    return this.httpClient.get<User[]>(this.baseUrl + 'api/user').pipe(map((res: User[]) => {
-      return res;
-    },
-        (error: any) => {
-        console.error(error);
-        return of(new Array<User>()); // empty user
-      }));
+  public load(ID: string): Observable<User> {
+    const params = new HttpParams().append("id", ID);
+    return this.apiService.get("/api/user", params);
+  }
+
+  public create(user: User): Observable<User> {
+    return this.apiService.post("/api/user", user);
+  }
+
+  public update(user: User): Observable<User> {
+    const params = new HttpParams().append("id", user.id);
+    return this.apiService.put("/api/user", user);
+  }
+
+  public remove(user: User): Observable<any>{
+    const params = new HttpParams().append("id", user.id);
+    return this.apiService.delete("/api/user", params);
   }
 }
