@@ -296,5 +296,54 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("product-test-id", product1.ID);
             StringAssert.AreEqualIgnoringCase("management", product2.ID);
         }
+
+        [Test]
+        public async Task LoadPagedOrderBy()
+        {
+            var pagingDto = new PagingDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                OrderBy = "Name"
+            };
+
+            var productsAsc = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(productsAsc);
+            Assert.AreEqual(2, productsAsc.Count);
+            var product1 = productsAsc[0];
+            Assert.NotNull(product1);
+            var product2 = productsAsc[1];
+            Assert.NotNull(product2);
+            
+            StringAssert.AreEqualIgnoringCase("management", product1.ID);
+            StringAssert.AreEqualIgnoringCase("management", product1.Name);
+            StringAssert.AreEqualIgnoringCase("product-test-id", product2.ID);
+            StringAssert.AreEqualIgnoringCase("testProduct", product2.Name);
+        }
+        
+        [Test]
+        public async Task LoadPagedOrderByDesc()
+        {
+            var pagingDto = new PagingDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                SortOrder = "desc",
+                OrderBy = "Name"
+            };
+
+            var productsAsc = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(productsAsc);
+            Assert.AreEqual(2, productsAsc.Count);
+            var product1 = productsAsc[0];
+            Assert.NotNull(product1);
+            var product2 = productsAsc[1];
+            Assert.NotNull(product2);
+            
+            StringAssert.AreEqualIgnoringCase("product-test-id", product1.ID);
+            StringAssert.AreEqualIgnoringCase("testProduct", product1.Name);
+            StringAssert.AreEqualIgnoringCase("management", product2.ID);
+            StringAssert.AreEqualIgnoringCase("management", product2.Name);
+        }
     }
 }
