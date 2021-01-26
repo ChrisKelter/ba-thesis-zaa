@@ -11,12 +11,7 @@ namespace Management.Data.Repository
 {
     public class ProductRepository : Repository<Product, string>
     {
-        private readonly ZaaDbContext _zaaDbContext;
-        
-        public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext)
-        {
-            _zaaDbContext = zaaDbContext;
-        }
+        public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext) { }
         
         public new async Task<List<Product>> GetAll()
         {
@@ -43,52 +38,15 @@ namespace Management.Data.Repository
             return stored.Users.Contains(user);
         }
 
-        public async Task<List<Product>> Paged(int page, int pageSize, string? filter, string? orderBy, string? sortOrder)
+        public async Task<List<Product>> PagedAndFiltered(int page, int pageSize, string? orderBy, string? sortOrder,
+            string filter)
         {
-            string? filterValue = String.IsNullOrEmpty(filter) ? null : filter.Trim().ToLower();
+            var filterValue = filter.Trim().Normalize();
+            var filteredProducts = _zaaDbContext.Products
+                .Where(p => p.Name.Normalize().Contains(filterValue));
             
-            bool orderPropertyExists = typeof(Product).GetProperties().Any(p => p.Name == orderBy);
-            if (orderPropertyExists)
-            {
-                var products = _zaaDbContext.Set<Product>()
-                    .OrderBy(p => orderBy)
-                    .ThenByDescending(p => sortOrder == "desc")
-                    .Skip((page - 1) * pageSize)
-                    .Take(pageSize);
-                
-                
-                if (String.IsNullOrEmpty(filterValue))
-                {
-                    return await products.ToListAsync();
-                }
-                
-                return await products
-                    .Where(p => p.Name.Contains(filterValue))
-                    .ToListAsync();
-            }
-
-            var keyAttribute = typeof(Product).GetTypeInfo().GetProperties()
-                .Select(p => Attribute.GetCustomAttribute(p, typeof(KeyAttribute)) as KeyAttribute)
-                .FirstOrDefault();
-            if (keyAttribute is not null)
-            {
-                var products = _zaaDbContext.Set<Product>()
-                    .OrderBy(p => keyAttribute)
-                    .ThenByDescending(p => sortOrder == "desc")
-                    .Skip((page - 1) * pageSize)
-                    .Take(pageSize);
-                
-                
-                if (String.IsNullOrEmpty(filterValue))
-                {
-                    return await products.ToListAsync();
-                }
-                
-                return await products
-                    .Where(p => p.Name.Contains(filterValue))
-                    .ToListAsync();
-            }
-            return new List<Product>();
+            // to pagination
+            return await Paged(filteredProducts, page, pageSize, orderBy, sortOrder);
         }
     }
 }

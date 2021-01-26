@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Management.Data
@@ -13,5 +14,7 @@ namespace Management.Data
         Task Reload(TE entity);
 
         Task<bool> Exists(TK key);
+
+        public Task<List<TE>> Paged(int page, int pageSize, string? orderBy, string? sortOrder);
     }
 }

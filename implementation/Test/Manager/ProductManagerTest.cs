@@ -209,10 +209,92 @@ namespace Test.Manager
         [Test]
         public async Task LoadPaged()
         {
-            var pagingDto = new PagingDTO();
-            pagingDto.PageSize = 1;
+            var pagingDto = new PagingDTO {PageSize = 1};
             var productPageOne = (await _productManager.LoadPaged(pagingDto))!;
-            Assert.NotNull(productPageOne);
+            Assert.AreEqual(1, productPageOne.Count);
+            StringAssert.AreEqualIgnoringCase("management", productPageOne.First().Name);
+
+            pagingDto.PageNumber = 2;
+            var productPageTwo = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(1, productPageTwo.Count);
+            StringAssert.AreEqualIgnoringCase("testProduct", productPageTwo.First().Name);
+
+            pagingDto.PageSize = 2;
+            pagingDto.PageNumber = 1;
+            var productsPageSize2 = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(2, productsPageSize2.Count);
+
+            pagingDto.PageNumber = 2;
+            var productsPageSize2Empty = (await _productManager.LoadPaged(pagingDto))!;
+            CollectionAssert.IsEmpty(productsPageSize2Empty);
+        }
+
+        [Test]
+        public void PagedDto()
+        {
+            var pagingDTO = new PagingDTO();
+            Assert.NotNull(pagingDTO);
+            Assert.AreEqual(1, pagingDTO.PageNumber);
+            Assert.AreEqual(5, pagingDTO.PageSize);
+            StringAssert.AreEqualIgnoringCase("asc", pagingDTO.SortOrder);
+            Assert.Null(pagingDTO.OrderBy);
+            Assert.Null(pagingDTO.Filter);
+
+            pagingDTO.PageNumber = 2;
+            Assert.AreEqual(2, pagingDTO.PageNumber);
+            pagingDTO.PageSize = 0;
+            Assert.AreEqual(1, pagingDTO.PageSize);
+            pagingDTO.PageSize = 101;
+            Assert.AreEqual(100, pagingDTO.PageSize);
+            pagingDTO.Filter = "TEST";
+            Assert.NotNull(pagingDTO.Filter);
+            StringAssert.AreEqualIgnoringCase("TEST", pagingDTO.Filter);
+            pagingDTO.OrderBy = "name";
+            StringAssert.AreEqualIgnoringCase("name", pagingDTO.OrderBy);
+        }
+
+        [Test]
+        public async Task LoadPagedFilter()
+        {
+            var pagingDto = new PagingDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                Filter = "nothingToFind"
+            };
+
+            var productsEmpty = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(productsEmpty);
+            CollectionAssert.IsEmpty(productsEmpty);
+
+            pagingDto.Filter = "man";
+            var products = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(products);
+            Assert.AreEqual(1, products.Count);
+            StringAssert.AreEqualIgnoringCase("management", products.First().Name);
+        }
+
+        [Test]
+        public async Task LoadPagedOrderDesc()
+        {
+            var pagingDto = new PagingDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                SortOrder = "desc"
+            };
+
+            var productsDesc = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(productsDesc);
+            Assert.AreEqual(2, productsDesc.Count);
+
+            var product1 = productsDesc[0];
+            Assert.NotNull(product1);
+            var product2 = productsDesc[1];
+            Assert.NotNull(product2);
+            
+            StringAssert.AreEqualIgnoringCase("product-test-id", product1.ID);
+            StringAssert.AreEqualIgnoringCase("management", product2.ID);
         }
     }
 }

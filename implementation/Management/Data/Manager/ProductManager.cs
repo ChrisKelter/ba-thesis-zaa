@@ -79,13 +79,16 @@ namespace Management.Data.Manager
             return dbProduct;
         }
 
-        public Task<List<Product>> LoadPaged(PagingDTO paging)
+        public async Task<List<Product>> LoadPaged(PagingDTO paging)
         {
-            return _productRepository.Paged(paging.PageNumber, 
-                paging.PageSize,  
-                paging.Filter, 
-                paging.OrderBy, 
-                paging.SortOrder);
+            
+            if (String.IsNullOrEmpty(paging.Filter))
+            {
+                return await _productRepository.Paged(paging.PageNumber, paging.PageSize, paging.OrderBy, paging.SortOrder);
+            }
+
+            return await _productRepository.PagedAndFiltered(paging.PageNumber, paging.PageSize, paging.OrderBy,
+                paging.SortOrder, paging.Filter);
         }
     }
 }

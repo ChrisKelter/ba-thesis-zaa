@@ -1,4 +1,5 @@
 ﻿using System;
+using Management.Data.Model;
 
 namespace Management.Controllers.DTO
 {
@@ -8,18 +9,20 @@ namespace Management.Controllers.DTO
         public int PageNumber { get; set; } = 1;
         public string? OrderBy { get; set; }
         public string SortOrder { get; set; } = "asc";
-        
-        public string? Filter { get; set; }
 
+        public string? Filter { get; set; }
+        
         public int PageSize
         {
-            get => PageSize;
+            get => _pageSize;
 
             set
             {
-                PageSize = value < 1 ? 1 : value;
-                PageSize = value > MaxPageSize ? MaxPageSize : value;
+                _pageSize = value < 1 ? 1 : value;
+                _pageSize = _pageSize > MaxPageSize ? MaxPageSize : _pageSize;
             }
         }
+
+        private int _pageSize { get; set; } = 5;
     }
 }
