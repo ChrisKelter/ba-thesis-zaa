@@ -97,17 +97,20 @@ namespace Auth.Manager
                 Product = product,
                 Expiration = DateTime.UtcNow.Add(_refreshTokenLifespan)
             };
-            return (await _repository.Save(refreshToken)).Token;
+            return (await _repository.Add(refreshToken)).Token;
         }
 
         public async Task<RefreshToken?> FindAndRemoveRefreshToken(string token)
         {
-            var refreshToken = await _repository.Find(token);
+            var refreshToken = await _repository.Get(token);
             if (refreshToken is null) return null;
 
-            await _repository.Remove(refreshToken);
+            await _repository.Delete(refreshToken);
             return IsExpired(refreshToken.Expiration) ? null : refreshToken;
         }
+
+        public Task RemoveExpired() => _repository.DeleteExpired();
+        
 
         private static bool IsExpired(DateTime expiration) => expiration < DateTime.UtcNow;
     }

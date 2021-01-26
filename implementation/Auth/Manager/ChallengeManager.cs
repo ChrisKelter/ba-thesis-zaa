@@ -43,12 +43,14 @@ namespace Auth.Manager
                 Expiration = DateTime.UtcNow.Add(_lifespan)
             };
 
-            return _repository.Save(pkceChallenge);
+            return _repository.Add(pkceChallenge);
         }
 
-        public Task<PkceChallenge?> Load(string challenge) => _repository.Load(challenge);
+        public Task<PkceChallenge?> Load(string challenge) => _repository.Get(challenge);
 
-        public Task Remove(PkceChallenge challenge) => _repository.Remove(challenge);
+        public Task Remove(PkceChallenge challenge) => _repository.Delete(challenge);
+
+        public Task RemoveExpired() => _repository.DeleteExpired();  // TODO: call in interval 
 
         private string CreateAuthorisationCode() => RandomString(_authCodeLength);
     }
