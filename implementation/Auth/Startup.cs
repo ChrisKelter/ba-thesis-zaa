@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using Auth.Manager;
 using Auth.Repository;
 using Management.Data;
@@ -17,25 +19,32 @@ namespace Auth
 {
     public class Startup
     {
+        private readonly IConfiguration _configuration;
+
         public Startup(IConfiguration configuration)
         {
-            Configuration = configuration;
-        }
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
+                    optional: true, reloadOnChange: false)
+                .AddEnvironmentVariables();
 
-        public IConfiguration Configuration { get; }
+            _configuration = builder.Build();
+            // _configuration = configuration;
+        }
 
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
             // database context
             services.AddDbContext<ZaaDbContext>(
-                options =>
-                {
-                    options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
-                }
+                options => { options.UseSqlServer(_configuration.GetConnectionString("DefaultConnection")); }
             );
-            
-            services.AddControllersWithViews();
+
+            services.AddControllersWithViews()
+                .AddJsonOptions(opt => opt.JsonSerializerOptions.IgnoreNullValues = true);
+
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo {Title = "Auth", Version = "v1"});
@@ -47,25 +56,23 @@ namespace Auth
                 .AddUserManager<UserManager>()
                 .AddEntityFrameworkStores<ZaaDbContext>();
 
-            
-            services.AddAuthentication(IISDefaults.AuthenticationScheme);
-            
-            services.AddCors(o => o.AddPolicy("any", builder =>
-            {
-                builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
-            }));
 
-            
+            services.AddAuthentication(IISDefaults.AuthenticationScheme);
+
+            services.AddCors(o =>
+                o.AddPolicy("any", builder => { builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); }));
+
+
             // DI
             // services.AddScoped<IService, Service>();
             services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
             services.AddScoped<IRefreshRepository, RefreshRepository>();
             services.AddScoped<ProductRepository>();
-            
-            services.AddScoped<IChallengeManager, ChallengeManager>();
-            services.AddScoped<ITokenManager, TokenManager>();
-            services.AddScoped<IProductManager, ProductManager>();
 
+            services.AddScoped<IKeyManager, KeyManager>();
+            services.AddScoped<ITokenManager, TokenManager>();
+            services.AddScoped<IChallengeManager, ChallengeManager>();
+            services.AddScoped<IProductManager, ProductManager>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -75,10 +82,7 @@ namespace Auth
             {
                 app.UseDeveloperExceptionPage();
                 app.UseSwagger();
-                app.UseSwaggerUI(c =>
-                {
-                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Auth v1");
-                });
+                app.UseSwaggerUI(c => { c.SwaggerEndpoint("/swagger/v1/swagger.json", "Auth v1"); });
             }
 
             app.UseHttpsRedirection();

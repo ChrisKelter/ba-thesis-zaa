@@ -17,4 +17,4 @@ Basierend auf standardisierten Protokollen und Konzepten werden Schnittstellen z
     * REST Documentation: Swagger UI
     * Tests: Oskars part
 *  Frontend: Angular 11+
-    * Komponenten: ??? (noch nicht geklärt) 
+    * Komponenten: Google Material

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
-using System.Text;
 using System.Threading.Tasks;
 using Auth.DTO;
 using Auth.Repository;
@@ -13,6 +12,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using static Management.Util;
+using static Microsoft.IdentityModel.Tokens.SecurityAlgorithms;
 
 namespace Auth.Manager
 {
@@ -29,23 +29,23 @@ namespace Auth.Manager
         private readonly TimeSpan _accessTokenLifespan;
         private readonly TimeSpan _refreshTokenLifespan;
         private readonly string _issuer;
-        private readonly string _secret;
         private readonly IRefreshRepository _repository;
-        private uint _refreshTokenLength;
-
+        private readonly uint _refreshTokenLength;
+        private readonly IKeyManager _keyManager;
 
         public TokenManager(UserManager<User> userManager,
-            ILogger<TokenManager> logger, IConfiguration configuration, IRefreshRepository repository)
+            ILogger<TokenManager> logger, IConfiguration configuration, IRefreshRepository repository,
+            IKeyManager keyManager)
         {
             _userManager = userManager;
             _logger = logger;
             _repository = repository;
+            _keyManager = keyManager;
             _accessTokenLifespan =
                 TimeSpan.FromMinutes(configuration.GetSection("Oauth:AccessTokenLifespanMinutes").Get<double>());
             _refreshTokenLifespan =
-                TimeSpan.FromDays(configuration.GetSection("Oauth:RefreshTokenLifespanDays").Get<double>());
-            _issuer = configuration["JWT:ValidIssuer"];
-            _secret = configuration["JWT:Secret"];
+                TimeSpan.FromHours(configuration.GetSection("Oauth:RefreshTokenLifespanHours").Get<double>());
+            _issuer = configuration["JWT:Issuer"];
             _refreshTokenLength = configuration.GetSection("Oauth:RefreshTokenLength").Get<uint>();
         }
 
@@ -74,19 +74,18 @@ namespace Auth.Manager
             var userRoles = await _userManager.GetRolesAsync(user);
             authClaims.AddRange(userRoles.Select(userRole => new Claim(ClaimTypes.Role, userRole)));
 
-            var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
-
+            var privateKey = await _keyManager.PrivateKey();
+            var signingCredentials = new SigningCredentials(privateKey, RsaSha256);
 
             var token = new JwtSecurityToken(
                 issuer: _issuer,
                 audience: product.ID,
                 expires: DateTime.UtcNow.Add(_accessTokenLifespan),
                 claims: authClaims,
-                signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
+                signingCredentials: signingCredentials
             );
             return token;
         }
-
 
         private async Task<string> GenerateRefreshToken(User user, Product product)
         {
@@ -98,17 +97,20 @@ namespace Auth.Manager
                 Product = product,
                 Expiration = DateTime.UtcNow.Add(_refreshTokenLifespan)
             };
-            return (await _repository.Save(refreshToken)).Token;
+            return (await _repository.Add(refreshToken)).Token;
         }
 
         public async Task<RefreshToken?> FindAndRemoveRefreshToken(string token)
         {
-            var refreshToken = await _repository.Find(token);
+            var refreshToken = await _repository.Get(token);
             if (refreshToken is null) return null;
 
-            await _repository.Remove(refreshToken);
+            await _repository.Delete(refreshToken);
             return IsExpired(refreshToken.Expiration) ? null : refreshToken;
         }
+
+        public Task RemoveExpired() => _repository.DeleteExpired();
+        
 
         private static bool IsExpired(DateTime expiration) => expiration < DateTime.UtcNow;
     }

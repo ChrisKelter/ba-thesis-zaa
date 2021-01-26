@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Data.Common;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -8,7 +7,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -22,13 +20,13 @@ namespace Test
 
         public CustomWebApplicationFactory()
         {
-            
         }
 
         private CustomWebApplicationFactory(AuthType authType)
         {
             _authType = authType;
         }
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.ConfigureTestServices(services =>
@@ -40,7 +38,7 @@ namespace Test
                         case AuthType.USER_AUTH:
                             services.AddScoped<TestClaimsProvider>(_ => TestClaimsProvider.WithUserClaims());
                             break;
-                        case AuthType.ADMIN_AUTH: 
+                        case AuthType.ADMIN_AUTH:
                             services.AddScoped<TestClaimsProvider>(_ => TestClaimsProvider.WithAdminClaims());
                             break;
                     }
@@ -52,7 +50,7 @@ namespace Test
                     }).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(
                         TestAuthHandler.DefaultScheme, options => { });
                 }
-                
+
 
                 // remove the existing context configuration
                 var descriptor = services.SingleOrDefault(d =>
@@ -96,24 +94,24 @@ namespace Test
         {
             return new(AuthType.USER_AUTH);
         }
-        
+
         public static CustomWebApplicationFactory<TStartup> CreateFactoryWithAdmin()
         {
             return new(AuthType.ADMIN_AUTH);
         }
-        
+
         public HttpClient CreateClientWithTestAuth()
         {
             var client = CreateClient(new WebApplicationFactoryClientOptions
             {
                 AllowAutoRedirect = false
             });
- 
+
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Test");
             return client;
         }
-        
-        public new HttpClient CreateClientWithoutTestAuth()
+
+        public HttpClient CreateClientWithoutTestAuth()
         {
             return CreateClient(new WebApplicationFactoryClientOptions
             {

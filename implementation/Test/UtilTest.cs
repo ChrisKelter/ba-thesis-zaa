@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Web;
 using Management;
 using Management.Data.Model;
@@ -11,6 +12,15 @@ namespace Test
 {
     public class Tests
     {
+        [Test]
+        public void Time()
+        {
+            Assert.AreEqual(
+                DateTimeOffset.Now.ToUnixTimeSeconds(),
+                DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            );
+        }
+
         [Test]
         public void RandomString()
         {
@@ -26,8 +36,8 @@ namespace Test
         {
             var uriString = "https://example.com";
             var uri = new Uri(uriString);
-            
-            var uriWithArguments = uri.AppendArguments(new ("kA", "vA"), new("kB", "vB"));
+
+            var uriWithArguments = uri.AppendArguments(new("kA", "vA"), new("kB", "vB"));
 
             var arguments = HttpUtility.ParseQueryString(new Uri(uriWithArguments).Query);
             Assert.IsTrue(uriWithArguments.StartsWith(uriString));

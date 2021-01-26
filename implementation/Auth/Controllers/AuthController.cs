@@ -54,15 +54,14 @@ namespace Auth.Controllers
         public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password,
             [FromQuery] AuthorizationRequest req)
         {
-            var (prod, uriError) = await ValidateRedirectUri(req);
-            if (uriError != null)
-                return View("login", new LoginViewModel {product = prod, message = uriError});
-            var product = prod!;
+            var (product, productError) = await ValidateProduct(req.redirect_uri, req.client_id);
+            if (productError is not null || product is null)
+                return View("login", new LoginViewModel {product = product, message = productError});
             
             // Redirect url is valid -> other errors are returned in redirect
-            var validationError = await ValidateRequest(req);
-            if (validationError is not null)
-                return OAuthError.InvalidRequest(validationError, req);
+            var requestError = await ValidateRequest(req);
+            if (requestError is not null)
+                return OAuthError.InvalidRequest(requestError, req);
 
             if (user is null || password is null)
             {
@@ -93,15 +92,14 @@ namespace Auth.Controllers
         [HttpGet("windows-authorize")]
         public async Task<IActionResult> WindowsAuth([FromQuery] AuthorizationRequest req)
         {
-            var (prod, error) = await ValidateRedirectUri(req);
-            if (error != null)
-                return Unauthorized(error);
-            var product = prod!;
-            
+            var (product, productError) = await ValidateProduct(req.redirect_uri, req.client_id);
+            if (productError is not null || product is null)
+                return Unauthorized(productError);
+
             // Redirect url is valid -> other errors are returned in redirect
-            var validationError = await ValidateRequest(req);
-            if (validationError is not null)
-                return OAuthError.InvalidRequest(validationError, req);
+            var requestError = await ValidateRequest(req);
+            if (requestError is not null)
+                return OAuthError.InvalidRequest(requestError, req);
 
             var identityName = User?.Identity?.Name;
             if (identityName is null) return Unauthorized();
@@ -149,39 +147,36 @@ namespace Auth.Controllers
         {
             if (request.response_type != "code")
             {
-                return "invalid response type";
+                return "invalid response_type";
             }
 
             if (request.code_challenge_method != "S256")
             {
-                return "unsupported challenge method";
+                return "unsupported code_challenge_method";
             }
 
             if (request.code_challenge?.Length is null or < 43 or > 128)
             {
-                return  "invalid challenge length";
+                return  "invalid code_challenge length";
             }
 
             if (await _challengeManager.Exists(request.code_challenge))
             {
-               return  "duplicate challenge";
+               return  "duplicate code_challenge";
             }
             
             return  null;
         }
 
-        private async Task<(Product? product, string? error)> ValidateRedirectUri(AuthorizationRequest request)
+        private async Task<(Product? product, string? error)> ValidateProduct(Uri? redirectUri, string? clientId)
         {
             // check if product with given id exists
-            if (request.client_id is null)
-            {
-                return (null, "invalid client_id");
-            }
-
-            Product? product = await _productManager.Load(request.client_id);
+            if (clientId is null) return (null, "invalid client_id");
+            var product = await _productManager.Load(clientId);
+            if (product is null) return (null, "invalid client_id");
             
             // check if redirect uri is valid
-            if (request.redirect_uri is null || product is null || !product.RedirectUris.Contains(request.redirect_uri))
+            if (redirectUri is null || !product.RedirectUris.Contains(redirectUri))
             {
                 return (product, "invalid redirect_uri");
             }
