@@ -27,7 +27,7 @@ namespace Management.Data
             }
         }
 
-        public async Task<TE> Get(TK key)
+        public async Task<TE?> Get(TK key)
         {
             try
             {
@@ -41,11 +41,6 @@ namespace Management.Data
 
         public async Task<TE> Add(TE entity)
         {
-            if (entity is null)
-            {
-                throw new ArgumentNullException($"{nameof(Add)} entity must not be null");
-            }
-
             try
             {
                 await _zaaDbContext.AddAsync(entity);
@@ -61,11 +56,6 @@ namespace Management.Data
 
         public async Task<TE> Update(TE entity)
         {
-            if (entity is null)
-            {
-                throw new ArgumentNullException($"{nameof(Update)} entity must not be null");
-            }
-
             try
             {
                 _zaaDbContext.Update(entity);
@@ -79,13 +69,8 @@ namespace Management.Data
             }
         }
 
-        public async Task<TE> Delete(TE entity)
+        public async Task Delete(TE entity)
         {
-            if (entity is null)
-            {
-                throw new ArgumentNullException($"{nameof(Delete)} entity must not be null");
-            }
-
             if (!_zaaDbContext.Set<TE>().Contains(entity))
             {
                 throw new Exception($"{nameof(entity)} could not be found to delete:");
@@ -93,7 +78,6 @@ namespace Management.Data
 
             _zaaDbContext.Set<TE>().Remove(entity);
             await _zaaDbContext.SaveChangesAsync();
-            return entity;
         }
 
         public async Task<bool> Exists(TK key)

@@ -9,60 +9,40 @@ using Microsoft.Extensions.Logging;
 
 namespace Auth.Repository
 {
-    public interface IPkceChallengeRepository
+    public interface IPkceChallengeRepository : IRepository<PkceChallenge, string>
     {
-        Task<bool> Exists(string challenge);
-        Task<PkceChallenge?> Load(string challenge);
-        Task<PkceChallenge> Save(PkceChallenge pkceChallenge);
-        Task RemoveExpired(); // TODO: call in interval 
-        Task Remove(PkceChallenge pkceChallenge);
+        Task DeleteExpired();
     }
 
-    public class PkceChallengeRepository : IPkceChallengeRepository
+    public class PkceChallengeRepository : Repository<PkceChallenge, string>, IPkceChallengeRepository
     {
-        private readonly ZaaDbContext _context;
         private readonly ILogger<PkceChallengeRepository> _logger;
 
-        public PkceChallengeRepository(ZaaDbContext context, ILogger<PkceChallengeRepository> logger)
-        {
-            _context = context;
+        public PkceChallengeRepository(ZaaDbContext context, ILogger<PkceChallengeRepository> logger) : base(context) =>
             _logger = logger;
-        }
 
-        public Task<bool> Exists(string challenge) => _context.Challenges.AnyAsync(c => c.CodeChallenge == challenge);
-
-        public async Task<PkceChallenge?> Load(string challenge) => await _context.Challenges
+        public new async Task<PkceChallenge?> Get(string challenge) => await _zaaDbContext.Challenges
             .Include(c => c.Product).Include(c => c.User)
             .FirstOrDefaultAsync(c => c.CodeChallenge == challenge);
 
-        public async Task<PkceChallenge> Save(PkceChallenge pkceChallenge)
+        public new async Task Delete(PkceChallenge challenge)
         {
-            EntityEntry<PkceChallenge> saved = _context.Add(pkceChallenge);
-            await _context.SaveChangesAsync();
-            return saved.Entity;
-            
-            /*
-            var entityEntry = _context.Attach(pkceChallenge);
-            entityEntry.State = EntityState.Added;
-            await _context.SaveChangesAsync();
-            return entityEntry.Entity;
-            */
+            try
+            {
+                await base.Delete(challenge);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+            }
         }
-
-        public async Task RemoveExpired()
+        public async Task DeleteExpired()
         {
             var now = DateTime.UtcNow;
-            var expired = _context.Challenges.Where(c => c.Expiration < now);
-            _context.RemoveRange(expired);
-            _logger.LogDebug($"removed expired challenges");
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task Remove(PkceChallenge challenge)
-        {
-            if (!_context.Challenges.Any(c => c == challenge)) return;
-            _context.Challenges.Remove(challenge);
-            await _context.SaveChangesAsync();
+            var expired = _zaaDbContext.Challenges.Where(c => c.Expiration < now);
+            _zaaDbContext.RemoveRange(expired);
+            _logger.LogDebug("removed expired challenges");
+            await _zaaDbContext.SaveChangesAsync();
         }
     }
 }
