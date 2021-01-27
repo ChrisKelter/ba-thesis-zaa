@@ -7,6 +7,9 @@ import {MatCardModule} from "@angular/material/card";
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {MatChipsModule} from '@angular/material/chips';
+import {MatTableModule} from '@angular/material/table';
+import {MatPaginatorModule} from '@angular/material/paginator';
+import {MatSortModule} from '@angular/material/sort';
 
 
 
@@ -19,7 +22,10 @@ import {MatChipsModule} from '@angular/material/chips';
     MatCardModule,
     MatCheckboxModule,
     MatSlideToggleModule,
-    MatChipsModule
+    MatChipsModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatSortModule
   ],
   exports: [
     MatButtonModule,
@@ -29,7 +35,10 @@ import {MatChipsModule} from '@angular/material/chips';
     MatCardModule,
     MatCheckboxModule,
     MatSlideToggleModule,
-    MatChipsModule
+    MatChipsModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatSortModule
   ]
 })
 export class MaterialModule {}
