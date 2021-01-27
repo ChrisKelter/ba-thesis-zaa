@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
-import {OAuthService} from "angular-oauth2-oidc";
-import {authConfig} from '../oauth.config';
-import {StorageService, StorageType} from "./storage.service";
+import {OAuthService} from 'angular-oauth2-oidc';
+import {StorageService, StorageType} from './storage.service';
+import {state} from '@angular/animations';
 
 @Injectable({
   providedIn: 'root'
@@ -12,25 +12,25 @@ export class AuthenticationService {
               private storageService: StorageService) {
   }
 
-  public tryLoginCodeFlow(): Promise<void>  {
-    return this.oAuthService.tryLoginCodeFlow();
+  public tryLoginCodeFlow(): Promise<boolean> {
+    return this.oAuthService.loadDiscoveryDocumentAndTryLogin();
   }
 
   public isAuthenticated(): boolean {
     return this.oAuthService.hasValidAccessToken();
   }
 
-  public login(remember:boolean = false) {
-    if(remember) {
+  public login(remember: boolean = false, tryWindows = true): Promise<boolean> {
+    if (remember) {
       this.storageService.setType(StorageType.LOCAL_STORAGE);
     } else {
       this.storageService.setType(StorageType.SESSION_STORAGE);
     }
 
-    this.oAuthService.initLoginFlow();
+    return this.oAuthService.loadDiscoveryDocumentAndLogin({state: tryWindows ? '' : 'no-windows'});
   }
 
-  public logout() {
+  public logout(): void {
     this.oAuthService.logOut();
   }
 }

@@ -39,6 +39,13 @@ namespace Auth.Controllers
         }
 
         [HttpGet("authorize")]
+        public RedirectResult Authorize([FromQuery] AuthorizationRequest request) =>
+            request.state?.EndsWith("no-windows") == true 
+                ? Redirect("windows-authorize" + Request.QueryString) 
+                : Redirect("form-authorize" + Request.QueryString);
+
+
+        [HttpGet("form-authorize")]
         public async Task<IActionResult> Login([FromQuery] AuthorizationRequest request)
         {
             var product = request.client_id is not null ? await _productManager.Load(request.client_id) : null;
@@ -49,8 +56,9 @@ namespace Auth.Controllers
                 message = product is null ? "invalid client_id!" : null
             });
         }
+        
 
-        [HttpPost("authorize")]
+        [HttpPost("form-authorize")]
         public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password,
             [FromQuery] AuthorizationRequest req)
         {
@@ -102,14 +110,13 @@ namespace Auth.Controllers
                 return OAuthError.InvalidRequest(requestError, req);
 
             var identityName = User?.Identity?.Name;
-            if (identityName is null) return Unauthorized();
+            if (identityName is null) return Unauthorized("no windows identity in request");
 
             var split = identityName.Split('\\');
             var domain = split[0];
             var name = split[1];
-
-            // TODO? assert domain is correct / store user with domain? or is it sufficiently handled by IIS and AD
-
+            
+            // TODO: add windows name to user database
             _logger.LogInformation($"User from domain {domain} with name {name} authenticated with windows auth");
 
             // oauth parameters are all valid -> try to log in 

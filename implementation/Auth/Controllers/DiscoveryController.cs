@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Auth.Manager;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
@@ -8,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Auth.Controllers
 {
+    [EnableCors("any")]
     public class DiscoveryController : Controller
     {
         private readonly IConfiguration _configuration;
