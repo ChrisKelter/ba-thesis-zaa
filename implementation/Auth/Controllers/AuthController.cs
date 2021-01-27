@@ -41,8 +41,8 @@ namespace Auth.Controllers
         [HttpGet("authorize")]
         public RedirectResult Authorize([FromQuery] AuthorizationRequest request) =>
             request.state?.EndsWith("no-windows") == true 
-                ? Redirect("windows-authorize" + Request.QueryString) 
-                : Redirect("form-authorize" + Request.QueryString);
+                ? Redirect("form-authorize" + Request.QueryString) 
+                : Redirect("windows-authorize" + Request.QueryString);
 
 
         [HttpGet("form-authorize")]
@@ -125,7 +125,8 @@ namespace Auth.Controllers
             if (dbUser is null)
             {
                 _logger.LogWarning($"{identityName} tried to log in but is not in registered");
-                return Unauthorized();
+                return Redirect("form-authorize" + Request.QueryString);
+                return Unauthorized("windows auth user not in database");
             }
 
             // check if user is allowed to use product and generate challenge
@@ -133,6 +134,7 @@ namespace Auth.Controllers
             if (!_productManager.HasUser(product, dbUser).Result)
             {
                 _logger.LogWarning($"{dbUser} tried to access unauthorized product");
+                return Redirect("form-authorize" + Request.QueryString);
                 return Unauthorized();
             }
 
