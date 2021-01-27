@@ -112,30 +112,21 @@ namespace Auth.Controllers
             var identityName = User?.Identity?.Name;
             if (identityName is null) return Unauthorized("no windows identity in request");
 
-            var split = identityName.Split('\\');
-            var domain = split[0];
-            var name = split[1];
-            
-            // TODO: add windows name to user database
-            _logger.LogInformation($"User from domain {domain} with name {name} authenticated with windows auth");
-
             // oauth parameters are all valid -> try to log in 
-            //check if user exists and password matches
-            var dbUser = await _userManager.Load(name);
+            // check if user with given WindowsIdentity exists
+            var dbUser = await _userManager.LoadByWindowsIdentity(identityName);
             if (dbUser is null)
             {
-                _logger.LogWarning($"{identityName} tried to log in but is not in registered");
+                _logger.LogWarning($"{0} tried to log in but is not in registered", identityName);
                 return Redirect("form-authorize" + Request.QueryString);
-                return Unauthorized("windows auth user not in database");
             }
 
             // check if user is allowed to use product and generate challenge
 
             if (!_productManager.HasUser(product, dbUser).Result)
             {
-                _logger.LogWarning($"{dbUser} tried to access unauthorized product");
+                _logger.LogWarning($"{0} tried to access unauthorized product", dbUser);
                 return Redirect("form-authorize" + Request.QueryString);
-                return Unauthorized();
             }
 
             return await RedirectToCode(req, dbUser, product);
