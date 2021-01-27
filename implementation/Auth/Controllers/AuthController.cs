@@ -81,14 +81,14 @@ namespace Auth.Controllers
             var dbUser = await _userManager.Load(user);
             if (dbUser is null || !await _userManager.CheckPasswordAsync(dbUser, password))
             {
-                _logger.LogWarning($"{user} tried to log in with invalid credentials");
+                _logger.LogWarning("{0} tried to log in with invalid credentials", user);
                 return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
             }
 
             // check if user is allowed to use product and generate challenge
             if (!_productManager.HasUser(product!, dbUser).Result)
             {
-                _logger.LogWarning($"{dbUser} tried to access unauthorized product");
+                _logger.LogWarning("{0} tried to access unauthorized product", dbUser);
                 return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
             }
 
@@ -117,7 +117,7 @@ namespace Auth.Controllers
             var dbUser = await _userManager.LoadByWindowsIdentity(identityName);
             if (dbUser is null)
             {
-                _logger.LogWarning($"{0} tried to log in but is not in registered", identityName);
+                _logger.LogWarning("{0} tried to log in but is not in registered", identityName);
                 return Redirect("form-authorize" + Request.QueryString);
             }
 
@@ -125,7 +125,7 @@ namespace Auth.Controllers
 
             if (!_productManager.HasUser(product, dbUser).Result)
             {
-                _logger.LogWarning($"{0} tried to access unauthorized product", dbUser);
+                _logger.LogWarning("{0} tried to access unauthorized product", dbUser);
                 return Redirect("form-authorize" + Request.QueryString);
             }
 

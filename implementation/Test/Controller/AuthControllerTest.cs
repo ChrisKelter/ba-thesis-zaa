@@ -19,7 +19,7 @@ namespace Test.Controller
         private CustomWebApplicationFactory<Startup>? _factory;
         private HttpClient _client = null!;
 
-        private const string AuthEndpoint = "/auth/authorize";
+        private const string AuthEndpoint = "/auth/form-authorize";
         private const string TokenEndpoint = "/auth/token";
 
         [SetUp]
