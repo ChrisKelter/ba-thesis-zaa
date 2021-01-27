@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Management.Controllers.DTO;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Authorization;
@@ -36,7 +37,8 @@ namespace Management.Controllers
         }
 
         [HttpGet]
-        public async Task<List<Product>> Get() => await _productManager.All();
+        public async Task<List<Product>> Get([FromQuery] PagingDTO? paging) => 
+            await (paging is null ? _productManager.All() : _productManager.LoadPaged(paging));
 
         [HttpPost]
         public async Task<ActionResult<Product>> Post([FromBody] Product request)

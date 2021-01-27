@@ -1,12 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 using Management;
 using Management.Data.Manager;
 using Management.Data.Model;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
@@ -372,6 +376,67 @@ namespace Test.Controller
             string productId = "product-test-id2";
             var response = await client.DeleteAsync($"/api/product/{productId}");
             Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Test]
+        public async Task GetProductPaged()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            var query = HttpUtility.ParseQueryString(string.Empty);
+            query["PageSize"] = "1";
+            query["PageNumber"] = "1";
+            var response = await client.GetAsync("/api/product?" + query);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(responseString);
+            var productsResponse = JsonConvert.DeserializeObject<List<Product>>(responseString);
+            Assert.NotNull(productsResponse);
+            CollectionAssert.IsNotEmpty(productsResponse);
+            Assert.AreEqual(1, productsResponse.Count);
+            var product = productsResponse.First();
+            StringAssert.AreEqualIgnoringCase("management", product.ID);
+        }
+        
+        [Test]
+        public async Task GetProductPagedDesc()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            var query = HttpUtility.ParseQueryString(string.Empty);
+            query["PageSize"] = "1";
+            query["PageNumber"] = "1";
+            query["SortOrder"] = "desc";
+            var response = await client.GetAsync("/api/product?" + query);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(responseString);
+            var productsResponse = JsonConvert.DeserializeObject<List<Product>>(responseString);
+            Assert.NotNull(productsResponse);
+            CollectionAssert.IsNotEmpty(productsResponse);
+            Assert.AreEqual(1, productsResponse.Count);
+            var product = productsResponse.First();
+            StringAssert.AreEqualIgnoringCase("product-test-id", product.ID);
+        }
+
+        [Test]
+        public async Task GetProductPagedFiltered()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            var query = HttpUtility.ParseQueryString(string.Empty);
+            query["PageSize"] = "2";
+            query["Filter"] = "man";
+            var response = await client.GetAsync("/api/product?" + query);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(responseString);
+            var productsResponse = JsonConvert.DeserializeObject<List<Product>>(responseString);
+            Assert.NotNull(productsResponse);
+            CollectionAssert.IsNotEmpty(productsResponse);
+            Assert.AreEqual(1, productsResponse.Count);
+            var product = productsResponse.First();
+            StringAssert.AreEqualIgnoringCase("management", product.ID);
         }
     }
 }
