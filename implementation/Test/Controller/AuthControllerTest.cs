@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Web;
 using Management;
 using Microsoft.IdentityModel.Tokens;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Startup = Auth.Startup;
@@ -36,6 +37,8 @@ namespace Test.Controller
             _factory = null;
         }
 
+        
+        
         [Test]
         public async Task AuthorizeGetNoParams()
         {
@@ -44,6 +47,25 @@ namespace Test.Controller
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.IsTrue(responseString.Contains("invalid client_id"));
+        }
+        
+        [Test]
+        public async Task AuthorizeRedirectWindows()
+        {
+            HttpResponseMessage response = await _client.GetAsync("/auth/authorize");
+            Assert.AreEqual(HttpStatusCode.Redirect, response.StatusCode);
+            var redirectUri = response.Headers.Location;
+            Assert.IsNotNull(redirectUri);
+            Assert.IsTrue(redirectUri!.OriginalString.Contains("windows-authorize"));
+        }        
+        [Test]
+        public async Task AuthorizeRedirectNoWindows()
+        {
+            HttpResponseMessage response = await _client.GetAsync("/auth/authorize?state=no-windows");
+            Assert.AreEqual(HttpStatusCode.Redirect, response.StatusCode);
+            var redirectUri = response.Headers.Location;
+            Assert.IsNotNull(redirectUri);
+            Assert.IsTrue(redirectUri!.OriginalString.Contains("form-authorize"));
         }
 
         [Test]
@@ -89,11 +111,11 @@ namespace Test.Controller
             Assert.IsNotNull(redirectUri);
             var query = HttpUtility.ParseQueryString(redirectUri!.Query);
 
-            Assert.AreEqual(state,query["state"]);
-            Assert.AreEqual("invalid_request",query["error"]);
-            Assert.AreEqual("invalid response_type",query["error_description"]);
+            Assert.AreEqual(state, query["state"]);
+            Assert.AreEqual("invalid_request", query["error"]);
+            Assert.AreEqual("invalid response_type", query["error_description"]);
         }
-        
+
         [Test]
         public async Task InvalidCodeChallengeMethod()
         {
@@ -106,11 +128,11 @@ namespace Test.Controller
             Assert.IsNotNull(redirectUri);
             var query = HttpUtility.ParseQueryString(redirectUri!.Query);
 
-            Assert.AreEqual(state,query["state"]);
-            Assert.AreEqual("invalid_request",query["error"]);
-            Assert.AreEqual("unsupported code_challenge_method",query["error_description"]);
-        }        
-        
+            Assert.AreEqual(state, query["state"]);
+            Assert.AreEqual("invalid_request", query["error"]);
+            Assert.AreEqual("unsupported code_challenge_method", query["error_description"]);
+        }
+
         [Test]
         public async Task CodeChallengeTooShort()
         {
@@ -123,15 +145,17 @@ namespace Test.Controller
             Assert.IsNotNull(redirectUri);
             var query = HttpUtility.ParseQueryString(redirectUri!.Query);
 
-            Assert.AreEqual(state,query["state"]);
-            Assert.AreEqual("invalid_request",query["error"]);
-            Assert.AreEqual("invalid code_challenge length",query["error_description"]);
+            Assert.AreEqual(state, query["state"]);
+            Assert.AreEqual("invalid_request", query["error"]);
+            Assert.AreEqual("invalid code_challenge length", query["error_description"]);
         }
-        
+
         [Test]
         public async Task CodeChallengeTooLong()
         {
-            var authRequestUri = AuthRequest(out string state, out string codeVerifier, challenge: "too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too");
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier,
+                challenge:
+                "too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too-long-too");
             var loginForm = LoginForm("admin", "Passwd1!");
             var authResponse = await _client.PostAsync(authRequestUri, loginForm);
 
@@ -140,9 +164,9 @@ namespace Test.Controller
             Assert.IsNotNull(redirectUri);
             var query = HttpUtility.ParseQueryString(redirectUri!.Query);
 
-            Assert.AreEqual(state,query["state"]);
-            Assert.AreEqual("invalid_request",query["error"]);
-            Assert.AreEqual("invalid code_challenge length",query["error_description"]);
+            Assert.AreEqual(state, query["state"]);
+            Assert.AreEqual("invalid_request", query["error"]);
+            Assert.AreEqual("invalid code_challenge length", query["error_description"]);
         }
 
         [Test]
@@ -151,7 +175,7 @@ namespace Test.Controller
             var challenge = Util.RandomString(64);
             var authRequestUri = AuthRequest(out string state, out string codeVerifier, challenge: challenge);
             var loginForm = LoginForm("admin", "Passwd1!");
-            
+
             var authResponse1 = await _client.PostAsync(authRequestUri, loginForm);
 
             Assert.AreEqual(HttpStatusCode.Redirect, authResponse1.StatusCode);
@@ -159,20 +183,20 @@ namespace Test.Controller
             Assert.IsNotNull(redirectUri1);
             var query1 = HttpUtility.ParseQueryString(redirectUri1!.Query);
 
-            Assert.AreEqual(state,query1["state"]);
+            Assert.AreEqual(state, query1["state"]);
             Assert.IsNotNull(query1["code"]);
-            
+
             var authResponse2 = await _client.PostAsync(authRequestUri, loginForm);
-            
+
             Assert.AreEqual(HttpStatusCode.Redirect, authResponse2.StatusCode);
             var redirectUri2 = authResponse2.Headers.Location;
             Assert.IsNotNull(redirectUri2);
             var query2 = HttpUtility.ParseQueryString(redirectUri2!.Query);
 
-            Assert.AreEqual(state,query2["state"]);
-            
-            Assert.AreEqual("invalid_request",query2["error"]);
-            Assert.AreEqual("duplicate code_challenge",query2["error_description"]);
+            Assert.AreEqual(state, query2["state"]);
+
+            Assert.AreEqual("invalid_request", query2["error"]);
+            Assert.AreEqual("duplicate code_challenge", query2["error_description"]);
         }
 
         [Test]
@@ -180,7 +204,7 @@ namespace Test.Controller
         {
             var authRequestUri = AuthRequest(out string state, out string codeVerifier);
             var loginForm = LoginForm("admin", "invalid");
-            
+
             var authResponse = await _client.PostAsync(authRequestUri, loginForm);
 
             Assert.AreEqual(HttpStatusCode.OK, authResponse.StatusCode);
@@ -188,13 +212,13 @@ namespace Test.Controller
 
             Assert.IsTrue(responseString.Contains("invalid credentials"));
         }
-        
+
         [Test]
         public async Task InvalidUsername()
         {
             var authRequestUri = AuthRequest(out string state, out string codeVerifier);
             var loginForm = LoginForm("invalid", "invalid");
-            
+
             var authResponse = await _client.PostAsync(authRequestUri, loginForm);
 
             Assert.AreEqual(HttpStatusCode.OK, authResponse.StatusCode);
@@ -208,7 +232,7 @@ namespace Test.Controller
         {
             var authRequestUri = AuthRequest(out string state, out string codeVerifier);
             var loginForm = LoginForm("franz", "Passwd1!");
-            
+
             var authResponse = await _client.PostAsync(authRequestUri, loginForm);
 
             Assert.AreEqual(HttpStatusCode.OK, authResponse.StatusCode);
@@ -217,6 +241,40 @@ namespace Test.Controller
             Assert.IsTrue(responseString.Contains("invalid credentials"));
         }
 
+
+        [Test]
+        public async Task NoGrantType()
+        {
+            var tokenForm = new FormUrlEncodedContent(new KeyValuePair<string?, string?>[]
+            {
+                new("client_id", "management"),
+            });
+            var response = await _client.PostAsync(TokenEndpoint, tokenForm);
+
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            var responseJson = JObject.Parse(responseString);
+            var error = responseJson.GetValue("error");
+            Assert.IsNotNull(error);
+            Assert.AreEqual("unsupported_grant_type",error!.ToString());
+        }
+        [Test]
+        public async Task InvalidGrantType()
+        {
+            var tokenForm = new FormUrlEncodedContent(new KeyValuePair<string?, string?>[]
+            {
+                new("grant_type", "invalid_grant"),
+                new("client_id", "management"),
+            });
+            var response = await _client.PostAsync(TokenEndpoint, tokenForm);
+
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            var responseJson = JObject.Parse(responseString);
+            var error = responseJson.GetValue("error");
+            Assert.IsNotNull(error);
+            Assert.AreEqual("unsupported_grant_type",error!.ToString());
+        }
 
         [Test]
         public async Task AuthorizeAdminFLow()
@@ -294,7 +352,7 @@ namespace Test.Controller
                 challenge = Base64UrlEncoder.Encode(hashed);
             }
             else codeVerifier = "";
-            
+
             state = Util.RandomString(16);
 
             var query = HttpUtility.ParseQueryString(string.Empty);
@@ -305,7 +363,7 @@ namespace Test.Controller
             query["code_challenge_method"] = codeChallengeMethod;
             query["state"] = state;
             query["scope"] = "TODO";
-            
+
             return $"{AuthEndpoint}?{query}";
         }
 

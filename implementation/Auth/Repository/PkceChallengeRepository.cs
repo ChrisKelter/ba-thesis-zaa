@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Management.Data;
 using Management.Data.Model;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 
 namespace Auth.Repository
@@ -33,7 +32,7 @@ namespace Auth.Repository
             }
             catch (Exception e)
             {
-                _logger.LogError(e.Message);
+                _logger.LogError("{Message}",e.Message);
             }
         }
         public async Task DeleteExpired()

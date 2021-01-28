@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Auth.Manager;
 using Auth.Repository;
+using Auth.Tasks;
 using Management.Data;
 using Management.Data.Manager;
 using Management.Data.Model;
@@ -62,7 +63,9 @@ namespace Auth
             services.AddCors(o =>
                 o.AddPolicy("any", builder => { builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); }));
 
+            services.AddHostedService<DatabaseCleanupService>();
 
+            
             // DI
             // services.AddScoped<IService, Service>();
             services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
