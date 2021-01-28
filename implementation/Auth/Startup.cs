@@ -62,9 +62,6 @@ namespace Auth
 
             services.AddCors(o =>
                 o.AddPolicy("any", builder => { builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); }));
-
-            services.AddHostedService<DatabaseCleanupService>();
-
             
             // DI
             // services.AddScoped<IService, Service>();
@@ -76,6 +73,9 @@ namespace Auth
             services.AddScoped<ITokenManager, TokenManager>();
             services.AddScoped<IChallengeManager, ChallengeManager>();
             services.AddScoped<IProductManager, ProductManager>();
+            
+            // services that run in background 
+            services.AddHostedService<DatabaseCleanupService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
