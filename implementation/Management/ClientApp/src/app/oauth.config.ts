@@ -4,7 +4,7 @@ import {environment as env} from '../environments/environment';
 export const oauthModuleConfig: OAuthModuleConfig = {
   resourceServer: {
     allowedUrls: [env.apiServer],
-    sendAccessToken: true,
+    sendAccessToken: false,
   }
 };
 

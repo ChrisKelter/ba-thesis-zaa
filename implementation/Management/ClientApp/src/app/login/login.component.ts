@@ -20,7 +20,7 @@ export class LoginComponent implements OnInit {
   }
 
   private navigateToSecuredPagesIfLoggedIn(): void {
-    if(this.authService.isAuthenticated()) {
+    if(this.authService.isAuthorized()) {
       this.router.navigate(['/secured'], {replaceUrl: true}).then();
     }
   }

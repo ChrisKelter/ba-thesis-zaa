@@ -13,6 +13,8 @@ import { ManageUserComponent } from './secured/manage-user/manage-user.component
 import { LoginComponent } from './login/login.component';
 import { SecuredComponent } from './secured/secured.component';
 import { MaterialModule } from './material.module';
+import {AUTH_SERVICE, AuthModule, PROTECTED_FALLBACK_PAGE_URI, PUBLIC_FALLBACK_PAGE_URI} from "ngx-auth";
+import {AuthenticationService} from "./auth/authentication.service";
 
 
 @NgModule({
@@ -30,7 +32,8 @@ import { MaterialModule } from './material.module';
         AppRoutingModule,
         OAuthModule.forRoot(oauthModuleConfig),
         BrowserAnimationsModule,
-        MaterialModule
+        MaterialModule,
+      AuthModule
     ],
   providers: [
     {
@@ -40,7 +43,10 @@ import { MaterialModule } from './material.module';
     {
       provide: AuthConfig,
       useValue: authConfig
-    }
+    },
+    { provide: PROTECTED_FALLBACK_PAGE_URI, useValue: '/' },
+    { provide: PUBLIC_FALLBACK_PAGE_URI, useValue: '/login' },
+    { provide: AUTH_SERVICE, useClass: AuthenticationService }
   ],
   bootstrap: [AppComponent]
 })
