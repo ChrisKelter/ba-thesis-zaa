@@ -12,7 +12,7 @@ namespace Auth.DTO
         {
             access_token = accessToken;
             refresh_token = refreshToken;
-            expires_in = (long) expiration.Subtract(DateTime.Now).TotalSeconds;
+            expires_in = (long) expiration.Subtract(DateTime.UtcNow).TotalSeconds;
         }
     }
 }

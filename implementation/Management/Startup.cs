@@ -64,6 +64,7 @@ namespace Management
                 options.Authority = Configuration["Auth:Authority"];
                 options.Audience = Configuration["Auth:Audience"];
                 options.AutomaticRefreshInterval = TimeSpan.FromHours(Configuration.GetValue<double>("Auth:RefreshIntervalHours"));
+                options.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
             });
 
 
