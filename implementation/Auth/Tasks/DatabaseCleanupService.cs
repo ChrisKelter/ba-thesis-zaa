@@ -3,23 +3,21 @@ using System.Threading;
 using System.Threading.Tasks;
 using Auth.Repository;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 namespace Auth.Tasks
 {
     public class DatabaseCleanupService : IHostedService
     {
-        private readonly RefreshRepository _refreshRepository;
-        private readonly PkceChallengeRepository _pkceChallengeRepository;
+        private readonly IServiceScopeFactory _scopeFactory;
+
         private readonly TimeSpan _period;
         private Timer? _timer;
 
-        public DatabaseCleanupService(RefreshRepository refreshRepository,
-            PkceChallengeRepository pkceChallengeRepository,
-            IConfiguration configuration)
+        public DatabaseCleanupService(IConfiguration configuration, IServiceScopeFactory scopeFactory)
         {
-            _refreshRepository = refreshRepository;
-            _pkceChallengeRepository = pkceChallengeRepository;
+            _scopeFactory = scopeFactory;
             _period = TimeSpan.FromHours(configuration.GetSection("CleanupIntervalHours").Get<double>());
         }
 
@@ -37,8 +35,13 @@ namespace Auth.Tasks
 
         private void Cleanup(object? _)
         {
-            _refreshRepository.DeleteExpired().RunSynchronously();
-            _pkceChallengeRepository.DeleteExpired().RunSynchronously();
+            Console.WriteLine("################ running scheduled cleanup task #################");
+            using var scope = _scopeFactory.CreateScope();
+            var refreshRepository = scope.ServiceProvider.GetRequiredService<IRefreshRepository>();
+            var challengeRepository = scope.ServiceProvider.GetRequiredService<IPkceChallengeRepository>();
+
+            challengeRepository.DeleteExpired();
+            refreshRepository.DeleteExpired();
         }
     }
 }

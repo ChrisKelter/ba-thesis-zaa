@@ -40,8 +40,8 @@ namespace Auth.Repository
             var now = DateTime.UtcNow;
             var expired = _zaaDbContext.Challenges.Where(c => c.Expiration < now);
             _zaaDbContext.RemoveRange(expired);
-            _logger.LogDebug("removed expired challenges");
             await _zaaDbContext.SaveChangesAsync();
+            _logger.LogDebug("removed expired challenges");
         }
     }
 }

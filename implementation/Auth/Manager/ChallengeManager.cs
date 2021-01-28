@@ -49,9 +49,7 @@ namespace Auth.Manager
         public Task<PkceChallenge?> Load(string challenge) => _repository.Get(challenge);
 
         public Task Remove(PkceChallenge challenge) => _repository.Delete(challenge);
-
-        public Task RemoveExpired() => _repository.DeleteExpired();  // TODO: call in interval 
-
+        
         private string CreateAuthorisationCode() => RandomString(_authCodeLength);
     }
 }
