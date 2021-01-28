@@ -1,4 +1,0 @@
-# put private and public keys used to sign the jwt in this directory
-# dont't ever check them into version control
-*
-!.gitignore

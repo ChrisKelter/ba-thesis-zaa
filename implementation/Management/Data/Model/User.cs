@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.CompilerServices;
-using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
 
 namespace Management.Data.Model
@@ -13,6 +12,8 @@ namespace Management.Data.Model
         public DateTime UpdateObjectDateTime { get; set; } = DateTime.Now;
 
         public HashSet<Product> Products { get; set; } = new();
+
+        public string? WindowsIdentity { get; set; }
 
         [NotMapped] public List<string> Roles { get; set; } = new();
         public override string ToString() => $"{UserName} ({Id})";

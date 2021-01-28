@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Security.Cryptography;
+using System.Net.Http;
 using Management.Data;
 using Management.Data.Manager;
 using Management.Data.Model;
@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.IdentityModel.Tokens;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.OpenApi.Models;
 using Newtonsoft.Json;
 
@@ -51,100 +51,88 @@ namespace Management
 
             services.AddSwaggerGen(c =>
             {
-                /*
-                 somehow doesn't request the discovery endpoint :(
-                 c.AddSecurityDefinition("abc", new OpenApiSecurityScheme
+                try
                 {
-                    Type = SecuritySchemeType.OpenIdConnect,
-                    OpenIdConnectUrl = new Uri(Configuration["Auth:Authority"] + "/.well-known/openid-configuration"),
                     
-                });
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
+                    c.SwaggerDoc("v1", new OpenApiInfo
                     {
-                        new OpenApiSecurityScheme
+                        Version = Configuration["ProjectDetails:Version"],
+                        Title = Configuration["ProjectDetails:Title"],
+                        Description = Configuration["ProjectDetails:Description"],
+                        Contact = new OpenApiContact
                         {
-                            Reference = new OpenApiReference
-                            {
-                                Id = "abc",
-                                Type = ReferenceType.SecurityScheme
-                            }
-                        },
-                        new List<string>()
-                    }
-                });*/
-
-                c.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
-                {
-                    Type = SecuritySchemeType.OAuth2,
-                    Flows = new OpenApiOAuthFlows
-                    {
-                        AuthorizationCode = new OpenApiOAuthFlow
-                        {
-                            AuthorizationUrl = new Uri("https://localhost:44320/auth/authorize", UriKind.Absolute),
-                            TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute),
-                            RefreshUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute),
+                            Name = Configuration["ProjectDetails:Authors"],
+                            Email = string.Empty,
+                            Url = new Uri(Configuration["ProjectDetails:Url"])
                         }
-                    }
-                });
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
+                    });
+                    
+                    const string swaggerAuthName = "swaggerAuth";
+                    var discoveryUrl = new Uri(Configuration["Auth:Authority"] + "/.well-known/openid-configuration", UriKind.Absolute);
+                    /*
+                    c.AddSecurityDefinition(swaggerAuthName, new OpenApiSecurityScheme
                     {
-                        new OpenApiSecurityScheme
+                        Type = SecuritySchemeType.OpenIdConnect,
+                        OpenIdConnectUrl = discoveryUrl,
+                    });
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                    {
                         {
-                            Reference = new OpenApiReference
+                            new OpenApiSecurityScheme
                             {
-                                Id = "oauth2",
-                                Type = ReferenceType.SecurityScheme
-                            }
-                        },
-                        new List<string>()
-                    }
-                });
-
-                c.AddSecurityDefinition("windows-oauth2", new OpenApiSecurityScheme
-                {
-                    Type = SecuritySchemeType.OAuth2,
-                    Flows = new OpenApiOAuthFlows
-                    {
-                        AuthorizationCode = new OpenApiOAuthFlow
-                        {
-                            AuthorizationUrl = new Uri("https://localhost:44320/auth/windows-authorize",
-                                UriKind.Absolute),
-                            TokenUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute),
-                            RefreshUrl = new Uri("https://localhost:44320/auth/token", UriKind.Absolute),
+                                Reference = new OpenApiReference
+                                {
+                                    Id = swaggerAuthName,
+                                    Type = ReferenceType.SecurityScheme
+                                }
+                            },
+                            new List<string>()
                         }
-                    }
-                });
-
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
+                    });
+                    */
+                    
+                
+                    // discovery works only with swagger ui >= 3.38.0 but swashbuckle 5.6 only includes swagger ui 3.32.5
+                    // this means we have to manually load auth config
+                    using var httpClient = new HttpClient();
+                    var responseMessage = httpClient.GetAsync(discoveryUrl).Result;
+                    var config = new OpenIdConnectConfiguration(responseMessage.Content.ReadAsStringAsync().Result);
+                    var authUrl = config.AuthorizationEndpoint ?? throw new Exception("Could not retrieve authorization endpoint");
+                    var tokenUrl = config.TokenEndpoint ?? throw new Exception("Could not retrieve token endpoint");;
+                
+                    c.AddSecurityDefinition(swaggerAuthName, new OpenApiSecurityScheme
                     {
-                        new OpenApiSecurityScheme
+                        Type = SecuritySchemeType.OAuth2,
+                        Flows = new OpenApiOAuthFlows
                         {
-                            Reference = new OpenApiReference
+                            AuthorizationCode = new OpenApiOAuthFlow
                             {
-                                Id = "windows-oauth2",
-                                Type = ReferenceType.SecurityScheme
+                                AuthorizationUrl = new Uri(authUrl),
+                                TokenUrl = new Uri(tokenUrl),
+                                RefreshUrl = new Uri(tokenUrl) 
                             }
-                        },
-                        new List<string>()
-                    }
-                });
-
-
-                c.SwaggerDoc("v1", new OpenApiInfo
-                {
-                    Version = Configuration["ProjectDetails:Version"],
-                    Title = Configuration["ProjectDetails:Title"],
-                    Description = Configuration["ProjectDetails:Description"],
-                    Contact = new OpenApiContact
+                        }
+                    });
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement
                     {
-                        Name = Configuration["ProjectDetails:Authors"],
-                        Email = string.Empty,
-                        Url = new Uri(Configuration["ProjectDetails:Url"])
-                    }
-                });
+                        {
+                            new OpenApiSecurityScheme
+                            {
+                                Reference = new OpenApiReference
+                                {
+                                    Id = swaggerAuthName,
+                                    Type = ReferenceType.SecurityScheme
+                                }
+                            },
+                            new List<string>()
+                        }
+                    });
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine(e);
+                    Console.WriteLine("could not configure swagger");
+                }
             });
 
             services.AddIdentity<User, UserRole>()

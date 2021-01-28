@@ -39,6 +39,13 @@ namespace Auth.Controllers
         }
 
         [HttpGet("authorize")]
+        public RedirectResult Authorize([FromQuery] AuthorizationRequest request) =>
+            request.state?.EndsWith("no-windows") == true 
+                ? Redirect("form-authorize" + Request.QueryString) 
+                : Redirect("windows-authorize" + Request.QueryString);
+
+
+        [HttpGet("form-authorize")]
         public async Task<IActionResult> Login([FromQuery] AuthorizationRequest request)
         {
             var product = request.client_id is not null ? await _productManager.Load(request.client_id) : null;
@@ -49,8 +56,9 @@ namespace Auth.Controllers
                 message = product is null ? "invalid client_id!" : null
             });
         }
+        
 
-        [HttpPost("authorize")]
+        [HttpPost("form-authorize")]
         public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password,
             [FromQuery] AuthorizationRequest req)
         {
@@ -73,14 +81,14 @@ namespace Auth.Controllers
             var dbUser = await _userManager.Load(user);
             if (dbUser is null || !await _userManager.CheckPasswordAsync(dbUser, password))
             {
-                _logger.LogWarning($"{user} tried to log in with invalid credentials");
+                _logger.LogWarning("{0} tried to log in with invalid credentials", user);
                 return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
             }
 
             // check if user is allowed to use product and generate challenge
             if (!_productManager.HasUser(product!, dbUser).Result)
             {
-                _logger.LogWarning($"{dbUser} tried to access unauthorized product");
+                _logger.LogWarning("{0} tried to access unauthorized product", dbUser);
                 return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
             }
 
@@ -102,31 +110,23 @@ namespace Auth.Controllers
                 return OAuthError.InvalidRequest(requestError, req);
 
             var identityName = User?.Identity?.Name;
-            if (identityName is null) return Unauthorized();
-
-            var split = identityName.Split('\\');
-            var domain = split[0];
-            var name = split[1];
-
-            // TODO? assert domain is correct / store user with domain? or is it sufficiently handled by IIS and AD
-
-            _logger.LogInformation($"User from domain {domain} with name {name} authenticated with windows auth");
+            if (identityName is null) return Unauthorized("no windows identity in request");
 
             // oauth parameters are all valid -> try to log in 
-            //check if user exists and password matches
-            var dbUser = await _userManager.Load(name);
+            // check if user with given WindowsIdentity exists
+            var dbUser = await _userManager.LoadByWindowsIdentity(identityName);
             if (dbUser is null)
             {
-                _logger.LogWarning($"{identityName} tried to log in but is not in registered");
-                return Unauthorized();
+                _logger.LogWarning("{0} tried to log in but is not in registered", identityName);
+                return Redirect("form-authorize" + Request.QueryString);
             }
 
             // check if user is allowed to use product and generate challenge
 
             if (!_productManager.HasUser(product, dbUser).Result)
             {
-                _logger.LogWarning($"{dbUser} tried to access unauthorized product");
-                return Unauthorized();
+                _logger.LogWarning("{0} tried to access unauthorized product", dbUser);
+                return Redirect("form-authorize" + Request.QueryString);
             }
 
             return await RedirectToCode(req, dbUser, product);

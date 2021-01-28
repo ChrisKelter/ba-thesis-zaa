@@ -160,5 +160,10 @@ namespace Management.Data.Manager
         {
             return await Users.AnyAsync(u => u.UserName == userName);
         }
+
+        public async Task<User?> LoadByWindowsIdentity(string windowsIdentity)
+        {
+            return await Users.FirstOrDefaultAsync(u => u.WindowsIdentity == windowsIdentity);
+        }
     }
 }

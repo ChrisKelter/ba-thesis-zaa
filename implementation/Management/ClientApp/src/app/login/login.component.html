@@ -21,6 +21,13 @@
           [(ngModel)]="remember"
           >
           Angemeldet bleiben
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          class="example-margin"
+          color="primary"
+          [(ngModel)]="tryWindows"
+          >
+          Windows Auth
         </mat-slide-toggle><br>
         <button mat-flat-button (click)="doLogin()">Anmelden</button><br>
       </mat-card-actions>
