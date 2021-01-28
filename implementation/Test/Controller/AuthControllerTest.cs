@@ -310,11 +310,12 @@ namespace Test.Controller
 
             var accessToken = jsonToken["access_token"]?.ToString();
             var refreshToken = jsonToken["refresh_token"]?.ToString();
-            var expiration = jsonToken["expiration"]?.ToString();
+            var expiration = jsonToken["expires_in"]?.ToString();
 
             Assert.IsNotNull(accessToken, jsonToken.ToString());
             Assert.IsNotNull(refreshToken, jsonToken.ToString());
             Assert.IsNotNull(expiration, jsonToken.ToString());
+            Assert.GreaterOrEqual(long.Parse(expiration!), 0);
 
 
             var refreshForm = new FormUrlEncodedContent(new KeyValuePair<string?, string?>[]
@@ -330,11 +331,12 @@ namespace Test.Controller
 
             accessToken = jsonToken["access_token"]?.ToString();
             refreshToken = jsonToken["refresh_token"]?.ToString();
-            expiration = jsonToken["expiration"]?.ToString();
+            expiration = jsonToken["expires_in"]?.ToString();
 
             Assert.IsNotNull(accessToken, jsonToken.ToString());
             Assert.IsNotNull(refreshToken, jsonToken.ToString());
             Assert.IsNotNull(expiration, jsonToken.ToString());
+            Assert.GreaterOrEqual(long.Parse(expiration!), 0);
         }
 
         private static string AuthRequest(out string state, out string codeVerifier,
