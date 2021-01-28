@@ -5,6 +5,7 @@ using Auth.Repository;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Auth.Tasks
 {
@@ -33,15 +34,19 @@ namespace Auth.Tasks
             return Task.CompletedTask;
         }
 
-        private void Cleanup(object? _)
+        private async void Cleanup(object? _)
         {
-            Console.WriteLine("################ running scheduled cleanup task #################");
             using var scope = _scopeFactory.CreateScope();
-            var refreshRepository = scope.ServiceProvider.GetRequiredService<IRefreshRepository>();
-            var challengeRepository = scope.ServiceProvider.GetRequiredService<IPkceChallengeRepository>();
+            var serviceProvider = scope.ServiceProvider;
+            
+            var logger = serviceProvider.GetService<ILogger<DatabaseCleanupService>>();
+            logger?.LogDebug("running scheduled cleanup task");
+            
+            var refreshRepository = serviceProvider.GetRequiredService<IRefreshRepository>();
+            var challengeRepository = serviceProvider.GetRequiredService<IPkceChallengeRepository>();
 
-            challengeRepository.DeleteExpired();
-            refreshRepository.DeleteExpired();
+            await challengeRepository.DeleteExpired();
+            await refreshRepository.DeleteExpired();
         }
     }
 }
