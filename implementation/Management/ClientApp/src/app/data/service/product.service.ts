@@ -3,6 +3,7 @@ import {ApiService} from "./api.service";
 import {Observable} from "rxjs";
 import {Product} from "../model/product";
 import {HttpParams} from "@angular/common/http";
+import {Paging} from "../interface/Paging";
 
 @Injectable({
   providedIn: 'root'
@@ -20,12 +21,22 @@ export class ProductService {
     return this.apiService.get("/product", params);
   }
 
-  public loadPaged(pageNumber: number, pageSize: number, filter: string = "", sortOrder: string = "asc"): Observable<Product[]> {
+  public countAll(filter?: string): Observable<number> {
+    if (filter) {
+      const params = new HttpParams()
+        .append("filter", filter);
+      return this.apiService.get("/product/count", params);
+    }
+    return this.apiService.get("/product/count");
+  }
+
+  public loadPaged(paging: Paging): Observable<Product[]> {
     const params = new HttpParams()
-      .append("Filter", filter)
-      .append("SortOrder", sortOrder)
-      .append("PageNumber", String(pageNumber))
-      .append("PageSize", String(pageSize));
+      .append("Filter", paging.filter)
+      .append("SortOrder", paging.sortOrder)
+      .append("OrderBy", paging.sortBy)
+      .append("PageNumber", String(paging.pageNumber))
+      .append("PageSize", String(paging.pageSize));
 
     return this.apiService.get("/product", params);
   }

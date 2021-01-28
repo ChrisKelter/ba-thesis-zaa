@@ -41,12 +41,17 @@ namespace Management.Data.Repository
         public async Task<List<Product>> PagedAndFiltered(int page, int pageSize, string? orderBy, string? sortOrder,
             string filter)
         {
-            var filterValue = filter.Trim().Normalize();
+            var filterValue = filter.Trim();
             var filteredProducts = _zaaDbContext.Products
-                .Where(p => p.Name.Normalize().Contains(filterValue));
+                .Where(p => p.Name.Contains(filterValue));
             
             // to pagination
             return await Paged(filteredProducts, page, pageSize, orderBy, sortOrder);
+        }
+
+        public async Task<int> CountFiltered(string filter)
+        {
+            return await _zaaDbContext.Products.Where(p => p.Name.Contains(filter)).CountAsync();
         }
     }
 }

@@ -40,6 +40,17 @@ namespace Management.Controllers
         public async Task<List<Product>> Get([FromQuery] PagingDTO? paging) => 
             await (paging is null ? _productManager.All() : _productManager.LoadPaged(paging));
 
+        [HttpGet("count")]
+        public async Task<ActionResult<int>> Count([FromQuery] string? filter)
+        {
+            if (filter is null)
+            {
+                return await _productManager.Count();
+            }
+
+            return await _productManager.Count(filter);
+        }
+
         [HttpPost]
         public async Task<ActionResult<Product>> Post([FromBody] Product request)
         {

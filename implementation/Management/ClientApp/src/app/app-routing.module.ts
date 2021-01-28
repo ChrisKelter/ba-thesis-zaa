@@ -11,7 +11,7 @@ const routes: Routes = [
   {path: 'login', component: LoginComponent},
   {path: 'fetch-data-db', component: UsersDbComponent},*/
 
-  {path: '', component: ManageProductComponent},
+  {path: '', redirectTo: 'secured/manage-products', pathMatch: 'full', canActivate: [AuthGuard]},
   {path: 'login', component: LoginComponent,},
   {path: 'secured', component: SecuredComponent, canActivate: [AuthGuard], children: [
       {path: 'manage-products', component: ManageProductComponent},

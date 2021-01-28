@@ -15,5 +15,7 @@ namespace Management.Data.Manager
         public Task<Product> UpdateUsers(Product request);
 
         public Task<List<Product>> LoadPaged(PagingDTO paging);
+        public Task<int> Count();
+        public Task<int> Count(string filter);
     }
 }

@@ -23,15 +23,15 @@ import { MaterialModule } from './material.module';
     LoginComponent,
     SecuredComponent,
   ],
-  imports: [
-    BrowserModule,
-    HttpClientModule,
-    FormsModule,
-    AppRoutingModule,
-    OAuthModule.forRoot(oauthModuleConfig),
-    BrowserAnimationsModule,
-    MaterialModule
-  ],
+    imports: [
+        BrowserModule,
+        HttpClientModule,
+        FormsModule,
+        AppRoutingModule,
+        OAuthModule.forRoot(oauthModuleConfig),
+        BrowserAnimationsModule,
+        MaterialModule
+    ],
   providers: [
     {
       provide: OAuthStorage,

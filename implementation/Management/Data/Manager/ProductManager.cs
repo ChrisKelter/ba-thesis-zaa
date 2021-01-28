@@ -90,5 +90,16 @@ namespace Management.Data.Manager
             return await _productRepository.PagedAndFiltered(paging.PageNumber, paging.PageSize, paging.OrderBy,
                 paging.SortOrder, paging.Filter);
         }
+
+        public async Task<int> Count()
+        {
+            return await _productRepository.Count();
+        }
+
+        public async Task<int> Count(string filter)
+        {
+            string filterValue = filter.Trim();
+            return await _productRepository.CountFiltered(filterValue);
+        }
     }
 }

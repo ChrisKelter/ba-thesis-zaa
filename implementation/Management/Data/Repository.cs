@@ -99,7 +99,7 @@ namespace Management.Data
         public async Task<List<TE>> Paged(int page, int pageSize, string? orderBy, string? sortOrder)
         {
             // TODO case insensitive check of p.Name = orderBy
-            bool orderPropertyExists = typeof(TE).GetProperties().Any(p => p.Name == orderBy);
+            bool orderPropertyExists = typeof(TE).GetProperties().Any(p => p.Name.ToLower() == orderBy?.ToLower());
             if (orderBy is not null && orderPropertyExists)
             {
                 if (sortOrder == "desc")
@@ -168,6 +168,11 @@ namespace Management.Data
             }
 
             return Enumerable.Empty<TE>().ToList();
+        }
+
+        public async Task<int> Count()
+        {
+            return await _zaaDbContext.Set<TE>().CountAsync();
         }
     }
 }
