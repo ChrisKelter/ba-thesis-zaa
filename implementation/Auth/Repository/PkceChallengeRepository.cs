@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Management.Data;
 using Management.Data.Model;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 
 namespace Auth.Repository
@@ -33,7 +32,7 @@ namespace Auth.Repository
             }
             catch (Exception e)
             {
-                _logger.LogError(e.Message);
+                _logger.LogError("{Message}",e.Message);
             }
         }
         public async Task DeleteExpired()
@@ -41,8 +40,8 @@ namespace Auth.Repository
             var now = DateTime.UtcNow;
             var expired = _zaaDbContext.Challenges.Where(c => c.Expiration < now);
             _zaaDbContext.RemoveRange(expired);
-            _logger.LogDebug("removed expired challenges");
             await _zaaDbContext.SaveChangesAsync();
+            _logger.LogDebug("removed expired challenges");
         }
     }
 }

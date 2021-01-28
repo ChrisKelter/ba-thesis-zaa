@@ -4,7 +4,7 @@ using Management.Data.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Auth.Controllers
+namespace Management.Controllers
 {
     [ApiController]
     [Route("[controller]/[action]")]

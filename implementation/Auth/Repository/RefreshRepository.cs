@@ -10,7 +10,7 @@ namespace Auth.Repository
 {
     public interface IRefreshRepository : IRepository<RefreshToken, string>
     {
-        Task DeleteExpired(); // TODO: call in interval 
+        Task DeleteExpired(); 
     }
 
     public class RefreshRepository : Repository<RefreshToken, string>, IRefreshRepository
@@ -29,8 +29,8 @@ namespace Auth.Repository
             var now = DateTime.UtcNow;
             var expired = _zaaDbContext.RefreshTokens.Where(t => t.Expiration < now);
             _zaaDbContext.RemoveRange(expired);
-            _logger.LogDebug("removed expired refreshTokens");
             await _zaaDbContext.SaveChangesAsync();
+            _logger.LogDebug("removed expired refreshTokens");
         }
     }
 }

@@ -55,7 +55,7 @@ namespace Auth.Manager
             var accessToken = await GenerateAccessToken(user, product);
             var refreshToken = await GenerateRefreshToken(user, product);
 
-            _logger.LogInformation($"{user} retrieved token successfully");
+            _logger.LogInformation("{User} retrieved token successfully", user);
             return new TokenResponse(
                 new JwtSecurityTokenHandler().WriteToken(accessToken),
                 refreshToken,
@@ -108,10 +108,7 @@ namespace Auth.Manager
             await _repository.Delete(refreshToken);
             return IsExpired(refreshToken.Expiration) ? null : refreshToken;
         }
-
-        public Task RemoveExpired() => _repository.DeleteExpired();
         
-
         private static bool IsExpired(DateTime expiration) => expiration < DateTime.UtcNow;
     }
 }
