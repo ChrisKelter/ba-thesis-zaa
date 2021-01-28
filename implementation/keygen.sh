@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 keyname=jwk
 openssl genrsa -out $keyname.pem 4096 &&
 openssl rsa -in $keyname.pem -pubout -out $keyname.pub.pem &&

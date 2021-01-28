@@ -1,5 +1,5 @@
 default:
-    image: docker.uibk.ac.at:443/csav4726/zaa
+    image: $CI_REGISTRY_IMAGE
     # Cache node modules
     cache:
       key: node-cache
@@ -10,6 +10,21 @@ default:
         - "npm set cache .npm"
         - "cd implementation"
         - "dotnet restore"
+
+# does not work on uibk gitlab because of firewall issues
+# docker-build:
+#     stage: build
+#     before_script:
+#         - "echo host $CI_REGISTRY user $CI_REGISTRY_USER image $CI_REGISTRY_IMAGE"
+#         - "cd docker"
+#     image: docker:latest
+#     script:
+#         - "echo $CI_REGISTRY_PASSWORD | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin"
+#         - "docker build -t $CI_REGISTRY_IMAGE ."
+#         - "docker push $CI_REGISTRY_IMAGE"
+#     only:
+#         changes: 
+#             - docker/**/*
 
 dotnet-build:
     stage: build
@@ -22,7 +37,7 @@ dotnet-build:
 dotnet-test:
     stage: test
     script: 
-        - "/bin/bash keygen.sh"
+        - "/bin/sh keygen.sh"
         - "cd Test"
         - "dotnet test"
     needs: [dotnet-build]
@@ -38,10 +53,10 @@ latex:
       - thesis/**/*
   image: blang/latex
   before_script:
-    - cd thesis
+    - "cd thesis"
   script:
-    - latexmk thesis.tex -pdf
-    - mv thesis.pdf ../thesis.pdf
+    - "latexmk thesis.tex -pdf"
+    - "mv thesis.pdf ../thesis.pdf"
   artifacts:
     paths:
       - thesis.pdf
