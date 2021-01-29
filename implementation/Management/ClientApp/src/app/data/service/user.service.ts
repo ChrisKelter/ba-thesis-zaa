@@ -4,6 +4,8 @@ import {Observable, of} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {User} from '../model/user';
 import {ApiService} from "./api.service";
+import {Paging} from "../interface/Paging";
+import {Product} from "../model/product";
 
 @Injectable({
   providedIn: 'root'
@@ -18,20 +20,40 @@ export class UserService {
 
   public load(ID: string): Observable<User> {
     const params = new HttpParams().append("id", ID);
-    return this.apiService.get("/api/user", params);
+    return this.apiService.get("/user", params);
+  }
+
+  public countAll(filter?: string): Observable<number> {
+    if (filter) {
+      const params = new HttpParams()
+        .append("filter", filter);
+      return this.apiService.get("/user/count", params);
+    }
+    return this.apiService.get("/user/count");
+  }
+
+  public loadPaged(paging: Paging): Observable<User[]> {
+    const params = new HttpParams()
+      .append("Filter", paging.filter)
+      .append("SortOrder", paging.sortOrder)
+      .append("OrderBy", paging.sortBy)
+      .append("PageNumber", String(paging.pageNumber))
+      .append("PageSize", String(paging.pageSize));
+
+    return this.apiService.get("/user", params);
   }
 
   public create(user: User): Observable<User> {
-    return this.apiService.post("/api/user", user);
+    return this.apiService.post("/user", user);
   }
 
   public update(user: User): Observable<User> {
     const params = new HttpParams().append("id", user.id);
-    return this.apiService.put("/api/user", user);
+    return this.apiService.put("/user", user);
   }
 
   public remove(user: User): Observable<any>{
     const params = new HttpParams().append("id", user.id);
-    return this.apiService.delete("/api/user", params);
+    return this.apiService.delete("/user", params);
   }
 }
