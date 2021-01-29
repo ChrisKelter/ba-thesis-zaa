@@ -39,7 +39,7 @@ dotnet-test:
     script: 
         - "/bin/sh keygen.sh"
         - "cd Test"
-        - "dotnet test"
+        - "dotnet test /p:CollectCoverage=true"
     needs: [dotnet-build]
     only:
         changes: 
