@@ -35,6 +35,9 @@ namespace Auth.Repository
                 _logger.LogError("{Message}",e.Message);
             }
         }
+
+        public new Task<bool> Exists(string key) => _zaaDbContext.Challenges.AnyAsync(challenge => challenge.CodeChallenge.Equals(key));
+
         public async Task DeleteExpired()
         {
             var now = DateTime.UtcNow;

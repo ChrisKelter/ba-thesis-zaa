@@ -24,13 +24,16 @@ namespace Auth.Repository
             .Include(t => t.Product)
             .FirstOrDefaultAsync(t => t.Token == token);
 
-        public async Task DeleteExpired()
+        public new Task<bool> Exists(string key) =>
+            _zaaDbContext.RefreshTokens.AnyAsync(refreshToken => refreshToken.Token.Equals(key));
+
+         public async Task DeleteExpired()
         {
             var now = DateTime.UtcNow;
             var expired = _zaaDbContext.RefreshTokens.Where(t => t.Expiration < now);
             _zaaDbContext.RemoveRange(expired);
             await _zaaDbContext.SaveChangesAsync();
-            _logger.LogDebug("removed expired refreshTokens");
+            _logger.LogDebug("removed {Count} expired refreshTokens", expired.Count());
         }
     }
 }

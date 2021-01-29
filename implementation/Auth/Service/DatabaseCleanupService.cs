@@ -34,7 +34,7 @@ namespace Auth.Tasks
             return Task.CompletedTask;
         }
 
-        private async void Cleanup(object? _)
+        public void Cleanup(object? _)
         {
             using var scope = _scopeFactory.CreateScope();
             var serviceProvider = scope.ServiceProvider;
@@ -45,8 +45,8 @@ namespace Auth.Tasks
             var refreshRepository = serviceProvider.GetRequiredService<IRefreshRepository>();
             var challengeRepository = serviceProvider.GetRequiredService<IPkceChallengeRepository>();
 
-            await challengeRepository.DeleteExpired();
-            await refreshRepository.DeleteExpired();
+            challengeRepository.DeleteExpired().Wait();
+            refreshRepository.DeleteExpired().Wait();
         }
     }
 }
