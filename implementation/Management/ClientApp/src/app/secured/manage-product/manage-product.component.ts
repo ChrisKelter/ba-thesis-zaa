@@ -43,13 +43,13 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
 
     // subscribe key up event of search input wait 500ms before send request to server
     fromEvent(this.searchInput.nativeElement, "keyup").pipe(
-      debounceTime(500),
-      distinctUntilChanged()).subscribe(() => {
-      this.paginator.pageIndex = 0;
-      paging.pageNumber = 1;
-      paging.filter = this.searchInput.nativeElement.value ?? "";
-      this.loadProductsCount(paging.filter);
-      this.loadProducts(paging);
+        debounceTime(500),
+        distinctUntilChanged()).subscribe(() => {
+        this.paginator.pageIndex = 0;
+        paging.pageNumber = 1;
+        paging.filter = this.searchInput.nativeElement.value ?? "";
+        this.loadProductsCount(paging.filter);
+        this.loadProducts(paging);
     });
 
     // after sort change rest paginator index to 0
@@ -61,6 +61,7 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
         paging.pageSize = this.paginator.pageSize;
         paging.sortOrder = this.sort.direction;
         paging.sortBy = this.sort.active;
+        paging.filter = this.searchInput.nativeElement.vaule ?? "";
         this.loadProducts(paging);
     });
 
@@ -91,5 +92,18 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
     }, error => {
       console.error(error);
     });
+  }
+
+  public clearInput(): void {
+    const paging = new Paging();
+    paging.pageNumber = 1;
+    paging.pageSize = this.paginator.pageSize;
+    paging.sortBy = this.sort.active;
+    paging.sortOrder = this.sort.direction;
+    paging.filter = "";
+
+    this.searchInput.nativeElement.value = "";
+    this.loadProducts(paging);
+    this.loadProductsCount();
   }
 }
