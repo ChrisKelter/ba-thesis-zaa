@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Management.Data.Model;
+using Management.Data.Repository;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -13,7 +14,7 @@ namespace Management.Data.Manager
     public class UserManager : UserManager<User>
     {
         private readonly RoleManager<UserRole> _roleManager;
-        private readonly ZaaDbContext _zaaDbContext;
+        private readonly UserRepository _userRepository;
         
         public UserManager(RoleManager<UserRole> roleManager,
             IUserStore<User> store, 
@@ -24,10 +25,10 @@ namespace Management.Data.Manager
             ILookupNormalizer keyNormalizer, 
             IdentityErrorDescriber errors, 
             IServiceProvider services, ILogger<UserManager<User>> logger,
-            ZaaDbContext zaaDbContext) : base(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
+            UserRepository userRepository) : base(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
         {
             _roleManager = roleManager;
-            _zaaDbContext = zaaDbContext;
+            _userRepository = userRepository;
         }
 
         public async Task<User?> Load(string userName)
@@ -41,7 +42,7 @@ namespace Management.Data.Manager
 
         public async Task Reload(User user)
         {
-            await _zaaDbContext.Entry(user).ReloadAsync();
+            await _userRepository.Reload(user);
         }
         
         public async Task<User?> LoadById(string id)
@@ -159,6 +160,17 @@ namespace Management.Data.Manager
         public async Task<bool> Exists(string userName)
         {
             return await Users.AnyAsync(u => u.UserName == userName);
+        }
+        
+        public async Task<int> Count()
+        {
+            return await _userRepository.Count();
+        }
+
+        public async Task<int> Count(string filter)
+        {
+            string filterValue = filter.Trim();
+            return await _userRepository.CountFiltered(filterValue);
         }
     }
 }

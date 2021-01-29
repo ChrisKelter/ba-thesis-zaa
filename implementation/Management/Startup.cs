@@ -169,6 +169,7 @@ namespace Management
             // DI
             // services.AddScoped<IService, Service>();
             services.AddScoped<ProductRepository>();
+            services.AddScoped<UserRepository>();
             services.AddScoped<IProductManager, ProductManager>();
 
             services.AddControllers().AddNewtonsoftJson(x =>

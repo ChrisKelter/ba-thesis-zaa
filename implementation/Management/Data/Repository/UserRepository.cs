@@ -1,0 +1,31 @@
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Management.Data.Model;
+using Microsoft.EntityFrameworkCore;
+
+namespace Management.Data.Repository
+{
+    public class UserRepository : Repository<User, string>
+    {
+        public UserRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext)
+        {
+        }
+        
+        public async Task<List<User>> PagedAndFiltered(int page, int pageSize, string? orderBy, string? sortOrder,
+            string filter)
+        {
+            var filterValue = filter.Trim();
+            var filteredUsers = _zaaDbContext.Users
+                .Where(p => p.UserName.Contains(filterValue));
+            
+            // to pagination
+            return await Paged(filteredUsers, page, pageSize, orderBy, sortOrder);
+        }
+
+        public async Task<int> CountFiltered(string filter)
+        {
+            return await _zaaDbContext.Users.Where(p => p.UserName.Contains(filter)).CountAsync();
+        }
+    }
+}
