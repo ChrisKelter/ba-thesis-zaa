@@ -68,6 +68,7 @@ namespace Auth
             services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
             services.AddScoped<IRefreshRepository, RefreshRepository>();
             services.AddScoped<ProductRepository>();
+            services.AddScoped<UserRepository>();
 
             services.AddScoped<IKeyManager, KeyManager>();
             services.AddScoped<ITokenManager, TokenManager>();

@@ -32,12 +32,29 @@ namespace Management.Controllers
             return (await _userManager.All()).Select(u => new UserDTO(u)).ToList();
         }
 
+        [HttpGet("paged")]
+        public async Task<ActionResult<List<UserDTO>>> Get([FromQuery] PagingDTO paging)
+        {
+            return (await _userManager.LoadPaged(paging)).Select(u => new UserDTO(u)).ToList();
+        }
+
         // GET api/<UserController>/5
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDTO>> Get(string id)
         {
             var loaded = await _userManager.LoadById(id);
             return loaded is null ? NotFound() : new UserDTO(loaded);
+        }
+        
+        [HttpGet("count")]
+        public async Task<ActionResult<int>> Count([FromQuery] string? filter)
+        {
+            if (filter is null)
+            {
+                return await _userManager.Count();
+            }
+
+            return await _userManager.Count(filter);
         }
         
         // POST api/<UserController>

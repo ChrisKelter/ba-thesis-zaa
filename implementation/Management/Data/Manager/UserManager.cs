@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Management.Controllers.DTO;
 using Management.Data.Model;
 using Management.Data.Repository;
 using Microsoft.AspNetCore.Identity;
@@ -160,6 +161,18 @@ namespace Management.Data.Manager
         public async Task<bool> Exists(string userName)
         {
             return await Users.AnyAsync(u => u.UserName == userName);
+        }
+        
+        public async Task<List<User>> LoadPaged(PagingDTO paging)
+        {
+            
+            if (String.IsNullOrEmpty(paging.Filter))
+            {
+                return await _userRepository.Paged(paging.PageNumber, paging.PageSize, paging.OrderBy, paging.SortOrder);
+            }
+
+            return await _userRepository.PagedAndFiltered(paging.PageNumber, paging.PageSize, paging.OrderBy,
+                paging.SortOrder, paging.Filter);
         }
         
         public async Task<int> Count()

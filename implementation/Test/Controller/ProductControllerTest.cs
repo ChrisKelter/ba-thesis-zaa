@@ -386,7 +386,7 @@ namespace Test.Controller
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["PageSize"] = "1";
             query["PageNumber"] = "1";
-            var response = await client.GetAsync("/api/product?" + query);
+            var response = await client.GetAsync("/api/product/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
@@ -407,7 +407,7 @@ namespace Test.Controller
             query["PageSize"] = "1";
             query["PageNumber"] = "1";
             query["SortOrder"] = "desc";
-            var response = await client.GetAsync("/api/product?" + query);
+            var response = await client.GetAsync("/api/product/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
@@ -427,7 +427,7 @@ namespace Test.Controller
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["PageSize"] = "2";
             query["Filter"] = "man";
-            var response = await client.GetAsync("/api/product?" + query);
+            var response = await client.GetAsync("/api/product/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);

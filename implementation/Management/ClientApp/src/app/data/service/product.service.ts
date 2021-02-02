@@ -38,7 +38,7 @@ export class ProductService {
       .append("PageNumber", String(paging.pageNumber))
       .append("PageSize", String(paging.pageSize));
 
-    return this.apiService.get("/product", params);
+    return this.apiService.get("/product/paged", params);
   }
 
   public create(product: Product): Observable<Product> {

@@ -40,7 +40,7 @@ export class UserService {
       .append("PageNumber", String(paging.pageNumber))
       .append("PageSize", String(paging.pageSize));
 
-    return this.apiService.get("/user", params);
+    return this.apiService.get("/user/paged", params);
   }
 
   public create(user: User): Observable<User> {
