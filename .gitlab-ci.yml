@@ -2,7 +2,7 @@ default:
     image: $CI_REGISTRY_IMAGE
     # Cache node modules
     cache:
-      key: node-cache
+      key: nodecache
       paths:
         - implementation/Management/ClientApp/.npm/
     # set npm cache to .npm/ directory
@@ -45,7 +45,6 @@ dotnet-test:
         changes: 
             - implementation/**/*
     
-
 latex:
   stage: build
   only:
