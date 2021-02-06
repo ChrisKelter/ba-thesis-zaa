@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Mime;
 using System.Security.Cryptography;
@@ -166,6 +167,11 @@ namespace Auth.Controllers
             if (request.code_challenge_method != "S256")
             {
                 return "unsupported code_challenge_method";
+            }     
+            
+            if (request.scope is null || !request.scope.Split(" ").Contains("openid"))
+            {
+                return "invalid scope";
             }
 
             if (request.code_challenge?.Length is null or < 43 or > 128)

@@ -364,7 +364,7 @@ namespace Test.Controller
             query["code_challenge"] = challenge;
             query["code_challenge_method"] = codeChallengeMethod;
             query["state"] = state;
-            query["scope"] = "TODO";
+            query["scope"] = "openid";
 
             return $"{AuthEndpoint}?{query}";
         }
