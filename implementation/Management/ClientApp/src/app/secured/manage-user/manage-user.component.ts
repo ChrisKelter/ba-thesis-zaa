@@ -27,6 +27,8 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.loadUsersCount();
+    this.loadUsers();
   }
 
   ngAfterViewInit(): void {
