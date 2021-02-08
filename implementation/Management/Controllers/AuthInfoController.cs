@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Management.Controllers
 {
     [ApiController]
-    [Route("[controller]/[action]")]
+    [Route("api/[controller]/[action]")]
     public class AuthInfoController : Controller
     {
         [HttpGet]
@@ -23,8 +23,8 @@ namespace Management.Controllers
             {
                 {"isAuthenticated", User.Identity?.IsAuthenticated},
                 {"name", User.Identity?.Name},
-                {"claims", User.Claims.Select(claim => new KeyValuePair<string,string>(claim.Type, claim.Value)).ToList()},
                 {"authenticationType", User.Identity?.AuthenticationType},
+                {"claims", User.Claims.Select(claim => new KeyValuePair<string,string>(claim.Type, claim.Value)).ToList()},
             }
         );
     }

@@ -37,8 +37,7 @@ namespace Test.Controller
             _factory = null;
         }
 
-        
-        
+
         [Test]
         public async Task AuthorizeGetNoParams()
         {
@@ -48,7 +47,7 @@ namespace Test.Controller
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.IsTrue(responseString.Contains("invalid client_id"));
         }
-        
+
         [Test]
         public async Task AuthorizeRedirectWindows()
         {
@@ -57,7 +56,8 @@ namespace Test.Controller
             var redirectUri = response.Headers.Location;
             Assert.IsNotNull(redirectUri);
             Assert.IsTrue(redirectUri!.OriginalString.Contains("windows-authorize"));
-        }        
+        }
+
         [Test]
         public async Task AuthorizeRedirectNoWindows()
         {
@@ -256,8 +256,9 @@ namespace Test.Controller
             var responseJson = JObject.Parse(responseString);
             var error = responseJson.GetValue("error");
             Assert.IsNotNull(error);
-            Assert.AreEqual("unsupported_grant_type",error!.ToString());
+            Assert.AreEqual("unsupported_grant_type", error!.ToString());
         }
+
         [Test]
         public async Task InvalidGrantType()
         {
@@ -273,7 +274,40 @@ namespace Test.Controller
             var responseJson = JObject.Parse(responseString);
             var error = responseJson.GetValue("error");
             Assert.IsNotNull(error);
-            Assert.AreEqual("unsupported_grant_type",error!.ToString());
+            Assert.AreEqual("unsupported_grant_type", error!.ToString());
+        }
+
+        [Test]
+        public async Task RefreshWithoutToken()
+        {
+            var refreshForm = new FormUrlEncodedContent(new KeyValuePair<string?, string?>[]
+            {
+                new("grant_type", "refresh_token"),
+            });
+
+            var refreshResponse = await _client.PostAsync(TokenEndpoint, refreshForm);
+
+            Assert.AreEqual(HttpStatusCode.BadRequest, refreshResponse.StatusCode);
+            var result = JObject.Parse(refreshResponse.Content.ReadAsStringAsync().Result);
+            Assert.AreEqual("invalid_request", result["error"]?.ToString());
+            Assert.AreEqual("refresh_token is required", result["error_description"]?.ToString());
+        }
+
+        [Test]
+        public async Task RefreshWithInvalidToken()
+        {
+            var refreshForm = new FormUrlEncodedContent(new KeyValuePair<string?, string?>[]
+            {
+                new("grant_type", "refresh_token"),
+                new("refresh_token", "invalidRefreshToken"),
+            });
+
+            var refreshResponse = await _client.PostAsync(TokenEndpoint, refreshForm);
+
+            Assert.AreEqual(HttpStatusCode.BadRequest, refreshResponse.StatusCode);
+            var result = JObject.Parse(refreshResponse.Content.ReadAsStringAsync().Result);
+            Assert.AreEqual("invalid_grant", result["error"]?.ToString());
+            Assert.AreEqual("refresh_token invalid", result["error_description"]?.ToString());
         }
 
         [Test]
@@ -339,12 +373,49 @@ namespace Test.Controller
             Assert.GreaterOrEqual(long.Parse(expiration!), 0);
         }
 
+        [Test]
+        public async Task WindowsAuthorizeNoIdentity()
+        {
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier,
+                authEndpoint: "/auth/windows-authorize");
+            var authResponse = await _client.PostAsync(authRequestUri, new StringContent(""));
+
+            Assert.AreEqual(HttpStatusCode.Unauthorized, authResponse.StatusCode);
+
+            var responseString = await authResponse.Content.ReadAsStringAsync();
+            Assert.True(responseString.Contains("meta http-equiv=\"refresh\""));
+        }
+
+        [Test]
+        public async Task WindowsAuthorizeAdmin()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithWindowsAdmin();
+            var client = factory.CreateClientWithTestAuth();
+
+            var authRequestUri = AuthRequest(out string state, out string codeVerifier,
+                authEndpoint: "/auth/windows-authorize");
+            var authResponse = await client.PostAsync(authRequestUri, new StringContent(""));
+
+            Assert.AreEqual(HttpStatusCode.Redirect, authResponse.StatusCode);
+
+            Assert.IsNotNull(authResponse.Headers.Location);
+            var redirect = authResponse.Headers.Location!;
+            var redirectQuery = HttpUtility.ParseQueryString(new UriBuilder(redirect).Query);
+
+            var returnState = redirectQuery["state"];
+            Assert.AreEqual(state, returnState);
+
+            var code = redirectQuery["code"];
+            Assert.IsNotNull(code);
+        }
+
         private static string AuthRequest(out string state, out string codeVerifier,
             string clientId = "management",
             string redirectUri = "https://management.example.com/login",
             string responseType = "code",
             string codeChallengeMethod = "S256",
-            string? challenge = null)
+            string? challenge = null,
+            string authEndpoint = AuthEndpoint)
         {
             if (challenge is null)
             {
@@ -366,7 +437,7 @@ namespace Test.Controller
             query["state"] = state;
             query["scope"] = "openid";
 
-            return $"{AuthEndpoint}?{query}";
+            return $"{authEndpoint}?{query}";
         }
 
         private static FormUrlEncodedContent LoginForm(string user, string password) =>

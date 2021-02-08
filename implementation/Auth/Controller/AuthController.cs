@@ -167,8 +167,8 @@ namespace Auth.Controllers
             if (request.code_challenge_method != "S256")
             {
                 return "unsupported code_challenge_method";
-            }     
-            
+            }
+
             if (request.scope is null || !request.scope.Split(" ").Contains("openid"))
             {
                 return "invalid scope";
