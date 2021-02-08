@@ -18,7 +18,6 @@ namespace Management.Controllers.DTO
         public DateTime UpdateObjectDateTime { get; set; }
         public DateTime CreateObjectDatetime { get; set; }
         public IList<ProductDTO> Products { get; set; } = new List<ProductDTO>();
-        public IList<string> Roles { get; set; } = new List<string>();
 
         public UserDTO(User u)
         {
