@@ -13,7 +13,7 @@ namespace Management.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = UserRole.Admin)]
+    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly UserManager _userManager;
