@@ -37,7 +37,8 @@ namespace Management.Data
             var adminUser = context.Users.Add(new User
             {
                 UserName = "admin", NormalizedUserName = "admin".ToUpper(), Email = "admin@example.com",
-                WindowsIdentity = $"{Environment.GetEnvironmentVariable("UserDomain")}\\{Environment.GetEnvironmentVariable("UserName")}",
+                WindowsIdentity =
+                    $"{Environment.GetEnvironmentVariable("UserDomain")}\\{Environment.GetEnvironmentVariable("UserName")}",
                 PasswordHash = passwordHash
             }).Entity;
             var adminRole = context.Roles.Add(new UserRole
@@ -61,6 +62,17 @@ namespace Management.Data
                 Users = new HashSet<User> {adminUser}
             };
             context.Products.Add(managementProduct);
+
+            for (var i = 1; i < 5; i++)
+            {
+                context.Products.Add(new Product
+                {
+                    Name = $"The example product #{i}",
+                    ID = $"example{i}",
+                    RedirectUris = new List<Uri> {new($"https://{i}.example.com/redirect")},
+                    Users = new HashSet<User> {adminUser}
+                });
+            }
 
             context.SaveChanges();
         }

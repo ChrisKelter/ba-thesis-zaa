@@ -21,7 +21,9 @@ namespace Auth.Repository
             _logger = logger;
 
         public new async Task<PkceChallenge?> Get(string challenge) => await _zaaDbContext.Challenges
-            .Include(c => c.Product).Include(c => c.User)
+            .Include(c => c.User)
+            .ThenInclude(u=> u.Products)
+            .Include(c => c.Product)
             .FirstOrDefaultAsync(c => c.CodeChallenge == challenge);
 
         public new async Task Delete(PkceChallenge challenge)

@@ -34,6 +34,7 @@ namespace Test
             {
                 Id = "user-id-admin",
                 UserName = "admin",
+                WindowsIdentity = "DOMAIN\\WindowsIdentity",
                 NormalizedUserName = "ADMIN",
                 Email = "admin@example.com",
                 PasswordHash = passwordHash,
