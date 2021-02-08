@@ -415,6 +415,7 @@ namespace Test.Controller
             string responseType = "code",
             string codeChallengeMethod = "S256",
             string? challenge = null,
+            string scope = "openid",
             string authEndpoint = AuthEndpoint)
         {
             if (challenge is null)
@@ -435,7 +436,7 @@ namespace Test.Controller
             query["code_challenge"] = challenge;
             query["code_challenge_method"] = codeChallengeMethod;
             query["state"] = state;
-            query["scope"] = "openid";
+            query["scope"] = scope;
 
             return $"{authEndpoint}?{query}";
         }
