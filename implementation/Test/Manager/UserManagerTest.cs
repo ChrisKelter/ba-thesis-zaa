@@ -42,10 +42,8 @@ namespace Test.Manager
             Assert.NotNull(admin, $"The loaded user '{userName}' should not be null");
             StringAssert.AreEqualIgnoringCase("admin", admin.UserName);
             StringAssert.AreEqualIgnoringCase("ADMIN", admin.NormalizedUserName);
-            StringAssert.AreEqualIgnoringCase("admin@example.com", admin.Email); 
-            Assert.AreEqual(1, admin.Roles.Count);
-            CollectionAssert.Contains(admin.Roles, "Admin");
-            
+            StringAssert.AreEqualIgnoringCase("admin@example.com", admin.Email);
+
             //check values of 'susi' user
             userName = "susi";
             var susi = (await _userManager.Load(userName))!;
@@ -53,8 +51,7 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("susi", susi.UserName);
             StringAssert.AreEqualIgnoringCase("SUSI", susi.NormalizedUserName);
             StringAssert.AreEqualIgnoringCase("susi@example.com", susi.Email);
-            Assert.AreEqual(0, susi.Roles.Count);
-            
+
             //check values of 'franz' user
             userName = "franz";
             var franz = (await _userManager.Load(userName))!;
@@ -62,7 +59,6 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("franz", franz.UserName);
             StringAssert.AreEqualIgnoringCase("FRANZ", franz.NormalizedUserName);
             StringAssert.AreEqualIgnoringCase("franz@example.com", franz.Email);
-            Assert.AreEqual(0, franz.Roles.Count);
         }
 
         [Test]
@@ -91,7 +87,6 @@ namespace Test.Manager
             Assert.IsTrue(stored?.Id.Length > 0, "The length of id of the new created user should be greater than 0");
             Assert.IsNotEmpty(stored?.PasswordHash);
             Assert.IsTrue(await _userManager.CheckPasswordAsync(stored!, password));
-            Assert.AreEqual(0, stored?.Roles.Count);
 
             users = await _userManager.All();
             exists = await _userManager.Exists("user10");
@@ -123,7 +118,6 @@ namespace Test.Manager
             Assert.NotNull(stored?.Id);
             Assert.IsTrue(stored?.Id.Length > 0, "The length of id of the new created user should be greater than 0");
             Assert.IsNull(stored?.PasswordHash);
-            Assert.AreEqual(0, stored?.Roles.Count);
 
             users = await _userManager.All();
             exists = await _userManager.Exists("user10");
@@ -138,7 +132,6 @@ namespace Test.Manager
             {
                 UserName = "user10",
                 Email = "user10@example.com",
-                Roles = new List<string>(){"Admin"}
             };
             string password = "1Passwd!";
             
@@ -158,9 +151,7 @@ namespace Test.Manager
             Assert.IsTrue(stored?.Id.Length > 0, "The length of id of the new created user should be greater than 0");
             Assert.NotNull(stored?.PasswordHash);
             Assert.IsTrue(await _userManager.CheckPasswordAsync(stored!, password));
-            Assert.AreEqual(1, stored?.Roles.Count);
-            CollectionAssert.Contains(stored?.Roles, "Admin");
-            
+
             users = await _userManager.All();
             exists = await _userManager.Exists("user10");
             Assert.IsTrue(exists);
@@ -174,7 +165,6 @@ namespace Test.Manager
             {
                 UserName = "user10",
                 Email = "user10@example.com",
-                Roles = new List<string>(){"NewRole"}
             };
             string password = "1Passwd!";
 
@@ -192,11 +182,9 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("user10@example.com", stored?.Email);
             Assert.NotNull(stored?.Id);
             Assert.IsTrue(stored?.Id.Length > 0, "The length of id of the new created user should be greater than 0");
-            Assert.AreEqual(1, stored?.Roles.Count);
             Assert.IsNotEmpty(stored?.PasswordHash);
             Assert.IsTrue(await _userManager.CheckPasswordAsync(stored!, password));
-            CollectionAssert.Contains(stored?.Roles, "NewRole");
-            
+
             users = await _userManager.All();
             exists = await _userManager.Exists("user10");
             Assert.IsTrue(exists);
@@ -210,63 +198,18 @@ namespace Test.Manager
             Assert.NotNull(susi);
             StringAssert.AreEqualIgnoringCase("susi@example.com", susi.Email);
             StringAssert.AreEqualIgnoringCase("susi", susi.UserName);
-            CollectionAssert.IsEmpty(susi.Roles);
-            
+
             susi.Email = "susi.neu@example.com";
             susi.UserName = "susi.neu";
             var updated = (await _userManager.Save(susi))!;
             Assert.NotNull(updated);
             StringAssert.AreEqualIgnoringCase("susi.neu@example.com", updated.Email);
             StringAssert.AreEqualIgnoringCase("susi.neu", updated.UserName);
-            CollectionAssert.IsEmpty(updated.Roles);
 
             var loaded = (await _userManager.Load("susi.neu"))!;
             Assert.NotNull(updated);
         }
-
-        [Test]
-        public async Task AddAdminRole()
-        {
-            var susi = (await _userManager.Load("susi"))!;
-            Assert.NotNull(susi);
-            CollectionAssert.IsEmpty(susi.Roles);
-            
-            susi.Roles.Add("Admin");
-            var updated = (await _userManager.Save(susi))!;
-            Assert.NotNull(updated);
-            CollectionAssert.IsNotEmpty(updated.Roles);
-            CollectionAssert.Contains(updated.Roles, "Admin");
-            Assert.AreEqual(1, updated.Roles.Count);
-        }
         
-        [Test]
-        public async Task AddNewRole()
-        {
-            var susi = (await _userManager.Load("susi"))!;
-            Assert.NotNull(susi);
-            CollectionAssert.IsEmpty(susi.Roles);
-            
-            susi.Roles.Add("NewRole");
-            var updated = (await _userManager.Save(susi))!;
-            Assert.NotNull(updated);
-            CollectionAssert.IsNotEmpty(updated.Roles);
-            CollectionAssert.Contains(updated.Roles, "NewRole");
-            Assert.AreEqual(1, updated.Roles.Count);
-        }
-
-        [Test]
-        public async Task RemoveRole()
-        {
-            var admin = (await _userManager.Load("admin"))!;
-            Assert.NotNull(admin);
-            Assert.AreEqual(1, admin.Roles.Count);
-            CollectionAssert.Contains(admin.Roles, "Admin");
-
-            admin.Roles.Remove("Admin");
-            var updated = (await _userManager.Save(admin))!;
-            Assert.NotNull(updated);
-            CollectionAssert.IsEmpty(updated.Roles);
-        }
 
         [Test]
         public async Task UpdatePassword()

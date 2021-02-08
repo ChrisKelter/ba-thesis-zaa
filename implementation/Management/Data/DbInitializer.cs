@@ -26,32 +26,50 @@ namespace Management.Data
             const string passwordHash =
                 "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==";
 
-            var userNames = new[] {"max", "susi"};
-            var users = userNames.Select(u => new User
-            {
-                UserName = u, NormalizedUserName = u.ToUpper(), Email = $"{u}@example.com", PasswordHash = passwordHash
-            }).ToList();
-            context.Users.AddRange(users);
-
-
+            // add admin user
             var adminUser = context.Users.Add(new User
             {
-                UserName = "admin", NormalizedUserName = "admin".ToUpper(), Email = "admin@example.com",
+                UserName = "admin", 
+                FirstName = "Admin",
+                LastName = "Istrator",
+                NormalizedUserName = "admin".ToUpper(), 
+                Email = "admin@example.com",
                 PasswordHash = passwordHash
             }).Entity;
+            // add roles to roles
             var adminRole = context.Roles.Add(new UserRole
                 {Name = UserRole.Admin, NormalizedName = UserRole.Admin.ToUpper()}).Entity;
-
+            
+            // add admin role to admin user
             context.UserRoles.Add(new IdentityUserRole<string>
             {
                 RoleId = adminRole.Id,
                 UserId = adminUser.Id
             });
+            
+            // add non admin users to db
+            var userNames = new[] {"max", "susi"};
+            var firstNames = new[] {"Max", "Susi"};
+            var lastNames = new[] {"Mustermann", "Kaufgern"};
+            var users = userNames.Select((u, i) => new User
+            {
+                UserName = u,
+                FirstName = firstNames[i],
+                LastName = lastNames[i],
+                CreateObjectUser = adminUser,
+                NormalizedUserName = u.ToUpper(), 
+                Email = $"{u}@example.com", 
+                PasswordHash = passwordHash
+            }).ToList();
+            context.Users.AddRange(users);
 
             var swaggerProduct = new Product
             {
                 Name = "swagger",
                 ID = "swagger",
+                ClientID = "swagger",
+                CreateObjectUser = adminUser,
+                UpdateObjectUser = adminUser,
                 RedirectUris = new List<Uri> {new("https://localhost:44346/swagger/oauth2-redirect.html")},
                 Users = new HashSet<User> {adminUser}
             };
@@ -61,6 +79,9 @@ namespace Management.Data
             {
                 Name = "User and Product Management",
                 ID = "management",
+                ClientID = "swagger",
+                CreateObjectUser = adminUser,
+                UpdateObjectUser = adminUser,
                 RedirectUris = new List<Uri>
                 {
                     new("https://localhost:44346/login"),

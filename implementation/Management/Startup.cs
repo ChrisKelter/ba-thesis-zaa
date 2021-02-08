@@ -165,6 +165,11 @@ namespace Management
                 options.AutomaticRefreshInterval = TimeSpan.FromHours(Configuration.GetValue<double>("Auth:RefreshIntervalHours"));
             });
 
+            /*services.AddAuthorization(options =>
+            {
+                
+            });*/
+
 
             // DI
             // services.AddScoped<IService, Service>();

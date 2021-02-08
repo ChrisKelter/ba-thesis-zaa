@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Security.Claims;
 
 namespace Management.Data.Manager
 {
@@ -34,11 +35,18 @@ namespace Management.Data.Manager
 
         public async Task<User?> Load(string userName)
         {
-            User dbUser = await FindByNameAsync(userName);
-            if (dbUser is null) return null;
+            return await FindByNameAsync(userName);
+        }
 
-            dbUser.Roles = (await GetRolesAsync(dbUser)).ToList();
-            return dbUser;
+        public async Task<User?> LoadCurrent()
+        {
+            var userName = ClaimsPrincipal.Current?.Identity?.Name;
+            if (userName is null)
+            {
+                return null;
+            }
+
+            return await Load(userName);
         }
 
         public async Task Reload(User user)
@@ -48,20 +56,12 @@ namespace Management.Data.Manager
         
         public async Task<User?> LoadById(string id)
         {
-            User dbUser = await FindByIdAsync(id);
-            if (dbUser is null) return null;
-
-            dbUser.Roles = (await GetRolesAsync(dbUser)).ToList();
-            return dbUser;
+            return await FindByIdAsync(id);
         }
 
         public async Task<List<User>> All()
         {
-            return (await Users.ToListAsync()).Select(u =>
-            {
-                u.Roles = GetRolesAsync(u).Result.ToList();
-                return u;
-            }).ToList();
+            return await Users.ToListAsync();
         }
 
         public async Task<User?> Save(User user, string? password = null)
@@ -83,8 +83,7 @@ namespace Management.Data.Manager
                 Logger.LogWarning($"Failed to create a new user{string.Join(',', result.Errors.Select(e => e.Code))}");
                 return null;
             }
-
-            await UpdateRoles(user);
+            
             var created = await Load(user.UserName);
             Logger.LogInformation($"Successfully created new user '{created}'");
             return created;
@@ -109,34 +108,8 @@ namespace Management.Data.Manager
             {
                 return null;
             }
-
-            await UpdateRoles(user);
-            return await LoadById(user.Id);
-        }
-        private async Task UpdateRoles(User user)
-        {
-            var currentRoles = await GetRolesAsync(user);
-            var rolesToRemove = currentRoles.Where(r => !user.Roles.Contains(r));
-            await RemoveFromRolesAsync(user, rolesToRemove);
             
-            foreach (var userRole in user.Roles)
-            {
-                if (currentRoles.Contains(userRole)) continue;
-                
-                if (!await _roleManager.RoleExistsAsync(userRole))
-                    await _roleManager.CreateAsync(new UserRole {Name = userRole});
-
-                var dbRole = await _roleManager.FindByNameAsync(userRole);
-                if (dbRole is not null)
-                {
-                    await AddToRoleAsync(user, dbRole.Name);
-                }
-
-                else
-                {
-                    Logger.LogWarning($"Could not create and add '{userRole}' to user '{user.UserName}'");
-                }
-            }
+            return await LoadById(user.Id);
         }
 
         public async Task Remove(User user)

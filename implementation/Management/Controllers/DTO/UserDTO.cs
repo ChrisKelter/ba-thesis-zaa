@@ -9,20 +9,29 @@ namespace Management.Controllers.DTO
     {
         public string? Id { get; set; } = null!;
         public string Username { get; set; } = null!;
-
         public string Email { get; set; } = null!;
-
+        public string FirstName { get; set; } = null!;
+        public string LastName { get; set; } = null!;
+        public string? Gender { get; set; } = null!;
+        public string? Birthday { get; set; } = null!;
         public string? Password { get; set; } = null!;
-        public IList<Product> Products { get; set; } = new List<Product>();
+        public DateTime UpdateObjectDateTime { get; set; }
+        public DateTime CreateObjectDatetime { get; set; }
+        public IList<ProductDTO> Products { get; set; } = new List<ProductDTO>();
         public IList<string> Roles { get; set; } = new List<string>();
 
         public UserDTO(User u)
         {
             Id = u.Id;
             Username = u.UserName;
-            Products = u.Products.ToList();
+            Products = u.Products.Select(p => new ProductDTO(p)).ToList();
             Email = u.Email;
-            Roles = u.Roles;
+            FirstName = u.FirstName;
+            LastName = u.LastName;
+            Gender = u.Gender;
+            Birthday = u.Birthday;
+            CreateObjectDatetime = u.CreateObjectDateTime;
+            UpdateObjectDateTime = u.CreateObjectDateTime;
         }
         
         public UserDTO() {}

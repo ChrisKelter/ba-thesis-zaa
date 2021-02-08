@@ -74,7 +74,6 @@ namespace Test.Controller
             Assert.NotNull(responseUser, "The converted product should not be null");
             Assert.AreEqual(dbUser.Id, responseUser.Id, "The id of the requested user and the directly loaded user should be equal");
             Assert.AreEqual(dbUser.UserName, responseUser.Username, "The username of the requested user and the directly loaded user should be equal");
-            CollectionAssert.AreEquivalent(dbUser.Roles, responseUser.Roles, "The roles of the requested user and the directly loaded user should be equal");
             CollectionAssert.AreEquivalent(dbUser.Products, responseUser.Products, "The products of the requested user and the directly loaded user should be equal");
         }
         
@@ -146,8 +145,6 @@ namespace Test.Controller
             StringAssert.AreEqualIgnoringCase(dbUser.Email, responseUser.Email);
             StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
             StringAssert.AreEqualIgnoringCase(dbUser.UserName, responseUser.Username);
-            Assert.AreEqual(dbUser.Roles.Count, responseUser.Roles.Count);
-            CollectionAssert.AreEquivalent(dbUser.Roles, responseUser.Roles);
         }
         
         [Test]
@@ -162,8 +159,7 @@ namespace Test.Controller
             Assert.NotNull(dbUser);
             dbUser.Email = "susi.neu@example.com";
             dbUser.UserName = "susi.neu";
-            dbUser.Roles.Add("Admin");
-            
+
             var userJson = new StringContent(
                 JsonConvert.SerializeObject(new UserDTO(dbUser)),
                 Encoding.UTF8,
@@ -179,8 +175,6 @@ namespace Test.Controller
             StringAssert.AreEqualIgnoringCase(dbUser.Email, responseUser.Email);
             StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
             StringAssert.AreEqualIgnoringCase(dbUser.UserName, responseUser.Username);
-            Assert.AreEqual(dbUser.Roles.Count, responseUser.Roles.Count);
-            CollectionAssert.AreEquivalent(dbUser.Roles, responseUser.Roles);
         }
 
         [Test]
@@ -194,8 +188,7 @@ namespace Test.Controller
             var dbUser = (await userManager.Load("susi"))!;
             Assert.NotNull(dbUser);
             dbUser.Email = "susi.neu@example.com";
-            dbUser.UserName = "susi.neu";
-            dbUser.Roles.Add("NewRole");
+            dbUser.UserName = "susi.neu"; ;
             
             var userJson = new StringContent(
                 JsonConvert.SerializeObject(new UserDTO(dbUser)),
@@ -212,36 +205,6 @@ namespace Test.Controller
             StringAssert.AreEqualIgnoringCase(dbUser.Email, responseUser.Email);
             StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
             StringAssert.AreEqualIgnoringCase(dbUser.UserName, responseUser.Username);
-            Assert.AreEqual(dbUser.Roles.Count, responseUser.Roles.Count);
-            CollectionAssert.AreEquivalent(dbUser.Roles, responseUser.Roles);
-        }
-
-        [Test]
-        public async Task RemoveRole()
-        {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
-            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
-
-            var dbUser = (await userManager.Load("admin"))!;
-            Assert.NotNull(dbUser);
-            dbUser.Roles.Remove("Admin");
-            
-            var userJson = new StringContent(
-                JsonConvert.SerializeObject(new UserDTO(dbUser)),
-                Encoding.UTF8,
-                "application/json");
-
-            var response = await client.PutAsync($"/api/user/{dbUser.Id}", userJson);
-            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-            var responseString = await response.Content.ReadAsStringAsync();
-            Assert.NotNull(responseString, "The result of the request should not be null");
-            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
-            var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
-            StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
-            Assert.AreEqual(dbUser.Roles.Count, responseUser.Roles.Count);
-            CollectionAssert.AreEquivalent(dbUser.Roles, responseUser.Roles);
         }
 
         [Test]

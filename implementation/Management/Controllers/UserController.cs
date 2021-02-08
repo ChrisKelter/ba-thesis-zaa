@@ -37,6 +37,18 @@ namespace Management.Controllers
         {
             return (await _userManager.LoadPaged(paging)).Select(u => new UserDTO(u)).ToList();
         }
+        
+        [HttpGet("current")]
+        public async Task<ActionResult<UserDTO>> GetCurrent()
+        {
+            var current = await _userManager.LoadCurrent();
+            if (current is null)
+            {
+                return BadRequest();
+            }
+            
+            return new UserDTO(current);
+        }
 
         // GET api/<UserController>/5
         [HttpGet("{id}")]
@@ -72,7 +84,6 @@ namespace Management.Controllers
             {
                 UserName = request.Username,
                 Email = request.Email,
-                Roles = request.Roles.ToList(),
             };
 
             User? createdUser = await _userManager.Save(createUser, request.Password);
@@ -104,7 +115,6 @@ namespace Management.Controllers
 
             dbUser.UserName = request.Username;
             dbUser.Email = request.Email;
-            dbUser.Roles = request.Roles.ToList();
 
             var result = await _userManager.Save(dbUser, request.Password);
             if (result is null)

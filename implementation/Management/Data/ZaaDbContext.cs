@@ -22,6 +22,35 @@ namespace Management.Data
                     uris => string.Join(' ', uris.Select(u => u.ToString())),
                     uris => uris.Split(new[] {' '}).Select(u => new Uri(u, UriKind.Absolute)).ToList()
                 ).Metadata.SetValueComparer(new ValueComparer<List<Uri>>(false));
+            
+            // build relationships
+            modelBuilder.Entity<Product>()
+                .HasOne(p => p.CreateObjectUser)
+                .WithMany()
+                .HasForeignKey(p => p.CreateObjectUserForeignKey)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Product>()
+                .HasOne(p => p.UpdateObjectUser)
+                .WithMany()
+                .HasForeignKey(p => p.UpdateObjectUserForeignKey)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Product>()
+                .HasMany(p => p.Users)
+                .WithMany(u => u.Products);
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.CreateObjectUser)
+                .WithMany()
+                .HasForeignKey(u => u.CreateObjectUserForeignKey)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.UpdateObjectUser)
+                .WithMany()
+                .HasForeignKey(u => u.UpdateObjectUserForeignKey)
+                .OnDelete(DeleteBehavior.NoAction);
         }
 
         public DbSet<Product> Products => Set<Product>();

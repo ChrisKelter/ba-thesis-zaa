@@ -12,17 +12,19 @@ namespace Management.Data.Model
         public string FirstName { get; set; } = null!;
 
         public string LastName { get; set; } = null!;
-
+        public string? Gender { get; set; } = null!;
+        public string? Birthday { get; set; } = null!;
         public HashSet<Product> Products { get; set; } = new();
-
-        [NotMapped] public List<string> Roles { get; set; } = new();
         
         public DateTime CreateObjectDateTime { get; set; } = DateTime.Now;
         public DateTime UpdateObjectDateTime { get; set; } = DateTime.Now;
 
-        public User? CreateObjectUser { get; set; } = null;
+        public User? CreateObjectUser { get; set; } = null!;
+        public string? CreateObjectUserForeignKey { get; set; } = null!;
 
-        public User? UpdateObjectUser { get; set; } = null;
+        public User? UpdateObjectUser { get; set; } = null!;
+        public string? UpdateObjectUserForeignKey { get; set; } = null!;
+
         public override string ToString() => $"{UserName} ({Id})";
 
         protected bool Equals(User other)
