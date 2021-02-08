@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Management.Data.Model;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Management.Data
@@ -117,6 +118,13 @@ namespace Management.Data
 
             var keyProperty = typeof(TE).GetTypeInfo().GetProperties()
                 .FirstOrDefault(p => Attribute.GetCustomAttribute(p, typeof(KeyAttribute)) is not null);
+            if (keyProperty is null && typeof(TE).BaseType == typeof(IdentityUser))
+            {
+                keyProperty = typeof(TE).GetTypeInfo().GetProperties().FirstOrDefault(p =>
+                    Attribute.GetCustomAttributes(p).Any(a => a is PersonalDataAttribute));
+            }
+            
+
             if (keyProperty is not null)
             {
                 if (sortOrder == "desc")
