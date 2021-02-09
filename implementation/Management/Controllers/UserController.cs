@@ -120,6 +120,8 @@ namespace Management.Controllers
 
             dbUser.UserName = request.Username;
             dbUser.Email = request.Email;
+            dbUser.FirstName = request.FirstName;
+            dbUser.LastName = request.LastName;
 
             var result = await _userManager.Save(dbUser, request.Password);
             if (result is null)

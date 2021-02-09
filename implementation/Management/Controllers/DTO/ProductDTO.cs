@@ -6,9 +6,9 @@ namespace Management.Controllers.DTO
 {
     public class ProductDTO
     {
-        public string ID { get; set; } = null!;
+        public string? ID { get; set; }
 
-        public string ClientID { get; set; } = null!;
+        public string? ClientID { get; set; }
         public string Name { get; set; } = null!;
         public List<string> RedirectUris { get; set; } = new();
         
@@ -17,7 +17,7 @@ namespace Management.Controllers.DTO
         public ProductDTO(Product product)
         {
             ID = product.ID;
-            // TODO add client id
+            ClientID = product.ClientID;
             Name = product.Name;
             RedirectUris = product.RedirectUris.Select(u => u.ToString()).ToList();
         }

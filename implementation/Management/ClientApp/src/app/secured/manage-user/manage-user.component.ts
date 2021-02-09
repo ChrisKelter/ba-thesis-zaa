@@ -20,7 +20,7 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort) sort!: MatSort
   @ViewChild('searchInput') searchInput!: ElementRef;
 
-  displayedColumns = ["UserName", "Name"];
+  displayedColumns = ["UserName", "LastName", "Action"];
   dataSource: MatTableDataSource<User>;
   userCount: number = 0;
   dialogConfig = new MatDialogConfig();
@@ -38,12 +38,7 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     // define paging variable
-    const paging = new Paging();
-    paging.pageNumber = this.paginator.pageIndex + 1;
-    paging.pageSize = this.paginator.pageSize;
-    paging.sortBy = this.sort.active;
-    paging.sortOrder = this.sort.direction;
-    paging.filter = this.searchInput.nativeElement.vaule ?? "";
+    let paging = this.determinePaging();
 
     // subscribe key up event of search input wait 500ms before send request to server
     fromEvent(this.searchInput.nativeElement, "keyup").pipe(
@@ -61,13 +56,19 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
 
     scheduled([this.paginator.page, this.sort.sortChange], asyncScheduler)
       .pipe(mergeAll()).subscribe(() => {
-      paging.pageNumber = this.paginator.pageIndex + 1;
-      paging.pageSize = this.paginator.pageSize;
-      paging.sortOrder = this.sort.direction;
-      paging.sortBy = this.sort.active;
-      paging.filter = this.searchInput.nativeElement.vaule ?? "";
+      paging = this.determinePaging();
       this.loadUsers(paging);
     });
+  }
+
+  private determinePaging(): Paging {
+    const paging = new Paging()
+    paging.pageNumber = this.paginator.pageIndex + 1;
+    paging.pageSize = this.paginator.pageSize;
+    paging.sortOrder = this.sort.direction;
+    paging.sortBy = this.sort.active;
+    paging.filter = this.searchInput.nativeElement.value ?? "";
+    return paging;
   }
 
   private loadUsers(paging?: Paging): void {
@@ -99,7 +100,6 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
     this.loadUsersCount();
   }
 
-  // @ts-ignore
   public doOpenCreateUser(): void {
     const data: UserDialogData = {
       isNew: true
@@ -107,5 +107,30 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
 
     this.dialogConfig.data = data;
     const ref = this.matDialog.open(ManageUserDialogComponent, this.dialogConfig);
+    ref.afterClosed().subscribe(res => {
+      if (res) {
+        const paging = this.determinePaging();
+        this.loadUsers(paging);
+        this.loadUsersCount(paging.filter);
+      }
+    })
+  }
+
+  public doOpenUpdateUser(user: User): void {
+    const data: UserDialogData = {
+      isNew: false,
+      user: user
+    };
+    this.dialogConfig.data = data;
+
+    const ref = this.matDialog.open(ManageUserDialogComponent, this.dialogConfig);
+    ref.afterClosed().subscribe(res => {
+      if (res) {
+        const paging = this.determinePaging();
+        this.loadUsers(paging);
+        this.loadUsersCount(paging.filter);
+      }
+    })
   }
 }
+

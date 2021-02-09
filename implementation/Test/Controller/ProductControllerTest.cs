@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using Management;
+using Management.Controllers.DTO;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Http;
@@ -218,7 +219,7 @@ namespace Test.Controller
             loaded.RedirectUris.Add(uriToAdd);
 
             var productJson = new StringContent(
-                JsonConvert.SerializeObject(loaded),
+                JsonConvert.SerializeObject(new ProductDTO(loaded)),
                 Encoding.UTF8,
                 "application/json");
 
@@ -278,10 +279,10 @@ namespace Test.Controller
             var client = factory.CreateClientWithTestAuth();
             List<Uri> redirectUris = new List<Uri>()
             {
-                new Uri("http://new.example.com/login"), 
-                new Uri("https://new.example.com/login")
+                new("http://new.example.com/login"), 
+                new("https://new.example.com/login")
             };
-            Product product = new Product()
+            Product product = new()
             {
                 Name = "New product name",
                 RedirectUris = redirectUris
@@ -289,15 +290,18 @@ namespace Test.Controller
             
             
             var productJson = new StringContent(
-                JsonConvert.SerializeObject(product),
+                JsonConvert.SerializeObject(new ProductDTO(product)),
                 Encoding.UTF8,
                 "application/json");
             
             var response = await client.PostAsync($"/api/product", productJson);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
+            Assert.IsFalse(String.IsNullOrEmpty(responseString));
             var productResponse = JsonConvert.DeserializeObject<Product>(responseString);
-            Assert.IsNotNull(product.ID);
-            Assert.IsTrue(product.ID.Length > 0);
+            Assert.NotNull(productResponse);
+            Assert.IsFalse(String.IsNullOrEmpty(productResponse.ID));
+            Assert.IsFalse(String.IsNullOrEmpty(productResponse.ClientID));
             Assert.AreEqual(product.Name, productResponse.Name);
             Assert.AreEqual(0, productResponse.Users.Count);
             Assert.AreEqual(2, productResponse.RedirectUris.Count);

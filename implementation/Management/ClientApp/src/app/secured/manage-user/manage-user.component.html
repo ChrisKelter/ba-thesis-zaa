@@ -29,11 +29,20 @@
       <mat-cell *matCellDef="let user">{{user.username}}</mat-cell>
     </ng-container>
 
-    <ng-container matColumnDef="Name">
+    <ng-container matColumnDef="LastName">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Name</mat-header-cell>
       <mat-cell class="description-cell"
                 *matCellDef="let user">{{user.firstName + ' ' + user.lastName}}</mat-cell>
 
+    </ng-container>
+
+    <ng-container matColumnDef="Action">
+      <mat-header-cell *matHeaderCellDef></mat-header-cell>
+      <mat-cell *matCellDef="let user" (click)="doOpenUpdateUser(user)">
+        <button mat-icon-button>
+          <mat-icon>edit</mat-icon>
+        </button>
+      </mat-cell>
     </ng-container>
 
 

@@ -51,16 +51,13 @@ export class UserService {
     if (user.id == null) {
       return throwError("id of user is null");
     }
-    const params = new HttpParams().append("id", user.id);
-    return this.apiService.put("/user", user, params);
+    return this.apiService.put("/user/" + user.id, user);
   }
 
   public remove(user: User): Observable<any>{
     if (user.id == null) {
       return throwError("id of user is null");
     }
-
-    const params = new HttpParams().append("id", user.id);
-    return this.apiService.delete("/user", params);
+    return this.apiService.delete("/user/" + user.id);
   }
 }

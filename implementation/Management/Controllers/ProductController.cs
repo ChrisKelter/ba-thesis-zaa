@@ -19,10 +19,10 @@ namespace Management.Controllers
     {
         private readonly ILogger<UserController> _logger;
         private readonly IProductManager _productManager;
-        private readonly UserManager<User> _userManager;
+        private readonly UserManager _userManager;
 
         public ProductController(ILogger<UserController> logger, IProductManager productManager,
-            UserManager<User> userManager)
+            UserManager userManager)
         {
             _logger = logger;
             _productManager = productManager;
@@ -55,33 +55,41 @@ namespace Management.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<Product>> Post([FromBody] Product request)
+        public async Task<ActionResult<ProductDTO>> Post([FromBody] ProductDTO request)
         {
             if (request.Name.Replace(" ", "").Length == 0)
             {
                 return BadRequest("New Product should have a name");
             }
+
+            var currentUser = await _userManager.LoadCurrent();
             
             var product = new Product
             {
                 Name = request.Name,
-                RedirectUris = request.RedirectUris,
+                RedirectUris = request.RedirectUris.Select(u => new Uri(u)).ToList(),
+                UpdateObjectUser = currentUser,
+                CreateObjectUser = currentUser,
+                ClientID = Util.RandomString(20)
             };
             _logger.LogDebug("saved {Product}", product);
-           return await _productManager.Save(product);
+           return new ProductDTO(await _productManager.Save(product));
         }
 
         // PUT api/<ProductController>/5
         [HttpPut("{id}")]
-        public async Task<ActionResult<Product>> Put(string id, [FromBody] Product request)
+        public async Task<ActionResult<ProductDTO>> Put(string id, [FromBody] ProductDTO request)
         {
             var dbProduct = await _productManager.Load(id); 
             if (dbProduct is null) return NotFound($"Product {id}");
+
+            var currentUser = await _userManager.LoadCurrent();
             
             dbProduct.Name = request.Name;
-            dbProduct.RedirectUris = request.RedirectUris;
-            dbProduct = await _productManager.UpdateUsers(request);
-            return await _productManager.Save(dbProduct);
+            dbProduct.RedirectUris = request.RedirectUris.Select(u => new Uri(u)).ToList();
+            dbProduct.UpdateObjectUser = currentUser;
+            dbProduct.UpdateObjectDateTime = DateTime.Now;
+            return new ProductDTO(await _productManager.Save(dbProduct));
         }
         
         // DELETE api/<ProductController>/5
