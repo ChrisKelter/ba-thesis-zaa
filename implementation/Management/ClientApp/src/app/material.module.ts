@@ -13,6 +13,9 @@ import {MatSortModule} from '@angular/material/sort';
 import {MatInputModule} from '@angular/material/input';
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatDividerModule} from '@angular/material/divider';
+import {MatDialogModule} from '@angular/material/dialog';
+import { ReactiveFormsModule } from '@angular/forms';
+import {MatSnackBarModule} from '@angular/material/snack-bar';
 
 
 
@@ -31,7 +34,10 @@ import {MatDividerModule} from '@angular/material/divider';
     MatSortModule,
     MatFormFieldModule,
     MatInputModule,
-    MatDividerModule
+    MatDividerModule,
+    MatDialogModule,
+    ReactiveFormsModule,
+    MatSnackBarModule
   ],
   exports: [
     MatButtonModule,
@@ -47,7 +53,10 @@ import {MatDividerModule} from '@angular/material/divider';
     MatSortModule,
     MatFormFieldModule,
     MatInputModule,
-    MatDividerModule
+    MatDividerModule,
+    MatDialogModule,
+    ReactiveFormsModule,
+    MatSnackBarModule
   ]
 })
 export class MaterialModule {}

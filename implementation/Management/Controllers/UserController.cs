@@ -80,10 +80,15 @@ namespace Management.Controllers
                     {Code = "UserExists", Description = $"User with username {request.Username} already exits"});
             }
 
+            var currentUser = await _userManager.LoadCurrent();
             var createUser = new User()
             {
                 UserName = request.Username,
+                FirstName = request.FirstName,
+                LastName = request.LastName,
                 Email = request.Email,
+                CreateObjectUser = currentUser,
+                UpdateObjectUser = currentUser
             };
 
             User? createdUser = await _userManager.Save(createUser, request.Password);

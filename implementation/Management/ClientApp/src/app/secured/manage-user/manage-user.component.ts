@@ -7,6 +7,8 @@ import {MatSort} from "@angular/material/sort";
 import {UserService} from "../../data/service/user.service";
 import {MatTableDataSource} from "@angular/material/table";
 import {User} from "../../data/model/user";
+import {MatDialog, MatDialogConfig} from "@angular/material/dialog";
+import {ManageUserDialogComponent, UserDialogData} from "./manage-user-dialog/manage-user-dialog.component";
 
 @Component({
   selector: 'app-manage-user',
@@ -18,12 +20,15 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort) sort!: MatSort
   @ViewChild('searchInput') searchInput!: ElementRef;
 
-  displayedColumns = ["ID", "Name"];
+  displayedColumns = ["UserName", "Name"];
   dataSource: MatTableDataSource<User>;
-  productCount: number = 0;
+  userCount: number = 0;
+  dialogConfig = new MatDialogConfig();
 
-  constructor(private userService: UserService) {
+  constructor(private userService: UserService,
+              private matDialog: MatDialog) {
     this.dataSource = new MatTableDataSource<User>();
+
   }
 
   ngOnInit(): void {
@@ -75,7 +80,7 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
 
   private loadUsersCount(filter?: string) {
     this.userService.countAll(filter).subscribe(res => {
-      this.productCount = res;
+      this.userCount = res;
     }, error => {
       console.error(error);
     });
@@ -92,5 +97,15 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
     this.searchInput.nativeElement.value = "";
     this.loadUsers(paging);
     this.loadUsersCount();
+  }
+
+  // @ts-ignore
+  public doOpenCreateUser(): void {
+    const data: UserDialogData = {
+      isNew: true
+    };
+
+    this.dialogConfig.data = data;
+    const ref = this.matDialog.open(ManageUserDialogComponent, this.dialogConfig);
   }
 }
