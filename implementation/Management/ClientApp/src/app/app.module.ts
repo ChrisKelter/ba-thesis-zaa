@@ -16,6 +16,7 @@ import { MaterialModule } from './material.module';
 import {AUTH_SERVICE, AuthModule, PROTECTED_FALLBACK_PAGE_URI, PUBLIC_FALLBACK_PAGE_URI} from "ngx-auth";
 import {AuthenticationService} from "./auth/authentication.service";
 import { ManageUserDialogComponent } from './secured/manage-user/manage-user-dialog/manage-user-dialog.component';
+import { ManageProductDialogComponent } from './secured/manage-product/manage-product-dialog/manage-product-dialog.component';
 
 
 @NgModule({
@@ -26,6 +27,7 @@ import { ManageUserDialogComponent } from './secured/manage-user/manage-user-dia
     LoginComponent,
     SecuredComponent,
     ManageUserDialogComponent,
+    ManageProductDialogComponent,
   ],
     imports: [
         BrowserModule,
