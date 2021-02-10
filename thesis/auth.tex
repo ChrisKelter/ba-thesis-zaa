@@ -2,11 +2,12 @@
 
 Aus den Anforderungen gehen einige Voraussetzungen an den Authentifizierungsmechanismus hervor.
 \begin{itemize}
+	\item Implementierung in C\# .Net
 	\item Kompatibel mit folgenden Clients:
 	\begin{itemize}
 		\item Windows Forms
 		\item Windows Presentation Foundation
-		\item Angular 2+
+		\item Angular 2+ als Webapp
 		\item Angular 2+ mit Cordova auf Android
 		\item AngularJS
 		\item Windows CE	
@@ -19,5 +20,23 @@ Aus den Anforderungen gehen einige Voraussetzungen an den Authentifizierungsmech
 \end{itemize}
 
 \section{SAML}
+
+https://www.oasis-open.org/committees/download.php/13525/sstc-saml-exec-overview-2.0-cd-01-2col.pdf
+https://www.oasis-open.org/committees/download.php/27819/sstc-saml-tech-overview-2.0-cd-02.pdf
+
+Die Security Assertion Markup Language (SAML) ist ein von der Organization for the Advancement of Structured Information Standards (OASIS) entwickeltes Framework zur Authentifizierung.
+Bei SAML wird unterschieden zwischen Service Porvider (SP) und dem Identity Provider(IDP). 
+Der Relevanteste Ablauf für die Authentifizierung wäre hier "`SSO-SP-redir-POST"'. Dies ist der Single Sign On (SSO) Ablauf, der vom SP ausgeht. 
+
+
+\begin{figure}[h]
+	\includegraphics[width=\linewidth]{SSO-SP-redir-POST}
+	\caption{SSO-SP-redir-POST	\label{img:SSO-SP-redir-POST}}
+\end{figure}
+
+
+Dieser Ablauf (Abb. \ref{img:SSO-SP-redir-POST}) startet damit, dass der SP den Client zum IDP mit einem AuthnRequest weiterleitet (2). Der IDP erhält den AuthnRequest und Antwortet mit einer Seite (3) auf der sich der Nutzer anmeldet (4). Nach erfolgreicher Anmeldung leitet der IDP eine Signierte antwort an den Client weiter(5), der diese anschließend mit einem  Post Request an den SP schickt (6). Der SP verwendet nun diese Antwort um zu bestätigen, dass der Nutzer berechtigt ist.
+
+
 \section{OAuth 2.0}
 \section{OpenID Connect}
