@@ -3,7 +3,6 @@ import {RouterModule, Routes} from '@angular/router';
 import {ManageProductComponent} from "./secured/manage-product/manage-product.component";
 import {LoginComponent} from "./login/login.component";
 import {SecuredComponent} from "./secured/secured.component";
-import {AuthGuard} from "./auth/auth.guard";
 import {ManageUserComponent} from "./secured/manage-user/manage-user.component";
 import {ProtectedGuard, PublicGuard} from "ngx-auth";
 
