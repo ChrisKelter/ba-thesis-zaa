@@ -1,5 +1,10 @@
 <mat-toolbar>
   <span>Produkte</span>
+  <span class="spacer"></span>
+  <button mat-flat-button (click)="doOpenCreateProduct()">
+    <mat-icon>add</mat-icon>
+    Neues Produkt
+  </button>
 </mat-toolbar>
 
 <div class="main">
@@ -14,21 +19,34 @@
 
   <mat-table class="mat-elevation-z8"
              matSort
-             matSortActive="ID"
              matSortDirection="asc"
              matSortDisableClear
              [dataSource]="dataSource">
 
-    <ng-container matColumnDef="ID">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>#</mat-header-cell>
-      <mat-cell *matCellDef="let product">{{product.id}}</mat-cell>
+    <ng-container matColumnDef="ClientID">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Client ID</mat-header-cell>
+      <mat-cell *matCellDef="let product">{{product.clientID}}</mat-cell>
     </ng-container>
 
     <ng-container matColumnDef="Name">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Name</mat-header-cell>
       <mat-cell class="description-cell"
                 *matCellDef="let product">{{product.name}}</mat-cell>
+    </ng-container>
 
+    <ng-container matColumnDef="Action">
+      <mat-header-cell *matHeaderCellDef></mat-header-cell>
+      <mat-cell *matCellDef="let product">
+        <button mat-icon-button>
+          <mat-icon>account_circle</mat-icon>
+        </button>
+        <button mat-icon-button (click)="doOpenUpdateProduct(product)">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button (click)="doOpenRemoveProduct(product)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </mat-cell>
     </ng-container>
 
 

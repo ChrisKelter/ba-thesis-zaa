@@ -7,6 +7,10 @@ import {MatSort} from "@angular/material/sort";
 import {debounceTime, distinctUntilChanged, mergeAll} from "rxjs/operators";
 import {scheduled, asyncScheduler, fromEvent} from "rxjs";
 import {Paging} from "../../data/interface/Paging";
+import {MatDialog, MatDialogConfig} from "@angular/material/dialog";
+import {ManageProductDialogComponent, ProductDialogData} from "./manage-product-dialog/manage-product-dialog.component";
+import {ConfirmData, ConfirmDialogComponent} from "../../confirm-dialog/confirm-dialog.component";
+import {MatSnackBar} from "@angular/material/snack-bar";
 
 @Component({
   selector: 'app-manage-product',
@@ -18,38 +22,39 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort) sort!: MatSort
   @ViewChild('searchInput') searchInput!: ElementRef;
 
-  displayedColumns = ["ID", "Name"];
+  displayedColumns = ["ClientID", "Name", "Action"];
   dataSource: MatTableDataSource<Product>;
   productCount: number = 0;
+  dialogConfig = new MatDialogConfig();
+  snackBarConfig = {
+    duration: 3000
+  }
+  private paging = new Paging();
 
 
-  constructor(private productService: ProductService) {
+  constructor(private productService: ProductService,
+              private matDialog: MatDialog,
+              private snackBar: MatSnackBar) {
     this.dataSource = new MatTableDataSource<Product>();
   }
 
   ngOnInit(): void {
-    this.loadProductsCount();
     this.loadProducts();
   }
 
   ngAfterViewInit(): void {
-    // define paging variable
-    const paging = new Paging();
-    paging.pageNumber = this.paginator.pageIndex + 1;
-    paging.pageSize = this.paginator.pageSize;
-    paging.sortBy = this.sort.active;
-    paging.sortOrder = this.sort.direction;
-    paging.filter = this.searchInput.nativeElement.vaule ?? "";
+    // initialize paging values
+    this.updatePaging();
+
 
     // subscribe key up event of search input wait 500ms before send request to server
     fromEvent(this.searchInput.nativeElement, "keyup").pipe(
         debounceTime(500),
         distinctUntilChanged()).subscribe(() => {
         this.paginator.pageIndex = 0;
-        paging.pageNumber = 1;
-        paging.filter = this.searchInput.nativeElement.value ?? "";
-        this.loadProductsCount(paging.filter);
-        this.loadProducts(paging);
+        this.paging.pageNumber = 1;
+        this.paging.filter = this.searchInput.nativeElement.value ?? "";
+        this.loadProducts();
     });
 
     // after sort change rest paginator index to 0
@@ -57,53 +62,86 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
 
     scheduled([this.paginator.page, this.sort.sortChange], asyncScheduler)
       .pipe(mergeAll()).subscribe(() => {
-        paging.pageNumber = this.paginator.pageIndex + 1;
-        paging.pageSize = this.paginator.pageSize;
-        paging.sortOrder = this.sort.direction;
-        paging.sortBy = this.sort.active;
-        paging.filter = this.searchInput.nativeElement.vaule ?? "";
-        this.loadProducts(paging);
-    });
-
-
-    /*
-    BACKUP if experiment with scheduled is not working...
-    of(this.paginator.page, this.sort.sortChange)
-      .pipe(mergeAll()).subscribe(() => {
-      this.loadProducts(
-        this.paginator.pageIndex + 1,
-        this.paginator.pageSize,
-        "",
-        this.sort.direction);
-    });
-
-     */
-  }
-
-  private loadProducts(paging?: Paging): void {
-    this.productService.loadPaged(paging ?? new Paging()).subscribe(products => {
-      this.dataSource.data = products;
+        this.updatePaging();
+        this.loadProducts();
     });
   }
 
-  private loadProductsCount(filter?: string) {
-    this.productService.countAll(filter).subscribe(res => {
-      this.productCount = res;
+  private loadProducts(): void {
+    this.productService.loadPaged(this.paging).subscribe(res => {
+      this.dataSource.data = res.elements;
+      this.productCount = res.count;
     }, error => {
       console.error(error);
     });
   }
 
   public clearInput(): void {
-    const paging = new Paging();
-    paging.pageNumber = 1;
-    paging.pageSize = this.paginator.pageSize;
-    paging.sortBy = this.sort.active;
-    paging.sortOrder = this.sort.direction;
-    paging.filter = "";
+    this.paging.pageNumber = 1;
+    this.paging.pageSize = this.paginator.pageSize;
+    this.paging.sortBy = this.sort.active;
+    this.paging.sortOrder = this.sort.direction;
+    this.paging.filter = "";
 
     this.searchInput.nativeElement.value = "";
-    this.loadProducts(paging);
-    this.loadProductsCount();
+    this.loadProducts();
+  }
+
+  private updatePaging(): void {
+    this.paging.pageNumber = this.paginator.pageIndex + 1;
+    this.paging.pageSize = this.paginator.pageSize;
+    this.paging.sortOrder = this.sort.direction;
+    this.paging.sortBy = this.sort.active;
+    this.paging.filter = this.searchInput.nativeElement.value ?? "";
+  }
+
+  public doOpenCreateProduct(): void {
+    const data: ProductDialogData = {
+      isNew: true,
+    };
+    this.dialogConfig.data = data;
+    this.openProductDialog()
+  }
+
+  public doOpenUpdateProduct(product: Product) {
+    const data: ProductDialogData = {
+      isNew: false,
+      product
+    }
+    this.dialogConfig.data = data;
+    this.openProductDialog()
+  }
+
+  private openProductDialog(): void {
+    const ref = this.matDialog.open(ManageProductDialogComponent, this.dialogConfig);
+    ref.afterClosed().subscribe(res => {
+      if (res) {
+        this.loadProducts();
+      }
+    });
+  }
+
+  public doOpenRemoveProduct(product: Product): void {
+    const data: ConfirmData = {
+      title: "Produkt löschen",
+      text: "Wollen Sie das Produkt '" + product.name + "' wirklich löschen?"
+    }
+    this.dialogConfig.data = data;
+
+    const ref = this.matDialog.open(ConfirmDialogComponent, this.dialogConfig);
+    ref.afterClosed().subscribe(ok => {
+      if (ok) {
+        this.doRemoveProduct(product);
+      }
+    });
+  }
+
+  private doRemoveProduct(product: Product) {
+    this.productService.remove(product).subscribe(success => {
+      this.snackBar.open("Produkt wurde erfolgreich gelöscht", "", this.snackBarConfig);
+      this.loadProducts();
+    }, error => {
+      this.snackBar.open("Fehler", "", this.snackBarConfig);
+    });
   }
 }

@@ -8,13 +8,10 @@ import {ManageUserComponent} from "./secured/manage-user/manage-user.component";
 import {ProtectedGuard, PublicGuard} from "ngx-auth";
 
 const routes: Routes = [
-  /*{path: '', component: HomeComponent, pathMatch: 'full'},
-  {path: 'login', component: LoginComponent},
-  {path: 'fetch-data-db', component: UsersDbComponent},*/
-
   {path: '', redirectTo: 'secured/manage-products', pathMatch: 'full', canActivate: [ProtectedGuard]},
   {path: 'login', component: LoginComponent, canActivate: [PublicGuard]},
   {path: 'secured', component: SecuredComponent, canActivate: [ProtectedGuard], children: [
+      {path: '', component: ManageProductComponent},
       {path: 'manage-products', component: ManageProductComponent},
       {path: 'manage-users', component: ManageUserComponent}
     ]}

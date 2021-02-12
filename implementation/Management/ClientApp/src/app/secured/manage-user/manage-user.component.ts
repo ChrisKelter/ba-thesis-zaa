@@ -9,6 +9,8 @@ import {MatTableDataSource} from "@angular/material/table";
 import {User} from "../../data/model/user";
 import {MatDialog, MatDialogConfig} from "@angular/material/dialog";
 import {ManageUserDialogComponent, UserDialogData} from "./manage-user-dialog/manage-user-dialog.component";
+import {ConfirmData, ConfirmDialogComponent} from "../../confirm-dialog/confirm-dialog.component";
+import {MatSnackBar} from "@angular/material/snack-bar";
 
 @Component({
   selector: 'app-manage-user',
@@ -24,31 +26,34 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
   dataSource: MatTableDataSource<User>;
   userCount: number = 0;
   dialogConfig = new MatDialogConfig();
+  snackBarConfig = {
+    duration: 3000
+  }
+  private paging = new Paging();
 
   constructor(private userService: UserService,
-              private matDialog: MatDialog) {
+              private matDialog: MatDialog,
+              private snackBar: MatSnackBar) {
     this.dataSource = new MatTableDataSource<User>();
 
   }
 
   ngOnInit(): void {
-    this.loadUsersCount();
     this.loadUsers();
   }
 
   ngAfterViewInit(): void {
     // define paging variable
-    let paging = this.determinePaging();
+    this.updatePaging();
 
     // subscribe key up event of search input wait 500ms before send request to server
     fromEvent(this.searchInput.nativeElement, "keyup").pipe(
       debounceTime(500),
       distinctUntilChanged()).subscribe(() => {
       this.paginator.pageIndex = 0;
-      paging.pageNumber = 1;
-      paging.filter = this.searchInput.nativeElement.value ?? "";
-      this.loadUsersCount(paging.filter);
-      this.loadUsers(paging);
+      this.paging.pageNumber = 1;
+      this.paging.filter = this.searchInput.nativeElement.value ?? "";
+      this.loadUsers();
     });
 
     // after sort change rest paginator index to 0
@@ -56,48 +61,37 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
 
     scheduled([this.paginator.page, this.sort.sortChange], asyncScheduler)
       .pipe(mergeAll()).subscribe(() => {
-      paging = this.determinePaging();
-      this.loadUsers(paging);
+        this.updatePaging();
+        this.loadUsers();
     });
   }
 
-  private determinePaging(): Paging {
-    const paging = new Paging()
-    paging.pageNumber = this.paginator.pageIndex + 1;
-    paging.pageSize = this.paginator.pageSize;
-    paging.sortOrder = this.sort.direction;
-    paging.sortBy = this.sort.active;
-    paging.filter = this.searchInput.nativeElement.value ?? "";
-    return paging;
+  private updatePaging(): void {
+    this.paging.pageNumber = this.paginator.pageIndex + 1;
+    this.paging.pageSize = this.paginator.pageSize;
+    this.paging.sortOrder = this.sort.direction;
+    this.paging.sortBy = this.sort.active;
+    this.paging.filter = this.searchInput.nativeElement.value ?? "";
   }
 
-  private loadUsers(paging?: Paging): void {
-    this.userService.loadPaged(paging ?? new Paging()).subscribe(users => {
-      this.dataSource.data = users;
-    }, error => {
-      console.error(error);
-    });
-  }
-
-  private loadUsersCount(filter?: string) {
-    this.userService.countAll(filter).subscribe(res => {
-      this.userCount = res;
+  private loadUsers(): void {
+    this.userService.loadPaged(this.paging).subscribe(res => {
+      this.userCount = res.count;
+      this.dataSource.data = res.elements;
     }, error => {
       console.error(error);
     });
   }
 
   public clearInput(): void {
-    const paging = new Paging();
-    paging.pageNumber = 1;
-    paging.pageSize = this.paginator.pageSize;
-    paging.sortBy = this.sort.active;
-    paging.sortOrder = this.sort.direction;
-    paging.filter = "";
+    this.paging.pageNumber = 1;
+    this.paging.pageSize = this.paginator.pageSize;
+    this.paging.sortBy = this.sort.active;
+    this.paging.sortOrder = this.sort.direction;
+    this.paging.filter = "";
 
     this.searchInput.nativeElement.value = "";
-    this.loadUsers(paging);
-    this.loadUsersCount();
+    this.loadUsers();
   }
 
   public doOpenCreateUser(): void {
@@ -109,9 +103,7 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
     const ref = this.matDialog.open(ManageUserDialogComponent, this.dialogConfig);
     ref.afterClosed().subscribe(res => {
       if (res) {
-        const paging = this.determinePaging();
-        this.loadUsers(paging);
-        this.loadUsersCount(paging.filter);
+        this.loadUsers();
       }
     })
   }
@@ -126,11 +118,33 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
     const ref = this.matDialog.open(ManageUserDialogComponent, this.dialogConfig);
     ref.afterClosed().subscribe(res => {
       if (res) {
-        const paging = this.determinePaging();
-        this.loadUsers(paging);
-        this.loadUsersCount(paging.filter);
+        this.loadUsers();
       }
     })
+  }
+
+  public doOpenRemoveUser(user: User): void {
+    const data: ConfirmData = {
+      title: "Benutzer löschen",
+      text: "Wollen Sie den Benutzer '" + user.username + "' wirklich löschen?"
+    }
+    this.dialogConfig.data = data;
+
+    const ref = this.matDialog.open(ConfirmDialogComponent, this.dialogConfig);
+    ref.afterClosed().subscribe(ok => {
+      if (ok) {
+        this.doRemoveUser(user);
+      }
+    });
+  }
+
+  private doRemoveUser(user: User) {
+    this.userService.remove(user).subscribe(success => {
+      this.snackBar.open("Benutzer wurde erfolgreich gelöscht", "", this.snackBarConfig);
+      this.loadUsers();
+    }, error => {
+      this.snackBar.open("Fehler", "", this.snackBarConfig);
+    });
   }
 }
 

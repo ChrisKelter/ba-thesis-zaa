@@ -6,6 +6,7 @@ import {User} from '../model/user';
 import {ApiService} from "./api.service";
 import {Paging} from "../interface/Paging";
 import {Product} from "../model/product";
+import {PagingResponse} from "../interface/PagingResponse";
 
 @Injectable({
   providedIn: 'root'
@@ -32,7 +33,7 @@ export class UserService {
     return this.apiService.get("/user/count");
   }
 
-  public loadPaged(paging: Paging): Observable<User[]> {
+  public loadPaged(paging: Paging): Observable<PagingResponse<User>> {
     const params = new HttpParams()
       .append("Filter", paging.filter)
       .append("SortOrder", paging.sortOrder)

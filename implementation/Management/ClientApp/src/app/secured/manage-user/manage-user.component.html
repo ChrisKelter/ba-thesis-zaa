@@ -38,9 +38,15 @@
 
     <ng-container matColumnDef="Action">
       <mat-header-cell *matHeaderCellDef></mat-header-cell>
-      <mat-cell *matCellDef="let user" (click)="doOpenUpdateUser(user)">
+      <mat-cell *matCellDef="let user">
         <button mat-icon-button>
+          <mat-icon>account_tree</mat-icon>
+        </button>
+        <button mat-icon-button (click)="doOpenUpdateUser(user)">
           <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button (click)="doOpenRemoveUser(user)">
+          <mat-icon>delete</mat-icon>
         </button>
       </mat-cell>
     </ng-container>

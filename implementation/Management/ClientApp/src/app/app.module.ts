@@ -17,6 +17,7 @@ import {AUTH_SERVICE, AuthModule, PROTECTED_FALLBACK_PAGE_URI, PUBLIC_FALLBACK_P
 import {AuthenticationService} from "./auth/authentication.service";
 import { ManageUserDialogComponent } from './secured/manage-user/manage-user-dialog/manage-user-dialog.component';
 import { ManageProductDialogComponent } from './secured/manage-product/manage-product-dialog/manage-product-dialog.component';
+import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.component';
 
 
 @NgModule({
@@ -28,6 +29,7 @@ import { ManageProductDialogComponent } from './secured/manage-product/manage-pr
     SecuredComponent,
     ManageUserDialogComponent,
     ManageProductDialogComponent,
+    ConfirmDialogComponent,
   ],
     imports: [
         BrowserModule,

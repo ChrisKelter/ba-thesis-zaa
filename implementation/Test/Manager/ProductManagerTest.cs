@@ -209,7 +209,7 @@ namespace Test.Manager
         [Test]
         public async Task LoadPaged()
         {
-            var pagingDto = new PagingDTO {PageSize = 1};
+            var pagingDto = new PagingRequestDTO {PageSize = 1};
             var productPageOne = (await _productManager.LoadPaged(pagingDto))!;
             Assert.AreEqual(1, productPageOne.Count);
             StringAssert.AreEqualIgnoringCase("management", productPageOne.First().Name);
@@ -232,7 +232,7 @@ namespace Test.Manager
         [Test]
         public void PagedDto()
         {
-            var pagingDTO = new PagingDTO();
+            var pagingDTO = new PagingRequestDTO();
             Assert.NotNull(pagingDTO);
             Assert.AreEqual(1, pagingDTO.PageNumber);
             Assert.AreEqual(5, pagingDTO.PageSize);
@@ -256,7 +256,7 @@ namespace Test.Manager
         [Test]
         public async Task LoadPagedFilter()
         {
-            var pagingDto = new PagingDTO
+            var pagingDto = new PagingRequestDTO
             {
                 PageNumber = 1,
                 PageSize = 5,
@@ -277,7 +277,7 @@ namespace Test.Manager
         [Test]
         public async Task LoadPagedOrderDesc()
         {
-            var pagingDto = new PagingDTO
+            var pagingDto = new PagingRequestDTO
             {
                 PageNumber = 1,
                 PageSize = 5,
@@ -300,7 +300,7 @@ namespace Test.Manager
         [Test]
         public async Task LoadPagedOrderBy()
         {
-            var pagingDto = new PagingDTO
+            var pagingDto = new PagingRequestDTO
             {
                 PageNumber = 1,
                 PageSize = 5,
@@ -324,7 +324,7 @@ namespace Test.Manager
         [Test]
         public async Task LoadPagedOrderByDesc()
         {
-            var pagingDto = new PagingDTO
+            var pagingDto = new PagingRequestDTO
             {
                 PageNumber = 1,
                 PageSize = 5,

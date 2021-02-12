@@ -15,7 +15,7 @@ namespace Management.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = UserRole.Admin)]
-    public class ProductController : Controller
+    public class ProductController : ControllerBase
     {
         private readonly ILogger<UserController> _logger;
         private readonly IProductManager _productManager;
@@ -37,11 +37,19 @@ namespace Management.Controllers
         }
 
         [HttpGet]
-        public async Task<List<Product>> Get() => await _productManager.All();
+        public async Task<List<ProductDTO>> Get() => (await _productManager.All()).Select(p => new ProductDTO(p)).ToList();
 
         [HttpGet("paged")]
-        public async Task<ActionResult<List<Product>>> Get([FromQuery] PagingDTO paging) =>
-            await _productManager.LoadPaged(paging);
+        public async Task<ActionResult<PagingResponseDTO<ProductDTO>>> Get([FromQuery] PagingRequestDTO pagingRequest)
+        {
+            return new PagingResponseDTO<ProductDTO>()
+            {
+                count = String.IsNullOrEmpty(pagingRequest.Filter)
+                    ? await _productManager.Count()
+                    : await _productManager.Count(pagingRequest.Filter),
+                elements = (await _productManager.LoadPaged(pagingRequest)).Select(p => new ProductDTO(p)).ToList()
+            };
+        }
 
         [HttpGet("count")]
         public async Task<ActionResult<int>> Count([FromQuery] string? filter)

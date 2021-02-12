@@ -1,0 +1,10 @@
+.uri-input {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.uri-input mat-form-field {
+  width: calc(100% - 50px);
+}

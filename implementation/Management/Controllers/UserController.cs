@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Management.Controllers.DTO;
@@ -33,9 +34,15 @@ namespace Management.Controllers
         }
 
         [HttpGet("paged")]
-        public async Task<ActionResult<List<UserDTO>>> Get([FromQuery] PagingDTO paging)
+        public async Task<ActionResult<PagingResponseDTO<UserDTO>>> Get([FromQuery] PagingRequestDTO pagingRequest)
         {
-            return (await _userManager.LoadPaged(paging)).Select(u => new UserDTO(u)).ToList();
+            return new PagingResponseDTO<UserDTO>()
+            {
+                count = String.IsNullOrEmpty(pagingRequest.Filter)
+                    ? await _userManager.Count()
+                    : await _userManager.Count(pagingRequest.Filter),
+                elements = (await _userManager.LoadPaged(pagingRequest)).Select(u => new UserDTO(u)).ToList()
+            };
         }
         
         [HttpGet("current")]

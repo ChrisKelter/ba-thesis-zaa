@@ -136,16 +136,16 @@ namespace Management.Data.Manager
             return await Users.AnyAsync(u => u.UserName == userName);
         }
         
-        public async Task<List<User>> LoadPaged(PagingDTO paging)
+        public async Task<List<User>> LoadPaged(PagingRequestDTO pagingRequest)
         {
             
-            if (String.IsNullOrEmpty(paging.Filter))
+            if (String.IsNullOrEmpty(pagingRequest.Filter))
             {
-                return await _userRepository.Paged(paging.PageNumber, paging.PageSize, paging.OrderBy, paging.SortOrder);
+                return await _userRepository.Paged(pagingRequest.PageNumber, pagingRequest.PageSize, pagingRequest.OrderBy, pagingRequest.SortOrder);
             }
 
-            return await _userRepository.PagedAndFiltered(paging.PageNumber, paging.PageSize, paging.OrderBy,
-                paging.SortOrder, paging.Filter);
+            return await _userRepository.PagedAndFiltered(pagingRequest.PageNumber, pagingRequest.PageSize, pagingRequest.OrderBy,
+                pagingRequest.SortOrder, pagingRequest.Filter);
         }
         
         public async Task<int> Count()

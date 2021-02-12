@@ -4,6 +4,7 @@ import {Observable} from "rxjs";
 import {Product} from "../model/product";
 import {HttpParams} from "@angular/common/http";
 import {Paging} from "../interface/Paging";
+import {PagingResponse} from "../interface/PagingResponse";
 
 @Injectable({
   providedIn: 'root'
@@ -17,8 +18,7 @@ export class ProductService {
   }
 
   public load(ID: string): Observable<Product> {
-    const params = new HttpParams().append("id", ID);
-    return this.apiService.get("/product", params);
+    return this.apiService.get("/product/" + ID);
   }
 
   public countAll(filter?: string): Observable<number> {
@@ -30,7 +30,7 @@ export class ProductService {
     return this.apiService.get("/product/count");
   }
 
-  public loadPaged(paging: Paging): Observable<Product[]> {
+  public loadPaged(paging: Paging): Observable<PagingResponse<Product>> {
     const params = new HttpParams()
       .append("Filter", paging.filter)
       .append("SortOrder", paging.sortOrder)
@@ -46,12 +46,10 @@ export class ProductService {
   }
 
   public update(product: Product): Observable<Product> {
-    const params = new HttpParams().append("id", product.id);
-    return this.apiService.put("/product", product, params);
+    return this.apiService.put("/product/" + product.id, product);
   }
 
   public remove(product: Product): Observable<any> {
-    const params = new HttpParams().append("id", product.id);
-    return this.apiService.delete("/product", params);
+    return this.apiService.delete("/product/" + product.id);
   }
 }
