@@ -50,6 +50,16 @@ namespace Management.Controllers
                 elements = (await _productManager.LoadPaged(pagingRequest)).Select(p => new ProductDTO(p)).ToList()
             };
         }
+        
+        [HttpGet("users/{id}")]
+        public async Task<ActionResult<List<UserDTO>>> GetUsersByProductId(string id)
+        {
+            var loaded = await _productManager.Load(id);
+            if (loaded is null) return NotFound();
+
+            return loaded.Users.Select(u => new UserDTO(u)).ToList();
+        }
+
 
         [HttpPost]
         public async Task<ActionResult<ProductDTO>> Post([FromBody] ProductDTO request)
@@ -112,7 +122,7 @@ namespace Management.Controllers
                 HashSet<User> users = new();
                 foreach (var userId in userIds)
                 {
-                    var dbUser = await _userManager.Load(userId);
+                    var dbUser = await _userManager.LoadById(userId);
                     if (dbUser is not null)
                     {
                         users.Add(dbUser);

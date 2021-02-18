@@ -17,13 +17,11 @@ namespace Management.Controllers.DTO
         public string? Password { get; set; } = null!;
         public DateTime UpdateObjectDateTime { get; set; }
         public DateTime CreateObjectDatetime { get; set; }
-        public IList<ProductDTO> Products { get; set; } = new List<ProductDTO>();
 
         public UserDTO(User u)
         {
             Id = u.Id;
             Username = u.UserName;
-            Products = u.Products.Select(p => new ProductDTO(p)).ToList();
             Email = u.Email;
             FirstName = u.FirstName;
             LastName = u.LastName;

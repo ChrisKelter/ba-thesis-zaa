@@ -33,6 +33,14 @@ export class ProductService {
     return this.apiService.get("/product/paged", params);
   }
 
+  public users(product: Product): Observable<User[]> {
+    if (!product.id) {
+      return throwError("id of product is null");
+    }
+
+    return this.apiService.get("/product/users/" + product.id);
+  }
+
   public create(product: Product): Observable<Product> {
     return this.apiService.post("/product", product);
   }

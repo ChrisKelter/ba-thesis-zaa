@@ -11,6 +11,7 @@ import {MatDialog, MatDialogConfig} from "@angular/material/dialog";
 import {ManageProductDialogComponent, ProductDialogData} from "./manage-product-dialog/manage-product-dialog.component";
 import {ConfirmData, ConfirmDialogComponent} from "../../confirm-dialog/confirm-dialog.component";
 import {MatSnackBar} from "@angular/material/snack-bar";
+import {AssignUsersDialogComponent} from "./assign-users-dialog/assign-users-dialog.component";
 
 @Component({
   selector: 'app-manage-product',
@@ -36,6 +37,7 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
               private matDialog: MatDialog,
               private snackBar: MatSnackBar) {
     this.dataSource = new MatTableDataSource<Product>();
+    this.dialogConfig.width = '500px';
   }
 
   ngOnInit(): void {
@@ -126,9 +128,11 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
       title: "Produkt löschen",
       text: "Wollen Sie das Produkt '" + product.name + "' wirklich löschen?"
     }
-    this.dialogConfig.data = data;
+    const dialogConfig = new MatDialogConfig();
+    dialogConfig.data = data;
 
-    const ref = this.matDialog.open(ConfirmDialogComponent, this.dialogConfig);
+
+    const ref = this.matDialog.open(ConfirmDialogComponent, dialogConfig);
     ref.afterClosed().subscribe(ok => {
       if (ok) {
         this.doRemoveProduct(product);
@@ -143,5 +147,10 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
     }, error => {
       this.snackBar.open("Fehler", "", this.snackBarConfig);
     });
+  }
+
+  public doOpenAssignUsers(product: Product) {
+    this.dialogConfig.data = product;
+    this.matDialog.open(AssignUsersDialogComponent, this.dialogConfig);
   }
 }

@@ -45,10 +45,16 @@ export class AssignProductsDialogComponent implements OnInit {
     }, error => {
       console.error(error);
     });
-  }
 
-  private fillTableAndSelection(products: Product[]): void {
-    this.dataSource.data = products;
+
+    /*this.productService.all().subscribe(all => {
+      this.dataSource.data = all;
+      this.dataSource.data
+        .filter(p => this.user.products.findIndex(up => up.id === p.id) >= 0)
+        .forEach(p => this.selection.toggle(p))
+    }, error => {
+      console.error(error);
+    })*/
   }
 
   public isAllSelected(): boolean {
@@ -79,5 +85,4 @@ export class AssignProductsDialogComponent implements OnInit {
     this.dataSource.filter = '';
     this.filterValue = undefined;
   }
-
 }

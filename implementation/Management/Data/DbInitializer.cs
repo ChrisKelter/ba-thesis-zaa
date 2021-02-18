@@ -79,7 +79,7 @@ namespace Management.Data
             {
                 Name = "User and Product Management",
                 ID = "management",
-                ClientID = "swagger",
+                ClientID = "management",
                 CreateObjectUser = adminUser,
                 UpdateObjectUser = adminUser,
                 RedirectUris = new List<Uri>

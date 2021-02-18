@@ -16,7 +16,7 @@ export class UserService {
   constructor(private apiService: ApiService) { }
 
   public all(): Observable<User[]> {
-    return this.apiService.get("/api/user");
+    return this.apiService.get("/user");
   }
 
   public load(ID: string): Observable<User> {
