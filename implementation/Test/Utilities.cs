@@ -45,7 +45,7 @@ namespace Test
                 LastName = "Istator"
             }).Entity;
 
-            // Insert 2 Product Test data
+            // Insert 3 Product Test data
             var managementProduct = dbContext.Products.Add(new Product
             {
                 Name = "management",
@@ -64,6 +64,17 @@ namespace Test
                 RedirectUris = new List<Uri> {new("https://example.com/login")},
                 Users = new HashSet<User> {uAdmin, uSusi},
                 ClientID = "test-product-client-id",
+                CreateObjectUser = uAdmin,
+                UpdateObjectUser = uAdmin
+            }).Entity;
+            
+            var testProduct2 = dbContext.Products.Add(new Product
+            {
+                Name = "testProduct2",
+                ID = "product-test-2-id",
+                RedirectUris = new List<Uri> {new("https://example2.com/login"), new Uri("http://example2.com/login")},
+                Users = new HashSet<User> {uAdmin, uSusi},
+                ClientID = "test-product-2-client-id",
                 CreateObjectUser = uAdmin,
                 UpdateObjectUser = uAdmin
             }).Entity;
