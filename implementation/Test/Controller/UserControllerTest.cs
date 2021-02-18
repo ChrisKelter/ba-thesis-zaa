@@ -63,7 +63,6 @@ namespace Test.Controller
             Assert.NotNull(responseUser, "The converted product should not be null");
             Assert.AreEqual(dbUser.Id, responseUser.Id, "The id of the requested user and the directly loaded user should be equal");
             Assert.AreEqual(dbUser.UserName, responseUser.Username, "The username of the requested user and the directly loaded user should be equal");
-            CollectionAssert.AreEquivalent(dbUser.Products, responseUser.Products, "The products of the requested user and the directly loaded user should be equal");
         }
         
         [Test]
@@ -242,7 +241,6 @@ namespace Test.Controller
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
             StringAssert.AreEqualIgnoringCase(user.Username, responseUser.Username);
             StringAssert.AreEqualIgnoringCase(user.Email, responseUser.Email);
-            Assert.AreEqual(0, responseUser.Products.Count);
         }
 
         [Test]
@@ -276,7 +274,6 @@ namespace Test.Controller
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
             StringAssert.AreEqualIgnoringCase(user.Username, responseUser.Username);
             StringAssert.AreEqualIgnoringCase(user.Email, responseUser.Email);
-            Assert.AreEqual(0, responseUser.Products.Count);
             var dbUser = (await userManager.LoadById(responseUser.Id!))!;
             Assert.NotNull(dbUser);
             Assert.IsFalse(await userManager.CheckPasswordAsync(dbUser, null));

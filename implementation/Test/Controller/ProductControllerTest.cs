@@ -393,11 +393,11 @@ namespace Test.Controller
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
-            var productsResponse = JsonConvert.DeserializeObject<List<Product>>(responseString);
-            Assert.NotNull(productsResponse);
-            CollectionAssert.IsNotEmpty(productsResponse);
-            Assert.AreEqual(1, productsResponse.Count);
-            var product = productsResponse.First();
+            var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
+            Assert.NotNull(productPaginationResponse);
+            CollectionAssert.IsNotEmpty(productPaginationResponse.elements);
+            Assert.AreEqual(1, productPaginationResponse.elements.Count);
+            var product = productPaginationResponse.elements.First();
             StringAssert.AreEqualIgnoringCase("management", product.ID);
         }
         
@@ -414,11 +414,11 @@ namespace Test.Controller
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
-            var productsResponse = JsonConvert.DeserializeObject<List<Product>>(responseString);
-            Assert.NotNull(productsResponse);
-            CollectionAssert.IsNotEmpty(productsResponse);
-            Assert.AreEqual(1, productsResponse.Count);
-            var product = productsResponse.First();
+            var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
+            Assert.NotNull(productPaginationResponse);
+            CollectionAssert.IsNotEmpty(productPaginationResponse.elements);
+            Assert.AreEqual(1, productPaginationResponse.elements.Count);
+            var product = productPaginationResponse.elements.First();
             StringAssert.AreEqualIgnoringCase("product-test-id", product.ID);
         }
 
@@ -434,11 +434,11 @@ namespace Test.Controller
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
-            var productsResponse = JsonConvert.DeserializeObject<List<Product>>(responseString);
-            Assert.NotNull(productsResponse);
-            CollectionAssert.IsNotEmpty(productsResponse);
-            Assert.AreEqual(1, productsResponse.Count);
-            var product = productsResponse.First();
+            var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
+            Assert.NotNull(productPaginationResponse.elements);
+            CollectionAssert.IsNotEmpty(productPaginationResponse.elements);
+            Assert.AreEqual(1, productPaginationResponse.elements.Count);
+            var product = productPaginationResponse.elements.First();
             StringAssert.AreEqualIgnoringCase("management", product.ID);
         }
     }
