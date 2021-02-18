@@ -34,7 +34,7 @@ namespace Management.Data.Manager
             return _productRepository.GetAll();
         }
 
-        public async Task<Product> Save(Product product)
+        public async Task<Product?> Save(Product product)
         {
             product.Users = product.Users.Where(u => _userManager.Exists(u).Result).ToHashSet();
             Product saved =  await _productRepository.Exists(product) ? await _productRepository.Update(product) : await _productRepository.Add(product);

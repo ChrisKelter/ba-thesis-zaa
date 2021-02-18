@@ -151,17 +151,7 @@ namespace Management.Controllers
 
             if (productIds.Count == 0)
             {
-                var tmpSUser = await _userManager.RemoveProducts(dbUser);
-                if (tmpSUser is null)
-                {
-                    return BadRequest(new IdentityError
-                    {
-                        Code = "SaveError",
-                        Description = $"Failed to unassign all products from user with id {id}"
-                    });
-                }
-
-                return new UserDTO(tmpSUser);
+                return new UserDTO(await _userManager.RemoveProducts(dbUser));
             }
             
             HashSet<Product> products = new();

@@ -70,7 +70,10 @@ namespace Management.Controllers
                 ClientID = Util.RandomString(20)
             };
             _logger.LogDebug("saved {Product}", product);
-           return new ProductDTO(await _productManager.Save(product));
+
+            var saved = await _productManager.Save(product);
+            if (saved is null) return BadRequest();
+           return new ProductDTO(saved);
         }
 
         // PUT api/<ProductController>/5
@@ -86,7 +89,54 @@ namespace Management.Controllers
             dbProduct.RedirectUris = request.RedirectUris.Select(u => new Uri(u)).ToList();
             dbProduct.UpdateObjectUser = currentUser;
             dbProduct.UpdateObjectDateTime = DateTime.Now;
-            return new ProductDTO(await _productManager.Save(dbProduct));
+
+            var saved = await _productManager.Save(dbProduct);
+            if (saved is null) return BadRequest();
+            
+            return new ProductDTO(saved);
+        }
+        
+        [HttpPut("users/{id}")]
+        public async Task<ActionResult<ProductDTO>> AssignUsers(string id, [FromBody] List<string> userIds)
+        {
+            var dbProduct = await _productManager.Load(id);
+            if (dbProduct is null) return NotFound();
+
+            if (userIds.Count == 0)
+            {
+                dbProduct.Users.Clear();
+            }
+
+            else
+            {
+                HashSet<User> users = new();
+                foreach (var userId in userIds)
+                {
+                    var dbUser = await _userManager.Load(userId);
+                    if (dbUser is not null)
+                    {
+                        users.Add(dbUser);
+                    }
+                }
+
+                dbProduct.Users = users;
+            }
+            
+            
+            
+
+            
+            var savedProduct =  await _productManager.Save(dbProduct);
+            if (savedProduct is null)
+            {
+                return BadRequest(new IdentityError
+                {
+                    Code = "SaveError",
+                    Description = $"Failed to update assigned products to user with id {id}"
+                });
+            }
+
+            return new ProductDTO(savedProduct);
         }
         
         // DELETE api/<ProductController>/5
