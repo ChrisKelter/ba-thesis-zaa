@@ -39,7 +39,7 @@
     <ng-container matColumnDef="Action">
       <mat-header-cell *matHeaderCellDef></mat-header-cell>
       <mat-cell *matCellDef="let user">
-        <button mat-icon-button>
+        <button mat-icon-button (click)="doOpenAssignProducts(user)">
           <mat-icon>account_tree</mat-icon>
         </button>
         <button mat-icon-button (click)="doOpenUpdateUser(user)">

@@ -158,5 +158,10 @@ namespace Management.Data.Manager
             string filterValue = filter.Trim();
             return await _userRepository.CountFiltered(filterValue);
         }
+
+        public async Task<List<Product>> Products(User user)
+        {
+            return await _userRepository.Products(user);
+        }
     }
 }

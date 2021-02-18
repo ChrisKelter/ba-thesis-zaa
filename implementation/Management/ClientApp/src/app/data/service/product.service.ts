@@ -14,7 +14,7 @@ export class ProductService {
   constructor(private apiService: ApiService) { }
 
   public all(): Observable<Product[]> {
-    return this.apiService.get("/api/product");
+    return this.apiService.get("/product");
   }
 
   public load(ID: string): Observable<Product> {

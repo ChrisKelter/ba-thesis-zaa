@@ -51,17 +51,6 @@ namespace Management.Controllers
             };
         }
 
-        [HttpGet("count")]
-        public async Task<ActionResult<int>> Count([FromQuery] string? filter)
-        {
-            if (filter is null)
-            {
-                return await _productManager.Count();
-            }
-
-            return await _productManager.Count(filter);
-        }
-
         [HttpPost]
         public async Task<ActionResult<ProductDTO>> Post([FromBody] ProductDTO request)
         {

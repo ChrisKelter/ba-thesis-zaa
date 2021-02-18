@@ -27,5 +27,16 @@ namespace Management.Data.Repository
         {
             return await _zaaDbContext.Users.Where(p => p.UserName.Contains(filter)).CountAsync();
         }
+
+        public async Task<List<Product>> Products(User user)
+        {
+            var loaded = await _zaaDbContext.Users
+                .Include(p => p.Products)
+                .FirstOrDefaultAsync(u => u.Id == user.Id);
+
+            if (loaded is null) return new List<Product>();
+
+            return loaded.Products.ToList();
+        }
     }
 }

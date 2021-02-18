@@ -15,9 +15,9 @@ namespace Management.Data.Manager
     public class ProductManager : IProductManager
     {
         private readonly ProductRepository _productRepository;
-        private readonly UserManager<User> _userManager;
+        private readonly UserManager _userManager;
         private readonly ILogger<ProductManager> _logger;
-        public ProductManager(ProductRepository productRepository, UserManager<User> userManager, ILogger<ProductManager> logger)
+        public ProductManager(ProductRepository productRepository, UserManager userManager, ILogger<ProductManager> logger)
         {
             _productRepository = productRepository;
             _userManager = userManager;
@@ -36,7 +36,7 @@ namespace Management.Data.Manager
 
         public async Task<Product> Save(Product product)
         {
-            product.Users = product.Users.Where(u => userExists(u).Result).ToHashSet();
+            product.Users = product.Users.Where(u => _userManager.Exists(u).Result).ToHashSet();
             Product saved =  await _productRepository.Exists(product) ? await _productRepository.Update(product) : await _productRepository.Add(product);
             _logger.LogInformation("Product saved: {Product}", saved);
             return saved;
@@ -51,11 +51,6 @@ namespace Management.Data.Manager
         public async Task<bool> HasUser(Product product, User user)
         {
             return await _productRepository.HasUser(product, user);
-        }
-
-        private async Task<bool> userExists(User user)
-        {
-            return await _userManager.Users.AnyAsync(u => u.Id == user.Id);
         }
 
         public async Task<Product> UpdateUsers(Product request)

@@ -11,6 +11,7 @@ import {MatDialog, MatDialogConfig} from "@angular/material/dialog";
 import {ManageUserDialogComponent, UserDialogData} from "./manage-user-dialog/manage-user-dialog.component";
 import {ConfirmData, ConfirmDialogComponent} from "../../confirm-dialog/confirm-dialog.component";
 import {MatSnackBar} from "@angular/material/snack-bar";
+import {AssignProductsDialogComponent} from "./assign-products-dialog/assign-products-dialog.component";
 
 @Component({
   selector: 'app-manage-user',
@@ -35,6 +36,8 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
               private matDialog: MatDialog,
               private snackBar: MatSnackBar) {
     this.dataSource = new MatTableDataSource<User>();
+
+    this.dialogConfig.width = '500px';
 
   }
 
@@ -128,9 +131,10 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
       title: "Benutzer löschen",
       text: "Wollen Sie den Benutzer '" + user.username + "' wirklich löschen?"
     }
-    this.dialogConfig.data = data;
+    const dialogConfig = new MatDialogConfig();
+    dialogConfig.data = data;
 
-    const ref = this.matDialog.open(ConfirmDialogComponent, this.dialogConfig);
+    const ref = this.matDialog.open(ConfirmDialogComponent, dialogConfig);
     ref.afterClosed().subscribe(ok => {
       if (ok) {
         this.doRemoveUser(user);
@@ -145,6 +149,11 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
     }, error => {
       this.snackBar.open("Fehler", "", this.snackBarConfig);
     });
+  }
+
+  public doOpenAssignProducts(user: User) {
+    this.dialogConfig.data = user;
+    const ref = this.matDialog.open(AssignProductsDialogComponent, this.dialogConfig);
   }
 }
 

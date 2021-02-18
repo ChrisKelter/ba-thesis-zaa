@@ -18,11 +18,13 @@ namespace Management.Controllers
     public class UserController : ControllerBase
     {
         private readonly UserManager _userManager;
+        private readonly IProductManager _productManager;
         private readonly ILogger<UserController> _logger;
 
-        public UserController(UserManager userManager, ILogger<UserController> logger)
+        public UserController(UserManager userManager, IProductManager productManager, ILogger<UserController> logger)
         {
             _userManager = userManager;
+            _productManager = productManager;
             _logger = logger;
         }
 
@@ -64,18 +66,16 @@ namespace Management.Controllers
             var loaded = await _userManager.LoadById(id);
             return loaded is null ? NotFound() : new UserDTO(loaded);
         }
-        
-        [HttpGet("count")]
-        public async Task<ActionResult<int>> Count([FromQuery] string? filter)
-        {
-            if (filter is null)
-            {
-                return await _userManager.Count();
-            }
 
-            return await _userManager.Count(filter);
+        [HttpGet("products/{id}")]
+        public async Task<ActionResult<List<ProductDTO>>> GetProductsByUserId(string id)
+        {
+            var loaded = await _userManager.LoadById(id);
+            return loaded is null ? 
+                NotFound() : 
+                (await _userManager.Products(loaded)).Select(p => new ProductDTO(p)).ToList();
         }
-        
+
         // POST api/<UserController>
         [HttpPost]
         public async Task<ActionResult<UserDTO>> Post([FromBody] UserDTO request)
