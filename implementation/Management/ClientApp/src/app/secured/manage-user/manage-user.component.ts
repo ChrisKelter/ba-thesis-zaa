@@ -153,7 +153,7 @@ export class ManageUserComponent implements OnInit, AfterViewInit {
 
   public doOpenAssignProducts(user: User) {
     this.dialogConfig.data = user;
-    const ref = this.matDialog.open(AssignProductsDialogComponent, this.dialogConfig);
+    this.matDialog.open(AssignProductsDialogComponent, this.dialogConfig);
   }
 }
 

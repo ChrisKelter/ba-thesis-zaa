@@ -63,6 +63,14 @@ export class UserService {
     return this.apiService.put("/user/" + user.id, user);
   }
 
+  public assignProducts(user: User, products: Product[]): Observable<User> {
+    if (user.id == null) {
+      return throwError("id of user is null");
+    }
+    const productIds = products.map(p => p.id);
+    return this.apiService.put("/user/products/" + user.id, productIds);
+  }
+
   public remove(user: User): Observable<any>{
     if (user.id == null) {
       return throwError("id of user is null");

@@ -7,6 +7,7 @@ import {Product} from "../../../data/model/product";
 import {SelectionModel} from "@angular/cdk/collections";
 import { Observable, forkJoin } from 'rxjs';
 import {UserService} from "../../../data/service/user.service";
+import {MatSnackBar} from "@angular/material/snack-bar";
 
 @Component({
   selector: 'app-assign-products-dialog',
@@ -17,11 +18,16 @@ export class AssignProductsDialogComponent implements OnInit {
   displayedColumns: string[] = ['select', 'name'];
   dataSource = new MatTableDataSource<Product>();
   selection = new SelectionModel<Product>(true, []);
+  filterValue = undefined;
+  snackBarConfig = {
+    duration: 3000
+  }
 
   constructor(private dialogRef: MatDialogRef<AssignProductsDialogComponent>,
               @Inject(MAT_DIALOG_DATA) public user: User,
               private productService: ProductService,
-              private userService: UserService) { }
+              private userService: UserService,
+              private snackBar: MatSnackBar) { }
 
   ngOnInit(): void {
     this.loadProducts();
@@ -56,12 +62,22 @@ export class AssignProductsDialogComponent implements OnInit {
   }
 
   public doSave(): void {
-
+    this.userService.assignProducts(this.user, this.selection.selected).subscribe(success => {
+      this.snackBar.open("Produkte erfolgreich zugewiesen.", "", this.snackBarConfig);
+      this.dialogRef.close(true);
+    }, error => {
+      this.snackBar.open("Fehler: " + error);
+    });
   }
 
-  public applyFilter(event: Event) {
+  public applyFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
+  }
+
+  public clearFilter(): void {
+    this.dataSource.filter = '';
+    this.filterValue = undefined;
   }
 
 }

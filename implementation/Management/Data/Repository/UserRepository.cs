@@ -38,5 +38,15 @@ namespace Management.Data.Repository
 
             return loaded.Products.ToList();
         }
+
+        public async Task<User> RemoveProducts(User user)
+        {
+            var loaded = await _zaaDbContext.Users
+                .Include(p => p.Products)
+                .FirstAsync(u => u.Id == user.Id);
+            
+            loaded.Products.Clear();
+            return await Update(loaded);
+        }
     }
 }

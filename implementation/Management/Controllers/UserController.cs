@@ -143,6 +143,51 @@ namespace Management.Controllers
             return Ok(new UserDTO(result));
         }
 
+        [HttpPut("products/{id}")]
+        public async Task<ActionResult<UserDTO>> AssignProducts(string id, [FromBody] List<string> productIds)
+        {
+            var dbUser = await _userManager.LoadById(id);
+            if (dbUser is null) return NotFound();
+
+            if (productIds.Count == 0)
+            {
+                var tmpSUser = await _userManager.RemoveProducts(dbUser);
+                if (tmpSUser is null)
+                {
+                    return BadRequest(new IdentityError
+                    {
+                        Code = "SaveError",
+                        Description = $"Failed to unassign all products from user with id {id}"
+                    });
+                }
+
+                return new UserDTO(tmpSUser);
+            }
+            
+            HashSet<Product> products = new();
+            foreach (var productId in productIds)
+            {
+                var dbProduct = await _productManager.Load(productId);
+                if (dbProduct is not null)
+                {
+                    products.Add(dbProduct);
+                }
+            }
+
+            dbUser.Products = products;
+            var savedUser =  await _userManager.Save(dbUser);
+            if (savedUser is null)
+            {
+                return BadRequest(new IdentityError
+                {
+                    Code = "SaveError",
+                    Description = $"Failed to update assigned products to user with id {id}"
+                });
+            }
+
+            return new UserDTO(savedUser);
+        }
+
         // DELETE api/<UserController>/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id)
