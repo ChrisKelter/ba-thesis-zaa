@@ -12,6 +12,18 @@ namespace Test
         {
             // Insert 3 user with password: Passwd1!
             const string passwordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==";
+            var uAdmin = dbContext.Users.Add(new User
+            {
+                Id = "user-id-admin",
+                UserName = "admin",
+                NormalizedUserName = "ADMIN",
+                Email = "admin@example.com",
+                PasswordHash = passwordHash,
+                FirstName = "Admin",
+                LastName = "Istrator"
+            }).Entity;
+            
+            
             var uSusi = dbContext.Users.Add(new User
             {
                 Id = "user-id-susi",
@@ -20,7 +32,9 @@ namespace Test
                 Email = "susi@example.com",
                 PasswordHash = passwordHash,
                 FirstName = "Susi",
-                LastName = "Kaufgern"
+                LastName = "Kaufgern",
+                CreateObjectUser = uAdmin,
+                UpdateObjectUser = uAdmin
             }).Entity;
             
             var uFranz = dbContext.Users.Add(new User()
@@ -31,18 +45,9 @@ namespace Test
                 Email = "franz@example.com",
                 PasswordHash = passwordHash,
                 FirstName = "Franz",
-                LastName = "Supgergau"
-            }).Entity;
-
-            var uAdmin = dbContext.Users.Add(new User
-            {
-                Id = "user-id-admin",
-                UserName = "admin",
-                NormalizedUserName = "ADMIN",
-                Email = "admin@example.com",
-                PasswordHash = passwordHash,
-                FirstName = "Admin",
-                LastName = "Istator"
+                LastName = "Supergau",
+                CreateObjectUser = uAdmin,
+                UpdateObjectUser = uAdmin
             }).Entity;
 
             // Insert 3 Product Test data

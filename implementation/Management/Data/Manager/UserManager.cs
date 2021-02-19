@@ -164,7 +164,7 @@ namespace Management.Data.Manager
             return await _userRepository.Products(user);
         }
 
-        public async Task<User> RemoveProducts(User user)
+        public async Task<User?> RemoveProducts(User user)
         {
             return await _userRepository.RemoveProducts(user);
         }

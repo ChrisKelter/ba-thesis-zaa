@@ -8,7 +8,6 @@ using Management;
 using Management.Controllers.DTO;
 using Management.Data;
 using Management.Data.Manager;
-using Management.Data.Model;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using NUnit.Framework;

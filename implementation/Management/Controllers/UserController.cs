@@ -108,7 +108,7 @@ namespace Management.Controllers
                 });
             }
 
-            return Ok(new UserDTO(createdUser));
+            return Ok(UserDTO.Create(createdUser));
         }
         
         // PUT api/<UserController>/5
@@ -151,7 +151,7 @@ namespace Management.Controllers
 
             if (productIds.Count == 0)
             {
-                return new UserDTO(await _userManager.RemoveProducts(dbUser));
+                return UserDTO.Create(await _userManager.RemoveProducts(dbUser));
             }
             
             HashSet<Product> products = new();

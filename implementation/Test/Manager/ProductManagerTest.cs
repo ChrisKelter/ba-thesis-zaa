@@ -300,30 +300,7 @@ namespace Test.Manager
             Assert.IsTrue(hasProduct);
             Assert.IsFalse(hasNotProduct);
         }
-
-        [Test]
-        public async Task LoadPaged()
-        {
-            var pagingDto = new PagingRequestDTO {PageSize = 1};
-            var productPageOne = (await _productManager.LoadPaged(pagingDto))!;
-            Assert.AreEqual(1, productPageOne.Count);
-            StringAssert.AreEqualIgnoringCase("Product and user Management", productPageOne.First().Name);
-
-            pagingDto.PageNumber = 2;
-            var productPageTwo = (await _productManager.LoadPaged(pagingDto))!;
-            Assert.AreEqual(1, productPageTwo.Count);
-            StringAssert.AreEqualIgnoringCase("testProduct2", productPageTwo.First().Name);
-
-            pagingDto.PageSize = 3;
-            pagingDto.PageNumber = 1;
-            var productsPageSize2 = (await _productManager.LoadPaged(pagingDto))!;
-            Assert.AreEqual(3, productsPageSize2.Count);
-
-            pagingDto.PageNumber = 2;
-            var productsPageSize2Empty = (await _productManager.LoadPaged(pagingDto))!;
-            CollectionAssert.IsEmpty(productsPageSize2Empty);
-        }
-
+        
         [Test]
         public void PagedDto()
         {
@@ -346,6 +323,29 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("TEST", pagingDTO.Filter);
             pagingDTO.OrderBy = "name";
             StringAssert.AreEqualIgnoringCase("name", pagingDTO.OrderBy);
+        }
+
+        [Test]
+        public async Task LoadPaged()
+        {
+            var pagingDto = new PagingRequestDTO {PageSize = 1};
+            var productPageOne = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(1, productPageOne.Count);
+            StringAssert.AreEqualIgnoringCase("Product and user Management", productPageOne.First().Name);
+
+            pagingDto.PageNumber = 2;
+            var productPageTwo = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(1, productPageTwo.Count);
+            StringAssert.AreEqualIgnoringCase("testProduct2", productPageTwo.First().Name);
+
+            pagingDto.PageSize = 3;
+            pagingDto.PageNumber = 1;
+            var productsPageSize2 = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(3, productsPageSize2.Count);
+
+            pagingDto.PageNumber = 2;
+            var productsPageSize2Empty = (await _productManager.LoadPaged(pagingDto))!;
+            CollectionAssert.IsEmpty(productsPageSize2Empty);
         }
 
         [Test]

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Management.Data.Model;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Management.Controllers.DTO
 {
@@ -29,6 +30,14 @@ namespace Management.Controllers.DTO
             Birthday = u.Birthday;
             CreateObjectDatetime = u.CreateObjectDateTime;
             UpdateObjectDateTime = u.CreateObjectDateTime;
+        }
+
+        public static UserDTO Create(User? u)
+        {
+            if (u is null)
+                return new UserDTO();
+
+            return new UserDTO(u);
         }
         
         public UserDTO() {}

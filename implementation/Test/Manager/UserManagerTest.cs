@@ -1,6 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Runtime.Versioning;
 using System.Threading.Tasks;
 using Auth;
+using Management.Controllers.DTO;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -34,23 +39,37 @@ namespace Test.Manager
         public async Task Initialisation()
         {
             var users = await _userManager.All();
-            Assert.AreEqual(3, users.Count, "There should just be 3 product stored.");
+            Assert.AreEqual(3, users.Count);
             
             //check values of 'admin' user
             var userName = "admin";
             var admin = (await _userManager.Load(userName))!;
-            Assert.NotNull(admin, $"The loaded user '{userName}' should not be null");
+            Assert.NotNull(admin);
             StringAssert.AreEqualIgnoringCase("admin", admin.UserName);
             StringAssert.AreEqualIgnoringCase("ADMIN", admin.NormalizedUserName);
             StringAssert.AreEqualIgnoringCase("admin@example.com", admin.Email);
+            StringAssert.AreEqualIgnoringCase("Admin", admin.FirstName);
+            StringAssert.AreEqualIgnoringCase("Istrator", admin.LastName);
+            Assert.Null(admin.CreateObjectUser);
+            Assert.Null(admin.UpdateObjectUser);
+            Assert.NotNull(admin.CreateObjectDateTime);
+            Assert.NotNull(admin.UpdateObjectDateTime);
 
             //check values of 'susi' user
             userName = "susi";
             var susi = (await _userManager.Load(userName))!;
-            Assert.NotNull(susi, $"The loaded user '{userName}' should not be null");
+            Assert.NotNull(susi);
             StringAssert.AreEqualIgnoringCase("susi", susi.UserName);
             StringAssert.AreEqualIgnoringCase("SUSI", susi.NormalizedUserName);
             StringAssert.AreEqualIgnoringCase("susi@example.com", susi.Email);
+            StringAssert.AreEqualIgnoringCase("Susi", susi.FirstName);
+            StringAssert.AreEqualIgnoringCase("Kaufgern", susi.LastName);
+            Assert.NotNull(susi.CreateObjectUser);
+            Assert.NotNull(susi.UpdateObjectUser);
+            Assert.AreEqual(susi.CreateObjectUser, admin);
+            Assert.AreEqual(susi.UpdateObjectUser, admin);
+            Assert.NotNull(susi.CreateObjectDateTime);
+            Assert.NotNull(susi.UpdateObjectDateTime);
 
             //check values of 'franz' user
             userName = "franz";
@@ -59,34 +78,55 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("franz", franz.UserName);
             StringAssert.AreEqualIgnoringCase("FRANZ", franz.NormalizedUserName);
             StringAssert.AreEqualIgnoringCase("franz@example.com", franz.Email);
+            StringAssert.AreEqualIgnoringCase("Franz", franz.FirstName);
+            StringAssert.AreEqualIgnoringCase("Supergau", franz.LastName);
+            Assert.NotNull(franz.CreateObjectUser);
+            Assert.NotNull(franz.UpdateObjectUser);
+            Assert.AreEqual(franz.CreateObjectUser, admin);
+            Assert.AreEqual(franz.UpdateObjectUser, admin);
+            Assert.NotNull(franz.CreateObjectDateTime);
+            Assert.NotNull(franz.UpdateObjectDateTime);
         }
 
         [Test]
-        public async Task AddUserWithoutRole()
+        public async Task AddUserWithPassword()
         {
+            var adminUser = (await _userManager.Load("admin"))!;
+            Assert.NotNull(adminUser);
+            
+            string password = "1Passwd!";
             var newUser = new User
             {
                 UserName = "user10",
-                Email = "user10@example.com"
+                Email = "user10@example.com",
+                FirstName = "New",
+                LastName = "User 10",
+                CreateObjectUser = adminUser,
+                UpdateObjectUser = adminUser
             };
-
-            string password = "1Passwd!";
+            
             var users = await _userManager.All();
             var exists = await _userManager.Exists(newUser.UserName);
             Assert.IsFalse(exists);
             Assert.AreEqual(3, users.Count);
+            
             var stored = await _userManager.Save(newUser, password);
             Assert.NotNull(stored);
-            
-            var loaded = await _userManager.Load(newUser.UserName);
+
+
+            var loadedStored = (await _userManager.Load(newUser.UserName))!;
             // Attributes check
-            StringAssert.AreEqualIgnoringCase(loaded?.Id, stored?.Id);
-            StringAssert.AreEqualIgnoringCase("user10", stored?.UserName);
-            StringAssert.AreEqualIgnoringCase("user10@example.com", stored?.Email);
-            Assert.NotNull(stored?.Id);
-            Assert.IsTrue(stored?.Id.Length > 0, "The length of id of the new created user should be greater than 0");
-            Assert.IsNotEmpty(stored?.PasswordHash);
-            Assert.IsTrue(await _userManager.CheckPasswordAsync(stored!, password));
+            Assert.IsFalse(String.IsNullOrEmpty(loadedStored.Id));
+            StringAssert.AreEqualIgnoringCase("user10", loadedStored.UserName);
+            StringAssert.AreEqualIgnoringCase("user10@example.com", loadedStored.Email);
+            StringAssert.AreEqualIgnoringCase("New", loadedStored.FirstName);
+            StringAssert.AreEqualIgnoringCase("user 10", loadedStored.LastName);
+            Assert.AreEqual(adminUser, loadedStored.CreateObjectUser);
+            Assert.AreEqual(adminUser, loadedStored.UpdateObjectUser);
+            Assert.NotNull(loadedStored.CreateObjectDateTime);
+            Assert.NotNull(loadedStored.UpdateObjectDateTime);
+            Assert.IsFalse(String.IsNullOrEmpty(loadedStored.PasswordHash));
+            Assert.IsTrue(await _userManager.CheckPasswordAsync(loadedStored, password));
 
             users = await _userManager.All();
             exists = await _userManager.Exists("user10");
@@ -97,93 +137,39 @@ namespace Test.Manager
         [Test]
         public async Task AddUserWithoutPassword()
         {
-            var newUser = new User
-            {
-                UserName = "user10",
-                Email = "user10@example.com"
-            };
+            var adminUser = (await _userManager.Load("admin"))!;
+            Assert.NotNull(adminUser);
             
-            var users = await _userManager.All();
-            var exists = await _userManager.Exists(newUser.UserName);
-            Assert.IsFalse(exists);
-            Assert.AreEqual(3, users.Count);
-            var stored = await _userManager.Save(newUser);
-            Assert.NotNull(stored);
-            
-            var loaded = await _userManager.Load(newUser.UserName);
-            // Attributes check
-            StringAssert.AreEqualIgnoringCase(loaded?.Id, stored?.Id);
-            StringAssert.AreEqualIgnoringCase("user10", stored?.UserName);
-            StringAssert.AreEqualIgnoringCase("user10@example.com", stored?.Email);
-            Assert.NotNull(stored?.Id);
-            Assert.IsTrue(stored?.Id.Length > 0, "The length of id of the new created user should be greater than 0");
-            Assert.IsNull(stored?.PasswordHash);
-
-            users = await _userManager.All();
-            exists = await _userManager.Exists("user10");
-            Assert.IsTrue(exists);
-            Assert.AreEqual(4, users.Count);
-        }
-        
-        [Test]
-        public async Task AddUserWithAdminRole()
-        {
             var newUser = new User
             {
                 UserName = "user10",
                 Email = "user10@example.com",
+                FirstName = "New",
+                LastName = "User 10",
+                CreateObjectUser = adminUser,
+                UpdateObjectUser = adminUser
             };
-            string password = "1Passwd!";
             
             var users = await _userManager.All();
             var exists = await _userManager.Exists(newUser.UserName);
             Assert.IsFalse(exists);
             Assert.AreEqual(3, users.Count);
-            var stored = await _userManager.Save(newUser, password);
+            
+            var stored = (await _userManager.Save(newUser))!;
             Assert.NotNull(stored);
             
-            var loaded = await _userManager.Load(newUser.UserName);
+            var loadedStored = (await _userManager.Load(newUser.UserName))!;
             // Attributes check
-            StringAssert.AreEqualIgnoringCase(loaded?.Id, stored?.Id);
-            StringAssert.AreEqualIgnoringCase("user10", stored?.UserName);
-            StringAssert.AreEqualIgnoringCase("user10@example.com", stored?.Email);
-            Assert.NotNull(stored?.Id);
-            Assert.IsTrue(stored?.Id.Length > 0, "The length of id of the new created user should be greater than 0");
-            Assert.NotNull(stored?.PasswordHash);
-            Assert.IsTrue(await _userManager.CheckPasswordAsync(stored!, password));
-
-            users = await _userManager.All();
-            exists = await _userManager.Exists("user10");
-            Assert.IsTrue(exists);
-            Assert.AreEqual(4, users.Count);
-        }
-        
-        [Test]
-        public async Task AddUserWithNewRole()
-        {
-            var newUser = new User
-            {
-                UserName = "user10",
-                Email = "user10@example.com",
-            };
-            string password = "1Passwd!";
-
-            var users = await _userManager.All();
-            var exists = await _userManager.Exists(newUser.UserName);
-            Assert.IsFalse(exists);
-            Assert.AreEqual(3, users.Count);
-            var stored = await _userManager.Save(newUser, password);
-            Assert.NotNull(stored);
-
-            var loaded = await _userManager.Load(newUser.UserName);
-            // Attributes check
-            StringAssert.AreEqualIgnoringCase(loaded?.Id, stored?.Id);
-            StringAssert.AreEqualIgnoringCase("user10", stored?.UserName);
-            StringAssert.AreEqualIgnoringCase("user10@example.com", stored?.Email);
-            Assert.NotNull(stored?.Id);
-            Assert.IsTrue(stored?.Id.Length > 0, "The length of id of the new created user should be greater than 0");
-            Assert.IsNotEmpty(stored?.PasswordHash);
-            Assert.IsTrue(await _userManager.CheckPasswordAsync(stored!, password));
+            Assert.IsFalse(String.IsNullOrEmpty(loadedStored.Id));
+            StringAssert.AreEqualIgnoringCase("user10", stored.UserName);
+            StringAssert.AreEqualIgnoringCase("user10@example.com", stored.Email);
+            StringAssert.AreEqualIgnoringCase("New", loadedStored.FirstName);
+            StringAssert.AreEqualIgnoringCase("user 10", loadedStored.LastName);
+            Assert.AreEqual(adminUser, loadedStored.CreateObjectUser);
+            Assert.AreEqual(adminUser, loadedStored.UpdateObjectUser);
+            Assert.NotNull(loadedStored.CreateObjectDateTime);
+            Assert.NotNull(loadedStored.UpdateObjectDateTime);
+            Assert.IsNull(stored.PasswordHash);
 
             users = await _userManager.All();
             exists = await _userManager.Exists("user10");
@@ -194,6 +180,9 @@ namespace Test.Manager
         [Test]
         public async Task UpdateUser()
         {
+            var franzUser = (await _userManager.Load("franz"))!;
+            Assert.NotNull(franzUser);
+            
             var susi = (await _userManager.Load("susi"))!;
             Assert.NotNull(susi);
             StringAssert.AreEqualIgnoringCase("susi@example.com", susi.Email);
@@ -201,13 +190,21 @@ namespace Test.Manager
 
             susi.Email = "susi.neu@example.com";
             susi.UserName = "susi.neu";
+            susi.FirstName = "Susan";
+            susi.LastName = "Newman";
+            susi.UpdateObjectUser = franzUser;
             var updated = (await _userManager.Save(susi))!;
+            await _userManager.Reload(updated);
             Assert.NotNull(updated);
+            
             StringAssert.AreEqualIgnoringCase("susi.neu@example.com", updated.Email);
             StringAssert.AreEqualIgnoringCase("susi.neu", updated.UserName);
-
+            StringAssert.AreEqualIgnoringCase("Susan", updated.FirstName);
+            StringAssert.AreEqualIgnoringCase("Newman", updated.LastName);
+            Assert.AreEqual(franzUser, updated.UpdateObjectUser);
+            
             var loaded = (await _userManager.Load("susi.neu"))!;
-            Assert.NotNull(updated);
+            Assert.NotNull(loaded);
         }
         
 
@@ -216,11 +213,13 @@ namespace Test.Manager
         {
             var susi = (await _userManager.Load("susi"))!;
             Assert.NotNull(susi);
+            
             string password = "test1234!";
             var updated = (await _userManager.Save(susi, password))!;
+            await _userManager.Reload(updated);
+            
             Assert.NotNull(updated);
-            Assert.NotNull(updated.PasswordHash);
-            Assert.IsNotEmpty(updated.PasswordHash);
+            Assert.IsFalse(String.IsNullOrEmpty(updated.PasswordHash));
             Assert.IsTrue(await _userManager.CheckPasswordAsync(updated, password));
         }
 
@@ -254,6 +253,263 @@ namespace Test.Manager
             Assert.IsTrue(resultSusi);
             Assert.IsFalse(resultNils);
             Assert.IsFalse(resultKlaus);
+        }
+
+        [Test]
+        public async Task LoadPagedDesc()
+        {
+            var pagingDto = new PagingRequestDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                SortOrder = "desc"
+            };
+
+            var usersDesc = (await _userManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(usersDesc);
+            Assert.AreEqual(3, usersDesc.Count);
+
+            var user1 = usersDesc[0];
+            Assert.NotNull(user1);
+            var user2 = usersDesc[1];
+            Assert.NotNull(user2);
+            var user3 = usersDesc[2];
+            Assert.NotNull(user3);
+            
+            StringAssert.AreEqualIgnoringCase("user-id-susi", user1.Id);
+            StringAssert.AreEqualIgnoringCase("user-id-franz", user2.Id);
+            StringAssert.AreEqualIgnoringCase("user-id-admin", user3.Id);
+        }
+        
+        [Test]
+        public async Task LoadPagedDescFiltered()
+        {
+            var pagingDto = new PagingRequestDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                SortOrder = "desc",
+                Filter = "ad"
+            };
+
+            var usersDesc = (await _userManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(usersDesc);
+            Assert.AreEqual(1, usersDesc.Count);
+
+            var admin = usersDesc.First();
+            Assert.NotNull(admin);
+            StringAssert.AreEqualIgnoringCase("admin", admin.UserName);
+        }
+
+        [Test]
+        public async Task LoadPagedAsc()
+        {
+            var pagingDto = new PagingRequestDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                SortOrder = "asc"
+            };
+
+            var usersAsc = (await _userManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(usersAsc);
+            Assert.AreEqual(3, usersAsc.Count);
+
+            var user1 = usersAsc[0];
+            Assert.NotNull(user1);
+            var user2 = usersAsc[1];
+            Assert.NotNull(user2);
+            var user3 = usersAsc[2];
+            Assert.NotNull(user3);
+            
+            StringAssert.AreEqualIgnoringCase("user-id-susi", user3.Id);
+            StringAssert.AreEqualIgnoringCase("user-id-franz", user2.Id);
+            StringAssert.AreEqualIgnoringCase("user-id-admin", user1.Id);
+        }
+        
+        [Test]
+        public async Task LoadPagedAscFiltered()
+        {
+            var pagingDto = new PagingRequestDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                SortOrder = "asc",
+                Filter = "ad"
+            };
+
+            var usersAsc = (await _userManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(usersAsc);
+            Assert.AreEqual(1, usersAsc.Count);
+            
+            var admin = usersAsc.First();
+            Assert.NotNull(admin);
+            StringAssert.AreEqualIgnoringCase("admin", admin.UserName);
+        }
+
+        [Test]
+        public async Task LoadPagedDescOrderBy()
+        {
+            var pagingDto = new PagingRequestDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                OrderBy = "Lastname",
+                SortOrder = "desc"
+            };
+
+            var usersDesc = (await _userManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(usersDesc);
+            Assert.AreEqual(3, usersDesc.Count);
+
+            for (int i = 0; i < usersDesc.Count; i++)
+            {
+                if (i == 0)
+                    StringAssert.AreEqualIgnoringCase("Supergau", usersDesc[i].LastName);
+                else if (i == 1)
+                    StringAssert.AreEqualIgnoringCase("Kaufgern", usersDesc[i].LastName);
+                else if(i == 2)
+                    StringAssert.AreEqualIgnoringCase("Istrator", usersDesc[i].LastName);
+            }
+        }
+        
+        [Test]
+        public async Task LoadPagedAscOrderBy()
+        {
+            var pagingDto = new PagingRequestDTO
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                OrderBy = "Lastname",
+                SortOrder = "asc"
+            };
+
+            var usersAsc = (await _userManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(usersAsc);
+            Assert.AreEqual(3, usersAsc.Count);
+
+            for (int i = 0; i < usersAsc.Count; i++)
+            {
+                if (i == 0)
+                    StringAssert.AreEqualIgnoringCase("Istrator", usersAsc[i].LastName);
+                else if (i == 1)
+                    StringAssert.AreEqualIgnoringCase("Kaufgern", usersAsc[i].LastName);
+                else if(i == 2)
+                    StringAssert.AreEqualIgnoringCase("Supergau", usersAsc[i].LastName);
+            }
+        }
+
+        [Test]
+        public async Task LoadPagedDescSizeOne()
+        {
+            var pagingDto = new PagingRequestDTO
+            {
+                PageNumber = 1,
+                PageSize = 1,
+                SortOrder = "desc"
+            };
+
+            var usersDesc = (await _userManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(usersDesc);
+            Assert.AreEqual(1, usersDesc.Count);
+            StringAssert.AreEqualIgnoringCase("susi", usersDesc.First().UserName);
+
+            pagingDto.PageNumber = 2;
+            usersDesc = (await _userManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(usersDesc);
+            Assert.AreEqual(1, usersDesc.Count);
+            StringAssert.AreEqualIgnoringCase("franz", usersDesc.First().UserName);
+            
+            pagingDto.PageNumber = 3;
+            usersDesc = (await _userManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(usersDesc);
+            Assert.AreEqual(1, usersDesc.Count);
+            StringAssert.AreEqualIgnoringCase("admin", usersDesc.First().UserName);
+            
+            pagingDto.PageNumber = 4;
+            usersDesc = (await _userManager.LoadPaged(pagingDto))!;
+            Assert.NotNull(usersDesc);
+            Assert.AreEqual(0, usersDesc.Count);
+        }
+        
+        [Test]
+        public async Task Count()
+        {
+            var numberOfUsers = await _userManager.Count();
+            Assert.NotNull(numberOfUsers);
+            Assert.AreEqual(3, numberOfUsers);
+        }
+
+        [Test]
+        public async Task CountFiltered()
+        {
+            var numberOfUsersContainingAd = await _userManager.Count("ad");
+            Assert.NotNull(numberOfUsersContainingAd);
+            Assert.AreEqual(1, numberOfUsersContainingAd);
+
+            var numberOfUsersContainingNothingToFind = await _userManager.Count("NothingToFind");
+            Assert.NotNull(numberOfUsersContainingNothingToFind);
+            Assert.AreEqual(0, numberOfUsersContainingNothingToFind);
+        }
+
+        [Test]
+        public async Task AssignedProducts()
+        {
+            var adminUser = (await _userManager.Load("admin"))!;
+            Assert.NotNull(adminUser);
+            var produces = (await _userManager.Products(adminUser))!;
+            Assert.NotNull(produces);
+            Assert.AreEqual(3, produces.Count);
+            var productIds = produces.Select(p => p.ID).ToList();
+            CollectionAssert.Contains(productIds, "management");
+            CollectionAssert.Contains(productIds, "product-test-id");
+            CollectionAssert.Contains(productIds, "product-test-2-id");
+        }
+
+        [Test]
+        public async Task AssignedProductsNotExistingUser()
+        {
+            var user = new User
+            {
+                UserName = "notExisting",
+                FirstName = "Not",
+                LastName = "Existing",
+                NormalizedUserName = "NOTEXISTING"
+            };
+
+            var products = (await _userManager.Products(user))!;
+            CollectionAssert.IsEmpty(products);
+        }
+
+        [Test]
+        public async Task RemoveProducts()
+        {
+            var susi = (await _userManager.Load("susi"))!;
+            Assert.NotNull(susi);
+            var products = (await _userManager.Products(susi))!;
+            Assert.NotNull(products);
+            Assert.AreEqual(2, products.Count);
+
+            var saved = await _userManager.RemoveProducts(susi);
+            Assert.NotNull(saved);
+            var productsAfterRemove = (await _userManager.Products(susi))!;
+            Assert.NotNull(productsAfterRemove);
+            CollectionAssert.IsEmpty(productsAfterRemove);
+        }
+
+        [Test]
+        public async Task RemoveProductsNotExistingUser()
+        {
+            var user = new User
+            {
+                UserName = "notExisting",
+                FirstName = "Not",
+                LastName = "Existing",
+                NormalizedUserName = "NOTEXISTING"
+            };
+
+            var saved = await _userManager.RemoveProducts(user);
+            Assert.Null(saved);
         }
     }
 }
