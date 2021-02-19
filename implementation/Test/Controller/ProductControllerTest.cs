@@ -132,8 +132,8 @@ namespace Test.Controller
             CollectionAssert.AreEquivalent(loadedAfterRequest.RedirectUris, product.RedirectUris, $"The redirect uris of hte product {productId} should not be changed");
         }
 
-        // TODO
-        public async Task addUserToProduct()
+        [Test]
+        public async Task AddUserToProduct()
         {
             var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             var scope = factory.Services.CreateScope();
@@ -141,35 +141,40 @@ namespace Test.Controller
             IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
             UserManager<User> userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
             var productId = "product-test-id";
+            
             Product loaded = (await productManager.Load(productId))!;
             User? userToAdd = await userManager.FindByNameAsync("franz");
-            Assert.NotNull(userToAdd, "The user 'franz' should not be null");
-            Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
-            Assert.AreEqual("testProduct", loaded.Name, $"The name of the loaded product is wrong");
+            Assert.NotNull(userToAdd);
+            Assert.NotNull(loaded);
+            Assert.AreEqual("testProduct", loaded.Name);
+            
             loaded.Users.Add(userToAdd);
+            var userIds = loaded.Users.Select(u => u.Id).ToList();
 
-            var productJson = new StringContent(
-                JsonConvert.SerializeObject(loaded),
+            var userIdsJson = new StringContent(
+                JsonConvert.SerializeObject(userIds),
                 Encoding.UTF8,
                 "application/json");
 
-            var response = await client.PutAsync($"/api/product/{productId}", productJson);
+            var response = await client.PutAsync($"/api/product/users/{productId}", userIdsJson);
             var responseString = await response.Content.ReadAsStringAsync();
-            var product = JsonConvert.DeserializeObject<Product>(responseString);
+            var product = JsonConvert.DeserializeObject<ProductDTO>(responseString);
             
-            Assert.NotNull(responseString, "The result of the request should not be null");
-            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
-            Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(loaded.Name, product.Name, "The name should be the updated name");
-            Assert.AreEqual(3, product.Users.Count, $"The product {productId} should be assigned to 3 users");
-            Assert.AreEqual(1, product.RedirectUris.Count, $"The product {productId} should have 1 redirect uri");
-            CollectionAssert.Contains(product.Users, userToAdd, $"The user {userToAdd.UserName} should be in the set");
-            CollectionAssert.AreEquivalent(loaded.Users, product.Users, $"The users of the product {productId} form the database should be equal to the product from the request result");
-            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
-        }
+            Assert.NotNull(responseString);
+            Assert.IsNotEmpty(responseString);
+            Assert.NotNull(product);
+            Assert.AreEqual(loaded.Name, product.Name);
 
-        // TODO
-        public async Task removeUserFromProduct()
+            await productManager.Reload(loaded);
+            
+            Assert.AreEqual(3, loaded.Users.Count);
+            Assert.AreEqual(1, product.RedirectUris.Count);
+            CollectionAssert.Contains(loaded.Users, userToAdd);
+            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris);
+        }
+        
+        [Test]
+        public async Task RemoveUserFromProduct()
         {
             var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             var scope = factory.Services.CreateScope();
@@ -179,33 +184,37 @@ namespace Test.Controller
             var productId = "product-test-id";
             Product loaded = (await productManager.Load(productId))!;
             User? usertoRemove = await userManager.FindByNameAsync("susi");
-            Assert.NotNull(usertoRemove, "The user 'susi' should not be null");
-            Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
-            Assert.AreEqual("testProduct", loaded.Name, $"The name of the loaded product is wrong");
+            Assert.NotNull(usertoRemove);
+            Assert.NotNull(loaded);
+            Assert.AreEqual("testProduct", loaded.Name);
             loaded.Users.Remove(usertoRemove);
+            var userIds = loaded.Users.Select(u => u.Id).ToList();
 
-            var productJson = new StringContent(
-                JsonConvert.SerializeObject(loaded),
+            var userIdsJson = new StringContent(
+                JsonConvert.SerializeObject(userIds),
                 Encoding.UTF8,
                 "application/json");
 
-            var response = await client.PutAsync($"/api/product/{productId}", productJson);
+            var response = await client.PutAsync($"/api/product/users/{productId}", userIdsJson);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
-            var product = JsonConvert.DeserializeObject<Product>(responseString);
+            var product = JsonConvert.DeserializeObject<ProductDTO>(responseString);
             
-            Assert.NotNull(responseString, "The result of the request should not be null");
-            Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
-            Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(loaded.Name, product.Name, "The name should be the updated name");
-            Assert.AreEqual(1, product.Users.Count, $"The product {productId} should be assigned to 1 users");
-            Assert.AreEqual(1, product.RedirectUris.Count, $"The product {productId} should have 1 redirect uri");
-            CollectionAssert.DoesNotContain(product.Users, usertoRemove, "The user 'susi' should be in the set");
-            CollectionAssert.AreEquivalent(loaded.Users, product.Users, $"The users of the product {productId} before the request should be equal to the product from the request result");
-            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} before the request should be equal to the product from the request result");
+            Assert.NotNull(responseString);
+            Assert.IsNotEmpty(responseString);
+            Assert.NotNull(product);
+
+            await productManager.Reload(loaded);
+            
+            Assert.AreEqual(loaded.Name, product.Name);
+            Assert.AreEqual(1, loaded.Users.Count);
+            Assert.AreEqual(1, product.RedirectUris.Count);
+            CollectionAssert.DoesNotContain(loaded.Users, usertoRemove);
+            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris);
         }
         
         [Test]
-        public async Task addRedirectUriToProduct()
+        public async Task AddRedirectUriToProduct()
         {
             var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             var scope = factory.Services.CreateScope();
@@ -240,7 +249,7 @@ namespace Test.Controller
         }
 
         [Test]
-        public async Task removeRedirectUriFromProduct()
+        public async Task RemoveRedirectUriFromProduct()
         {
             var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             var scope = factory.Services.CreateScope();
@@ -315,10 +324,10 @@ namespace Test.Controller
             var client = factory.CreateClientWithTestAuth();
             List<Uri> redirectUris = new List<Uri>()
             {
-                new Uri("http://new.example.com/login"), 
-                new Uri("https://new.example.com/login")
+                new("http://new.example.com/login"), 
+                new("https://new.example.com/login")
             };
-            Product product = new Product()
+            Product product = new()
             {
                 RedirectUris = redirectUris
             };
@@ -386,17 +395,23 @@ namespace Test.Controller
         {
             var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             var client = factory.CreateClientWithTestAuth();
+            
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["PageSize"] = "1";
             query["PageNumber"] = "1";
+            
             var response = await client.GetAsync("/api/product/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
             var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
+            
             CollectionAssert.IsNotEmpty(productPaginationResponse.elements);
             Assert.AreEqual(1, productPaginationResponse.elements.Count);
+            Assert.AreEqual(3, productPaginationResponse.count);
+            
             var product = productPaginationResponse.elements.First();
             StringAssert.AreEqualIgnoringCase("management", product.ID);
         }
@@ -406,18 +421,24 @@ namespace Test.Controller
         {
             var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             var client = factory.CreateClientWithTestAuth();
+            
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["PageSize"] = "1";
             query["PageNumber"] = "1";
             query["SortOrder"] = "desc";
+            
             var response = await client.GetAsync("/api/product/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
             var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
+            
             CollectionAssert.IsNotEmpty(productPaginationResponse.elements);
             Assert.AreEqual(1, productPaginationResponse.elements.Count);
+            Assert.AreEqual(3, productPaginationResponse.count);
+            
             var product = productPaginationResponse.elements.First();
             StringAssert.AreEqualIgnoringCase("product-test-id", product.ID);
         }
@@ -427,19 +448,72 @@ namespace Test.Controller
         {
             var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             var client = factory.CreateClientWithTestAuth();
+            
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["PageSize"] = "2";
-            query["Filter"] = "man";
+            query["Filter"] = "Man";
+            
             var response = await client.GetAsync("/api/product/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
             var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
-            Assert.NotNull(productPaginationResponse.elements);
+            Assert.NotNull(productPaginationResponse);
+            
             CollectionAssert.IsNotEmpty(productPaginationResponse.elements);
             Assert.AreEqual(1, productPaginationResponse.elements.Count);
+            Assert.AreEqual(1, productPaginationResponse.count);
+            
             var product = productPaginationResponse.elements.First();
             StringAssert.AreEqualIgnoringCase("management", product.ID);
+        }
+
+        [Test]
+        public async Task GetUsersByProductId()
+        {
+            var managementId = "management";
+            var testProductId = "product-test-id";
+            
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+
+            var responseManagement = await client.GetAsync($"/api/product/users/{managementId}");
+            Assert.AreEqual(HttpStatusCode.OK, responseManagement.StatusCode);
+
+            var responseManagementString = await responseManagement.Content.ReadAsStringAsync();
+            Assert.NotNull(responseManagementString);
+            var managementUsers = JsonConvert.DeserializeObject<List<UserDTO>>(responseManagementString);
+            Assert.NotNull(managementUsers);
+            
+            Assert.AreEqual(1, managementUsers.Count);
+            var adminManagement = managementUsers.FirstOrDefault(u => u.Username == "admin");
+            Assert.NotNull(adminManagement);
+
+            var responseTestProduct = await client.GetAsync($"/api/product/users/{testProductId}");
+            Assert.AreEqual(HttpStatusCode.OK, responseTestProduct.StatusCode);
+            
+            var responseTestProductString = await responseTestProduct.Content.ReadAsStringAsync();
+            Assert.NotNull(responseTestProductString);
+            var testProductUsers = JsonConvert.DeserializeObject<List<UserDTO>>(responseTestProductString);
+            Assert.NotNull(testProductUsers);
+            
+            Assert.AreEqual(2, testProductUsers.Count);
+            var adminTestProduct = testProductUsers.FirstOrDefault(u => u.Username == "admin");
+            var susiTestProduct = testProductUsers.FirstOrDefault(u => u.Username == "susi");
+            Assert.NotNull(adminTestProduct);
+            Assert.NotNull(susiTestProduct);
+        }
+
+        [Test]
+        public async Task GetUsersByProductIdNotExisting()
+        {
+            var productId = "notfound";
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            
+            var responseManagement = await client.GetAsync($"/api/product/users/{productId}");
+            Assert.AreEqual(HttpStatusCode.NotFound, responseManagement.StatusCode);
         }
     }
 }

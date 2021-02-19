@@ -53,27 +53,6 @@ namespace Management.Data.Manager
             return await _productRepository.HasUser(product, user);
         }
 
-        public async Task<Product> UpdateUsers(Product request)
-        {
-            var dbProduct = await Load(request.ID);
-            if (dbProduct is null)
-                return request;
-            
-            
-            HashSet<User> newUsers = request.Users.Where(u => request.Users.Contains(u)).ToHashSet();
-            dbProduct.Users.RemoveWhere(u => !request.Users.Contains(u));
-            foreach (var user in newUsers)
-            {
-                User loadedUser = await _userManager.FindByIdAsync(user.Id);
-                if (loadedUser is not null)
-                {
-                    dbProduct.Users.Add(loadedUser);
-                }
-            }
-
-            return dbProduct;
-        }
-
         public async Task<List<Product>> LoadPaged(PagingRequestDTO pagingRequest)
         {
             
@@ -95,6 +74,11 @@ namespace Management.Data.Manager
         {
             string filterValue = filter.Trim();
             return await _productRepository.CountFiltered(filterValue);
+        }
+
+        public async Task Reload(Product product)
+        {
+            await _productRepository.Reload(product);
         }
     }
 }

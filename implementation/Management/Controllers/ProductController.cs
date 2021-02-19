@@ -131,11 +131,7 @@ namespace Management.Controllers
 
                 dbProduct.Users = users;
             }
-            
-            
-            
 
-            
             var savedProduct =  await _productManager.Save(dbProduct);
             if (savedProduct is null)
             {

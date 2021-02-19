@@ -48,7 +48,7 @@ namespace Test
             // Insert 3 Product Test data
             var managementProduct = dbContext.Products.Add(new Product
             {
-                Name = "management",
+                Name = "Product and user Management",
                 ID = "management",
                 RedirectUris = new List<Uri> {new("https://management.example.com/login")},
                 Users = new HashSet<User> {uAdmin},
