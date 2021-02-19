@@ -31,6 +31,7 @@ namespace Management.Data.Repository
         public async Task<List<Product>> Products(User user)
         {
             var loaded = await _zaaDbContext.Users
+                .AsNoTracking()
                 .Include(p => p.Products)
                 .FirstOrDefaultAsync(u => u.Id == user.Id);
 

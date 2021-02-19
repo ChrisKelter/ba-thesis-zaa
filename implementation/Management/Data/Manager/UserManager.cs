@@ -38,17 +38,6 @@ namespace Management.Data.Manager
             return await FindByNameAsync(userName);
         }
 
-        public async Task<User?> LoadCurrent()
-        {
-            var userName = ClaimsPrincipal.Current?.Identity?.Name;
-            if (userName is null)
-            {
-                return null;
-            }
-
-            return await Load(userName);
-        }
-
         public async Task Reload(User user)
         {
             await _userRepository.Reload(user);

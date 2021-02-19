@@ -1,9 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 using Management;
 using Management.Controllers.DTO;
 using Management.Data;
@@ -116,6 +118,8 @@ namespace Test.Controller
             Assert.NotNull(dbUser);
             dbUser.Email = "susi.neu@example.com";
             dbUser.UserName = "susi.neu";
+            dbUser.FirstName = "Susi 2";
+            dbUser.LastName = "Kaufnichtgern";
             
             var userJson = new StringContent(
                 JsonConvert.SerializeObject(new UserDTO(dbUser)),
@@ -132,6 +136,10 @@ namespace Test.Controller
             StringAssert.AreEqualIgnoringCase(dbUser.Email, responseUser.Email);
             StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
             StringAssert.AreEqualIgnoringCase(dbUser.UserName, responseUser.Username);
+            StringAssert.AreEqualIgnoringCase(dbUser.FirstName, responseUser.FirstName);
+            StringAssert.AreEqualIgnoringCase(dbUser.LastName, responseUser.LastName);
+            Assert.AreNotEqual(dbUser.UpdateObjectUser, responseUser.UpdateObjectDateTime);
+            Assert.IsTrue(dbUser.UpdateObjectDateTime < responseUser.UpdateObjectDateTime);
         }
 
         [Test]
@@ -240,6 +248,10 @@ namespace Test.Controller
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
             StringAssert.AreEqualIgnoringCase(user.Username, responseUser.Username);
             StringAssert.AreEqualIgnoringCase(user.Email, responseUser.Email);
+            StringAssert.AreEqualIgnoringCase(user.FirstName, responseUser.FirstName);
+            StringAssert.AreEqualIgnoringCase(user.LastName, responseUser.LastName);
+            Assert.NotNull(responseUser.CreateObjectDatetime);
+            Assert.NotNull(responseUser.UpdateObjectDateTime);
         }
 
         [Test]
@@ -273,6 +285,11 @@ namespace Test.Controller
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
             StringAssert.AreEqualIgnoringCase(user.Username, responseUser.Username);
             StringAssert.AreEqualIgnoringCase(user.Email, responseUser.Email);
+            StringAssert.AreEqualIgnoringCase(user.FirstName, responseUser.FirstName);
+            StringAssert.AreEqualIgnoringCase(user.LastName, responseUser.LastName);
+            Assert.NotNull(responseUser.CreateObjectDatetime);
+            Assert.NotNull(responseUser.UpdateObjectDateTime);
+            
             var dbUser = (await userManager.LoadById(responseUser.Id!))!;
             Assert.NotNull(dbUser);
             Assert.IsFalse(await userManager.CheckPasswordAsync(dbUser, null));
@@ -325,6 +342,332 @@ namespace Test.Controller
             string userId = "user-id-franz200";
 
             var response = await client.DeleteAsync($"/api/user/{userId}");
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Test]
+        public async Task UserPagedDesc()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            
+            var query = HttpUtility.ParseQueryString(string.Empty);
+            query["PageSize"] = "5";
+            query["PageNumber"] = "1";
+            query["SortOrder"] = "desc";
+            
+            var response = await client.GetAsync("/api/user/paged?" + query);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.IsFalse(String.IsNullOrEmpty(responseString));
+            var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
+            Assert.NotNull(responsePaged);
+            
+            Assert.NotNull(responsePaged.elements);
+            Assert.AreEqual(3, responsePaged.elements.Count);
+            Assert.AreEqual(3, responsePaged.count);
+
+            var userNames = responsePaged.elements.Select(u => u.Username).ToList();
+            StringAssert.AreEqualIgnoringCase("susi", userNames[0]);
+            StringAssert.AreEqualIgnoringCase("franz", userNames[1]);
+            StringAssert.AreEqualIgnoringCase("admin", userNames[2]);
+        }
+
+        [Test]
+        public async Task UserPagedDescFiltered()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            
+            var query = HttpUtility.ParseQueryString(string.Empty);
+            query["PageSize"] = "5";
+            query["PageNumber"] = "1";
+            query["SortOrder"] = "desc";
+            query["Filter"] = "a";
+            
+            var response = await client.GetAsync("/api/user/paged?" + query);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.IsFalse(String.IsNullOrEmpty(responseString));
+            var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
+            Assert.NotNull(responsePaged);
+            
+            Assert.NotNull(responsePaged.elements);
+            Assert.AreEqual(2, responsePaged.elements.Count);
+            Assert.AreEqual(2, responsePaged.count);
+            
+            var userNames = responsePaged.elements.Select(u => u.Username).ToList();
+            StringAssert.AreEqualIgnoringCase("franz", userNames[0]);
+            StringAssert.AreEqualIgnoringCase("admin", userNames[1]);
+        }
+
+        [Test]
+        public async Task UserPagedAsc()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            
+            var query = HttpUtility.ParseQueryString(string.Empty);
+            query["PageSize"] = "5";
+            query["PageNumber"] = "1";
+            query["SortOrder"] = "asc";
+            
+            var response = await client.GetAsync("/api/user/paged?" + query);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.IsFalse(String.IsNullOrEmpty(responseString));
+            var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
+            Assert.NotNull(responsePaged);
+            
+            Assert.NotNull(responsePaged.elements);
+            Assert.AreEqual(3, responsePaged.elements.Count);
+            Assert.AreEqual(3, responsePaged.count);
+
+            var userNames = responsePaged.elements.Select(u => u.Username).ToList();
+            StringAssert.AreEqualIgnoringCase("admin", userNames[0]);
+            StringAssert.AreEqualIgnoringCase("franz", userNames[1]);
+            StringAssert.AreEqualIgnoringCase("susi", userNames[2]);
+        }
+
+        [Test]
+        public async Task UserPagedAscFiltered()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            
+            var query = HttpUtility.ParseQueryString(string.Empty);
+            query["PageSize"] = "5";
+            query["PageNumber"] = "1";
+            query["SortOrder"] = "asc";
+            query["Filter"] = "a";
+            
+            var response = await client.GetAsync("/api/user/paged?" + query);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.IsFalse(String.IsNullOrEmpty(responseString));
+            var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
+            Assert.NotNull(responsePaged);
+            
+            Assert.NotNull(responsePaged.elements);
+            Assert.AreEqual(2, responsePaged.elements.Count);
+            Assert.AreEqual(2, responsePaged.count);
+
+            var userNames = responsePaged.elements.Select(u => u.Username).ToList();
+            StringAssert.AreEqualIgnoringCase("admin", userNames[0]);
+            StringAssert.AreEqualIgnoringCase("franz", userNames[1]);
+        }
+
+        [Test]
+        public async Task UserPagedDescSizeOne()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            
+            var query = HttpUtility.ParseQueryString(string.Empty);
+            query["PageSize"] = "1";
+            query["PageNumber"] = "1";
+            query["SortOrder"] = "desc";
+            
+            var response = await client.GetAsync("/api/user/paged?" + query);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.IsFalse(String.IsNullOrEmpty(responseString));
+            var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
+            Assert.NotNull(responsePaged);
+            
+            Assert.NotNull(responsePaged.elements);
+            Assert.AreEqual(1, responsePaged.elements.Count);
+            Assert.AreEqual(3, responsePaged.count);
+            StringAssert.AreEqualIgnoringCase("susi", responsePaged.elements.First().Username);
+
+            query["PageNumber"] = "2";
+            response = await client.GetAsync("/api/user/paged?" + query);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            responseString = await response.Content.ReadAsStringAsync();
+            Assert.IsFalse(String.IsNullOrEmpty(responseString));
+            responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
+            Assert.NotNull(responsePaged);
+            
+            Assert.NotNull(responsePaged.elements);
+            Assert.AreEqual(1, responsePaged.elements.Count);
+            Assert.AreEqual(3, responsePaged.count);
+            StringAssert.AreEqualIgnoringCase("franz", responsePaged.elements.First().Username);
+            
+            query["PageNumber"] = "4";
+            response = await client.GetAsync("/api/user/paged?" + query);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            responseString = await response.Content.ReadAsStringAsync();
+            Assert.IsFalse(String.IsNullOrEmpty(responseString));
+            responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
+            Assert.NotNull(responsePaged);
+            
+            Assert.NotNull(responsePaged.elements);
+            Assert.AreEqual(0, responsePaged.elements.Count);
+            Assert.AreEqual(3, responsePaged.count);
+        }
+
+        [Test]
+        public async Task LoadCurrentUser()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+
+            var response = await client.GetAsync("/api/user/current");
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.IsFalse(String.IsNullOrEmpty(responseString));
+            var user = JsonConvert.DeserializeObject<UserDTO>(responseString);
+            Assert.NotNull(user);
+            StringAssert.AreEqualIgnoringCase("admin", user.Username);
+            StringAssert.AreEqualIgnoringCase("Admin", user.FirstName);
+            StringAssert.AreEqualIgnoringCase("Istrator", user.LastName);
+        }
+
+        [Test]
+        public async Task ProductsByUserId()
+        {
+            var userId = "user-id-admin";
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            
+            var response = await client.GetAsync($"/api/user/products/{userId}");
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.IsFalse(String.IsNullOrEmpty(responseString));
+            var products = JsonConvert.DeserializeObject<List<ProductDTO>>(responseString);
+            Assert.NotNull(products);
+
+            var productIds = products.Select(p => p.ID).ToList();
+            Assert.AreEqual(3, products.Count);
+            CollectionAssert.Contains(productIds, "management");
+            CollectionAssert.Contains(productIds, "product-test-id");
+            CollectionAssert.Contains(productIds, "product-test-2-id");
+        }
+
+        [Test]
+        public async Task ProductsByUserIdNotExisting()
+        {
+            var userId = "user-id-not-existing";
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var client = factory.CreateClientWithTestAuth();
+            
+            var response = await client.GetAsync($"/api/user/products/{userId}");
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Test]
+        public async Task AssignProductsToUser()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+
+            var productIds = new List<string> {"management", "product-test-id"};
+
+            var userId = "user-id-franz";
+            var productIdsJson = new StringContent(
+                JsonConvert.SerializeObject(productIds),
+                Encoding.UTF8,
+                "application/json");
+
+
+            var user = (await userManager.LoadById(userId))!;
+            Assert.NotNull(user);
+            var products = (await userManager.Products(user))!;
+            Assert.NotNull(products);
+            CollectionAssert.IsEmpty(products);
+            
+            var response = await client.PutAsync($"/api/user/products/{userId}", productIdsJson);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+
+            var productsAfterRequest = await userManager.Products(user);
+            Assert.NotNull(productsAfterRequest);
+            Assert.AreEqual(2, productsAfterRequest.Count);
+            var productsAfterRequestIds = productsAfterRequest.Select(p => p.ID).ToList();
+            CollectionAssert.AreEquivalent(productIds, productsAfterRequestIds);
+        }
+
+        [Test]
+        public async Task RemoveAllProductsFromUser()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+            var productIds = new List<string>();
+
+            var userId = "user-id-susi";
+            var productIdsJson = new StringContent(
+                JsonConvert.SerializeObject(productIds),
+                Encoding.UTF8,
+                "application/json");
+
+
+            var user = (await userManager.LoadById(userId))!;
+            Assert.NotNull(user);
+            var products = (await userManager.Products(user))!;
+            Assert.NotNull(products);
+            Assert.AreEqual(2, products.Count);
+            var response = await client.PutAsync($"/api/user/products/{userId}", productIdsJson);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+
+            await userManager.Reload(user);
+            var productsAfterRequest = await userManager.Products(user);
+            Assert.NotNull(productsAfterRequest);
+            CollectionAssert.IsEmpty(productsAfterRequest);
+        }
+
+        [Test]
+        public async Task AssignNotExistingProductToUser()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+
+            var productIds = new List<string> {"does-not-exist", "product-test-id"};
+
+            var userId = "user-id-franz";
+            var productIdsJson = new StringContent(
+                JsonConvert.SerializeObject(productIds),
+                Encoding.UTF8,
+                "application/json");
+
+
+            var user = (await userManager.LoadById(userId))!;
+            Assert.NotNull(user);
+            var products = (await userManager.Products(user))!;
+            Assert.NotNull(products);
+            CollectionAssert.IsEmpty(products);
+            
+            var response = await client.PutAsync($"/api/user/products/{userId}", productIdsJson);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+
+            var productsAfterRequest = await userManager.Products(user);
+            Assert.NotNull(productsAfterRequest);
+            Assert.AreEqual(1, productsAfterRequest.Count);
+            var productsAfterRequestIds = productsAfterRequest.Select(p => p.ID).ToList();
+            CollectionAssert.Contains(productsAfterRequestIds, "product-test-id");
+            CollectionAssert.DoesNotContain(productsAfterRequestIds, "does-not-exist");
+        }
+
+        [Test]
+        public async Task AssignProductsToNotExistingUser()
+        {
+            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            var scope = factory.Services.CreateScope();
+            var client = factory.CreateClientWithTestAuth();
+            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+
+            var productIds = new List<string> {"management", "product-test-id"};
+            var userId = "user-id-not-exists";
+            var productIdsJson = new StringContent(
+                JsonConvert.SerializeObject(productIds),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PutAsync($"/api/user/products/{userId}", productIdsJson);
             Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
         }
     }

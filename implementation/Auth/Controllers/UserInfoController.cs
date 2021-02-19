@@ -21,7 +21,8 @@ namespace Auth.Controllers
         [Authorize]
         public async Task<ActionResult<UserInfoResponse?>> Get()
         {
-            var currentUser = (await _userManager.LoadCurrent())!;
+            var username = User.Identity?.Name;
+            var currentUser = (await _userManager.Load(username!))!;
             return new UserInfoResponse(currentUser);
         }
 

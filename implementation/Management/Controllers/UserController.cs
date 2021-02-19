@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Management.Controllers.DTO;
@@ -50,7 +51,10 @@ namespace Management.Controllers
         [HttpGet("current")]
         public async Task<ActionResult<UserDTO>> GetCurrent()
         {
-            var current = await _userManager.LoadCurrent();
+            var username = User.Identity?.Name;
+            if (username is null) return BadRequest();
+            
+            var current = await _userManager.Load(username);
             if (current is null)
             {
                 return BadRequest();
@@ -87,7 +91,9 @@ namespace Management.Controllers
                     {Code = "UserExists", Description = $"User with username {request.Username} already exits"});
             }
 
-            var currentUser = await _userManager.LoadCurrent();
+            var username = User.Identity?.Name;
+            if (username is null) return BadRequest();
+            var currentUser = await _userManager.Load(username);
             var createUser = new User()
             {
                 UserName = request.Username,
@@ -118,6 +124,11 @@ namespace Management.Controllers
             var dbUser = await _userManager.LoadById(id);
             if (dbUser is null) return NotFound();
             
+            var username = User.Identity?.Name;
+            if (username is null) return BadRequest();
+            var currentUser = await _userManager.Load(username);
+            if (currentUser is null) return BadRequest();
+            
             bool existing = await _userManager.Exists(request.Username);
             if (existing && request.Username != dbUser.UserName)
             {
@@ -129,6 +140,8 @@ namespace Management.Controllers
             dbUser.Email = request.Email;
             dbUser.FirstName = request.FirstName;
             dbUser.LastName = request.LastName;
+            dbUser.UpdateObjectDateTime = DateTime.Now;
+            dbUser.UpdateObjectUser = currentUser;
 
             var result = await _userManager.Save(dbUser, request.Password);
             if (result is null)

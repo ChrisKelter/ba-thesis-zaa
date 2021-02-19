@@ -29,7 +29,7 @@ namespace Management.Controllers.DTO
             Gender = u.Gender;
             Birthday = u.Birthday;
             CreateObjectDatetime = u.CreateObjectDateTime;
-            UpdateObjectDateTime = u.CreateObjectDateTime;
+            UpdateObjectDateTime = u.UpdateObjectDateTime;
         }
 
         public static UserDTO Create(User? u)

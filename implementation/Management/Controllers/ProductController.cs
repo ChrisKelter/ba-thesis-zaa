@@ -68,8 +68,10 @@ namespace Management.Controllers
             {
                 return BadRequest("New Product should have a name");
             }
-
-            var currentUser = await _userManager.LoadCurrent();
+            
+            var username = User.Identity?.Name;
+            if (username is null) return BadRequest();
+            var currentUser = await _userManager.Load(username);
             
             var product = new Product
             {
@@ -93,8 +95,10 @@ namespace Management.Controllers
             var dbProduct = await _productManager.Load(id); 
             if (dbProduct is null) return NotFound($"Product {id}");
 
-            var currentUser = await _userManager.LoadCurrent();
-            
+            var username = User.Identity?.Name;
+            if (username is null) return BadRequest();
+            var currentUser = await _userManager.Load(username);
+
             dbProduct.Name = request.Name;
             dbProduct.RedirectUris = request.RedirectUris.Select(u => new Uri(u)).ToList();
             dbProduct.UpdateObjectUser = currentUser;
