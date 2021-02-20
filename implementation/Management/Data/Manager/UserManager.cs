@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Security.Claims;
 
 namespace Management.Data.Manager
 {
@@ -156,6 +155,11 @@ namespace Management.Data.Manager
         public async Task<User?> RemoveProducts(User user)
         {
             return await _userRepository.RemoveProducts(user);
+        }
+        
+        public async Task<User?> LoadByWindowsIdentity(string windowsIdentity)
+        {
+            return await Users.FirstOrDefaultAsync(u => u.WindowsIdentity == windowsIdentity);
         }
     }
 }

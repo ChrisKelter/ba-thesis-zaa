@@ -20,7 +20,8 @@ namespace Test
                 Email = "admin@example.com",
                 PasswordHash = passwordHash,
                 FirstName = "Admin",
-                LastName = "Istrator"
+                LastName = "Istrator",
+                WindowsIdentity = "DOMAIN\\WindowsIdentity"
             }).Entity;
             
             

@@ -1,5 +1,5 @@
 # Zentraler Authentifizierungs- und Authorisierungsserver
-
+![ZAA Logo](logo/zaa.svg "ZAA")
 ## Beschreibung
 
 Das Ziel dieser Arbeit ist es einen zentralen Authenifizierungs- und Authorisierungsservice zu entwickeln, dessen Hauptaufgabe es ist, Benutzeridentitäten inklusive Kennwörter zu sichern und zu verwalten.
@@ -15,6 +15,6 @@ Basierend auf standardisierten Protokollen und Konzepten werden Schnittstellen z
     * ORM: Entitiy Framework
     * REST: ASP.net (Core) 5
     * REST Documentation: Swagger UI
-    * Tests: Oskars part
+    * Tests: NUnit 3.17
 *  Frontend: Angular 11+
     * Komponenten: Google Material

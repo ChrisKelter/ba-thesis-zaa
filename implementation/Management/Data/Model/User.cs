@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.CompilerServices;
-using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
 
 namespace Management.Data.Model
@@ -25,6 +24,7 @@ namespace Management.Data.Model
         public User? UpdateObjectUser { get; set; } = null!;
         public string? UpdateObjectUserForeignKey { get; set; } = null!;
 
+        public string? WindowsIdentity { get; set; }
         public override string ToString() => $"{UserName} ({Id})";
 
         protected bool Equals(User other)

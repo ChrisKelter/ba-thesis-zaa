@@ -26,6 +26,13 @@ namespace Test.Authentication
             provider.Claims.Add(new Claim(ClaimTypes.Role, "Admin"));
 
             return provider;
+        } 
+        
+        public static TestClaimsProvider WithWindowsAuth()
+        {
+            var provider = new TestClaimsProvider();
+            provider.Claims.Add(new Claim(ClaimTypes.Name, "DOMAIN\\WindowsIdentity"));
+            return provider;
         }
  
         public static TestClaimsProvider WithUserClaims()

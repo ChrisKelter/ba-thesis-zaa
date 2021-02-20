@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Management.Data;
 using Management.Data.Model;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 
 namespace Auth.Repository
@@ -22,7 +21,9 @@ namespace Auth.Repository
             _logger = logger;
 
         public new async Task<PkceChallenge?> Get(string challenge) => await _zaaDbContext.Challenges
-            .Include(c => c.Product).Include(c => c.User)
+            .Include(c => c.User)
+            .ThenInclude(u=> u.Products)
+            .Include(c => c.Product)
             .FirstOrDefaultAsync(c => c.CodeChallenge == challenge);
 
         public new async Task Delete(PkceChallenge challenge)
@@ -33,16 +34,19 @@ namespace Auth.Repository
             }
             catch (Exception e)
             {
-                _logger.LogError(e.Message);
+                _logger.LogError("{Message}",e.Message);
             }
         }
+
+        public new Task<bool> Exists(string key) => _zaaDbContext.Challenges.AnyAsync(challenge => challenge.CodeChallenge.Equals(key));
+
         public async Task DeleteExpired()
         {
             var now = DateTime.UtcNow;
             var expired = _zaaDbContext.Challenges.Where(c => c.Expiration < now);
             _zaaDbContext.RemoveRange(expired);
-            _logger.LogDebug("removed expired challenges");
             await _zaaDbContext.SaveChangesAsync();
+            _logger.LogDebug("removed expired challenges");
         }
     }
 }

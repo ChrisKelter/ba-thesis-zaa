@@ -41,6 +41,9 @@ namespace Test
                         case AuthType.ADMIN_AUTH:
                             services.AddScoped<TestClaimsProvider>(_ => TestClaimsProvider.WithAdminClaims());
                             break;
+                        case AuthType.WINDOWS_AUTH:
+                            services.AddScoped<TestClaimsProvider>(_ => TestClaimsProvider.WithWindowsAuth());
+                            break;
                     }
 
                     services.AddAuthentication(x =>
@@ -98,7 +101,9 @@ namespace Test
         public static CustomWebApplicationFactory<TStartup> CreateFactoryWithAdmin()
         {
             return new(AuthType.ADMIN_AUTH);
-        }
+        }   
+        
+        public static CustomWebApplicationFactory<TStartup> CreateFactoryWithWindowsAdmin() => new(AuthType.WINDOWS_AUTH);
 
         public HttpClient CreateClientWithTestAuth()
         {
@@ -124,6 +129,7 @@ namespace Test
     {
         NO_AUTH,
         USER_AUTH,
-        ADMIN_AUTH
+        ADMIN_AUTH,
+        WINDOWS_AUTH
     }
 }

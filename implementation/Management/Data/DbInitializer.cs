@@ -32,6 +32,8 @@ namespace Management.Data
                 UserName = "admin", 
                 FirstName = "Admin",
                 LastName = "Istrator",
+                WindowsIdentity =
+                    $"{Environment.GetEnvironmentVariable("UserDomain")}\\{Environment.GetEnvironmentVariable("UserName")}",
                 NormalizedUserName = "admin".ToUpper(), 
                 Email = "admin@example.com",
                 PasswordHash = passwordHash
@@ -63,18 +65,6 @@ namespace Management.Data
             }).ToList();
             context.Users.AddRange(users);
 
-            var swaggerProduct = new Product
-            {
-                Name = "swagger",
-                ID = "swagger",
-                ClientID = "swagger",
-                CreateObjectUser = adminUser,
-                UpdateObjectUser = adminUser,
-                RedirectUris = new List<Uri> {new("https://localhost:44346/swagger/oauth2-redirect.html")},
-                Users = new HashSet<User> {adminUser}
-            };
-            context.Products.Add(swaggerProduct);
-
             var managementProduct = new Product
             {
                 Name = "User and Product Management",
@@ -90,6 +80,17 @@ namespace Management.Data
                 Users = new HashSet<User> {adminUser}
             };
             context.Products.Add(managementProduct);
+
+            for (var i = 1; i < 5; i++)
+            {
+                context.Products.Add(new Product
+                {
+                    Name = $"The example product #{i}",
+                    ID = $"example{i}",
+                    RedirectUris = new List<Uri> {new($"https://{i}.example.com/redirect")},
+                    Users = new HashSet<User> {adminUser}
+                });
+            }
 
             context.SaveChanges();
         }

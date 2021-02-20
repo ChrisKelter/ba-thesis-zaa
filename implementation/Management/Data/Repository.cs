@@ -86,7 +86,7 @@ namespace Management.Data
 
         public async Task<bool> Exists(TK key)
         {
-            return await _zaaDbContext.Set<TE>().FindAsync(key) != null;
+            return await _zaaDbContext.Set<TE>().FindAsync(key) is not  null;
         }
 
         public async Task Reload(TE entity)

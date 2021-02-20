@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import {AuthenticationService} from "../auth/authentication.service";
-import {ActivatedRoute, Router} from "@angular/router";
+import {AuthenticationService} from '../auth/authentication.service';
+import {ActivatedRoute, Router} from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -8,20 +8,21 @@ import {ActivatedRoute, Router} from "@angular/router";
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent implements OnInit {
-  remember: boolean = false;
-  loginFailed: boolean = false;
+  remember = false;
+  loginFailed = false;
+  tryWindows = true;
 
   constructor(private authService: AuthenticationService,
               private router: Router) { }
 
-  ngOnInit(): void {
-    this.navigateToSecuredPagesIfLoggedIn();
-    this.doLoginCodeFlowIfCodeIsInParam();
+  async ngOnInit(): Promise<void> {
+    await this.navigateToSecuredPagesIfLoggedIn();
+    await this.doLoginCodeFlowIfCodeIsInParam();
   }
 
-  private navigateToSecuredPagesIfLoggedIn(): void {
+  private async navigateToSecuredPagesIfLoggedIn(): Promise<void> {
     if(this.authService.isAuthorized()) {
-      this.router.navigate(['/secured'], {replaceUrl: true}).then();
+      await this.router.navigate(['/secured'], {replaceUrl: true}).then();
     }
   }
 
@@ -31,7 +32,7 @@ export class LoginComponent implements OnInit {
       .catch(() => this.loginFailed = true);
   }
 
-  public doLogin(): void {
-    this.authService.login(this.remember);
+  public async doLogin(): Promise<void> {
+    await this.authService.login(this.remember, this.tryWindows);
   }
 }

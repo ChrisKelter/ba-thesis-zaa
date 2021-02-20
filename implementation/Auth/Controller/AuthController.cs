@@ -1,4 +1,7 @@
 using System;
+using System.Linq;
+using System.Net;
+using System.Net.Mime;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -11,6 +14,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Server.IISIntegration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 
@@ -39,6 +43,13 @@ namespace Auth.Controllers
         }
 
         [HttpGet("authorize")]
+        public RedirectResult Authorize([FromQuery] AuthorizationRequest request) =>
+            request.state?.EndsWith("no-windows") == true
+                ? Redirect("form-authorize" + Request.QueryString)
+                : Redirect("windows-authorize" + Request.QueryString);
+
+
+        [HttpGet("form-authorize")]
         public async Task<IActionResult> Login([FromQuery] AuthorizationRequest request)
         {
             var product = request.client_id is not null ? await _productManager.Load(request.client_id) : null;
@@ -50,18 +61,18 @@ namespace Auth.Controllers
             });
         }
 
-        [HttpPost("authorize")]
+
+        [HttpPost("form-authorize")]
         public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password,
             [FromQuery] AuthorizationRequest req)
         {
             var (product, productError) = await ValidateProduct(req.redirect_uri, req.client_id);
             if (productError is not null || product is null)
                 return View("login", new LoginViewModel {product = product, message = productError});
-            
+
             // Redirect url is valid -> other errors are returned in redirect
             var requestError = await ValidateRequest(req);
-            if (requestError is not null)
-                return OAuthError.InvalidRequest(requestError, req);
+            if (requestError is not null) return requestError;
 
             if (user is null || password is null)
             {
@@ -73,14 +84,14 @@ namespace Auth.Controllers
             var dbUser = await _userManager.Load(user);
             if (dbUser is null || !await _userManager.CheckPasswordAsync(dbUser, password))
             {
-                _logger.LogWarning($"{user} tried to log in with invalid credentials");
+                _logger.LogWarning("{User} tried to log in with invalid credentials", user);
                 return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
             }
 
             // check if user is allowed to use product and generate challenge
             if (!_productManager.HasUser(product!, dbUser).Result)
             {
-                _logger.LogWarning($"{dbUser} tried to access unauthorized product");
+                _logger.LogWarning("{User} tried to access unauthorized product", dbUser);
                 return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
             }
 
@@ -98,35 +109,36 @@ namespace Auth.Controllers
 
             // Redirect url is valid -> other errors are returned in redirect
             var requestError = await ValidateRequest(req);
-            if (requestError is not null)
-                return OAuthError.InvalidRequest(requestError, req);
+            if (requestError is not null) return requestError;
 
             var identityName = User?.Identity?.Name;
-            if (identityName is null) return Unauthorized();
-
-            var split = identityName.Split('\\');
-            var domain = split[0];
-            var name = split[1];
-
-            // TODO? assert domain is correct / store user with domain? or is it sufficiently handled by IIS and AD
-
-            _logger.LogInformation($"User from domain {domain} with name {name} authenticated with windows auth");
+            if (identityName is null)
+            {
+                // This Redirect and Unauthorized Combination is needed to allow the windows auth process.
+                // Only when the windows auth process fails then the http refresh redirects to the form login.
+                return new ContentResult
+                {
+                    StatusCode = (int) HttpStatusCode.Unauthorized,
+                    ContentType = MediaTypeNames.Text.Html,
+                    Content = $"<meta http-equiv=\"refresh\" content=\"1;url=form-authorize{Request.QueryString}\">",
+                };
+            }
 
             // oauth parameters are all valid -> try to log in 
-            //check if user exists and password matches
-            var dbUser = await _userManager.Load(name);
+            // check if user with given WindowsIdentity exists
+            var dbUser = await _userManager.LoadByWindowsIdentity(identityName);
             if (dbUser is null)
             {
-                _logger.LogWarning($"{identityName} tried to log in but is not in registered");
-                return Unauthorized();
+                _logger.LogWarning("{Name} tried to log in but is not in registered", identityName);
+                return Redirect("form-authorize" + Request.QueryString);
             }
 
             // check if user is allowed to use product and generate challenge
 
             if (!_productManager.HasUser(product, dbUser).Result)
             {
-                _logger.LogWarning($"{dbUser} tried to access unauthorized product");
-                return Unauthorized();
+                _logger.LogWarning("{User} tried to access unauthorized product", dbUser);
+                return Redirect("form-authorize" + Request.QueryString);
             }
 
             return await RedirectToCode(req, dbUser, product);
@@ -143,29 +155,24 @@ namespace Auth.Controllers
             return Redirect(redirectUrl);
         }
 
-        private async Task<string?> ValidateRequest(AuthorizationRequest request)
+        private async Task<ActionResult?> ValidateRequest(AuthorizationRequest request)
         {
             if (request.response_type != "code")
-            {
-                return "invalid response_type";
-            }
+                return OAuthError.InvalidRequest("invalid response_type", request);
 
             if (request.code_challenge_method != "S256")
-            {
-                return "unsupported code_challenge_method";
-            }
+                return OAuthError.InvalidRequest("unsupported code_challenge_method", request);
+
+            if (request.scope is null || !request.scope.Split(" ").Contains("openid"))
+                return OAuthError.InvalidScope("openid scope is required by spec", request);
 
             if (request.code_challenge?.Length is null or < 43 or > 128)
-            {
-                return  "invalid code_challenge length";
-            }
+                return OAuthError.InvalidRequest("invalid code_challenge length", request);
 
             if (await _challengeManager.Exists(request.code_challenge))
-            {
-               return  "duplicate code_challenge";
-            }
-            
-            return  null;
+                return OAuthError.InvalidRequest("duplicate code_challenge", request);
+
+            return null;
         }
 
         private async Task<(Product? product, string? error)> ValidateProduct(Uri? redirectUri, string? clientId)
@@ -174,7 +181,7 @@ namespace Auth.Controllers
             if (clientId is null) return (null, "invalid client_id");
             var product = await _productManager.Load(clientId);
             if (product is null) return (null, "invalid client_id");
-            
+
             // check if redirect uri is valid
             if (redirectUri is null || !product.RedirectUris.Contains(redirectUri))
             {
@@ -203,8 +210,8 @@ namespace Auth.Controllers
             var refreshToken = await _tokenManager.FindAndRemoveRefreshToken(request.refresh_token);
             if (refreshToken is null)
                 return OAuthError.InvalidGrant("refresh_token invalid");
-            
-            if(!await _productManager.HasUser(refreshToken.Product, refreshToken.User))
+
+            if (!await _productManager.HasUser(refreshToken.Product, refreshToken.User))
                 return OAuthError.InvalidGrant("can't access product anymore");
 
             return Ok(await _tokenManager.GenerateTokenResponse(refreshToken.User, refreshToken.Product));
@@ -219,7 +226,7 @@ namespace Auth.Controllers
             var hashed = sha256.ComputeHash(Encoding.UTF8.GetBytes(request.code_verifier));
             var challenge = Base64UrlEncoder.Encode(hashed);
 
-            var pkceChallenge =await _challengeManager.Load(challenge);
+            var pkceChallenge = await _challengeManager.Load(challenge);
             if (pkceChallenge is null)
                 return OAuthError.InvalidRequest();
 

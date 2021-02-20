@@ -47,7 +47,7 @@ namespace Test.Manager
             var token = await _tokenManager.GenerateTokenResponse(user, product);
             Assert.AreEqual(_configuration.GetSection("Oauth:RefreshTokenLength").Get<uint>(),
                 token.refresh_token.Length);
-            Assert.IsTrue(token.expiration > DateTime.UtcNow);
+            Assert.IsTrue(token.expires_in > 0);
         }
 
         [Test]
