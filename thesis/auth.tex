@@ -29,7 +29,7 @@ Bei SAML wird unterschieden zwischen Service Porvider (SP) und dem Identity Prov
 Der Relevanteste Ablauf für die Authentifizierung wäre hier "`SSO-SP-redir-POST"'. Dies ist der Single Sign On (SSO) Ablauf, der vom SP ausgeht. 
 
 
-\begin{figure}[h]
+\begin{figure}[ht]
 	\includegraphics[width=\linewidth]{SSO-SP-redir-POST}
 	\caption{SSO-SP-redir-POST	\label{img:SSO-SP-redir-POST}}
 \end{figure}
@@ -39,4 +39,6 @@ Dieser Ablauf (Abb. \ref{img:SSO-SP-redir-POST}) startet damit, dass der SP den 
 
 
 \section{OAuth 2.0}
+OAuth ist ein von der Internet Engineering Task Force (IETF) standardisiertes Framework zur Authorisierung \cite{RFC6749}.
+Laut den OAuth 2.0 Security Best Current Practices \cite{I-D.ietf-oauth-security-topics} ist der Proof Key for Code Exchange (PKCE) \cite{RFC7636} Ablauf zu verwenden.
 \section{OpenID Connect}
