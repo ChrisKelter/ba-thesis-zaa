@@ -159,7 +159,7 @@ namespace Management.Controllers
         [HttpPut("products/{id}")]
         public async Task<ActionResult<UserDTO>> AssignProducts(string id, [FromBody] List<string> productIds)
         {
-            var dbUser = await _userManager.LoadById(id);
+            var dbUser = await _userManager.LoadUserWithProducts(id);
             if (dbUser is null) return NotFound();
 
             if (productIds.Count == 0)

@@ -17,5 +17,4 @@ export const authConfig: AuthConfig = {
   scope: env.scope,
   responseType: 'code',
   showDebugInformation: !env.production,
-  useSilentRefresh: true
 };

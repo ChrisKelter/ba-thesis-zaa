@@ -14,7 +14,7 @@ namespace Management.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = UserRole.Admin)]
+    [Authorize]
     public class ProductController : ControllerBase
     {
         private readonly ILogger<UserController> _logger;

@@ -32,18 +32,7 @@ namespace Test.Controller
             // Assert
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
         }
-        
-        [Test]
-        public async Task TestUserForbidden()
-        {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithUser();
-            var client = factory.CreateClientWithTestAuth();
-            var response = await client.GetAsync("/api/product");
-            
-            // Assert
-            Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode);
-        }
-        
+
         [Test]
         public async Task TestWithoutAuth()
         {

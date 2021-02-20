@@ -38,17 +38,7 @@ namespace Management.Data
                 Email = "admin@example.com",
                 PasswordHash = passwordHash
             }).Entity;
-            // add roles to roles
-            var adminRole = context.Roles.Add(new UserRole
-                {Name = UserRole.Admin, NormalizedName = UserRole.Admin.ToUpper()}).Entity;
-            
-            // add admin role to admin user
-            context.UserRoles.Add(new IdentityUserRole<string>
-            {
-                RoleId = adminRole.Id,
-                UserId = adminUser.Id
-            });
-            
+
             // add non admin users to db
             var userNames = new[] {"max", "susi"};
             var firstNames = new[] {"Max", "Susi"};
@@ -87,6 +77,9 @@ namespace Management.Data
                 {
                     Name = $"The example product #{i}",
                     ID = $"example{i}",
+                    ClientID = $"exampleID-{i}",
+                    CreateObjectUser = adminUser,
+                    UpdateObjectUser = adminUser,
                     RedirectUris = new List<Uri> {new($"https://{i}.example.com/redirect")},
                     Users = new HashSet<User> {adminUser}
                 });

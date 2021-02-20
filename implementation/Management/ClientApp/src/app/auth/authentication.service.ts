@@ -21,10 +21,6 @@ export class AuthenticationService implements AuthService {
     return of(this.oAuthService.hasValidAccessToken());
   }
 
-  public isAuthenticated(): boolean {
-    return this.oAuthService.hasValidAccessToken();
-  }
-
   getAccessToken(): Observable<string> {
     return of(this.oAuthService.getAccessToken());
   }
@@ -32,7 +28,6 @@ export class AuthenticationService implements AuthService {
   // TODO: try avoid created interface
   refreshToken(): Observable<TokenResponse> {
     return from(this.oAuthService.refreshToken()).pipe(map(res => {
-      console.log(res);
       return  {
         accessToken: res.access_token,
         refreshToken: res.refresh_token
@@ -49,6 +44,8 @@ export class AuthenticationService implements AuthService {
   }
 
   verifyRefreshToken(req: HttpRequest<any>): boolean {
+    console.log(this.oAuthService.tokenEndpoint);
+    console.log(req);
   if (!this.oAuthService.tokenEndpoint) {
     return false;
   }

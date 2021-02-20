@@ -7,7 +7,7 @@ import {FormsModule} from '@angular/forms';
 import {AuthConfig, OAuthModule, OAuthModuleConfig, OAuthStorage} from 'angular-oauth2-oidc';
 import {authConfig, oauthModuleConfig} from './oauth.config';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import {StorageService} from "./auth/storage.service";
+import {StorageService} from './auth/storage.service';
 import { ManageProductComponent } from './secured/manage-product/manage-product.component';
 import { ManageUserComponent } from './secured/manage-user/manage-user.component';
 import { LoginComponent } from './login/login.component';

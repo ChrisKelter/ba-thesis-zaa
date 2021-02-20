@@ -51,5 +51,12 @@ namespace Management.Data.Repository
             loaded.Products.Clear();
             return await Update(loaded);
         }
+
+        public async Task<User?> GetUserWithProducts(string Id)
+        {
+            return await _zaaDbContext.Users
+                .Include(u => u.Products)
+                .FirstOrDefaultAsync(u => u.Id == Id);
+        }
     }
 }
