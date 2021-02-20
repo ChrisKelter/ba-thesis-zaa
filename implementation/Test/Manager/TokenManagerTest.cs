@@ -14,6 +14,9 @@ namespace Test.Manager
     public class TokenManagerTest
     {
         private WebApplicationFactory<Auth.Startup>? _factory;
+        private IServiceScope? _scope;
+
+        
         private ITokenManager _tokenManager = null!;
         private UserManager<User> _userManager = null!;
         private IProductManager _productManager = null!;
@@ -24,17 +27,20 @@ namespace Test.Manager
         public void Setup()
         {
             _factory = new CustomWebApplicationFactory<Auth.Startup>();
-            var scope = _factory.Services.CreateScope();
-            _configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+            _scope = _factory.Services.CreateScope();
+            _configuration = _scope.ServiceProvider.GetRequiredService<IConfiguration>();
 
-            _tokenManager = scope.ServiceProvider.GetRequiredService<ITokenManager>();
-            _userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-            _productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            _tokenManager = _scope.ServiceProvider.GetRequiredService<ITokenManager>();
+            _userManager = _scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            _productManager = _scope.ServiceProvider.GetRequiredService<IProductManager>();
         }
 
         [TearDown]
         public void TearDown()
         {
+            _scope?.Dispose();
+            _scope = null;
+            
             _factory?.Dispose();
             _factory = null;
         }

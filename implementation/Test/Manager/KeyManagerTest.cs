@@ -10,19 +10,24 @@ namespace Test.Manager
     public class KeyManagerTest
     {
         private WebApplicationFactory<Auth.Startup>? _factory;
+        private IServiceScope? _scope;
+
         private IKeyManager _keyManager = null!;
 
         [SetUp]
         public void Setup()
         {
             _factory = new CustomWebApplicationFactory<Auth.Startup>();
-            var scope = _factory.Services.CreateScope();
-            _keyManager = scope.ServiceProvider.GetRequiredService<IKeyManager>();
+            _scope = _factory.Services.CreateScope();
+            _keyManager = _scope.ServiceProvider.GetRequiredService<IKeyManager>();
         }
 
         [TearDown]
         public void TearDown()
         {
+            _scope?.Dispose();
+            _scope = null;
+            
             _factory?.Dispose();
             _factory = null;
         }

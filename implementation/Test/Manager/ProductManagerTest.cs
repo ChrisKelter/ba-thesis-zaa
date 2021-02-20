@@ -16,24 +16,29 @@ namespace Test.Manager
 {
     public class ProductManagerTest
     {
+        private WebApplicationFactory<Startup>? _factory;
+        private IServiceScope? _scope;
+
         private IProductManager _productManager = null!;
         private UserManager _userManager = null!;
-        private WebApplicationFactory<Startup>? _factory;
 
 
         [SetUp]
         public void SetupTest()
         {
             _factory = new CustomWebApplicationFactory<Startup>();
-            var scope = _factory.Services.CreateScope();
+            _scope = _factory.Services.CreateScope();
 
-            _productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
-            _userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+            _productManager = _scope.ServiceProvider.GetRequiredService<IProductManager>();
+            _userManager = _scope.ServiceProvider.GetRequiredService<UserManager>();
         }
 
         [TearDown]
         public void TearDownTest()
         {
+            _scope?.Dispose();
+            _scope = null;
+            
             _factory?.Dispose();
             _factory = null;
         }

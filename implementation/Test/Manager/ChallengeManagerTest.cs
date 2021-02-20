@@ -15,23 +15,24 @@ namespace Test.Manager
     public class ChallengeManagerTest
     {
         private WebApplicationFactory<Startup>? _factory;
+        private IServiceScope? _scope;
+
         private IChallengeManager _challengeManager = null!;
         private IConfiguration _configuration = null!;
 
         private User _user = null!;
         private Product _product = null!;
 
-
         [SetUp]
         public async Task Setup()
         {
             _factory = new CustomWebApplicationFactory<Startup>();
-            var scope = _factory.Services.CreateScope();
-            _challengeManager = scope.ServiceProvider.GetRequiredService<IChallengeManager>();
-            _configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+            _scope = _factory.Services.CreateScope();
+            _challengeManager = _scope.ServiceProvider.GetRequiredService<IChallengeManager>();
+            _configuration = _scope.ServiceProvider.GetRequiredService<IConfiguration>();
 
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-            var productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            var userManager = _scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            var productManager = _scope.ServiceProvider.GetRequiredService<IProductManager>();
 
             _user = await userManager.FindByNameAsync("susi");
             _product = (await productManager.Load("product-test-id"))!;
@@ -40,6 +41,9 @@ namespace Test.Manager
         [TearDown]
         public void TearDown()
         {
+            _scope?.Dispose();
+            _scope = null;
+            
             _factory?.Dispose();
             _factory = null;
         }
