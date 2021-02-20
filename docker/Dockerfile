@@ -9,3 +9,6 @@ FROM mcr.microsoft.com/dotnet/sdk:5.0-alpine
 RUN apk add --update nodejs
 RUN apk add --update npm 
 RUN apk add --update openssl
+
+# increase file watcher limit
+RUN echo fs.inotify.max_user_watches=8192 | tee -a /etc/sysctl.conf && sysctl -p
