@@ -72,10 +72,11 @@ namespace Test
                     });
 
                 // INSERT TEST DATA
-                var sp = services.BuildServiceProvider();
+                using var sp = services.BuildServiceProvider();
                 using var scope = sp.CreateScope();
                 var scopedServices = scope.ServiceProvider;
-                var db = scopedServices.GetRequiredService<ZaaDbContext>();
+                using var db = scopedServices.GetRequiredService<ZaaDbContext>();
+                
                 var logger = scopedServices
                     .GetRequiredService<ILogger<CustomWebApplicationFactory<TStartup>>>();
                 db.Database.EnsureDeleted();
