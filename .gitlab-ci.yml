@@ -46,9 +46,10 @@ node-build:
     - "cd implementation/Management/ClientApp"
     - "npm set cache .npm"
   script: 
+    - "npm audit"
     - "npm ci"
-    - "npm run build"
     - "npm run lint"
+    - "npm run build"
   only:
       changes:
         - implementation/Management/ClientApp/**/*
