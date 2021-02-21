@@ -16,9 +16,9 @@ export class LoginComponent implements OnInit {
               private router: Router) { }
 
   async ngOnInit(): Promise<void> {
-    console.log("init");
+    console.log('init');
     await this.navigateToSecuredPagesIfLoggedIn();
-    console.log("not logged in");
+    console.log('not logged in');
     await this.doLoginCodeFlowIfCodeIsInParam();
   }
 
@@ -27,13 +27,13 @@ export class LoginComponent implements OnInit {
       if (auth) {
         await this.router.navigate(['/secured'], {replaceUrl: true});
       }
-    })
+    });
   }
 
   private doLoginCodeFlowIfCodeIsInParam(): void {
     this.authService.tryLoginCodeFlow()
       .then(() => {
-        console.log("tried login code flow");
+        console.log('tried login code flow');
         this.navigateToSecuredPagesIfLoggedIn().then(() => console.log('Hallo'));
       })
       .catch(() => this.loginFailed = true);

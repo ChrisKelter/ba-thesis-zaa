@@ -2,11 +2,11 @@ import {Injectable} from '@angular/core';
 import {OAuthService} from 'angular-oauth2-oidc';
 import {StorageService, StorageType} from './storage.service';
 import {state} from '@angular/animations';
-import {AuthService} from "ngx-auth";
+import {AuthService} from 'ngx-auth';
 import { HttpErrorResponse, HttpRequest } from '@angular/common/http';
 import {from, Observable, of, throwError} from 'rxjs';
-import {catchError, map} from "rxjs/operators";
-import {TokenResponse} from "./TokenResponse";
+import {catchError, map} from 'rxjs/operators';
+import {TokenResponse} from './TokenResponse';
 
 @Injectable({
   providedIn: 'root'
@@ -46,7 +46,7 @@ export class AuthenticationService implements AuthService {
   verifyRefreshToken(req: HttpRequest<any>): boolean {
     console.log(this.oAuthService.tokenEndpoint);
     console.log(req);
-  if (!this.oAuthService.tokenEndpoint) {
+    if (!this.oAuthService.tokenEndpoint) {
     return false;
   }
     return req.url.endsWith(this.oAuthService.tokenEndpoint);
@@ -56,8 +56,8 @@ export class AuthenticationService implements AuthService {
     return this.oAuthService.loadDiscoveryDocumentAndTryLogin();
   }
 
-  public login(remember:boolean = false, tryWindows = true) : Promise<boolean> {
-    if(remember) {
+  public login(remember: boolean = false, tryWindows = true): Promise<boolean> {
+    if (remember) {
       this.storageService.setType(StorageType.LOCAL_STORAGE);
     } else {
       this.storageService.setType(StorageType.SESSION_STORAGE);

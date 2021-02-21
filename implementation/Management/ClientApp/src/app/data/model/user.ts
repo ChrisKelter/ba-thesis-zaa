@@ -1,11 +1,11 @@
-import {Product} from "./product";
+import {Product} from './product';
 
 export class User {
   id?: string;
-  username: string = '';
-  email: string = '';
-  firstName: string = '';
-  lastName: string = '';
+  username = '';
+  email = '';
+  firstName = '';
+  lastName = '';
   password?: string;
   createObjectDateTime?: Date | undefined;
   updateObjectDateTime?: Date | undefined;

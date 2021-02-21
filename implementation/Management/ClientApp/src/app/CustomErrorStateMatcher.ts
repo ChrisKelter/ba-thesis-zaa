@@ -1,10 +1,10 @@
-﻿import {ErrorStateMatcher} from "@angular/material/core";
-import {FormControl, FormGroupDirective, NgForm} from "@angular/forms";
+﻿import {ErrorStateMatcher} from '@angular/material/core';
+import {FormControl, FormGroupDirective, NgForm} from '@angular/forms';
 
 /**
  * Source: https://material.angular.io/components/input/examples
  * Error when invalid control is dirty, touched, or submitted.
- * */
+ */
 export class CustomErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: FormControl | null, form: FormGroupDirective | NgForm | null): boolean {
     const isSubmitted = form && form.submitted;

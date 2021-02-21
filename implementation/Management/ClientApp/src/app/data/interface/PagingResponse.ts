@@ -1,4 +1,4 @@
-﻿export class PagingResponse<T> {
-  count: number = 0;
+export class PagingResponse<T> {
+  count = 0;
   elements: T[] = [];
 }

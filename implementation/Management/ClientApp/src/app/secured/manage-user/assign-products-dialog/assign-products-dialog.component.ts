@@ -1,13 +1,13 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {User} from "../../../data/model/user";
-import {ProductService} from "../../../data/service/product.service";
-import {MatTableDataSource} from "@angular/material/table";
-import {Product} from "../../../data/model/product";
-import {SelectionModel} from "@angular/cdk/collections";
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {User} from '../../../data/model/user';
+import {ProductService} from '../../../data/service/product.service';
+import {MatTableDataSource} from '@angular/material/table';
+import {Product} from '../../../data/model/product';
+import {SelectionModel} from '@angular/cdk/collections';
 import { Observable, forkJoin } from 'rxjs';
-import {UserService} from "../../../data/service/user.service";
-import {MatSnackBar} from "@angular/material/snack-bar";
+import {UserService} from '../../../data/service/user.service';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-assign-products-dialog',
@@ -21,7 +21,7 @@ export class AssignProductsDialogComponent implements OnInit {
   filterValue = undefined;
   snackBarConfig = {
     duration: 3000
-  }
+  };
 
   constructor(private dialogRef: MatDialogRef<AssignProductsDialogComponent>,
               @Inject(MAT_DIALOG_DATA) public user: User,
@@ -41,7 +41,7 @@ export class AssignProductsDialogComponent implements OnInit {
       this.dataSource.data = res[0];
       this.dataSource.data
         .filter(p => res[1].findIndex(up => up.id === p.id) >= 0)
-        .forEach(p => this.selection.toggle(p))
+        .forEach(p => this.selection.toggle(p));
     }, error => {
       console.error(error);
     });
@@ -69,10 +69,10 @@ export class AssignProductsDialogComponent implements OnInit {
 
   public doSave(): void {
     this.userService.assignProducts(this.user, this.selection.selected).subscribe(success => {
-      this.snackBar.open("Produkte erfolgreich zugewiesen.", "", this.snackBarConfig);
+      this.snackBar.open('Produkte erfolgreich zugewiesen.', '', this.snackBarConfig);
       this.dialogRef.close(true);
     }, error => {
-      this.snackBar.open("Fehler: " + error);
+      this.snackBar.open('Fehler: ' + error);
     });
   }
 

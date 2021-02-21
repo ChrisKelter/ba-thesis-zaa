@@ -1,10 +1,10 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {CustomErrorStateMatcher} from "../../../CustomErrorStateMatcher";
-import {User} from "../../../data/model/user";
-import {UserService} from "../../../data/service/user.service";
-import {MatSnackBar} from "@angular/material/snack-bar";
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {CustomErrorStateMatcher} from '../../../CustomErrorStateMatcher';
+import {User} from '../../../data/model/user';
+import {UserService} from '../../../data/service/user.service';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 
 export interface UserDialogData {
   isNew: boolean;
@@ -64,10 +64,10 @@ export class ManageUserDialogComponent implements OnInit {
 
   doCreate(newUser: User): void {
     this.userService.create(newUser).subscribe(success => {
-      this.snackBar.open("Benutzer wurde erfolgreich hinzugefügt", "", this.snackBarConfig);
+      this.snackBar.open('Benutzer wurde erfolgreich hinzugefügt', '', this.snackBarConfig);
       this.dialogRef.close(true);
     }, error => {
-      this.snackBar.open("Fehler: " + error.error.description, "", this.snackBarConfig);
+      this.snackBar.open('Fehler: ' + error.error.description, '', this.snackBarConfig);
       this.formGroup.reset();
       this.formGroup.enable();
     });
@@ -75,11 +75,13 @@ export class ManageUserDialogComponent implements OnInit {
 
   doUpdate(updateUser: User): void {
     this.userService.update(updateUser).subscribe(success => {
-      this.snackBar.open("Benutzer wurde erfolgreich geändert", "", this.snackBarConfig);
+      this.snackBar.open('Benutzer wurde erfolgreich geändert', '', this.snackBarConfig);
       this.dialogRef.close(true);
     }, error => {
-      this.snackBar.open("Fehler: " + error.error.description, "", this.snackBarConfig);
-      this.formGroup.patchValue(this.dialogData.user!);
+      this.snackBar.open('Fehler: ' + error.error.description, '', this.snackBarConfig);
+      if (this.dialogData.user !== undefined) {
+        this.formGroup.patchValue(this.dialogData.user);
+      }
       this.formGroup.enable();
     });
   }

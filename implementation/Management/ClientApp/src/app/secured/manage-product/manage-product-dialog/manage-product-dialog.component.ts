@@ -1,12 +1,12 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {User} from "../../../data/model/user";
-import {FormArray, FormBuilder, FormControl, FormGroup, Validators} from "@angular/forms";
-import {UserService} from "../../../data/service/user.service";
-import {MatSnackBar} from "@angular/material/snack-bar";
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {ProductService} from "../../../data/service/product.service";
-import {Product} from "../../../data/model/product";
-import {CustomErrorStateMatcher} from "../../../CustomErrorStateMatcher";
+import {User} from '../../../data/model/user';
+import {FormArray, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {UserService} from '../../../data/service/user.service';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {ProductService} from '../../../data/service/product.service';
+import {Product} from '../../../data/model/product';
+import {CustomErrorStateMatcher} from '../../../CustomErrorStateMatcher';
 
 
 export interface ProductDialogData {
@@ -50,7 +50,7 @@ export class ManageProductDialogComponent implements OnInit {
   }
 
   public get redirectUrisFormControlArray(): FormArray {
-    return this.formGroup.get("redirectUris") as FormArray;
+    return this.formGroup.get('redirectUris') as FormArray;
   }
 
   public get redirectUrisFormControlArrayLength(): number {
