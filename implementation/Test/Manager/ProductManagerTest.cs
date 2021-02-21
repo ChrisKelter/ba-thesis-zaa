@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Management;
 using Management.Controllers.DTO;
@@ -15,24 +16,29 @@ namespace Test.Manager
 {
     public class ProductManagerTest
     {
-        private IProductManager _productManager = null!;
-        private UserManager<User> _userManager = null!;
         private WebApplicationFactory<Startup>? _factory;
+        private IServiceScope? _scope;
+
+        private IProductManager _productManager = null!;
+        private UserManager _userManager = null!;
 
 
         [SetUp]
         public void SetupTest()
         {
             _factory = new CustomWebApplicationFactory<Startup>();
-            var scope = _factory.Services.CreateScope();
+            _scope = _factory.Services.CreateScope();
 
-            _productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
-            _userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            _productManager = _scope.ServiceProvider.GetRequiredService<IProductManager>();
+            _userManager = _scope.ServiceProvider.GetRequiredService<UserManager>();
         }
 
         [TearDown]
         public void TearDownTest()
         {
+            _scope?.Dispose();
+            _scope = null;
+            
             _factory?.Dispose();
             _factory = null;
         }
@@ -40,97 +46,168 @@ namespace Test.Manager
         [Test]
         public async Task Initialisation()
         {
+            var adminUser = (await _userManager.Load("admin"))!;
+            var susiUser = (await _userManager.Load("susi"))!;
+            Assert.NotNull(adminUser);
+            Assert.NotNull(susiUser);
+            
             var products = await _productManager.All();
-            Assert.AreEqual(2, products.Count, "There should just be 1 product stored.");
+            Assert.AreEqual(3, products.Count);
             
             //check values of 'management' product
             var managementProduct = (await _productManager.Load("management"))!;
-            Assert.NotNull(managementProduct, "Loaded Product with id 'management' should not be null");
+            Assert.NotNull(managementProduct);
             StringAssert.AreEqualIgnoringCase("management", managementProduct.ID);
-            StringAssert.AreEqualIgnoringCase("management", managementProduct.Name, "The name of the product with id 'management' should be 'management'");
-            Assert.AreEqual(1, managementProduct.RedirectUris.Count, "Product with id 'management' should just have 1 redirect url");
-            Assert.Contains(new Uri("https://management.example.com/login"), managementProduct.RedirectUris, "The product with id 'management' should contain the 'https://management.example.com/login' URI");
-            Assert.AreEqual(1, managementProduct.Users.Count, "Product with id 'management' should just have 1 user");
-            Assert.Contains(new User(){UserName = "admin"}, managementProduct.Users.ToList(), "The product with id 'management' should contain the user with username 'admin'");
-            
+            StringAssert.AreEqualIgnoringCase("management-client-id", managementProduct.ClientID);
+            StringAssert.AreEqualIgnoringCase("Product and user Management", managementProduct.Name);
+            Assert.AreEqual(1, managementProduct.RedirectUris.Count);
+            CollectionAssert.Contains(managementProduct.RedirectUris, new Uri("https://management.example.com/login"));
+            Assert.AreEqual(1, managementProduct.Users.Count);
+            CollectionAssert.Contains(managementProduct.Users, adminUser);
+            Assert.NotNull(managementProduct.CreateObjectUser);
+            Assert.NotNull(managementProduct.UpdateObjectUser);
+            Assert.AreEqual(adminUser, managementProduct.CreateObjectUser);
+            Assert.AreEqual(adminUser, managementProduct.UpdateObjectUser);
+            Assert.NotNull(managementProduct.CreateObjectDateTime);
+            Assert.NotNull(managementProduct.UpdateObjectDateTime);
+
             //check values of 'product-test-id' product
             var testProduct = (await _productManager.Load("product-test-id"))!;
-            Assert.NotNull(testProduct, "Loaded Product with id 'product-test-id' should not be null");
+            Assert.NotNull(testProduct);
             StringAssert.AreEqualIgnoringCase("product-test-id", testProduct.ID);
-            StringAssert.AreEqualIgnoringCase("testProduct", testProduct.Name, "The name of the product with id 'product-test-id' should be 'management'");
-            Assert.AreEqual(1, testProduct.RedirectUris.Count, "Product with id 'product-test-id' should just have 2 redirect url");
-            Assert.Contains(new Uri("https://example.com/login"), testProduct.RedirectUris, "The product with id 'product-test-id' should contain the 'https://example.com/login' URI");
-            Assert.AreEqual(2, testProduct.Users.Count, "Product with id 'product-test-id' should just have 2 users");
-            Assert.Contains(new User(){UserName = "admin"}, testProduct.Users.ToList(), "The product with id 'product-test-id' should contain the user with username 'admin'");
-            Assert.Contains(new User(){UserName = "susi"}, testProduct.Users.ToList(), "The product with id 'product-test-id' should contain the user with username 'susi'");
+            StringAssert.AreEqualIgnoringCase("test-product-client-id", testProduct.ClientID);
+            StringAssert.AreEqualIgnoringCase("testProduct", testProduct.Name);
+            Assert.AreEqual(1, testProduct.RedirectUris.Count);
+            CollectionAssert.Contains(testProduct.RedirectUris, new Uri("https://example.com/login"));
+            Assert.AreEqual(2, testProduct.Users.Count);
+            CollectionAssert.Contains(testProduct.Users, adminUser);
+            CollectionAssert.Contains(testProduct.Users, susiUser);
+            Assert.NotNull(testProduct.CreateObjectUser);
+            Assert.NotNull(testProduct.UpdateObjectUser);
+            Assert.AreEqual(adminUser, testProduct.CreateObjectUser);
+            Assert.AreEqual(adminUser, testProduct.UpdateObjectUser);
+            Assert.NotNull(testProduct.CreateObjectDateTime);
+            Assert.NotNull(testProduct.UpdateObjectDateTime);
+            
+            //check values of 'product-test-id' product
+            var testProduct2 = (await _productManager.Load("product-test-2-id"))!;
+            Assert.NotNull(testProduct2);
+            StringAssert.AreEqualIgnoringCase("product-test-2-id", testProduct2.ID);
+            StringAssert.AreEqualIgnoringCase("test-product-2-client-id", testProduct2.ClientID);
+            StringAssert.AreEqualIgnoringCase("testProduct2", testProduct2.Name);
+            Assert.AreEqual(2, testProduct2.RedirectUris.Count);
+            CollectionAssert.Contains(testProduct2.RedirectUris, new Uri("https://example2.com/login"));
+            CollectionAssert.Contains(testProduct2.RedirectUris, new Uri("http://example2.com/login"));
+            Assert.AreEqual(2, testProduct2.Users.Count);
+            CollectionAssert.Contains(testProduct2.Users, adminUser);
+            CollectionAssert.Contains(testProduct2.Users, susiUser);
+            Assert.NotNull(testProduct2.CreateObjectUser);
+            Assert.NotNull(testProduct2.UpdateObjectUser);
+            Assert.AreEqual(adminUser, testProduct2.CreateObjectUser);
+            Assert.AreEqual(adminUser, testProduct2.UpdateObjectUser);
+            Assert.NotNull(testProduct2.CreateObjectDateTime);
+            Assert.NotNull(testProduct2.UpdateObjectDateTime);
         }
 
         [Test]
         public async Task AddProduct()
         {
-            var susi = (await _userManager.FindByNameAsync("susi"))!;
+            var susi = (await _userManager.Load("susi"))!;
+            Assert.NotNull(susi);
+            
             var rawProduct = new Product()
             {
                 ID = "product-test-2",
                 Name = "Product 2",
+                ClientID = "new-client-id",
                 RedirectUris = new List<Uri> {new("https://2.example.com/login")},
-                Users = new HashSet<User> {susi}
+                Users = new HashSet<User> {susi},
+                CreateObjectUser = susi,
+                UpdateObjectUser = susi
             };
 
-            var storedProduct = await _productManager.Save(rawProduct);
-            Assert.NotNull(storedProduct, "The new stored product with id 'product-test-2' should not be null");
-            StringAssert.AreEqualIgnoringCase("product-test-2", storedProduct.ID, "The id of the new created product should be 'product-test-2'");
-            StringAssert.AreEqualIgnoringCase("Product 2", storedProduct.Name, "The name of the new created Product with the id 'product-test-2' should be 'Product 2'");
-            Assert.AreEqual(1, storedProduct.RedirectUris.Count, "The new created product with id 'product-test-2' should have 1 redirect uri");
-            Assert.Contains(new Uri("https://2.example.com/login"), storedProduct.RedirectUris, "The new created product with id 'product-test-2' should contain the uri 'https://2.example.com/login'");
-            Assert.AreEqual(1, storedProduct.Users.Count, "The new created product with id 'product-test-2' should be assigned to one user");
-            Assert.Contains(susi, storedProduct.Users.ToList(), "The new created product with id 'product-test-2' should be assigned to the user with username 'susi'");
+            var storedProduct = (await _productManager.Save(rawProduct))!;
+            Assert.NotNull(storedProduct);
+            StringAssert.AreEqualIgnoringCase("new-client-id", storedProduct.ClientID);
+            StringAssert.AreEqualIgnoringCase("product-test-2", storedProduct.ID);
+            StringAssert.AreEqualIgnoringCase("Product 2", storedProduct.Name);
+            Assert.AreEqual(1, storedProduct.RedirectUris.Count);
+            CollectionAssert.Contains(storedProduct.RedirectUris, new Uri("https://2.example.com/login"));
+            Assert.AreEqual(1, storedProduct.Users.Count);
+            CollectionAssert.Contains(storedProduct.Users, susi);
+            Assert.NotNull(storedProduct.CreateObjectUser);
+            Assert.NotNull(storedProduct.UpdateObjectUser);
+            Assert.AreEqual(storedProduct.CreateObjectUser, susi);
+            Assert.AreEqual(storedProduct.UpdateObjectUser, susi);
+            Assert.NotNull(storedProduct.CreateObjectDateTime);
+            Assert.NotNull(storedProduct.UpdateObjectDateTime);
         }
 
         [Test]
         public async Task UpdateProduct()
         {
+            var adminUser = (await _userManager.Load("admin"))!;
+            var susiUser = (await _userManager.Load("susi"))!;
+            Assert.NotNull(adminUser);
+            Assert.NotNull(susiUser);
+            
             var product = (await _productManager.Load("product-test-id"))!;
-            Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
+            Assert.NotNull(product);
             product.Name = "Product 33";
-            product.Users.Remove(new User() {UserName = "susi"});
+            product.Users.Remove(susiUser);
             product.RedirectUris.Add(new Uri("http://example.com/login"));
-            var stored = await _productManager.Save(product);
-            Assert.NotNull(product, "The updated product with id 'product-test-id' should not be null!");
-            StringAssert.AreEqualIgnoringCase("Product 33", stored.Name,
-                "The updated product with id 'product-test-id' should have the new name 'Product 33'");
-            Assert.AreEqual(2, stored.RedirectUris.Count,
-                "The updated product with id 'product-test-id' should now have 2 uris");
-            Assert.Contains(new Uri("https://example.com/login"), stored.RedirectUris, "The updated product with id 'product-test-id' should have the old uri 'https://example.com/login'");
-            Assert.Contains(new Uri("http://example.com/login"), stored.RedirectUris, "The updated product with id 'product-test-id' should have the new uri 'http://example.com/login'");
-            Assert.AreEqual(1, stored.Users.Count, "The updated product with id 'product-test-id' should now have just 1 user");
-            Assert.Contains(new User(){UserName = "admin"}, stored.Users.ToList(), "The updated product with the id 'product-test-id' should contain the user with username 'admin'");
-            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User(){UserName = "susi"}, "The updated product with id 'product-test-id' should not be assigned to the user with username 'susi'");
+
+            var stored = (await _productManager.Save(product))!;
+            await _productManager.Reload(stored);
+            
+            Assert.NotNull(product);
+            StringAssert.AreEqualIgnoringCase("Product 33", stored.Name);
+            Assert.AreEqual(2, stored.RedirectUris.Count);
+            CollectionAssert.Contains(stored.RedirectUris, new Uri("https://example.com/login"));
+            CollectionAssert.Contains(stored.RedirectUris, new Uri("http://example.com/login"));
+            Assert.AreEqual(1, stored.Users.Count);
+            CollectionAssert.Contains(stored.Users, adminUser);
+            CollectionAssert.DoesNotContain(stored.Users, susiUser);
+            
+            Assert.NotNull(stored.CreateObjectUser);
+            Assert.NotNull(stored.UpdateObjectUser);
+            Assert.AreEqual(adminUser, stored.CreateObjectUser);
+            Assert.AreEqual(adminUser, stored.UpdateObjectUser);
+            Assert.NotNull(stored.CreateObjectDateTime);
+            Assert.NotNull(stored.UpdateObjectDateTime);
         }
 
         [Test]
         public async Task AddNotExistingUser()
         {
             var product = (await _productManager.Load("product-test-id"))!;
-            Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
+            Assert.NotNull(product);
             product.Users.Add(new User() {UserName = "max"});
-            Product stored = await _productManager.Save(product);
-            Assert.AreEqual(2, stored.Users.Count, "The updated product 'test-product-id' should have the old 2 users");
-            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User(){UserName = "max"}, "the updated test product 'test-product-id' should not have the not existing user 'max'");
+            
+            Product stored = (await _productManager.Save(product))!;
+            await _productManager.Reload(stored);
+            
+            Assert.NotNull(stored);
+            Assert.AreEqual(2, stored.Users.Count);
+            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User(){UserName = "max"});
         }
 
         [Test]
         public async Task AddUriToProduct()
         {
             var product = (await _productManager.Load("product-test-id"))!;
-            Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
-            Assert.AreEqual(1, product.RedirectUris.Count, "The number of Redirect urls of product 'product-test-id' should be 1");
-            Assert.Contains(new Uri("https://example.com/login"), product.RedirectUris, "The product 'product-test-id' should contain the uri 'https://example.com/login'");
+            Assert.NotNull(product);
+            Assert.AreEqual(1, product.RedirectUris.Count);
+            CollectionAssert.Contains(product.RedirectUris, new Uri("https://example.com/login"));
             product.RedirectUris.Add(new Uri("http://example.com/login"));
-            var stored = await _productManager.Save(product);
-            Assert.AreEqual(2, product.RedirectUris.Count, "The number of Redirect urls of product 'product-test-id' should be 2");
-            Assert.Contains(new Uri("https://example.com/login"), product.RedirectUris, "The product 'product-test-id' should contain the uri 'https://example.com/login'");
-            Assert.Contains(new Uri("http://example.com/login"), product.RedirectUris, "The product 'product-test-id' should contain the uri 'http://example.com/login'");
+            
+            var stored = (await _productManager.Save(product))!;
+            await _productManager.Reload(stored);
+            
+            Assert.NotNull(stored);
+            Assert.AreEqual(2, product.RedirectUris.Count);
+            CollectionAssert.Contains(product.RedirectUris, new Uri("https://example.com/login"));
+            CollectionAssert.Contains(product.RedirectUris, new Uri("http://example.com/login"));
         }
 
         [Test]
@@ -139,46 +216,61 @@ namespace Test.Manager
             var admin = (await _userManager.FindByNameAsync("admin"))!;
             var susi = (await _userManager.FindByNameAsync("susi"))!;
             var franz = (await _userManager.FindByNameAsync("franz"))!;
+            Assert.NotNull(admin);
+            Assert.NotNull(susi);
+            Assert.NotNull(franz);
             
             var product = (await _productManager.Load("product-test-id"))!;
-            Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
-            Assert.AreEqual(2, product.Users.Count, "The product 'project-test-id' should be assigned to 2 users");
-            Assert.Contains(admin, product.Users.ToList(), "The product 'product-test-id' should be assigned to user 'admin'");
-            Assert.Contains(susi, product.Users.ToList(), "The product 'product-test-id' should be assigned to user 'susi'");
+            Assert.NotNull(product);
+            Assert.AreEqual(2, product.Users.Count);
+            CollectionAssert.Contains(product.Users, admin);
+            CollectionAssert.Contains(product.Users, susi);
+
             product.Users.Add(franz);
-            var stored = await _productManager.Save(product);
-            Assert.AreEqual(3, product.Users.Count, "The product 'project-test-id' should be assigned to 3 users");
-            Assert.Contains(admin, stored.Users.ToList(), "The product 'product-test-id' should be assigned to user 'admin'");
-            Assert.Contains(susi, stored.Users.ToList(), "The product 'product-test-id' should be assigned to user 'susi'");
-            Assert.Contains(franz, stored.Users.ToList(), "The product 'product-test-id' should be assigned to user 'franz'");
+            var stored = (await _productManager.Save(product))!;
+            await _productManager.Reload(stored);
+            
+            Assert.AreEqual(3, stored.Users.Count);
+            CollectionAssert.Contains(stored.Users, admin);
+            CollectionAssert.Contains(stored.Users, susi);
+            CollectionAssert.Contains(stored.Users, franz);
         }
 
         [Test]
         public async Task RemoveUriFromProduct()
         {
             var product = (await _productManager.Load("product-test-id"))!;
-            Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
-            Assert.AreEqual(1, product.RedirectUris.Count, "The number of Redirect urls of product 'product-test-id' should be 1");
-            Assert.Contains(new Uri("https://example.com/login"), product.RedirectUris, "The product 'product-test-id' should contain the uri 'https://example.com/login'");
+            Assert.NotNull(product);
+            Assert.AreEqual(1, product.RedirectUris.Count);
+            CollectionAssert.Contains(product.RedirectUris, new Uri("https://example.com/login"));
+
             product.RedirectUris.Remove(new Uri("https://example.com/login"));
-            var stored = await _productManager.Save(product);
-            Assert.AreEqual(0, product.RedirectUris.Count, "The number of Redirect urls of product 'product-test-id' should be 0");
-            CollectionAssert.DoesNotContain(product.RedirectUris, new Uri("https://example.com/login"), "The product 'product-test-id' should not contain the uri 'https://example.com/login'");
+            var stored = (await _productManager.Save(product))!;
+            Assert.AreEqual(0, product.RedirectUris.Count);
+            CollectionAssert.DoesNotContain(product.RedirectUris, new Uri("https://example.com/login"));
         }
         
         [Test]
         public async Task RemoveUserFromProduct()
         {
+            var adminUser = (await _userManager.Load("admin"))!;
+            var susiUser = (await _userManager.Load("susi"))!;
+            Assert.NotNull(adminUser);
+            Assert.NotNull(susiUser);
+            
             var product = (await _productManager.Load("product-test-id"))!;
-            Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
-            Assert.AreEqual(2, product.Users.Count, "The product 'project-test-id' should be assigned to 2 users");
-            Assert.Contains(new User(){UserName = "admin"}, product.Users.ToList(), "The product 'product-test-id' should be assigned to user 'admin'");
-            Assert.Contains(new User(){UserName = "susi"}, product.Users.ToList(), "The product 'product-test-id' should be assigned to user 'susi'");
-            product.Users.Remove(new User() {UserName = "susi"});
-            var stored = await _productManager.Save(product);
-            Assert.AreEqual(1, product.Users.Count, "The product 'project-test-id' should be assigned to 1 users");
-            Assert.Contains(new User(){UserName = "admin"}, product.Users.ToList(), "The product 'product-test-id' should be assigned to user 'admin'");
-            CollectionAssert.DoesNotContain(product.Users.ToList(), new User(){UserName = "susi"}, "The product 'product-test-id' should be assigned to user 'susi'");
+            Assert.NotNull(product);
+            Assert.AreEqual(2, product.Users.Count);
+            CollectionAssert.Contains(product.Users, adminUser);
+            CollectionAssert.Contains(product.Users, susiUser);
+
+            product.Users.Remove(susiUser);
+            var stored = (await _productManager.Save(product))!;
+            await _productManager.Reload(stored);
+            Assert.NotNull(stored);
+            Assert.AreEqual(1, product.Users.Count);
+            CollectionAssert.Contains(product.Users, adminUser);
+            CollectionAssert.DoesNotContain(product.Users, susiUser);
         }
 
         [Test]
@@ -186,53 +278,38 @@ namespace Test.Manager
         {
             var products = await _productManager.All();
             var product = (await _productManager.Load("product-test-id"))!;
-            Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
-            Assert.AreEqual(2, products.Count, "The total number of products should be 2");
+            Assert.NotNull(products);
+            Assert.AreEqual(3, products.Count);
+            Assert.NotNull(product);
+            
             await _productManager.Remove(product);
             var deleted = await _productManager.Load("product-test-id");
             var afterDeletedProducts = await _productManager.All();
-            Assert.IsNull(deleted, "The loaded product with id 'product-test-id' should be null because it is not existent");
-            Assert.AreEqual(1, afterDeletedProducts.Count, "The total number of products should be 1");
+            
+            Assert.Null(deleted);
+            Assert.AreEqual(2, afterDeletedProducts.Count);
         }
 
         [Test]
         public async Task HasUser()
         {
+            var adminUser = (await _userManager.Load("admin"))!;
+            var franzUser = (await _userManager.Load("franz"))!;
+            
             var product = (await _productManager.Load("product-test-id"))!;
-            Assert.NotNull(product, "The product with id 'product-test-id' to change should not be null!");
-            bool hasProduct = await _productManager.HasUser(product, new User() {UserName = "admin"});
-            bool hasNotProduct = await _productManager.HasUser(product, new User() {UserName = "franz"});
-            Assert.IsTrue(hasProduct, "The product 'product-test-id' should be assigned to the user 'admin'");
-            Assert.IsFalse(hasNotProduct, "The product 'product-test-id' should not be assigned to the user 'admin'");
+            Assert.NotNull(product);
+
+            bool hasProduct = await _productManager.HasUser(product, adminUser);
+            bool hasNotProduct = await _productManager.HasUser(product, franzUser);
+            
+            Assert.IsTrue(hasProduct);
+            Assert.IsFalse(hasNotProduct);
         }
-
-        [Test]
-        public async Task LoadPaged()
-        {
-            var pagingDto = new PagingDTO {PageSize = 1};
-            var productPageOne = (await _productManager.LoadPaged(pagingDto))!;
-            Assert.AreEqual(1, productPageOne.Count);
-            StringAssert.AreEqualIgnoringCase("management", productPageOne.First().Name);
-
-            pagingDto.PageNumber = 2;
-            var productPageTwo = (await _productManager.LoadPaged(pagingDto))!;
-            Assert.AreEqual(1, productPageTwo.Count);
-            StringAssert.AreEqualIgnoringCase("testProduct", productPageTwo.First().Name);
-
-            pagingDto.PageSize = 2;
-            pagingDto.PageNumber = 1;
-            var productsPageSize2 = (await _productManager.LoadPaged(pagingDto))!;
-            Assert.AreEqual(2, productsPageSize2.Count);
-
-            pagingDto.PageNumber = 2;
-            var productsPageSize2Empty = (await _productManager.LoadPaged(pagingDto))!;
-            CollectionAssert.IsEmpty(productsPageSize2Empty);
-        }
-
+        
         [Test]
         public void PagedDto()
         {
-            var pagingDTO = new PagingDTO();
+            var pagingDTO = new PagingRequestDTO();
             Assert.NotNull(pagingDTO);
             Assert.AreEqual(1, pagingDTO.PageNumber);
             Assert.AreEqual(5, pagingDTO.PageSize);
@@ -254,9 +331,32 @@ namespace Test.Manager
         }
 
         [Test]
+        public async Task LoadPaged()
+        {
+            var pagingDto = new PagingRequestDTO {PageSize = 1};
+            var productPageOne = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(1, productPageOne.Count);
+            StringAssert.AreEqualIgnoringCase("Product and user Management", productPageOne.First().Name);
+
+            pagingDto.PageNumber = 2;
+            var productPageTwo = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(1, productPageTwo.Count);
+            StringAssert.AreEqualIgnoringCase("testProduct2", productPageTwo.First().Name);
+
+            pagingDto.PageSize = 3;
+            pagingDto.PageNumber = 1;
+            var productsPageSize2 = (await _productManager.LoadPaged(pagingDto))!;
+            Assert.AreEqual(3, productsPageSize2.Count);
+
+            pagingDto.PageNumber = 2;
+            var productsPageSize2Empty = (await _productManager.LoadPaged(pagingDto))!;
+            CollectionAssert.IsEmpty(productsPageSize2Empty);
+        }
+
+        [Test]
         public async Task LoadPagedFilter()
         {
-            var pagingDto = new PagingDTO
+            var pagingDto = new PagingRequestDTO
             {
                 PageNumber = 1,
                 PageSize = 5,
@@ -267,17 +367,17 @@ namespace Test.Manager
             Assert.NotNull(productsEmpty);
             CollectionAssert.IsEmpty(productsEmpty);
 
-            pagingDto.Filter = "man";
+            pagingDto.Filter = "Man";
             var products = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(products);
             Assert.AreEqual(1, products.Count);
-            StringAssert.AreEqualIgnoringCase("management", products.First().Name);
+            StringAssert.AreEqualIgnoringCase("Product and user Management", products.First().Name);
         }
 
         [Test]
         public async Task LoadPagedOrderDesc()
         {
-            var pagingDto = new PagingDTO
+            var pagingDto = new PagingRequestDTO
             {
                 PageNumber = 1,
                 PageSize = 5,
@@ -286,21 +386,24 @@ namespace Test.Manager
 
             var productsDesc = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(productsDesc);
-            Assert.AreEqual(2, productsDesc.Count);
+            Assert.AreEqual(3, productsDesc.Count);
 
             var product1 = productsDesc[0];
             Assert.NotNull(product1);
             var product2 = productsDesc[1];
             Assert.NotNull(product2);
+            var product3 = productsDesc[2];
+            Assert.NotNull(product3);
             
             StringAssert.AreEqualIgnoringCase("product-test-id", product1.ID);
-            StringAssert.AreEqualIgnoringCase("management", product2.ID);
+            StringAssert.AreEqualIgnoringCase("product-test-2-id", product2.ID);
+            StringAssert.AreEqualIgnoringCase("management", product3.ID);
         }
 
         [Test]
         public async Task LoadPagedOrderBy()
         {
-            var pagingDto = new PagingDTO
+            var pagingDto = new PagingRequestDTO
             {
                 PageNumber = 1,
                 PageSize = 5,
@@ -309,22 +412,26 @@ namespace Test.Manager
 
             var productsAsc = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(productsAsc);
-            Assert.AreEqual(2, productsAsc.Count);
+            Assert.AreEqual(3, productsAsc.Count);
             var product1 = productsAsc[0];
             Assert.NotNull(product1);
             var product2 = productsAsc[1];
             Assert.NotNull(product2);
+            var product3 = productsAsc[2];
+            Assert.NotNull(product3);
             
             StringAssert.AreEqualIgnoringCase("management", product1.ID);
-            StringAssert.AreEqualIgnoringCase("management", product1.Name);
+            StringAssert.AreEqualIgnoringCase("Product and user Management", product1.Name);
             StringAssert.AreEqualIgnoringCase("product-test-id", product2.ID);
             StringAssert.AreEqualIgnoringCase("testProduct", product2.Name);
+            StringAssert.AreEqualIgnoringCase("product-test-2-id", product3.ID);
+            StringAssert.AreEqualIgnoringCase("testProduct2", product3.Name);
         }
         
         [Test]
         public async Task LoadPagedOrderByDesc()
         {
-            var pagingDto = new PagingDTO
+            var pagingDto = new PagingRequestDTO
             {
                 PageNumber = 1,
                 PageSize = 5,
@@ -334,16 +441,40 @@ namespace Test.Manager
 
             var productsAsc = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(productsAsc);
-            Assert.AreEqual(2, productsAsc.Count);
+            Assert.AreEqual(3, productsAsc.Count);
             var product1 = productsAsc[0];
             Assert.NotNull(product1);
             var product2 = productsAsc[1];
             Assert.NotNull(product2);
+            var product3 = productsAsc[2];
+            Assert.NotNull(product3);
             
-            StringAssert.AreEqualIgnoringCase("product-test-id", product1.ID);
-            StringAssert.AreEqualIgnoringCase("testProduct", product1.Name);
-            StringAssert.AreEqualIgnoringCase("management", product2.ID);
-            StringAssert.AreEqualIgnoringCase("management", product2.Name);
+            StringAssert.AreEqualIgnoringCase("product-test-2-id", product1.ID);
+            StringAssert.AreEqualIgnoringCase("testProduct2", product1.Name);
+            StringAssert.AreEqualIgnoringCase("product-test-id", product2.ID);
+            StringAssert.AreEqualIgnoringCase("testProduct", product2.Name);
+            StringAssert.AreEqualIgnoringCase("management", product3.ID);
+            StringAssert.AreEqualIgnoringCase("Product and user Management", product3.Name);
+        }
+
+        [Test]
+        public async Task Count()
+        {
+            var numberOfProducts = await _productManager.Count();
+            Assert.NotNull(numberOfProducts);
+            Assert.AreEqual(3, numberOfProducts);
+        }
+
+        [Test]
+        public async Task CountFiltered()
+        {
+            var numberOfProductsContainingMan = await _productManager.Count("Man");
+            Assert.NotNull(numberOfProductsContainingMan);
+            Assert.AreEqual(1, numberOfProductsContainingMan);
+
+            var numberOfProductsContainingNothingToFind = await _productManager.Count("NothingToFind");
+            Assert.NotNull(numberOfProductsContainingNothingToFind);
+            Assert.AreEqual(0, numberOfProductsContainingNothingToFind);
         }
     }
 }

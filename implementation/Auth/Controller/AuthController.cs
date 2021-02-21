@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Mime;
 using System.Security.Cryptography;
@@ -71,8 +72,7 @@ namespace Auth.Controllers
 
             // Redirect url is valid -> other errors are returned in redirect
             var requestError = await ValidateRequest(req);
-            if (requestError is not null)
-                return OAuthError.InvalidRequest(requestError, req);
+            if (requestError is not null) return requestError;
 
             if (user is null || password is null)
             {
@@ -109,8 +109,7 @@ namespace Auth.Controllers
 
             // Redirect url is valid -> other errors are returned in redirect
             var requestError = await ValidateRequest(req);
-            if (requestError is not null)
-                return OAuthError.InvalidRequest(requestError, req);
+            if (requestError is not null) return requestError;
 
             var identityName = User?.Identity?.Name;
             if (identityName is null)
@@ -156,27 +155,22 @@ namespace Auth.Controllers
             return Redirect(redirectUrl);
         }
 
-        private async Task<string?> ValidateRequest(AuthorizationRequest request)
+        private async Task<ActionResult?> ValidateRequest(AuthorizationRequest request)
         {
             if (request.response_type != "code")
-            {
-                return "invalid response_type";
-            }
+                return OAuthError.InvalidRequest("invalid response_type", request);
 
             if (request.code_challenge_method != "S256")
-            {
-                return "unsupported code_challenge_method";
-            }
+                return OAuthError.InvalidRequest("unsupported code_challenge_method", request);
+
+            if (request.scope is null || !request.scope.Split(" ").Contains("openid"))
+                return OAuthError.InvalidScope("openid scope is required by spec", request);
 
             if (request.code_challenge?.Length is null or < 43 or > 128)
-            {
-                return "invalid code_challenge length";
-            }
+                return OAuthError.InvalidRequest("invalid code_challenge length", request);
 
             if (await _challengeManager.Exists(request.code_challenge))
-            {
-                return "duplicate code_challenge";
-            }
+                return OAuthError.InvalidRequest("duplicate code_challenge", request);
 
             return null;
         }

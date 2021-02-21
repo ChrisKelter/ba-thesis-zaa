@@ -1,13 +1,8 @@
 default:
     image: $CI_REGISTRY_IMAGE
-    # Cache node modules
-    cache:
-      key: nodecache
-      paths:
-        - implementation/Management/ClientApp/.npm/
+  
     # set npm cache to .npm/ directory
     before_script:
-        - "npm set cache .npm"
         - "cd implementation"
         - "dotnet restore"
 
@@ -45,6 +40,24 @@ dotnet-test:
         changes: 
             - implementation/**/*
     
+node-build:
+  stage: build
+  before_script:
+    - "cd implementation/Management/ClientApp"
+    - "npm set cache .npm"
+  script: 
+    - "npm ci"
+    - "npm run build"
+    - "npm run lint"
+  only:
+      changes:
+        - implementation/Management/ClientApp/**/*
+  # Cache node modules
+  cache:
+    key: node-cache
+    paths:
+      - implementation/Management/ClientApp/.npm/
+
 latex:
   stage: build
   only:

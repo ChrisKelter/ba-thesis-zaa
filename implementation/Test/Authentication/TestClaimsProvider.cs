@@ -22,9 +22,16 @@ namespace Test.Authentication
         {
             var provider = new TestClaimsProvider();
             provider.Claims.Add(new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()));
-            provider.Claims.Add(new Claim(ClaimTypes.Name, "Admin user"));
+            provider.Claims.Add(new Claim(ClaimTypes.Name, "admin"));
             provider.Claims.Add(new Claim(ClaimTypes.Role, "Admin"));
- 
+
+            return provider;
+        } 
+        
+        public static TestClaimsProvider WithWindowsAuth()
+        {
+            var provider = new TestClaimsProvider();
+            provider.Claims.Add(new Claim(ClaimTypes.Name, "DOMAIN\\WindowsIdentity"));
             return provider;
         }
  

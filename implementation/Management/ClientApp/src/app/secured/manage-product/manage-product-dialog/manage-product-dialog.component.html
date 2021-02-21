@@ -1,0 +1,35 @@
+<h1 mat-dialog-title *ngIf="dialogData.isNew">Neues Produkt hinzufügen</h1>
+<h1 mat-dialog-title *ngIf="!dialogData.isNew">Produkt bearbeiten</h1>
+
+<form [formGroup]="formGroup">
+  <div mat-dialog-content>
+    <mat-form-field class="form-full-width" *ngIf="!dialogData.isNew">
+      <input matInput readonly disabled placeholder="Client ID" [value]="dialogData.product?.clientID">
+    </mat-form-field>
+
+    <mat-form-field class="form-full-width">
+      <input matInput placeholder="Name" formControlName="name" required>
+    </mat-form-field>
+    <div class="uri-input" *ngFor="let ctrl of redirectUrisFormControlArray.controls; index as i">
+      <mat-form-field>
+        <input matInput [placeholder]="'Redirect Uri ' + (i + 1)" [formControl]="redirectUriFormControlAt(i)" required>
+        <mat-error *ngIf="redirectUriFormControlAt(i)?.hasError('pattern') && !redirectUriFormControlAt(i)?.hasError('required')">
+          Geben Sie eine gültige URI ein.
+        </mat-error>
+      </mat-form-field>
+      <button mat-icon-button (click)="removeUri(i)">
+        <mat-icon>delete</mat-icon>
+      </button>
+    </div>
+    <button mat-button (click)="addUri()">
+      <mat-icon>add</mat-icon>
+      <span>Uri hinzufügen</span>
+    </button>
+  </div>
+  <div mat-dialog-actions>
+    <span class="spacer"></span>
+    <button mat-button mat-dialog-close="">Abbrechen</button>
+    <button mat-flat-button color="primary" (click)="doSave()" [disabled]="!formGroup.valid || redirectUrisFormControlArrayLength <= 0">Speichern</button>
+  </div>
+</form>
+

@@ -21,6 +21,7 @@ namespace Auth.Repository
             _logger = logger;
         public new async  Task<RefreshToken?> Get(string token) => await _zaaDbContext.RefreshTokens
             .Include(t => t.User)
+            .ThenInclude(u => u.Products)
             .Include(t => t.Product)
             .FirstOrDefaultAsync(t => t.Token == token);
 

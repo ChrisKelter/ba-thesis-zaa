@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Management.Controllers.DTO;
@@ -13,15 +15,17 @@ namespace Management.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = UserRole.Admin)]
+    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly UserManager _userManager;
+        private readonly IProductManager _productManager;
         private readonly ILogger<UserController> _logger;
 
-        public UserController(UserManager userManager, ILogger<UserController> logger)
+        public UserController(UserManager userManager, IProductManager productManager, ILogger<UserController> logger)
         {
             _userManager = userManager;
+            _productManager = productManager;
             _logger = logger;
         }
 
@@ -32,6 +36,33 @@ namespace Management.Controllers
             return (await _userManager.All()).Select(u => new UserDTO(u)).ToList();
         }
 
+        [HttpGet("paged")]
+        public async Task<ActionResult<PagingResponseDTO<UserDTO>>> Get([FromQuery] PagingRequestDTO pagingRequest)
+        {
+            return new PagingResponseDTO<UserDTO>()
+            {
+                count = String.IsNullOrEmpty(pagingRequest.Filter)
+                    ? await _userManager.Count()
+                    : await _userManager.Count(pagingRequest.Filter),
+                elements = (await _userManager.LoadPaged(pagingRequest)).Select(u => new UserDTO(u)).ToList()
+            };
+        }
+        
+        [HttpGet("current")]
+        public async Task<ActionResult<UserDTO>> GetCurrent()
+        {
+            var username = User.Identity?.Name;
+            if (username is null) return BadRequest();
+            
+            var current = await _userManager.Load(username);
+            if (current is null)
+            {
+                return BadRequest();
+            }
+            
+            return new UserDTO(current);
+        }
+
         // GET api/<UserController>/5
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDTO>> Get(string id)
@@ -39,7 +70,16 @@ namespace Management.Controllers
             var loaded = await _userManager.LoadById(id);
             return loaded is null ? NotFound() : new UserDTO(loaded);
         }
-        
+
+        [HttpGet("products/{id}")]
+        public async Task<ActionResult<List<ProductDTO>>> GetProductsByUserId(string id)
+        {
+            var loaded = await _userManager.LoadById(id);
+            return loaded is null ? 
+                NotFound() : 
+                (await _userManager.Products(loaded)).Select(p => new ProductDTO(p)).ToList();
+        }
+
         // POST api/<UserController>
         [HttpPost]
         public async Task<ActionResult<UserDTO>> Post([FromBody] UserDTO request)
@@ -51,11 +91,17 @@ namespace Management.Controllers
                     {Code = "UserExists", Description = $"User with username {request.Username} already exits"});
             }
 
+            var username = User.Identity?.Name;
+            if (username is null) return BadRequest();
+            var currentUser = await _userManager.Load(username);
             var createUser = new User()
             {
                 UserName = request.Username,
+                FirstName = request.FirstName,
+                LastName = request.LastName,
                 Email = request.Email,
-                Roles = request.Roles.ToList(),
+                CreateObjectUser = currentUser,
+                UpdateObjectUser = currentUser
             };
 
             User? createdUser = await _userManager.Save(createUser, request.Password);
@@ -68,7 +114,7 @@ namespace Management.Controllers
                 });
             }
 
-            return Ok(new UserDTO(createdUser));
+            return Ok(UserDTO.Create(createdUser));
         }
         
         // PUT api/<UserController>/5
@@ -77,6 +123,11 @@ namespace Management.Controllers
         {
             var dbUser = await _userManager.LoadById(id);
             if (dbUser is null) return NotFound();
+            
+            var username = User.Identity?.Name;
+            if (username is null) return BadRequest();
+            var currentUser = await _userManager.Load(username);
+            if (currentUser is null) return BadRequest();
             
             bool existing = await _userManager.Exists(request.Username);
             if (existing && request.Username != dbUser.UserName)
@@ -87,7 +138,10 @@ namespace Management.Controllers
 
             dbUser.UserName = request.Username;
             dbUser.Email = request.Email;
-            dbUser.Roles = request.Roles.ToList();
+            dbUser.FirstName = request.FirstName;
+            dbUser.LastName = request.LastName;
+            dbUser.UpdateObjectDateTime = DateTime.Now;
+            dbUser.UpdateObjectUser = currentUser;
 
             var result = await _userManager.Save(dbUser, request.Password);
             if (result is null)
@@ -100,6 +154,41 @@ namespace Management.Controllers
             }
 
             return Ok(new UserDTO(result));
+        }
+
+        [HttpPut("products/{id}")]
+        public async Task<ActionResult<UserDTO>> AssignProducts(string id, [FromBody] List<string> productIds)
+        {
+            var dbUser = await _userManager.LoadUserWithProducts(id);
+            if (dbUser is null) return NotFound();
+
+            if (productIds.Count == 0)
+            {
+                return UserDTO.Create(await _userManager.RemoveProducts(dbUser));
+            }
+            
+            HashSet<Product> products = new();
+            foreach (var productId in productIds)
+            {
+                var dbProduct = await _productManager.Load(productId);
+                if (dbProduct is not null)
+                {
+                    products.Add(dbProduct);
+                }
+            }
+
+            dbUser.Products = products;
+            var savedUser =  await _userManager.Save(dbUser);
+            if (savedUser is null)
+            {
+                return BadRequest(new IdentityError
+                {
+                    Code = "SaveError",
+                    Description = $"Failed to update assigned products to user with id {id}"
+                });
+            }
+
+            return new UserDTO(savedUser);
         }
 
         // DELETE api/<UserController>/5

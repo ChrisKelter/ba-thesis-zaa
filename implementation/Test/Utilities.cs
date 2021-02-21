@@ -12,6 +12,19 @@ namespace Test
         {
             // Insert 3 user with password: Passwd1!
             const string passwordHash = "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==";
+            var uAdmin = dbContext.Users.Add(new User
+            {
+                Id = "user-id-admin",
+                UserName = "admin",
+                NormalizedUserName = "ADMIN",
+                Email = "admin@example.com",
+                PasswordHash = passwordHash,
+                FirstName = "Admin",
+                LastName = "Istrator",
+                WindowsIdentity = "DOMAIN\\WindowsIdentity"
+            }).Entity;
+            
+            
             var uSusi = dbContext.Users.Add(new User
             {
                 Id = "user-id-susi",
@@ -19,6 +32,10 @@ namespace Test
                 NormalizedUserName = "SUSI",
                 Email = "susi@example.com",
                 PasswordHash = passwordHash,
+                FirstName = "Susi",
+                LastName = "Kaufgern",
+                CreateObjectUser = uAdmin,
+                UpdateObjectUser = uAdmin
             }).Entity;
             
             var uFranz = dbContext.Users.Add(new User()
@@ -28,35 +45,22 @@ namespace Test
                 NormalizedUserName = "FRANZ",
                 Email = "franz@example.com",
                 PasswordHash = passwordHash,
+                FirstName = "Franz",
+                LastName = "Supergau",
+                CreateObjectUser = uAdmin,
+                UpdateObjectUser = uAdmin
             }).Entity;
 
-            var uAdmin = dbContext.Users.Add(new User
-            {
-                Id = "user-id-admin",
-                UserName = "admin",
-                NormalizedUserName = "ADMIN",
-                Email = "admin@example.com",
-                PasswordHash = passwordHash,
-            }).Entity;
-            var adminRole = dbContext.Roles.Add(new UserRole
-            {
-                Name = UserRole.Admin, 
-                NormalizedName = UserRole.Admin.ToUpper()
-            }).Entity;
-
-            dbContext.UserRoles.Add(new IdentityUserRole<string>
-            {
-                RoleId = adminRole.Id,
-                UserId = uAdmin.Id
-            });
-
-            // Insert 2 Product Test data
+            // Insert 3 Product Test data
             var managementProduct = dbContext.Products.Add(new Product
             {
-                Name = "management",
+                Name = "Product and user Management",
                 ID = "management",
                 RedirectUris = new List<Uri> {new("https://management.example.com/login")},
-                Users = new HashSet<User> {uAdmin}
+                Users = new HashSet<User> {uAdmin},
+                ClientID = "management-client-id",
+                CreateObjectUser = uAdmin,
+                UpdateObjectUser = uAdmin
             }).Entity;
 
             var testProduct = dbContext.Products.Add(new Product
@@ -64,7 +68,21 @@ namespace Test
                 Name = "testProduct",
                 ID = "product-test-id",
                 RedirectUris = new List<Uri> {new("https://example.com/login")},
-                Users = new HashSet<User> {uAdmin, uSusi}
+                Users = new HashSet<User> {uAdmin, uSusi},
+                ClientID = "test-product-client-id",
+                CreateObjectUser = uAdmin,
+                UpdateObjectUser = uAdmin
+            }).Entity;
+            
+            var testProduct2 = dbContext.Products.Add(new Product
+            {
+                Name = "testProduct2",
+                ID = "product-test-2-id",
+                RedirectUris = new List<Uri> {new("https://example2.com/login"), new Uri("http://example2.com/login")},
+                Users = new HashSet<User> {uAdmin, uSusi},
+                ClientID = "test-product-2-client-id",
+                CreateObjectUser = uAdmin,
+                UpdateObjectUser = uAdmin
             }).Entity;
             
             dbContext.SaveChanges();

@@ -15,9 +15,9 @@ namespace Management.Data.Manager
     public class ProductManager : IProductManager
     {
         private readonly ProductRepository _productRepository;
-        private readonly UserManager<User> _userManager;
+        private readonly UserManager _userManager;
         private readonly ILogger<ProductManager> _logger;
-        public ProductManager(ProductRepository productRepository, UserManager<User> userManager, ILogger<ProductManager> logger)
+        public ProductManager(ProductRepository productRepository, UserManager userManager, ILogger<ProductManager> logger)
         {
             _productRepository = productRepository;
             _userManager = userManager;
@@ -34,9 +34,9 @@ namespace Management.Data.Manager
             return _productRepository.GetAll();
         }
 
-        public async Task<Product> Save(Product product)
+        public async Task<Product?> Save(Product product)
         {
-            product.Users = product.Users.Where(u => userExists(u).Result).ToHashSet();
+            product.Users = product.Users.Where(u => _userManager.Exists(u).Result).ToHashSet();
             Product saved =  await _productRepository.Exists(product) ? await _productRepository.Update(product) : await _productRepository.Add(product);
             _logger.LogInformation("Product saved: {Product}", saved);
             return saved;
@@ -53,42 +53,32 @@ namespace Management.Data.Manager
             return await _productRepository.HasUser(product, user);
         }
 
-        private async Task<bool> userExists(User user)
+        public async Task<List<Product>> LoadPaged(PagingRequestDTO pagingRequest)
         {
-            return await _userManager.Users.AnyAsync(u => u.Id == user.Id);
-        }
-
-        public async Task<Product> UpdateUsers(Product request)
-        {
-            var dbProduct = await Load(request.ID);
-            if (dbProduct is null)
-                return request;
             
-            
-            HashSet<User> newUsers = request.Users.Where(u => request.Users.Contains(u)).ToHashSet();
-            dbProduct.Users.RemoveWhere(u => !request.Users.Contains(u));
-            foreach (var user in newUsers)
+            if (String.IsNullOrEmpty(pagingRequest.Filter))
             {
-                User loadedUser = await _userManager.FindByIdAsync(user.Id);
-                if (loadedUser is not null)
-                {
-                    dbProduct.Users.Add(loadedUser);
-                }
+                return await _productRepository.Paged(pagingRequest.PageNumber, pagingRequest.PageSize, pagingRequest.OrderBy, pagingRequest.SortOrder);
             }
 
-            return dbProduct;
+            return await _productRepository.PagedAndFiltered(pagingRequest.PageNumber, pagingRequest.PageSize, pagingRequest.OrderBy,
+                pagingRequest.SortOrder, pagingRequest.Filter);
         }
 
-        public async Task<List<Product>> LoadPaged(PagingDTO paging)
+        public async Task<int> Count()
         {
-            
-            if (String.IsNullOrEmpty(paging.Filter))
-            {
-                return await _productRepository.Paged(paging.PageNumber, paging.PageSize, paging.OrderBy, paging.SortOrder);
-            }
+            return await _productRepository.Count();
+        }
 
-            return await _productRepository.PagedAndFiltered(paging.PageNumber, paging.PageSize, paging.OrderBy,
-                paging.SortOrder, paging.Filter);
+        public async Task<int> Count(string filter)
+        {
+            string filterValue = filter.Trim();
+            return await _productRepository.CountFiltered(filterValue);
+        }
+
+        public async Task Reload(Product product)
+        {
+            await _productRepository.Reload(product);
         }
     }
 }

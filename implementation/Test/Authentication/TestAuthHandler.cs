@@ -37,7 +37,7 @@ namespace Test.Authentication
             var identity = new ClaimsIdentity(_claims, "Test");
             var principal = new ClaimsPrincipal(identity);
             var ticket = new AuthenticationTicket(principal, "Test");
- 
+
             var result = AuthenticateResult.Success(ticket);
  
             return Task.FromResult(result);

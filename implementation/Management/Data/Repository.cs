@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Management.Data.Model;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Management.Data
@@ -99,7 +100,7 @@ namespace Management.Data
         public async Task<List<TE>> Paged(int page, int pageSize, string? orderBy, string? sortOrder)
         {
             // TODO case insensitive check of p.Name = orderBy
-            bool orderPropertyExists = typeof(TE).GetProperties().Any(p => p.Name == orderBy);
+            bool orderPropertyExists = typeof(TE).GetProperties().Any(p => p.Name.ToLower() == orderBy?.ToLower());
             if (orderBy is not null && orderPropertyExists)
             {
                 if (sortOrder == "desc")
@@ -117,6 +118,13 @@ namespace Management.Data
 
             var keyProperty = typeof(TE).GetTypeInfo().GetProperties()
                 .FirstOrDefault(p => Attribute.GetCustomAttribute(p, typeof(KeyAttribute)) is not null);
+            if (keyProperty is null && typeof(TE).BaseType == typeof(IdentityUser))
+            {
+                keyProperty = typeof(TE).GetTypeInfo().GetProperties().FirstOrDefault(p =>
+                    Attribute.GetCustomAttributes(p).Any(a => a is PersonalDataAttribute));
+            }
+            
+
             if (keyProperty is not null)
             {
                 if (sortOrder == "desc")
@@ -168,6 +176,11 @@ namespace Management.Data
             }
 
             return Enumerable.Empty<TE>().ToList();
+        }
+
+        public async Task<int> Count()
+        {
+            return await _zaaDbContext.Set<TE>().CountAsync();
         }
     }
 }

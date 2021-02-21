@@ -63,7 +63,7 @@ namespace Management
                 var authUrl = config.AuthorizationEndpoint ??
                               throw new Exception("Could not retrieve authorization endpoint");
                 var tokenUrl = config.TokenEndpoint ?? throw new Exception("Could not retrieve token endpoint");
-                ;
+                
 
                 c.AddSecurityDefinition(swaggerAuthName, new OpenApiSecurityScheme
                 {
@@ -74,7 +74,8 @@ namespace Management
                         {
                             AuthorizationUrl = new Uri(authUrl),
                             TokenUrl = new Uri(tokenUrl),
-                            RefreshUrl = new Uri(tokenUrl)
+                            RefreshUrl = new Uri(tokenUrl),
+                            Scopes = new Dictionary<string, string>{{"openid", "required for user data"}}
                         }
                     }
                 });

@@ -8,14 +8,23 @@ namespace Management.Data.Model
 {
     public class User : IdentityUser
     {
+        public string FirstName { get; set; } = null!;
+
+        public string LastName { get; set; } = null!;
+        public string? Gender { get; set; } = null!;
+        public string? Birthday { get; set; } = null!;
+        public HashSet<Product> Products { get; set; } = new();
+        
         public DateTime CreateObjectDateTime { get; set; } = DateTime.Now;
         public DateTime UpdateObjectDateTime { get; set; } = DateTime.Now;
 
-        public HashSet<Product> Products { get; set; } = new();
+        public User? CreateObjectUser { get; set; } = null!;
+        public string? CreateObjectUserForeignKey { get; set; } = null!;
+
+        public User? UpdateObjectUser { get; set; } = null!;
+        public string? UpdateObjectUserForeignKey { get; set; } = null!;
 
         public string? WindowsIdentity { get; set; }
-
-        [NotMapped] public List<string> Roles { get; set; } = new();
         public override string ToString() => $"{UserName} ({Id})";
 
         protected bool Equals(User other)

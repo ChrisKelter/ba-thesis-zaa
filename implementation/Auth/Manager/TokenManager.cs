@@ -7,10 +7,10 @@ using System.Threading.Tasks;
 using Auth.DTO;
 using Auth.Repository;
 using Management.Data.Model;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using static System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames;
 using static Management.Util;
 using static Microsoft.IdentityModel.Tokens.SecurityAlgorithms;
 
@@ -24,7 +24,6 @@ namespace Auth.Manager
 
     public class TokenManager : ITokenManager
     {
-        private readonly UserManager<User> _userManager;
         private readonly ILogger<TokenManager> _logger;
         private readonly TimeSpan _accessTokenLifespan;
         private readonly TimeSpan _refreshTokenLifespan;
@@ -33,11 +32,9 @@ namespace Auth.Manager
         private readonly uint _refreshTokenLength;
         private readonly IKeyManager _keyManager;
 
-        public TokenManager(UserManager<User> userManager,
-            ILogger<TokenManager> logger, IConfiguration configuration, IRefreshRepository repository,
+        public TokenManager(ILogger<TokenManager> logger, IConfiguration configuration, IRefreshRepository repository,
             IKeyManager keyManager)
         {
-            _userManager = userManager;
             _logger = logger;
             _repository = repository;
             _keyManager = keyManager;
@@ -65,26 +62,26 @@ namespace Auth.Manager
 
         private async Task<JwtSecurityToken> GenerateAccessToken(User user, Product product)
         {
-            var authClaims = new List<Claim>
+            var claims = new List<Claim>
             {
-                new(ClaimTypes.Name, user.UserName),
-                new(JwtRegisteredClaimNames.Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString())
+                new(Sub, user.Id),
+                new(UniqueName, user.UserName),
+                new(Azp, product.ID),
+                new(Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString()),
             };
 
-            var userRoles = await _userManager.GetRolesAsync(user);
-            authClaims.AddRange(userRoles.Select(userRole => new Claim(ClaimTypes.Role, userRole)));
+            // add all products the user has access to the audiences
+            claims.AddRange(user.Products.Select(p => new Claim(Aud, p.ID)));
+
+            // claims.AddRange((await _userManager.GetRolesAsync(user)).Select(userRole => new Claim(ClaimTypes.Role, userRole)));
+
+            var notBefore = DateTime.UtcNow;
+            var expires = notBefore.Add(_accessTokenLifespan);
 
             var privateKey = await _keyManager.PrivateKey();
             var signingCredentials = new SigningCredentials(privateKey, RsaSha256);
 
-            var token = new JwtSecurityToken(
-                issuer: _issuer,
-                audience: product.ID,
-                expires: DateTime.UtcNow.Add(_accessTokenLifespan),
-                claims: authClaims,
-                signingCredentials: signingCredentials
-            );
-            return token;
+            return new JwtSecurityToken(_issuer, null, claims, notBefore, expires, signingCredentials);
         }
 
         private async Task<string> GenerateRefreshToken(User user, Product product)
@@ -108,7 +105,7 @@ namespace Auth.Manager
             await _repository.Delete(refreshToken);
             return IsExpired(refreshToken.Expiration) ? null : refreshToken;
         }
-        
+
         private static bool IsExpired(DateTime expiration) => expiration < DateTime.UtcNow;
     }
 }
