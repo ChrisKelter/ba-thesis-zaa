@@ -6,6 +6,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:5.0-alpine
 
 # install node and openssl
-RUN apk add --update nodejs
-RUN apk add --update npm 
-RUN apk add --update openssl
+RUN apk add --update nodejs npm openssl
+
+ENV DOTNET_USE_POLLING_FILE_WATCHER=true

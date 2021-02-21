@@ -26,34 +26,42 @@ namespace Management.Data
             const string passwordHash =
                 "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==";
 
-            var userNames = new[] {"max", "susi"};
-            var users = userNames.Select(u => new User
-            {
-                UserName = u, NormalizedUserName = u.ToUpper(), Email = $"{u}@example.com", PasswordHash = passwordHash
-            }).ToList();
-            context.Users.AddRange(users);
-
-
+            // add admin user
             var adminUser = context.Users.Add(new User
             {
-                UserName = "admin", NormalizedUserName = "admin".ToUpper(), Email = "admin@example.com",
+                UserName = "admin", 
+                FirstName = "Admin",
+                LastName = "Istrator",
                 WindowsIdentity =
                     $"{Environment.GetEnvironmentVariable("UserDomain")}\\{Environment.GetEnvironmentVariable("UserName")}",
+                NormalizedUserName = "admin".ToUpper(), 
+                Email = "admin@example.com",
                 PasswordHash = passwordHash
             }).Entity;
-            var adminRole = context.Roles.Add(new UserRole
-                {Name = UserRole.Admin, NormalizedName = UserRole.Admin.ToUpper()}).Entity;
 
-            context.UserRoles.Add(new IdentityUserRole<string>
+            // add non admin users to db
+            var userNames = new[] {"max", "susi"};
+            var firstNames = new[] {"Max", "Susi"};
+            var lastNames = new[] {"Mustermann", "Kaufgern"};
+            var users = userNames.Select((u, i) => new User
             {
-                RoleId = adminRole.Id,
-                UserId = adminUser.Id
-            });
+                UserName = u,
+                FirstName = firstNames[i],
+                LastName = lastNames[i],
+                CreateObjectUser = adminUser,
+                NormalizedUserName = u.ToUpper(), 
+                Email = $"{u}@example.com", 
+                PasswordHash = passwordHash
+            }).ToList();
+            context.Users.AddRange(users);
 
             var managementProduct = new Product
             {
                 Name = "User and Product Management",
                 ID = "management",
+                ClientID = "management",
+                CreateObjectUser = adminUser,
+                UpdateObjectUser = adminUser,
                 RedirectUris = new List<Uri>
                 {
                     new("https://localhost:44346/login"),
@@ -69,6 +77,9 @@ namespace Management.Data
                 {
                     Name = $"The example product #{i}",
                     ID = $"example{i}",
+                    ClientID = $"exampleID-{i}",
+                    CreateObjectUser = adminUser,
+                    UpdateObjectUser = adminUser,
                     RedirectUris = new List<Uri> {new($"https://{i}.example.com/redirect")},
                     Users = new HashSet<User> {adminUser}
                 });

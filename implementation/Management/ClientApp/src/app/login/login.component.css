@@ -4,15 +4,16 @@
 }
 
 .login-box .login-div {
-  margin-top: 100px;
+  margin-top: 150px;
   margin-bottom: 50px;
-  width: 500px;
+  width: 450px;
+}
+
+.header-logo {
+  background-image: url("src/assets/zaa-logo.svg");
+  background-size: cover;
 }
 
 .checkbox-remember-margin {
-  margin: 0 10px;
-}
-
-.example-margin {
-  margin: 5px 10px;
+  margin: 0 10px 10px 10px;
 }

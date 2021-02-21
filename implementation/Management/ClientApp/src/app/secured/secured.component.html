@@ -1,1 +1,24 @@
-<p>secured works!</p>
+<mat-toolbar color="primary">
+  <span>ZAA Management</span>
+  <div class="spacer"></div>
+  <button mat-button [matMenuTriggerFor]="toolbarMenu">
+    {{currentUser.firstName + ' ' + currentUser.lastName}}
+    <mat-icon>more_vert</mat-icon>
+  </button>
+  <mat-menu #toolbarMenu="matMenu">
+    <button mat-menu-item [routerLink]="['manage-products']">
+      <mat-icon>account_tree</mat-icon>
+      Produkte
+    </button>
+    <button mat-menu-item [routerLink]="['manage-users']">
+      <mat-icon>account_circle</mat-icon>
+      Benutzer
+    </button>
+    <mat-divider></mat-divider>
+    <button mat-menu-item (click)="doLogout()">
+      <mat-icon>exit_to_app</mat-icon>
+      Abmelden
+    </button>
+  </mat-menu>
+</mat-toolbar>
+<router-outlet></router-outlet>

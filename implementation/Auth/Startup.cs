@@ -26,9 +26,9 @@ namespace Auth
         {
             var builder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
-                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
-                    optional: true, reloadOnChange: false)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+                /*.AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
+                    optional: true, reloadOnChange: false)*/
                 .AddEnvironmentVariables();
 
             _configuration = builder.Build();
@@ -68,6 +68,7 @@ namespace Auth
             services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
             services.AddScoped<IRefreshRepository, RefreshRepository>();
             services.AddScoped<ProductRepository>();
+            services.AddScoped<UserRepository>();
 
             services.AddScoped<IKeyManager, KeyManager>();
             services.AddScoped<ITokenManager, TokenManager>();

@@ -22,9 +22,10 @@ namespace Management
         {
             var builder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
-                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
-                    optional: true, reloadOnChange: false)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+                /*.AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json"
+                    ,
+                    optional: true, reloadOnChange: false)*/
                 .AddEnvironmentVariables();
 
             Configuration = builder.Build();
@@ -67,10 +68,16 @@ namespace Management
                 options.TokenValidationParameters.ValidAudiences = new[] {Configuration["Auth:Audience"]};
             });
 
+            /*services.AddAuthorization(options =>
+            {
+                
+            });*/
+
 
             // DI
             // services.AddScoped<IService, Service>();
             services.AddScoped<ProductRepository>();
+            services.AddScoped<UserRepository>();
             services.AddScoped<IProductManager, ProductManager>();
 
             services.AddControllers().AddNewtonsoftJson(x =>

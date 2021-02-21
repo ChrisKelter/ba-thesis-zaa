@@ -1,7 +1,6 @@
-﻿import {User} from "./user";
-
 export class Product {
-  id: string = '';
-  name: string = '';
+  id?: string | undefined = '';
+  clientID: string | null | undefined;
+  name = '';
   redirectUris: string[] = [];
 }

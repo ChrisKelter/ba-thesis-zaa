@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Management.Controllers.DTO;
 using Management.Data.Model;
+using Management.Data.Repository;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -13,7 +15,7 @@ namespace Management.Data.Manager
     public class UserManager : UserManager<User>
     {
         private readonly RoleManager<UserRole> _roleManager;
-        private readonly ZaaDbContext _zaaDbContext;
+        private readonly UserRepository _userRepository;
         
         public UserManager(RoleManager<UserRole> roleManager,
             IUserStore<User> store, 
@@ -24,42 +26,30 @@ namespace Management.Data.Manager
             ILookupNormalizer keyNormalizer, 
             IdentityErrorDescriber errors, 
             IServiceProvider services, ILogger<UserManager<User>> logger,
-            ZaaDbContext zaaDbContext) : base(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
+            UserRepository userRepository) : base(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
         {
             _roleManager = roleManager;
-            _zaaDbContext = zaaDbContext;
+            _userRepository = userRepository;
         }
 
         public async Task<User?> Load(string userName)
         {
-            User dbUser = await FindByNameAsync(userName);
-            if (dbUser is null) return null;
-
-            dbUser.Roles = (await GetRolesAsync(dbUser)).ToList();
-            return dbUser;
+            return await FindByNameAsync(userName);
         }
 
         public async Task Reload(User user)
         {
-            await _zaaDbContext.Entry(user).ReloadAsync();
+            await _userRepository.Reload(user);
         }
         
         public async Task<User?> LoadById(string id)
         {
-            User dbUser = await FindByIdAsync(id);
-            if (dbUser is null) return null;
-
-            dbUser.Roles = (await GetRolesAsync(dbUser)).ToList();
-            return dbUser;
+            return await FindByIdAsync(id);
         }
 
         public async Task<List<User>> All()
         {
-            return (await Users.ToListAsync()).Select(u =>
-            {
-                u.Roles = GetRolesAsync(u).Result.ToList();
-                return u;
-            }).ToList();
+            return await Users.ToListAsync();
         }
 
         public async Task<User?> Save(User user, string? password = null)
@@ -81,8 +71,7 @@ namespace Management.Data.Manager
                 Logger.LogWarning($"Failed to create a new user{string.Join(',', result.Errors.Select(e => e.Code))}");
                 return null;
             }
-
-            await UpdateRoles(user);
+            
             var created = await Load(user.UserName);
             Logger.LogInformation($"Successfully created new user '{created}'");
             return created;
@@ -107,34 +96,8 @@ namespace Management.Data.Manager
             {
                 return null;
             }
-
-            await UpdateRoles(user);
-            return await LoadById(user.Id);
-        }
-        private async Task UpdateRoles(User user)
-        {
-            var currentRoles = await GetRolesAsync(user);
-            var rolesToRemove = currentRoles.Where(r => !user.Roles.Contains(r));
-            await RemoveFromRolesAsync(user, rolesToRemove);
             
-            foreach (var userRole in user.Roles)
-            {
-                if (currentRoles.Contains(userRole)) continue;
-                
-                if (!await _roleManager.RoleExistsAsync(userRole))
-                    await _roleManager.CreateAsync(new UserRole {Name = userRole});
-
-                var dbRole = await _roleManager.FindByNameAsync(userRole);
-                if (dbRole is not null)
-                {
-                    await AddToRoleAsync(user, dbRole.Name);
-                }
-
-                else
-                {
-                    Logger.LogWarning($"Could not create and add '{userRole}' to user '{user.UserName}'");
-                }
-            }
+            return await LoadById(user.Id);
         }
 
         public async Task Remove(User user)
@@ -160,10 +123,48 @@ namespace Management.Data.Manager
         {
             return await Users.AnyAsync(u => u.UserName == userName);
         }
+        
+        public async Task<List<User>> LoadPaged(PagingRequestDTO pagingRequest)
+        {
+            
+            if (String.IsNullOrEmpty(pagingRequest.Filter))
+            {
+                return await _userRepository.Paged(pagingRequest.PageNumber, pagingRequest.PageSize, pagingRequest.OrderBy, pagingRequest.SortOrder);
+            }
 
+            return await _userRepository.PagedAndFiltered(pagingRequest.PageNumber, pagingRequest.PageSize, pagingRequest.OrderBy,
+                pagingRequest.SortOrder, pagingRequest.Filter);
+        }
+        
+        public async Task<int> Count()
+        {
+            return await _userRepository.Count();
+        }
+
+        public async Task<int> Count(string filter)
+        {
+            string filterValue = filter.Trim();
+            return await _userRepository.CountFiltered(filterValue);
+        }
+
+        public async Task<List<Product>> Products(User user)
+        {
+            return await _userRepository.Products(user);
+        }
+
+        public async Task<User?> RemoveProducts(User user)
+        {
+            return await _userRepository.RemoveProducts(user);
+        }
+        
         public async Task<User?> LoadByWindowsIdentity(string windowsIdentity)
         {
             return await Users.FirstOrDefaultAsync(u => u.WindowsIdentity == windowsIdentity);
+        }
+
+        public async Task<User?> LoadUserWithProducts(string id)
+        {
+            return await _userRepository.GetUserWithProducts(id);
         }
     }
 }

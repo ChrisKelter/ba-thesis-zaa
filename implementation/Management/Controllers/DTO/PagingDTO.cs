@@ -1,9 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using Management.Data.Model;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Management.Controllers.DTO
 {
-    public class PagingDTO
+    [BindProperties]
+    public class PagingRequestDTO
     {
         private const int MaxPageSize = 100;
         public int PageNumber { get; set; } = 1;
@@ -24,5 +27,12 @@ namespace Management.Controllers.DTO
         }
 
         private int _pageSize { get; set; } = 5;
+    }
+
+    [BindProperties]
+    public class PagingResponseDTO<T>
+    {
+        public int count = 0;
+        public List<T> elements = new();
     }
 }

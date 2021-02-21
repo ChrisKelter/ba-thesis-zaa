@@ -16,5 +16,6 @@ namespace Management.Data
         Task<bool> Exists(TK key);
 
         public Task<List<TE>> Paged(int page, int pageSize, string? orderBy, string? sortOrder);
+        public Task<int> Count();
     }
 }

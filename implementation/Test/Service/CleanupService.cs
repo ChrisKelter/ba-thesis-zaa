@@ -14,6 +14,8 @@ namespace Test.Service
     public class CleanupService
     {
         private WebApplicationFactory<Startup>? _factory;
+        private IServiceScope? _scope;
+        
         private DatabaseCleanupService _cleanupService = null!;
         private IRefreshRepository _refreshRepository = null!;
         private IPkceChallengeRepository _challengeRepository = null!;
@@ -22,12 +24,12 @@ namespace Test.Service
         public void Setup()
         {
             _factory = new CustomWebApplicationFactory<Startup>();
-            var scope = _factory.Services.CreateScope();
-            var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
-            var scopeFactory = scope.ServiceProvider.GetRequiredService<IServiceScopeFactory>();
+            _scope = _factory.Services.CreateScope();
+            var configuration = _scope.ServiceProvider.GetRequiredService<IConfiguration>();
+            var scopeFactory = _scope.ServiceProvider.GetRequiredService<IServiceScopeFactory>();
             
-            _refreshRepository = scope.ServiceProvider.GetRequiredService<IRefreshRepository>();
-            _challengeRepository = scope.ServiceProvider.GetRequiredService<IPkceChallengeRepository>();
+            _refreshRepository = _scope.ServiceProvider.GetRequiredService<IRefreshRepository>();
+            _challengeRepository = _scope.ServiceProvider.GetRequiredService<IPkceChallengeRepository>();
             _cleanupService = new DatabaseCleanupService(configuration, scopeFactory);
         }
 
@@ -76,6 +78,8 @@ namespace Test.Service
         {
             _factory?.Dispose();
             _factory = null;
+            _scope?.Dispose();
+            _scope = null;
         }
     }
 }
