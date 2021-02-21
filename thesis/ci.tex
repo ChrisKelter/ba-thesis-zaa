@@ -10,7 +10,7 @@ Die Konfiguration dafür erfolgt in GitLab über die \texttt{.gitlab-ci.yml} Dat
 Das Kompilieren und Ausführen der Tests benötigt .NET 5, NodeJS und OpenSSL.
 Um diese in der CI-Umgebung bereitzustellen wird ein Docker Image verwendet auf dem diese installiert sind.
 
-\includeCode{docker/Dockerfile.}{docker}{Dockerfile}
+\includeCodeSnippet{docker/Dockerfile}{docker}{Dockerfile}{5-11}
 
 Dieses baut auf dem offiziellen .NET sdk 5.0 Docker Image auf und installiert über die in Alpine Linux integrierte Paketverwaltung apk die benötigten Abhängigkeiten.
 Um dieses Dockerfile in der Gitlab-CI Umgebung nutzen zu können muss es lokal gebaut und anschließend in die Gitlab Container-Registry des Projektes gepusht werden.
