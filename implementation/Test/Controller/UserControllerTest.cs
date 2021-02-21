@@ -21,10 +21,10 @@ namespace Test.Controller
         [Test]
         public async Task TestAdminOk()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var client = factory.CreateClientWithTestAuth();
             var response = await client.GetAsync("/api/user");
-            
+
             // Assert
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
         }
@@ -32,46 +32,46 @@ namespace Test.Controller
         [Test]
         public async Task TestWithoutAuth()
         {
-            var factory = new CustomWebApplicationFactory<Startup>();
-            var client = factory.CreateClient();
+            using var factory = new CustomWebApplicationFactory<Startup>();
+            using var client = factory.CreateClient();
             var response = await client.GetAsync("/api/user");
-            
+
             // Assert
             Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
         }
-        
+
         // Real Test
         [Test]
         public async Task GetUserById()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
             var userId = "user-id-admin";
-            
+
             var dbUser = (await userManager.LoadById(userId))!;
             Assert.NotNull(userId, $"The loaded user with id '{userId}' should not be null");
-            
+
             var response = await client.GetAsync($"/api/user/{userId}");
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-            
+
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
-            
+
             Assert.NotNull(responseUser, "The converted product should not be null");
             Assert.AreEqual(dbUser.Id, responseUser.Id, "The id of the requested user and the directly loaded user should be equal");
             Assert.AreEqual(dbUser.UserName, responseUser.Username, "The username of the requested user and the directly loaded user should be equal");
         }
-        
+
         [Test]
         public async Task GetNotExistingUserById()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
             var userId = "user-not-existing-id";
 
@@ -85,23 +85,23 @@ namespace Test.Controller
         [Test]
         public async Task GetAllUsers()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
 
-            var dbUsers = (await userManager.All())!.Select( u => new UserDTO(u)).ToList();
+            var dbUsers = (await userManager.All())!.Select(u => new UserDTO(u)).ToList();
             Assert.NotNull(dbUsers);
-            
+
             var response = await client.GetAsync($"/api/user");
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-            
+
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             var responseUsers = JsonConvert.DeserializeObject<List<UserDTO>>(responseString);
             Assert.NotNull(responseUsers);
-            
+
             Assert.AreEqual(dbUsers.Count, responseUsers.Count);
             CollectionAssert.AreEquivalent(dbUsers, responseUsers);
         }
@@ -109,9 +109,9 @@ namespace Test.Controller
         [Test]
         public async Task UpdateUser()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
 
             var dbUser = (await userManager.Load("susi"))!;
@@ -120,7 +120,7 @@ namespace Test.Controller
             dbUser.UserName = "susi.neu";
             dbUser.FirstName = "Susi 2";
             dbUser.LastName = "Kaufnichtgern";
-            
+
             var userJson = new StringContent(
                 JsonConvert.SerializeObject(new UserDTO(dbUser)),
                 Encoding.UTF8,
@@ -132,7 +132,7 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
-            
+
             StringAssert.AreEqualIgnoringCase(dbUser.Email, responseUser.Email);
             StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
             StringAssert.AreEqualIgnoringCase(dbUser.UserName, responseUser.Username);
@@ -145,28 +145,28 @@ namespace Test.Controller
         [Test]
         public async Task UpdatePassword()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
             ZaaDbContext zaaDbContext = scope.ServiceProvider.GetRequiredService<ZaaDbContext>();
-            
+
             var dbUser = (await userManager.Load("admin"))!;
             Assert.NotNull(dbUser);
             var dtoUser = new UserDTO(dbUser);
             dtoUser.Password = "1234!Test";
-            
+
             var userJson = new StringContent(
                 JsonConvert.SerializeObject(dtoUser),
                 Encoding.UTF8,
                 "application/json");
-            
+
             var response = await client.PutAsync($"/api/user/{dbUser.Id}", userJson);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
-            
+
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
             StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
             await userManager.Reload(dbUser); // reloading user from dbcontext
@@ -176,9 +176,9 @@ namespace Test.Controller
         [Test]
         public async Task UpdateUserWithExistingUsername()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
 
             var dbUser = (await userManager.Load("susi"))!;
@@ -188,17 +188,17 @@ namespace Test.Controller
                 JsonConvert.SerializeObject(new UserDTO(dbUser)),
                 Encoding.UTF8,
                 "application/json");
-            
+
             var response = await client.PutAsync($"/api/user/{dbUser.Id}", userJson);
             Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
         }
-        
+
         [Test]
         public async Task UpdateNotExistingUser()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
 
             var dbUser = (await userManager.Load("susi"))!;
@@ -206,7 +206,7 @@ namespace Test.Controller
             dbUser.Email = "susi.neu@example.com";
             dbUser.UserName = "susi.neu";
             var userId = "user-id-susi-2000";
-            
+
             var userJson = new StringContent(
                 JsonConvert.SerializeObject(new UserDTO(dbUser)),
                 Encoding.UTF8,
@@ -219,11 +219,11 @@ namespace Test.Controller
         [Test]
         public async Task CreateUser()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
-            
+
             var user = new UserDTO
             {
                 Email = "new@example.com",
@@ -232,14 +232,14 @@ namespace Test.Controller
                 FirstName = "New",
                 LastName = "User"
             };
-            
+
             Assert.IsFalse(await userManager.Exists("newuser"));
-            
+
             var userJson = new StringContent(
                 JsonConvert.SerializeObject(user),
                 Encoding.UTF8,
                 "application/json");
-            
+
             var response = await client.PostAsync($"/api/user", userJson);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
@@ -257,11 +257,11 @@ namespace Test.Controller
         [Test]
         public async Task CreateUserWithoutPassword()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
-            
+
             var user = new UserDTO
             {
                 Email = "new@example.com",
@@ -269,14 +269,14 @@ namespace Test.Controller
                 FirstName = "First",
                 LastName = "Last"
             };
-            
+
             Assert.IsFalse(await userManager.Exists("newuser"));
-            
+
             var userJson = new StringContent(
                 JsonConvert.SerializeObject(user),
                 Encoding.UTF8,
                 "application/json");
-            
+
             var response = await client.PostAsync($"/api/user", userJson);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
@@ -289,33 +289,33 @@ namespace Test.Controller
             StringAssert.AreEqualIgnoringCase(user.LastName, responseUser.LastName);
             Assert.NotNull(responseUser.CreateObjectDatetime);
             Assert.NotNull(responseUser.UpdateObjectDateTime);
-            
+
             var dbUser = (await userManager.LoadById(responseUser.Id!))!;
             Assert.NotNull(dbUser);
             Assert.IsFalse(await userManager.CheckPasswordAsync(dbUser, null));
         }
-        
+
         [Test]
         public async Task CreateUserWithExistingUsername()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
-            
+
             var user = new UserDTO
             {
                 Email = "susi@example.com",
                 Username = "susi",
             };
-            
+
             Assert.IsTrue(await userManager.Exists(user.Username));
-            
+
             var userJson = new StringContent(
                 JsonConvert.SerializeObject(user),
                 Encoding.UTF8,
                 "application/json");
-            
+
             var response = await client.PostAsync($"/api/user", userJson);
             Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
         }
@@ -323,9 +323,9 @@ namespace Test.Controller
         [Test]
         public async Task RemoveUser()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
             string userId = "user-id-franz";
 
@@ -333,12 +333,12 @@ namespace Test.Controller
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             Assert.IsFalse(await userManager.Exists("franz"));
         }
-        
+
         [Test]
         public async Task RemoveNotExistingUser()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var client = factory.CreateClientWithTestAuth();
             string userId = "user-id-franz200";
 
             var response = await client.DeleteAsync($"/api/user/{userId}");
@@ -348,21 +348,21 @@ namespace Test.Controller
         [Test]
         public async Task UserPagedDesc()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var client = factory.CreateClientWithTestAuth();
-            
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var client = factory.CreateClientWithTestAuth();
+
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["PageSize"] = "5";
             query["PageNumber"] = "1";
             query["SortOrder"] = "desc";
-            
+
             var response = await client.GetAsync("/api/user/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.IsFalse(String.IsNullOrEmpty(responseString));
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
-            
+
             Assert.NotNull(responsePaged.elements);
             Assert.AreEqual(3, responsePaged.elements.Count);
             Assert.AreEqual(3, responsePaged.count);
@@ -376,26 +376,26 @@ namespace Test.Controller
         [Test]
         public async Task UserPagedDescFiltered()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var client = factory.CreateClientWithTestAuth();
-            
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var client = factory.CreateClientWithTestAuth();
+
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["PageSize"] = "5";
             query["PageNumber"] = "1";
             query["SortOrder"] = "desc";
             query["Filter"] = "a";
-            
+
             var response = await client.GetAsync("/api/user/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.IsFalse(String.IsNullOrEmpty(responseString));
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
-            
+
             Assert.NotNull(responsePaged.elements);
             Assert.AreEqual(2, responsePaged.elements.Count);
             Assert.AreEqual(2, responsePaged.count);
-            
+
             var userNames = responsePaged.elements.Select(u => u.Username).ToList();
             StringAssert.AreEqualIgnoringCase("franz", userNames[0]);
             StringAssert.AreEqualIgnoringCase("admin", userNames[1]);
@@ -404,21 +404,21 @@ namespace Test.Controller
         [Test]
         public async Task UserPagedAsc()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var client = factory.CreateClientWithTestAuth();
-            
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var client = factory.CreateClientWithTestAuth();
+
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["PageSize"] = "5";
             query["PageNumber"] = "1";
             query["SortOrder"] = "asc";
-            
+
             var response = await client.GetAsync("/api/user/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.IsFalse(String.IsNullOrEmpty(responseString));
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
-            
+
             Assert.NotNull(responsePaged.elements);
             Assert.AreEqual(3, responsePaged.elements.Count);
             Assert.AreEqual(3, responsePaged.count);
@@ -432,22 +432,22 @@ namespace Test.Controller
         [Test]
         public async Task UserPagedAscFiltered()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var client = factory.CreateClientWithTestAuth();
-            
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var client = factory.CreateClientWithTestAuth();
+
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["PageSize"] = "5";
             query["PageNumber"] = "1";
             query["SortOrder"] = "asc";
             query["Filter"] = "a";
-            
+
             var response = await client.GetAsync("/api/user/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.IsFalse(String.IsNullOrEmpty(responseString));
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
-            
+
             Assert.NotNull(responsePaged.elements);
             Assert.AreEqual(2, responsePaged.elements.Count);
             Assert.AreEqual(2, responsePaged.count);
@@ -460,21 +460,21 @@ namespace Test.Controller
         [Test]
         public async Task UserPagedDescSizeOne()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var client = factory.CreateClientWithTestAuth();
-            
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var client = factory.CreateClientWithTestAuth();
+
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["PageSize"] = "1";
             query["PageNumber"] = "1";
             query["SortOrder"] = "desc";
-            
+
             var response = await client.GetAsync("/api/user/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.IsFalse(String.IsNullOrEmpty(responseString));
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
-            
+
             Assert.NotNull(responsePaged.elements);
             Assert.AreEqual(1, responsePaged.elements.Count);
             Assert.AreEqual(3, responsePaged.count);
@@ -487,12 +487,12 @@ namespace Test.Controller
             Assert.IsFalse(String.IsNullOrEmpty(responseString));
             responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
-            
+
             Assert.NotNull(responsePaged.elements);
             Assert.AreEqual(1, responsePaged.elements.Count);
             Assert.AreEqual(3, responsePaged.count);
             StringAssert.AreEqualIgnoringCase("franz", responsePaged.elements.First().Username);
-            
+
             query["PageNumber"] = "4";
             response = await client.GetAsync("/api/user/paged?" + query);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
@@ -500,7 +500,7 @@ namespace Test.Controller
             Assert.IsFalse(String.IsNullOrEmpty(responseString));
             responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
-            
+
             Assert.NotNull(responsePaged.elements);
             Assert.AreEqual(0, responsePaged.elements.Count);
             Assert.AreEqual(3, responsePaged.count);
@@ -509,8 +509,8 @@ namespace Test.Controller
         [Test]
         public async Task LoadCurrentUser()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var client = factory.CreateClientWithTestAuth();
 
             var response = await client.GetAsync("/api/user/current");
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
@@ -527,9 +527,9 @@ namespace Test.Controller
         public async Task ProductsByUserId()
         {
             var userId = "user-id-admin";
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var client = factory.CreateClientWithTestAuth();
-            
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var client = factory.CreateClientWithTestAuth();
+
             var response = await client.GetAsync($"/api/user/products/{userId}");
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
@@ -550,7 +550,7 @@ namespace Test.Controller
             var userId = "user-id-not-existing";
             var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             var client = factory.CreateClientWithTestAuth();
-            
+
             var response = await client.GetAsync($"/api/user/products/{userId}");
             Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -558,9 +558,9 @@ namespace Test.Controller
         [Test]
         public async Task AssignProductsToUser()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
 
             var productIds = new List<string> {"management", "product-test-id"};
@@ -577,7 +577,7 @@ namespace Test.Controller
             var products = (await userManager.Products(user))!;
             Assert.NotNull(products);
             CollectionAssert.IsEmpty(products);
-            
+
             var response = await client.PutAsync($"/api/user/products/{userId}", productIdsJson);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
 
@@ -591,9 +591,9 @@ namespace Test.Controller
         [Test]
         public async Task RemoveAllProductsFromUser()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
             var productIds = new List<string>();
 
@@ -621,9 +621,9 @@ namespace Test.Controller
         [Test]
         public async Task AssignNotExistingProductToUser()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
 
             var productIds = new List<string> {"does-not-exist", "product-test-id"};
@@ -640,7 +640,7 @@ namespace Test.Controller
             var products = (await userManager.Products(user))!;
             Assert.NotNull(products);
             CollectionAssert.IsEmpty(products);
-            
+
             var response = await client.PutAsync($"/api/user/products/{userId}", productIdsJson);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
 
@@ -655,9 +655,9 @@ namespace Test.Controller
         [Test]
         public async Task AssignProductsToNotExistingUser()
         {
-            var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            var scope = factory.Services.CreateScope();
-            var client = factory.CreateClientWithTestAuth();
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
             UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
 
             var productIds = new List<string> {"management", "product-test-id"};
