@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import {AuthenticationService} from "../auth/authentication.service";
-import {OAuthService, OAuthStorage} from "angular-oauth2-oidc";
-import {User} from "../data/model/user";
-import {Router} from "@angular/router";
+import {AuthenticationService} from '../auth/authentication.service';
+import {OAuthService, OAuthStorage} from 'angular-oauth2-oidc';
+import {User} from '../data/model/user';
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-secured',
@@ -15,8 +15,8 @@ export class SecuredComponent implements OnInit {
   constructor(private authenticationService: AuthenticationService,
               private router: Router) {
     this.currentUser = new User();
-    this.currentUser.firstName = "Max";
-    this.currentUser.lastName = "Mustermann";
+    this.currentUser.firstName = 'Max';
+    this.currentUser.lastName = 'Mustermann';
   }
 
   ngOnInit(): void {

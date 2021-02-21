@@ -1,6 +1,6 @@
-﻿export class Product {
+export class Product {
   id?: string | undefined = '';
   clientID: string | null | undefined;
-  name: string = '';
+  name = '';
   redirectUris: string[] = [];
 }

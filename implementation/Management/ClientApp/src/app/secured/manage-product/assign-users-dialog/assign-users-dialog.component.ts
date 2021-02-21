@@ -1,13 +1,13 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MatTableDataSource} from "@angular/material/table";
-import {Product} from "../../../data/model/product";
-import {SelectionModel} from "@angular/cdk/collections";
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {User} from "../../../data/model/user";
-import {ProductService} from "../../../data/service/product.service";
-import {UserService} from "../../../data/service/user.service";
-import {MatSnackBar} from "@angular/material/snack-bar";
-import {forkJoin} from "rxjs";
+import {MatTableDataSource} from '@angular/material/table';
+import {Product} from '../../../data/model/product';
+import {SelectionModel} from '@angular/cdk/collections';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {User} from '../../../data/model/user';
+import {ProductService} from '../../../data/service/product.service';
+import {UserService} from '../../../data/service/user.service';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {forkJoin} from 'rxjs';
 
 @Component({
   selector: 'app-assign-users-dialog',
@@ -15,13 +15,13 @@ import {forkJoin} from "rxjs";
   styleUrls: ['./assign-users-dialog.component.css']
 })
 export class AssignUsersDialogComponent implements OnInit {
-  displayedColumns: string[] = ['select', 'username','name'];
+  displayedColumns: string[] = ['select', 'username', 'name'];
   dataSource = new MatTableDataSource<User>();
   selection = new SelectionModel<User>(true, []);
   filterValue = undefined;
   snackBarConfig = {
     duration: 3000
-  }
+  };
 
   constructor(private dialogRef: MatDialogRef<AssignUsersDialogComponent>,
               @Inject(MAT_DIALOG_DATA) public product: Product,
@@ -33,9 +33,9 @@ export class AssignUsersDialogComponent implements OnInit {
     this.loadUsers();
 
     this.dataSource.filterPredicate = (data, filter) => {
-      const name = data.firstName + " " + data.lastName;
+      const name = data.firstName + ' ' + data.lastName;
       return name.trim().toLocaleLowerCase().indexOf(filter) >= 0 || data.username.trim().toLocaleLowerCase().indexOf(filter) >= 0;
-    }
+    };
   }
 
   private loadUsers(): void {
@@ -46,7 +46,7 @@ export class AssignUsersDialogComponent implements OnInit {
       this.dataSource.data = res[0];
       this.dataSource.data
         .filter(p => res[1].findIndex(up => up.id === p.id) >= 0)
-        .forEach(p => this.selection.toggle(p))
+        .forEach(p => this.selection.toggle(p));
     }, error => {
       console.error(error);
     });
@@ -64,10 +64,10 @@ export class AssignUsersDialogComponent implements OnInit {
 
   public doSave(): void {
     this.productService.assignUsers(this.product, this.selection.selected).subscribe(success => {
-      this.snackBar.open("Benutzer erfolgreich zugewiesen.", "", this.snackBarConfig);
+      this.snackBar.open('Benutzer erfolgreich zugewiesen.', '', this.snackBarConfig);
       this.dialogRef.close(true);
     }, error => {
-      this.snackBar.open("Fehler: " + error);
+      this.snackBar.open('Fehler: ' + error);
     });
   }
 

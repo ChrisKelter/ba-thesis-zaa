@@ -13,8 +13,8 @@ import { ManageUserComponent } from './secured/manage-user/manage-user.component
 import { LoginComponent } from './login/login.component';
 import { SecuredComponent } from './secured/secured.component';
 import { MaterialModule } from './material.module';
-import {AUTH_SERVICE, AuthModule, PROTECTED_FALLBACK_PAGE_URI, PUBLIC_FALLBACK_PAGE_URI} from "ngx-auth";
-import {AuthenticationService} from "./auth/authentication.service";
+import {AUTH_SERVICE, AuthModule, PROTECTED_FALLBACK_PAGE_URI, PUBLIC_FALLBACK_PAGE_URI} from 'ngx-auth';
+import {AuthenticationService} from './auth/authentication.service';
 import { ManageUserDialogComponent } from './secured/manage-user/manage-user-dialog/manage-user-dialog.component';
 import { ManageProductDialogComponent } from './secured/manage-product/manage-product-dialog/manage-product-dialog.component';
 import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.component';

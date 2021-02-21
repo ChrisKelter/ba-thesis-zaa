@@ -1,13 +1,13 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
-import {ManageProductComponent} from "./secured/manage-product/manage-product.component";
-import {LoginComponent} from "./login/login.component";
-import {SecuredComponent} from "./secured/secured.component";
-import {ManageUserComponent} from "./secured/manage-user/manage-user.component";
-import {ProtectedGuard, PublicGuard} from "ngx-auth";
+import {ManageProductComponent} from './secured/manage-product/manage-product.component';
+import {LoginComponent} from './login/login.component';
+import {SecuredComponent} from './secured/secured.component';
+import {ManageUserComponent} from './secured/manage-user/manage-user.component';
+import {ProtectedGuard, PublicGuard} from 'ngx-auth';
 
 const routes: Routes = [
-  {path: '', redirectTo: 'secured/manage-products', pathMatch: 'full', canActivate: [ProtectedGuard]},
+  { path: '', redirectTo: 'secured/manage-products', pathMatch: 'full' },
   {path: 'login', component: LoginComponent, canActivate: [PublicGuard]},
   {path: 'secured', component: SecuredComponent, canActivate: [ProtectedGuard], children: [
       {path: '', component: ManageProductComponent},

@@ -1,17 +1,17 @@
 import {AfterViewInit, Component, ElementRef, OnInit, ViewChild} from '@angular/core';
-import {MatTableDataSource} from "@angular/material/table";
-import {Product} from "../../data/model/product";
-import {ProductService} from "../../data/service/product.service";
-import {MatPaginator} from "@angular/material/paginator";
-import {MatSort} from "@angular/material/sort";
-import {debounceTime, distinctUntilChanged, mergeAll} from "rxjs/operators";
-import {scheduled, asyncScheduler, fromEvent} from "rxjs";
-import {Paging} from "../../data/interface/Paging";
-import {MatDialog, MatDialogConfig} from "@angular/material/dialog";
-import {ManageProductDialogComponent, ProductDialogData} from "./manage-product-dialog/manage-product-dialog.component";
-import {ConfirmData, ConfirmDialogComponent} from "../../confirm-dialog/confirm-dialog.component";
-import {MatSnackBar} from "@angular/material/snack-bar";
-import {AssignUsersDialogComponent} from "./assign-users-dialog/assign-users-dialog.component";
+import {MatTableDataSource} from '@angular/material/table';
+import {Product} from '../../data/model/product';
+import {ProductService} from '../../data/service/product.service';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSort} from '@angular/material/sort';
+import {debounceTime, distinctUntilChanged, mergeAll} from 'rxjs/operators';
+import {scheduled, asyncScheduler, fromEvent} from 'rxjs';
+import {Paging} from '../../data/interface/Paging';
+import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
+import {ManageProductDialogComponent, ProductDialogData} from './manage-product-dialog/manage-product-dialog.component';
+import {ConfirmData, ConfirmDialogComponent} from '../../confirm-dialog/confirm-dialog.component';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {AssignUsersDialogComponent} from './assign-users-dialog/assign-users-dialog.component';
 
 @Component({
   selector: 'app-manage-product',
@@ -20,16 +20,16 @@ import {AssignUsersDialogComponent} from "./assign-users-dialog/assign-users-dia
 })
 export class ManageProductComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
-  @ViewChild(MatSort) sort!: MatSort
+  @ViewChild(MatSort) sort!: MatSort;
   @ViewChild('searchInput') searchInput!: ElementRef;
 
-  displayedColumns = ["ClientID", "Name", "Action"];
+  displayedColumns = ['ClientID', 'Name', 'Action'];
   dataSource: MatTableDataSource<Product>;
-  productCount: number = 0;
+  productCount = 0;
   dialogConfig = new MatDialogConfig();
   snackBarConfig = {
     duration: 3000
-  }
+  };
   private paging = new Paging();
 
 
@@ -50,12 +50,12 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
 
 
     // subscribe key up event of search input wait 500ms before send request to server
-    fromEvent(this.searchInput.nativeElement, "keyup").pipe(
+    fromEvent(this.searchInput.nativeElement, 'keyup').pipe(
         debounceTime(500),
         distinctUntilChanged()).subscribe(() => {
         this.paginator.pageIndex = 0;
         this.paging.pageNumber = 1;
-        this.paging.filter = this.searchInput.nativeElement.value ?? "";
+        this.paging.filter = this.searchInput.nativeElement.value ?? '';
         this.loadProducts();
     });
 
@@ -83,9 +83,9 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
     this.paging.pageSize = this.paginator.pageSize;
     this.paging.sortBy = this.sort.active;
     this.paging.sortOrder = this.sort.direction;
-    this.paging.filter = "";
+    this.paging.filter = '';
 
-    this.searchInput.nativeElement.value = "";
+    this.searchInput.nativeElement.value = '';
     this.loadProducts();
   }
 
@@ -94,7 +94,7 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
     this.paging.pageSize = this.paginator.pageSize;
     this.paging.sortOrder = this.sort.direction;
     this.paging.sortBy = this.sort.active;
-    this.paging.filter = this.searchInput.nativeElement.value ?? "";
+    this.paging.filter = this.searchInput.nativeElement.value ?? '';
   }
 
   public doOpenCreateProduct(): void {
@@ -102,16 +102,16 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
       isNew: true,
     };
     this.dialogConfig.data = data;
-    this.openProductDialog()
+    this.openProductDialog();
   }
 
-  public doOpenUpdateProduct(product: Product) {
+  public doOpenUpdateProduct(product: Product): void {
     const data: ProductDialogData = {
       isNew: false,
       product
-    }
+    };
     this.dialogConfig.data = data;
-    this.openProductDialog()
+    this.openProductDialog();
   }
 
   private openProductDialog(): void {
@@ -125,9 +125,9 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
 
   public doOpenRemoveProduct(product: Product): void {
     const data: ConfirmData = {
-      title: "Produkt löschen",
-      text: "Wollen Sie das Produkt '" + product.name + "' wirklich löschen?"
-    }
+      title: 'Produkt löschen',
+      text: 'Wollen Sie das Produkt \'' + product.name + '\' wirklich löschen?'
+    };
     const dialogConfig = new MatDialogConfig();
     dialogConfig.data = data;
 
@@ -140,16 +140,16 @@ export class ManageProductComponent implements OnInit, AfterViewInit {
     });
   }
 
-  private doRemoveProduct(product: Product) {
+  private doRemoveProduct(product: Product): void {
     this.productService.remove(product).subscribe(success => {
-      this.snackBar.open("Produkt wurde erfolgreich gelöscht", "", this.snackBarConfig);
+      this.snackBar.open('Produkt wurde erfolgreich gelöscht', '', this.snackBarConfig);
       this.loadProducts();
     }, error => {
-      this.snackBar.open("Fehler", "", this.snackBarConfig);
+      this.snackBar.open('Fehler', '', this.snackBarConfig);
     });
   }
 
-  public doOpenAssignUsers(product: Product) {
+  public doOpenAssignUsers(product: Product): void {
     this.dialogConfig.data = product;
     this.matDialog.open(AssignUsersDialogComponent, this.dialogConfig);
   }
