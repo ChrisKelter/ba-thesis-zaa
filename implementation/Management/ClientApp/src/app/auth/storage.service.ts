@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import {OAuthStorage} from "angular-oauth2-oidc";
-import {environment as env} from "../../environments/environment";
+import {OAuthStorage} from 'angular-oauth2-oidc';
+import {environment as env} from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -16,10 +16,10 @@ export class StorageService extends OAuthStorage{
     this.type = type;
   }
 
-  private loadType() {
+  private loadType(): void {
     const type = localStorage.getItem(env.storageType);
     if (type) {
-      this.type = Number.parseInt(type);
+      this.type = Number.parseInt(type, 10);
     }
   }
 
