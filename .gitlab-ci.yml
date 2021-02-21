@@ -1,5 +1,5 @@
 default:
-    image: heuschrecke/zaa
+    image: $CI_REGISTRY_IMAGE
     # Cache node modules
     cache:
       key: node-cache
