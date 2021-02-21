@@ -1,9 +1,9 @@
 export class User {
-  id: string = '';
-  userName: string = '';
-  email: string = '';
-  firstName: string = '';
-  lastName: string = '';
+  id = '';
+  userName = '';
+  email = '';
+  firstName = '';
+  lastName = '';
   createObjectDateTime: Date | undefined;
   updateObjectDateTime: Date | undefined;
 }
