@@ -15,6 +15,7 @@
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{pgfplots}
+\pgfplotsset{compat=1.7}
 
 \definecolor{eclipseStrings}{RGB}{42,0.0,255}
 \definecolor{eclipseKeywords}{RGB}{127,0,85}
@@ -67,14 +68,49 @@
   	stringstyle=\color{eclipseStrings}
 }
 
-\newcommand{\includeCode}[4]{
-	\lstinputlisting[label={lst:#3}, autodedent, escapechar=, firstline=#1,  lastline=#2, style=myC, caption={#4}]{../code/#3}
+
+\lstdefinelanguage{docker}{
+	keywords={FROM, RUN},
+	sensitive=false,
+	comment=[l]{\#},
 }
+
+\lstdefinelanguage{gitlab-ci}{
+	keywords={default, image, cache, key, paths, before\_script, stage, script, only, changes, needs, artifacts, paths},
+	sensitive=false,
+	comment=[l]{\#},
+}
+
+
+\newcommand{\includeCode}[3]{
+	\lstinputlisting[label={lst:#1}, language={#2}, caption={#3}]{../#1}
+}
+
+\newcommand{\includeCodeSnippet}[4]{
+	\lstinputlisting[label={lst:#1}, language={#2}, caption={#3}, linerange=#4, autodedent]{../#1}
+}
+
 \newcommand{\includeText}[4]{
 	\lstinputlisting[label={lst:#3}, escapechar=, firstline=#1,  lastline=#2, style=myText, caption={#4}]{../text/#3}
 }
 
 \newcolumntype{?}{!{\vrule width 1pt}}
+
+% correct line numbers for snippets
+% see https://tex.stackexchange.com/questions/110187/listings-line-numbers-that-match-the-linerange-specification
+\makeatletter
+\def\lst@MSkipToFirst{%
+	\global\advance\lst@lineno\@ne
+	\ifnum \lst@lineno=\lst@firstline
+	\def\lst@next{\lst@LeaveMode \global\lst@newlines\z@
+		\lst@OnceAtEOL \global\let\lst@OnceAtEOL\@empty
+		\lst@InitLstNumber % Added to work with modified \lsthk@PreInit.
+		\lsthk@InitVarsBOL
+		\c@lstnumber=\numexpr-1+\lst@lineno % this enforces the displayed line numbers to always be the input line numbers
+		\lst@BOLGobble}%
+	\expandafter\lst@next
+	\fi}
+\makeatother
 
 \newcounter{saveenumi}
 % ************************************************************************************************
