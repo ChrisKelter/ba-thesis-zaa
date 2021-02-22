@@ -79,6 +79,7 @@ namespace Management
             services.AddScoped<ProductRepository>();
             services.AddScoped<UserRepository>();
             services.AddScoped<IProductManager, ProductManager>();
+            services.AddScoped<IActiveDirectoryManager, ActiveDirectoryManager>();
 
             services.AddControllers().AddNewtonsoftJson(x =>
                 x.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore);
