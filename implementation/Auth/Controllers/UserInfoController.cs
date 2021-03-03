@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+﻿/*using System.Threading.Tasks;
 using Auth.DTO;
 using Management.Data.Manager;
 using Microsoft.AspNetCore.Authorization;
@@ -32,4 +32,4 @@ namespace Auth.Controllers
             return new BadRequestResult();
         }
     }
-}
+}*/

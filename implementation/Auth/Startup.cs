@@ -27,8 +27,8 @@ namespace Auth
             var builder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
-                /*.AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
-                    optional: true, reloadOnChange: false)*/
+                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
+                    optional: true, reloadOnChange: true)
                 .AddEnvironmentVariables();
 
             _configuration = builder.Build();
@@ -39,8 +39,11 @@ namespace Auth
         public void ConfigureServices(IServiceCollection services)
         {
             // database context
-            services.AddDbContext<ZaaDbContext>(
-                options => { options.UseSqlServer(_configuration.GetConnectionString("DefaultConnection")); }
+            services.AddDbContext<ZaaDbContext>(options =>
+                {
+                    options.UseSqlServer(_configuration.GetConnectionString("DefaultConnection"));
+                    options.UseOpenIddict();
+                }
             );
 
             services.AddControllersWithViews()
@@ -53,28 +56,43 @@ namespace Auth
                 c.DocumentFilter<SwaggerControllerFilter>();
             });
 
-            services.AddIdentity<User, UserRole>()
-                .AddUserManager<UserManager>()
-                .AddEntityFrameworkStores<ZaaDbContext>();
 
+            services.AddOpenIddict()
+                .AddCore(options => { options.UseEntityFrameworkCore().UseDbContext<ZaaDbContext>(); })
+                .AddServer(options =>
+                {
+                    options.AllowAuthorizationCodeFlow();
+                    options.SetAuthorizationEndpointUris("/connect/authorize");
+                    options.SetTokenEndpointUris("/connect/token");
+
+                    options.RegisterScopes("scope1");
+
+                    options
+                        .AddDevelopmentEncryptionCertificate()
+                        .AddDevelopmentEncryptionCertificate();
+
+                    options.UseAspNetCore()
+                        .EnableAuthorizationEndpointPassthrough()
+                        .EnableStatusCodePagesIntegration();
+                });
 
             services.AddAuthentication(IISDefaults.AuthenticationScheme);
 
             services.AddCors(o =>
                 o.AddPolicy("any", builder => { builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); }));
-            
+
             // DI
             // services.AddScoped<IService, Service>();
-            services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
-            services.AddScoped<IRefreshRepository, RefreshRepository>();
-            services.AddScoped<ProductRepository>();
-            services.AddScoped<UserRepository>();
+            // services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
+            // services.AddScoped<IRefreshRepository, RefreshRepository>();
+            // services.AddScoped<ProductRepository>();
+            // services.AddScoped<UserRepository>();
 
-            services.AddScoped<IKeyManager, KeyManager>();
-            services.AddScoped<ITokenManager, TokenManager>();
-            services.AddScoped<IChallengeManager, ChallengeManager>();
-            services.AddScoped<IProductManager, ProductManager>();
-            
+            // services.AddScoped<IKeyManager, KeyManager>();
+            // services.AddScoped<ITokenManager, TokenManager>();
+            // services.AddScoped<IChallengeManager, ChallengeManager>();
+            // services.AddScoped<IProductManager, ProductManager>();
+
             // services that run in background 
             services.AddHostedService<DatabaseCleanupService>();
         }
@@ -93,8 +111,8 @@ namespace Auth
 
             app.UseRouting();
 
-            app.UseAuthorization();
             app.UseAuthentication();
+            app.UseAuthorization();
             app.UseCors();
 
             app.UseEndpoints(endpoints => { endpoints.MapControllers(); });

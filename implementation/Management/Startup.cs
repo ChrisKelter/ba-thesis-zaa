@@ -41,7 +41,11 @@ namespace Management
 
             // database context
             services.AddDbContext<ZaaDbContext>(
-                options => { options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")); }
+                options =>
+                {
+                    options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
+                    options.UseOpenIddict();
+                }
             );
 
             // provides helpful error information in the development environment

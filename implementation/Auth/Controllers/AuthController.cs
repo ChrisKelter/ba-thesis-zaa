@@ -10,18 +10,21 @@ using Auth.Manager;
 using Management;
 using Management.Data.Manager;
 using Management.Data.Model;
+using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Server.IISIntegration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using OpenIddict.Abstractions;
 
 namespace Auth.Controllers
 {
     [ApiController]
-    [Route("auth")]
+    [Route("~/connect/")]
     [AllowAnonymous]
     public class AuthController : Controller
     {
@@ -43,16 +46,25 @@ namespace Auth.Controllers
         }
 
         [HttpGet("authorize")]
-        public RedirectResult Authorize([FromQuery] AuthorizationRequest request) =>
-            request.state?.EndsWith("no-windows") == true
-                ? Redirect("form-authorize" + Request.QueryString)
-                : Redirect("windows-authorize" + Request.QueryString);
+        public RedirectResult Authorize()
+        {
+            var request = HttpContext.GetOpenIddictServerRequest() ??
+                          throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
+
+            var requestQueryString = Request.HasFormContentType? QueryString.Create(Request.Form.ToList()) : Request.QueryString;
+            return request.HasScope("no-windows")
+                ? Redirect("form-authorize" + requestQueryString)
+                : Redirect("windows-authorize" + requestQueryString);
+        }
 
 
         [HttpGet("form-authorize")]
-        public async Task<IActionResult> Login([FromQuery] AuthorizationRequest request)
+        public async Task<IActionResult> Login()
         {
-            var product = request.client_id is not null ? await _productManager.Load(request.client_id) : null;
+            var request = HttpContext.GetOpenIddictServerRequest() ??
+                          throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
+
+            var product = request.ClientId is not null ? await _productManager.Load(request.ClientId) : null;
 
             return View("login", new LoginViewModel
             {

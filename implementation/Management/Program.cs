@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Management.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,13 +23,12 @@ namespace Management
             var services = scope.ServiceProvider;
             try
             {
-                var context = services.GetRequiredService<ZaaDbContext>();
-                DbInitializer.Initialize(context);
+                DbInitializer.Initialize(services).Wait();
             }
             catch (Exception ex)
             {
                 var logger = services.GetRequiredService<ILogger<Program>>();
-                logger.LogError(ex, "An error occurred creating the DB.");
+                logger.LogError(ex, "An error occurred creating the DB");
             }
         }
 

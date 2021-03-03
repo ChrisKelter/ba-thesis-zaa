@@ -1,15 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using OpenIddict.Abstractions;
 
 namespace Management.Data
 {
     public static class DbInitializer
     {
-        public static void Initialize(ZaaDbContext context)
+        public static async Task Initialize(IServiceProvider services)
         {
+            var context = services.GetRequiredService<ZaaDbContext>();
+            
             context.Database.EnsureCreated();
 
             // Look for any users.

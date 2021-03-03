@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+/*using System.Collections.Generic;
 using System.Threading.Tasks;
 using Auth.Manager;
 using Microsoft.AspNetCore.Cors;
@@ -43,4 +43,4 @@ namespace Auth.Controllers
             return OpenIdConnectConfiguration.Write(openIdConnectConfiguration);
         }
     }
-}
+}*/
