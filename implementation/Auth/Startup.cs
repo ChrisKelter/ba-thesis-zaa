@@ -71,6 +71,7 @@ namespace Auth
 
                     options.SetAuthorizationEndpointUris("/connect/authorize", "/connect/windows-authorize", "/connect/form-authorize");
                     options.SetTokenEndpointUris("/connect/token");
+                    options.SetUserinfoEndpointUris("/connect/userinfo");
 
                     options.RegisterScopes("scope1");
 
@@ -92,13 +93,14 @@ namespace Auth
             // services.AddScoped<IService, Service>();
             // services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
             // services.AddScoped<IRefreshRepository, RefreshRepository>();
-            services.AddScoped<ProductRepository>();
+            // services.AddScoped<ProductRepository>();
             services.AddScoped<UserRepository>();
 
             // services.AddScoped<IKeyManager, KeyManager>();
             // services.AddScoped<ITokenManager, TokenManager>();
             // services.AddScoped<IChallengeManager, ChallengeManager>();
             services.AddScoped<IProductManager, ProductManager>();
+            services.AddScoped<ProductManager>();
 
             // services that run in background 
             // services.AddHostedService<DatabaseCleanupService>();

@@ -32,7 +32,7 @@ namespace Management.Controllers.DTO
     [BindProperties]
     public class PagingResponseDTO<T>
     {
-        public long count = 0;
-        public List<T> elements = new();
+        public long Count = 0;
+        public List<T> Elements = new();
     }
 }

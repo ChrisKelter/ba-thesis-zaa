@@ -397,11 +397,11 @@ namespace Test.Controller
             var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
 
-            CollectionAssert.IsNotEmpty(productPaginationResponse.elements);
-            Assert.AreEqual(1, productPaginationResponse.elements.Count);
-            Assert.AreEqual(3, productPaginationResponse.count);
+            CollectionAssert.IsNotEmpty(productPaginationResponse.Elements);
+            Assert.AreEqual(1, productPaginationResponse.Elements.Count);
+            Assert.AreEqual(3, productPaginationResponse.Count);
 
-            var product = productPaginationResponse.elements.First();
+            var product = productPaginationResponse.Elements.First();
             StringAssert.AreEqualIgnoringCase("management", product.ID);
         }
 
@@ -424,11 +424,11 @@ namespace Test.Controller
             var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
 
-            CollectionAssert.IsNotEmpty(productPaginationResponse.elements);
-            Assert.AreEqual(1, productPaginationResponse.elements.Count);
-            Assert.AreEqual(3, productPaginationResponse.count);
+            CollectionAssert.IsNotEmpty(productPaginationResponse.Elements);
+            Assert.AreEqual(1, productPaginationResponse.Elements.Count);
+            Assert.AreEqual(3, productPaginationResponse.Count);
 
-            var product = productPaginationResponse.elements.First();
+            var product = productPaginationResponse.Elements.First();
             StringAssert.AreEqualIgnoringCase("product-test-id", product.ID);
         }
 
@@ -450,11 +450,11 @@ namespace Test.Controller
             var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
 
-            CollectionAssert.IsNotEmpty(productPaginationResponse.elements);
-            Assert.AreEqual(1, productPaginationResponse.elements.Count);
-            Assert.AreEqual(1, productPaginationResponse.count);
+            CollectionAssert.IsNotEmpty(productPaginationResponse.Elements);
+            Assert.AreEqual(1, productPaginationResponse.Elements.Count);
+            Assert.AreEqual(1, productPaginationResponse.Count);
 
-            var product = productPaginationResponse.elements.First();
+            var product = productPaginationResponse.Elements.First();
             StringAssert.AreEqualIgnoringCase("management", product.ID);
         }
 

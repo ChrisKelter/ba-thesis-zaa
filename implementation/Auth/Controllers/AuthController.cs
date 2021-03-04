@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
 using System.Net;
@@ -28,21 +29,19 @@ namespace Auth.Controllers
     public class AuthController : Controller
     {
         private readonly UserManager _userManager;
-        private readonly IProductManager _productManager;
+        private readonly ProductManager _productManager;
 
-        private readonly IOpenIddictApplicationManager _applicationManager;
         private readonly SignInManager<User> _signInManager;
 
 
         private readonly ILogger<AuthController> _logger;
 
         public AuthController(
-        UserManager userManager,
-        IProductManager productManager,
-        ILogger<AuthController> logger, 
-        //     // IChallengeManager challengeManager, ITokenManager tokenManager,
-        IOpenIddictApplicationManager applicationManager,
-        SignInManager<User> signInManager
+            UserManager userManager,
+            ProductManager productManager,
+            ILogger<AuthController> logger,
+            //     // IChallengeManager challengeManager, ITokenManager tokenManager,
+            SignInManager<User> signInManager
         )
         {
             _userManager = userManager;
@@ -50,14 +49,13 @@ namespace Auth.Controllers
             _logger = logger;
             // _challengeManager = challengeManager;
             // _tokenManager = tokenManager;
-            _applicationManager = applicationManager;
             _signInManager = signInManager;
         }
 
         [HttpGet("hello")]
         public string Hello()
         {
-            _logger.LogInformation("{Time}",DateTime.UtcNow.ToString(CultureInfo.CurrentCulture));
+            _logger.LogInformation("{Time}", DateTime.UtcNow.ToString(CultureInfo.CurrentCulture));
             return "hello world " + DateTime.UtcNow;
         }
 
@@ -65,7 +63,7 @@ namespace Auth.Controllers
         public RedirectResult Authorize()
         {
             var request = RequireOpenIddictRequest();
-        
+
             var queryString = Request.HasFormContentType
                 ? QueryString.Create(Request.Form.ToList())
                 : Request.QueryString;
@@ -73,72 +71,69 @@ namespace Auth.Controllers
                 ? Redirect("form-authorize" + queryString)
                 : Redirect("windows-authorize" + queryString);
         }
+
         //
         //
-        // [HttpGet("form-authorize")]
-        // public async Task<IActionResult> Login()
-        // {
-        //     var request = RequireOpenIddictRequest();
-        //
-        //     var product = request.ClientId is not null
-        //         ? await _applicationManager.FindByClientIdAsync(request.ClientId)
-        //         : null;
-        //
-        //     return View("Login", new LoginViewModel
-        //     {
-        //         product = product,
-        //         message = product is null ? "invalid client_id!" : null
-        //     });
-        // }
+        [HttpGet("form-authorize")]
+        public async Task<IActionResult> Login()
+        {
+            var request = RequireOpenIddictRequest();
+
+            var product = request.ClientId is not null
+                ? await _productManager.FindByClientIdAsync(request.ClientId)
+                : null;
+
+            var message = product is null ? "invalid client_id!" : null;
+            return View("Login", new LoginViewModel(request, product, message));
+        }
+
         //
         //
-        // [HttpPost("form-authorize")]
-        // public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password)
-        // {
-        //     var request = RequireOpenIddictRequest();
-        //
-        //     var (product, productError) = await ValidateProduct(request.RedirectUri, request.ClientId);
-        //     if (productError is not null || product is null)
-        //         return View("Login", new LoginViewModel {product = product, message = productError});
-        //
-        //     if (!await _applicationManager.HasConsentTypeAsync(product, OpenIddictConstants.ConsentTypes.Implicit))
-        //     {
-        //         return Forbid(
-        //             authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-        //             properties: new AuthenticationProperties(new Dictionary<string, string?>
-        //             {
-        //                 [OpenIddictServerAspNetCoreConstants.Properties.Error] = OpenIddictConstants.Errors.ServerError,
-        //                 [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
-        //                     "The specified client application is not correctly configured."
-        //             }));
-        //     }
-        //
-        //     if (user is null || password is null)
-        //     {
-        //         return View("Login", new LoginViewModel {product = product, message = "user and password required"});
-        //     }
-        //
-        //     // oauth parameters are all valid -> try to log in 
-        //     //check if user exists and password matches
-        //     var dbUser = await _userManager.Load(user);
-        //     if (dbUser is null || !await _userManager.CheckPasswordAsync(dbUser, password))
-        //     {
-        //         _logger.LogWarning("{User} tried to log in with invalid credentials", user);
-        //         return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
-        //     }
-        //
-        //     // check if user is allowed to use product and generate challenge
-        //     if (!_productManager.HasUser(product!, dbUser).Result)
-        //     {
-        //         _logger.LogWarning("{User} tried to access unauthorized product", dbUser);
-        //         return View("Login", new LoginViewModel {product = product, message = "invalid credentials"});
-        //     }
-        //
-        //
-        //     var principal = await _signInManager.CreateUserPrincipalAsync(dbUser);
-        //
-        //     return SignIn(new ClaimsPrincipal(principal), OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
-        // }
+        [HttpPost("form-authorize")]
+        public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password)
+        {
+            var request = RequireOpenIddictRequest();
+
+            var (product, productError) = await ValidateProduct(request.RedirectUri, request.ClientId);
+            if (productError is not null || product is null)
+                return View("Login", new LoginViewModel(request, product, productError));
+
+            if (!await _productManager.HasConsentTypeAsync(product, OpenIddictConstants.ConsentTypes.Implicit))
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
+                    {
+                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = OpenIddictConstants.Errors.ServerError,
+                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                            "The specified client application is not correctly configured."
+                    }));
+            }
+
+            if (user is null || password is null)
+            {
+                return View("Login", new LoginViewModel(request, product, "user and password required"));
+            }
+
+            // oauth parameters are all valid -> try to log in 
+            //check if user exists and password matches
+            var dbUser = await _userManager.Load(user);
+            if (dbUser is null || !await _userManager.CheckPasswordAsync(dbUser, password))
+            {
+                _logger.LogWarning("{User} tried to log in with invalid credentials", user);
+                return View("Login", new LoginViewModel(request, product, "invalid credentials"));
+            }
+
+            // check if user is allowed to use product and generate challenge
+            if (!await _userManager.HasProduct(dbUser,product))
+            {
+                _logger.LogWarning("{User} tried to access unauthorized product", dbUser);
+                return View("Login", new LoginViewModel(request, product, "invalid credentials"));
+            }
+            
+            return await ContinuePkce(dbUser, request, product); 
+        }
+
         //
         [Authorize]
         [HttpPost("windows-authorize")]
@@ -148,16 +143,16 @@ namespace Auth.Controllers
             _logger.LogInformation("windows auth handler");
             var request = RequireOpenIddictRequest();
             _logger.LogInformation("request is {Request}", request.State);
-        
+
             var (product, productError) = await ValidateProduct(request.RedirectUri, request.ClientId);
             if (productError is not null || product is null)
             {
-                _logger.LogError("{Error} - {Product}",productError,product);
+                _logger.LogError("{Error} - {Product}", productError, product);
                 return Unauthorized(productError);
             }
-        
+
             // Redirect url is valid -> other errors are returned in redirect
-        
+
             var identityName = User?.Identity?.Name;
             if (identityName is null)
             {
@@ -166,7 +161,7 @@ namespace Auth.Controllers
                 var queryString = Request.HasFormContentType
                     ? QueryString.Create(Request.Form.ToList())
                     : Request.QueryString;
-        
+
                 return new ContentResult
                 {
                     StatusCode = (int) HttpStatusCode.Unauthorized,
@@ -174,7 +169,7 @@ namespace Auth.Controllers
                     Content = $"<meta http-equiv=\"refresh\" content=\"1;url=form-authorize{queryString}\">",
                 };
             }
-        
+
             // oauth parameters are all valid -> try to log in 
             // check if user with given WindowsIdentity exists
             var dbUser = await _userManager.LoadByWindowsIdentity(identityName);
@@ -183,35 +178,42 @@ namespace Auth.Controllers
                 _logger.LogWarning("{Name} tried to log in but is not in registered", identityName);
                 return Redirect("form-authorize" + Request.QueryString);
             }
-        
+
             // check if user is allowed to use product and generate challenge
-        
+
             if (!_productManager.HasUser(product, dbUser).Result)
             {
                 _logger.LogWarning("{User} tried to access unauthorized product", dbUser);
                 return Redirect("form-authorize" + Request.QueryString);
             }
-        
-            var principal = await _signInManager.CreateUserPrincipalAsync(dbUser);
+
+            return await ContinuePkce(dbUser, request, product);
+        }
+
+        private async Task<IActionResult> ContinuePkce(User dbUser, OpenIddictRequest request, Product product)
+        {
+            ClaimsPrincipal principal = await _signInManager.CreateUserPrincipalAsync(dbUser);
+            principal.SetScopes(request.GetScopes());
+            principal.SetClaim(OpenIddictConstants.Claims.Subject, product.ClientId);
             return SignIn(new ClaimsPrincipal(principal), OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
-        
-        
+
+
         private async Task<(Product? product, string? error)> ValidateProduct(string? redirectUri, string? clientId)
         {
             // check if product with given id exists
             if (clientId is null) return (null, "invalid client_id");
-            var product = await _applicationManager.FindByClientIdAsync(clientId);
+            var product = await _productManager.FindByClientIdAsync(clientId);
             if (product is null) return (null, "invalid client_id");
-        
+
             // check if redirect uri is valid
-        
-            if (redirectUri is null || !await _applicationManager.ValidateRedirectUriAsync(product, redirectUri))
+
+            if (redirectUri is null || !await _productManager.ValidateRedirectUriAsync(product, redirectUri))
             {
-                return (product as Product, "invalid redirect_uri");
+                return (product, "invalid redirect_uri");
             }
-        
-            return (product as Product, null);
+
+            return (product, null);
         }
 
 

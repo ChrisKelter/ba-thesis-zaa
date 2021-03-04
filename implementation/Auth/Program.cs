@@ -1,7 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Management.Data;
+using Management.Data.Manager;
+using Management.Data.Model;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenIddict.Abstractions;
@@ -11,11 +16,11 @@ namespace Auth
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var host = CreateHostBuilder(args).Build();
-            InitializeDatabase(host).Wait();
-            host.Run();
+            await InitializeDatabase(host);
+            await host.RunAsync();
         }
 
         static IHostBuilder CreateHostBuilder(string[] args) =>
@@ -27,55 +32,45 @@ namespace Auth
             using var scope = host.Services.CreateScope();
             var services = scope.ServiceProvider;
             var context = services.GetRequiredService<ZaaDbContext>();
-            await context.Database.EnsureCreatedAsync();
 
-            IOpenIddictApplicationManager applicationManager =
-                services.GetRequiredService<IOpenIddictApplicationManager>();
-            if (await applicationManager.FindByClientIdAsync("example") is null)
+            if (!await context.Database.GetService<IRelationalDatabaseCreator>().ExistsAsync())
             {
-                await applicationManager.CreateAsync(new OpenIddictApplicationDescriptor
+                Console.Out.WriteLine("The Database must be first created by the Management Server");
+                Environment.Exit(1);
+            }
+
+            ProductManager applicationManager = services.GetRequiredService<ProductManager>();
+            UserManager userManager = services.GetRequiredService<UserManager>();
+
+            var admin = await userManager.Load("admin")??throw new Exception("no admin user is present");
+            
+            
+            var existing = await applicationManager.FindByClientIdAsync("native");
+            if (existing is null)
+            {
+                await applicationManager.Save(new Product
                 {
-                    ClientId = "example",
+                    ClientId = "native",
                     ConsentType = ConsentTypes.Implicit,
-                    DisplayName = "Example Client",
-                    RedirectUris = {new("https://oidcdebugger.com/debug")},
-                    // Requirements = {Requirements.Features.ProofKeyForCodeExchange},
-                    Permissions =
-                    {
-                        Permissions.Endpoints.Authorization,
-                        Permissions.Endpoints.Token,
-
-                        GrantTypes.AuthorizationCode,
-                        GrantTypes.RefreshToken,
-
-                        ResponseTypes.Code,
-                    },
+                    DisplayName = "Example Native Client",
+                    RedirectUriStrings = new List<string> {"native.app://login"},
+                    Users = {admin},
                 });
             }
 
+            existing = await applicationManager.FindByClientIdAsync("postman");
 
-            if (await applicationManager.FindByClientIdAsync("postman") is null)
+            if (existing is null)
             {
-                await applicationManager.CreateAsync(new OpenIddictApplicationDescriptor
+                await applicationManager.Save(new Product
                 {
                     ClientId = "postman",
-                    ClientSecret = "postman-secret",
+                    ConsentType = ConsentTypes.Implicit,
                     DisplayName = "Postman",
-                    RedirectUris = {new Uri("https://oauth.pstmn.io/v1/callback")},
-                    Permissions =
-                    {
-                        OpenIddictConstants.Permissions.Endpoints.Authorization,
-                        OpenIddictConstants.Permissions.Endpoints.Token,
-
-                        OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode,
-                        OpenIddictConstants.Permissions.GrantTypes.ClientCredentials,
-                        OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
-
-                        OpenIddictConstants.Permissions.Prefixes.Scope + "api",
-                        OpenIddictConstants.Permissions.ResponseTypes.Code
-                    }
+                    RedirectUriStrings = new List<string> {"https://oauth.pstmn.io/v1/callback"},
+                    Users = {admin},
                 });
             }
         }
     }
-}   
+}

@@ -2,10 +2,12 @@
 using System.Threading.Tasks;
 using Management.Controllers.DTO;
 using Management.Data.Model;
+using OpenIddict.Abstractions;
+using OpenIddict.Core;
 
 namespace Management.Data.Manager
 {
-    public interface IProductManager
+    public interface IProductManager : IOpenIddictApplicationManager
     {
         public Task<Product?> Load(string id);
         public Task<List<Product>> All();

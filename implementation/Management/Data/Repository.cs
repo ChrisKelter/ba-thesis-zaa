@@ -23,7 +23,7 @@ namespace Management.Data
         {
             try
             {
-                return await _zaaDbContext.Set<TE>().ToListAsync();
+                return await _zaaDbContext.Set<TE>().AsQueryable().ToListAsync();
             }
             catch (Exception ex)
             {
@@ -180,7 +180,7 @@ namespace Management.Data
 
         public async Task<int> Count()
         {
-            return await _zaaDbContext.Set<TE>().CountAsync();
+            return await _zaaDbContext.Set<TE>().AsQueryable().CountAsync();
         }
     }
 }

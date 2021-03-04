@@ -1,3 +1,5 @@
+@using Microsoft.EntityFrameworkCore
+@using OpenIddict.Abstractions
 @model Auth.DTO.LoginViewModel
 <!DOCTYPE html>
 <html lang="en">
@@ -51,28 +53,36 @@
     </style>
 </head>
 <body>
-    <main>
-        <h1>Login</h1>
-        @if (Model.product is not null)
-        {
+<main>
+    <h1>Login</h1>
+    @if (Model.product is not null)
+    {
         <p>@Model.product.DisplayName</p>
-        }
-        @if (Model.message is not null)
-        {
+    }
+    @if (Model.message is not null)
+    {
         <p id="message">@Model.message</p>
+    }
+    <form method="post">
+        <div class="form-field">
+            <label for="user">User</label>
+            <input id="user" type="text" name="user" autocomplete="username" required>
+        </div>
+        <div class="form-field">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit">Login</button>
+
+        @if (Model.request is not null)
+        {
+            @foreach (var (key, value) in Model.request.GetParameters())
+            {
+                <input type="hidden" name="@key" value="@value">
+            }
         }
-        <form method="post">
-            <div class="form-field">
-                <label for="user">User</label>
-                <input id="user" type="text" name="user" autocomplete="username" required>
-            </div>
-            <div class="form-field">
-                <label for="password">Password</label>
-                <input id="password" type="password" name="password" autocomplete="current-password" required>
-            </div>
-            <button type="submit">Login</button>
-        </form>
-    </main>
+    </form>
+</main>
 </body>
 
 </html>

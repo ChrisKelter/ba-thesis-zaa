@@ -363,11 +363,11 @@ namespace Test.Controller
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.elements);
-            Assert.AreEqual(3, responsePaged.elements.Count);
-            Assert.AreEqual(3, responsePaged.count);
+            Assert.NotNull(responsePaged.Elements);
+            Assert.AreEqual(3, responsePaged.Elements.Count);
+            Assert.AreEqual(3, responsePaged.Count);
 
-            var userNames = responsePaged.elements.Select(u => u.Username).ToList();
+            var userNames = responsePaged.Elements.Select(u => u.Username).ToList();
             StringAssert.AreEqualIgnoringCase("susi", userNames[0]);
             StringAssert.AreEqualIgnoringCase("franz", userNames[1]);
             StringAssert.AreEqualIgnoringCase("admin", userNames[2]);
@@ -392,11 +392,11 @@ namespace Test.Controller
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.elements);
-            Assert.AreEqual(2, responsePaged.elements.Count);
-            Assert.AreEqual(2, responsePaged.count);
+            Assert.NotNull(responsePaged.Elements);
+            Assert.AreEqual(2, responsePaged.Elements.Count);
+            Assert.AreEqual(2, responsePaged.Count);
 
-            var userNames = responsePaged.elements.Select(u => u.Username).ToList();
+            var userNames = responsePaged.Elements.Select(u => u.Username).ToList();
             StringAssert.AreEqualIgnoringCase("franz", userNames[0]);
             StringAssert.AreEqualIgnoringCase("admin", userNames[1]);
         }
@@ -419,11 +419,11 @@ namespace Test.Controller
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.elements);
-            Assert.AreEqual(3, responsePaged.elements.Count);
-            Assert.AreEqual(3, responsePaged.count);
+            Assert.NotNull(responsePaged.Elements);
+            Assert.AreEqual(3, responsePaged.Elements.Count);
+            Assert.AreEqual(3, responsePaged.Count);
 
-            var userNames = responsePaged.elements.Select(u => u.Username).ToList();
+            var userNames = responsePaged.Elements.Select(u => u.Username).ToList();
             StringAssert.AreEqualIgnoringCase("admin", userNames[0]);
             StringAssert.AreEqualIgnoringCase("franz", userNames[1]);
             StringAssert.AreEqualIgnoringCase("susi", userNames[2]);
@@ -448,11 +448,11 @@ namespace Test.Controller
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.elements);
-            Assert.AreEqual(2, responsePaged.elements.Count);
-            Assert.AreEqual(2, responsePaged.count);
+            Assert.NotNull(responsePaged.Elements);
+            Assert.AreEqual(2, responsePaged.Elements.Count);
+            Assert.AreEqual(2, responsePaged.Count);
 
-            var userNames = responsePaged.elements.Select(u => u.Username).ToList();
+            var userNames = responsePaged.Elements.Select(u => u.Username).ToList();
             StringAssert.AreEqualIgnoringCase("admin", userNames[0]);
             StringAssert.AreEqualIgnoringCase("franz", userNames[1]);
         }
@@ -475,10 +475,10 @@ namespace Test.Controller
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.elements);
-            Assert.AreEqual(1, responsePaged.elements.Count);
-            Assert.AreEqual(3, responsePaged.count);
-            StringAssert.AreEqualIgnoringCase("susi", responsePaged.elements.First().Username);
+            Assert.NotNull(responsePaged.Elements);
+            Assert.AreEqual(1, responsePaged.Elements.Count);
+            Assert.AreEqual(3, responsePaged.Count);
+            StringAssert.AreEqualIgnoringCase("susi", responsePaged.Elements.First().Username);
 
             query["PageNumber"] = "2";
             response = await client.GetAsync("/api/user/paged?" + query);
@@ -488,10 +488,10 @@ namespace Test.Controller
             responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.elements);
-            Assert.AreEqual(1, responsePaged.elements.Count);
-            Assert.AreEqual(3, responsePaged.count);
-            StringAssert.AreEqualIgnoringCase("franz", responsePaged.elements.First().Username);
+            Assert.NotNull(responsePaged.Elements);
+            Assert.AreEqual(1, responsePaged.Elements.Count);
+            Assert.AreEqual(3, responsePaged.Count);
+            StringAssert.AreEqualIgnoringCase("franz", responsePaged.Elements.First().Username);
 
             query["PageNumber"] = "4";
             response = await client.GetAsync("/api/user/paged?" + query);
@@ -501,9 +501,9 @@ namespace Test.Controller
             responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.elements);
-            Assert.AreEqual(0, responsePaged.elements.Count);
-            Assert.AreEqual(3, responsePaged.count);
+            Assert.NotNull(responsePaged.Elements);
+            Assert.AreEqual(0, responsePaged.Elements.Count);
+            Assert.AreEqual(3, responsePaged.Count);
         }
 
         [Test]

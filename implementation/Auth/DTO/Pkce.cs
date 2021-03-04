@@ -1,6 +1,7 @@
 using System;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Abstractions;
 
 // ReSharper disable InconsistentNaming
 namespace Auth.DTO
@@ -30,7 +31,15 @@ namespace Auth.DTO
 
     public record LoginViewModel
     {
-        public Product? product { get; set; }
-        public string? message { get; set; }
+        public Product? product { get; }
+        public string? message { get; }
+        public OpenIddictRequest request { get;}
+
+        public LoginViewModel(OpenIddictRequest request, Product? product, string? message)
+        {
+            this.product = product;
+            this.message = message;
+            this.request = request;
+        }
     }
 }

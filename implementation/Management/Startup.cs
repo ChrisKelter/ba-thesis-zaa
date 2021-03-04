@@ -42,7 +42,7 @@ namespace Management
                 options =>
                 {
                     options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
-                    options.UseOpenIddict();
+                    options.UseOpenIddict<Product, Authorization, Scope, Token, string>(); 
                 }
             );
 
@@ -79,9 +79,9 @@ namespace Management
 
             // DI
             // services.AddScoped<IService, Service>();
-            services.AddScoped<ProductRepository>();
+            // services.AddScoped<ProductRepository>();
             services.AddScoped<UserRepository>();
-            services.AddScoped<IProductManager, ProductManager>();
+            // services.AddScoped<IProductManager, ProductManager>();
 
             services.AddControllers().AddNewtonsoftJson(x =>
                 x.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore);

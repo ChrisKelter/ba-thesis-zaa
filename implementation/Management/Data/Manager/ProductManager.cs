@@ -59,7 +59,7 @@ namespace Management.Data.Manager
             _logger.LogInformation("Product deleted: {Product}", product);
         }
 
-        public async Task<bool> HasUser(Product product, User user) => product.Users.Contains(user);
+        public async Task<bool> HasUser(Product product, User user) => await _userManager.HasProduct(user, product);
 
         public async Task<PagingResponseDTO<Product>> LoadPaged(PagingRequestDTO pagingRequest)
         {
@@ -76,8 +76,8 @@ namespace Management.Data.Manager
 
             return new PagingResponseDTO<Product>
             {
-                count = count,
-                elements = paged
+                Count = count,
+                Elements = paged
             };
         }
 

@@ -41,10 +41,10 @@ namespace Management.Controllers
         {
             return new PagingResponseDTO<UserDTO>()
             {
-                count = String.IsNullOrEmpty(pagingRequest.Filter)
+                Count = String.IsNullOrEmpty(pagingRequest.Filter)
                     ? await _userManager.Count()
                     : await _userManager.Count(pagingRequest.Filter),
-                elements = (await _userManager.LoadPaged(pagingRequest)).Select(u => new UserDTO(u)).ToList()
+                Elements = (await _userManager.LoadPaged(pagingRequest)).Select(u => new UserDTO(u)).ToList()
             };
         }
         

@@ -74,21 +74,21 @@ namespace Management.Data
                 },
                 Users = new HashSet<User> {adminUser}
             };
-            context.Products.Add(managementProduct);
-
-            for (var i = 1; i < 5; i++)
-            {
-                context.Products.Add(new Product
-                {
-                    DisplayName = $"The example product #{i}",
-                    Id = $"example{i}",
-                    ClientId = $"exampleID-{i}",
-                    CreateObjectUser = adminUser,
-                    UpdateObjectUser = adminUser,
-                    RedirectUriStrings = new List<string> {$"https://{i}.example.com/redirect"},
-                    Users = new HashSet<User> {adminUser}
-                });
-            }
+            // context.Products.Add(managementProduct);
+            //
+            // for (var i = 1; i < 5; i++)
+            // {
+            //     context.Products.Add(new Product
+            //     {
+            //         DisplayName = $"The example product #{i}",
+            //         Id = $"example{i}",
+            //         ClientId = $"exampleID-{i}",
+            //         CreateObjectUser = adminUser,
+            //         UpdateObjectUser = adminUser,
+            //         RedirectUriStrings = new List<string> {$"https://{i}.example.com/redirect"},
+            //         Users = new HashSet<User> {adminUser}
+            //     });
+            // }
 
             context.SaveChanges();
         }

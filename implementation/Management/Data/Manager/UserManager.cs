@@ -16,17 +16,18 @@ namespace Management.Data.Manager
     {
         private readonly RoleManager<UserRole> _roleManager;
         private readonly UserRepository _userRepository;
-        
+
         public UserManager(RoleManager<UserRole> roleManager,
-            IUserStore<User> store, 
-            IOptions<IdentityOptions> optionsAccessor, 
-            IPasswordHasher<User> passwordHasher, 
-            IEnumerable<IUserValidator<User>> userValidators, 
-            IEnumerable<IPasswordValidator<User>> passwordValidators, 
-            ILookupNormalizer keyNormalizer, 
-            IdentityErrorDescriber errors, 
+            IUserStore<User> store,
+            IOptions<IdentityOptions> optionsAccessor,
+            IPasswordHasher<User> passwordHasher,
+            IEnumerable<IUserValidator<User>> userValidators,
+            IEnumerable<IPasswordValidator<User>> passwordValidators,
+            ILookupNormalizer keyNormalizer,
+            IdentityErrorDescriber errors,
             IServiceProvider services, ILogger<UserManager<User>> logger,
-            UserRepository userRepository) : base(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
+            UserRepository userRepository) : base(store, optionsAccessor, passwordHasher, userValidators,
+            passwordValidators, keyNormalizer, errors, services, logger)
         {
             _roleManager = roleManager;
             _userRepository = userRepository;
@@ -41,7 +42,7 @@ namespace Management.Data.Manager
         {
             await _userRepository.Reload(user);
         }
-        
+
         public async Task<User?> LoadById(string id)
         {
             return await FindByIdAsync(id);
@@ -71,7 +72,7 @@ namespace Management.Data.Manager
                 Logger.LogWarning($"Failed to create a new user{string.Join(',', result.Errors.Select(e => e.Code))}");
                 return null;
             }
-            
+
             var created = await Load(user.UserName);
             Logger.LogInformation($"Successfully created new user '{created}'");
             return created;
@@ -81,22 +82,21 @@ namespace Management.Data.Manager
         {
             if (password is not null)
             {
-                
-                 // TODO validation?
-                 var pwResult = await UpdatePasswordHash(user, password, false);
+                // TODO validation?
+                var pwResult = await UpdatePasswordHash(user, password, false);
                 if (!pwResult.Succeeded)
                 {
                     return null;
                 }
             }
-            
+
             user.UpdateObjectDateTime = DateTime.Now;
             var updateResult = await UpdateUserAsync(user);
             if (!updateResult.Succeeded)
             {
                 return null;
             }
-            
+
             return await LoadById(user.Id);
         }
 
@@ -123,19 +123,20 @@ namespace Management.Data.Manager
         {
             return await Users.AnyAsync(u => u.UserName == userName);
         }
-        
+
         public async Task<List<User>> LoadPaged(PagingRequestDTO pagingRequest)
         {
-            
             if (String.IsNullOrEmpty(pagingRequest.Filter))
             {
-                return await _userRepository.Paged(pagingRequest.PageNumber, pagingRequest.PageSize, pagingRequest.OrderBy, pagingRequest.SortOrder);
+                return await _userRepository.Paged(pagingRequest.PageNumber, pagingRequest.PageSize,
+                    pagingRequest.OrderBy, pagingRequest.SortOrder);
             }
 
-            return await _userRepository.PagedAndFiltered(pagingRequest.PageNumber, pagingRequest.PageSize, pagingRequest.OrderBy,
+            return await _userRepository.PagedAndFiltered(pagingRequest.PageNumber, pagingRequest.PageSize,
+                pagingRequest.OrderBy,
                 pagingRequest.SortOrder, pagingRequest.Filter);
         }
-        
+
         public async Task<int> Count()
         {
             return await _userRepository.Count();
@@ -156,7 +157,7 @@ namespace Management.Data.Manager
         {
             return await _userRepository.RemoveProducts(user);
         }
-        
+
         public async Task<User?> LoadByWindowsIdentity(string windowsIdentity)
         {
             return await Users.FirstOrDefaultAsync(u => u.WindowsIdentity == windowsIdentity);
@@ -166,5 +167,8 @@ namespace Management.Data.Manager
         {
             return await _userRepository.GetUserWithProducts(id);
         }
+
+        public async Task<bool> HasProduct(User user, Product product) =>
+            await _userRepository.HasProduct(user, product);
     }
 }
