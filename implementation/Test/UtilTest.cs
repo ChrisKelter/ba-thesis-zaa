@@ -49,7 +49,7 @@ namespace Test
         public void JsonLoop()
         {
             var user = new User {UserName = "u"};
-            var product = new Product {Name = "p"};
+            var product = new Product {DisplayName = "p"};
 
             user.Products.Add(product);
             product.Users.Add(user);

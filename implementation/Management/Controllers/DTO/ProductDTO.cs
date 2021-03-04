@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using Management.Data.Model;
+using Newtonsoft.Json;
 
 namespace Management.Controllers.DTO
 {
@@ -16,10 +17,10 @@ namespace Management.Controllers.DTO
 
         public ProductDTO(Product product)
         {
-            ID = product.ID;
-            ClientID = product.ClientID;
-            Name = product.Name;
-            RedirectUris = product.RedirectUris.Select(u => u.ToString()).ToList();
+            ID = product.Id;
+            ClientID = product.ClientId;
+            Name = product.DisplayName??"";
+            RedirectUris = JsonConvert.DeserializeObject<List<string>>(product.RedirectUris);
         }
     }
 }

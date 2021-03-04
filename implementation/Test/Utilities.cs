@@ -54,33 +54,33 @@ namespace Test
             // Insert 3 Product Test data
             var managementProduct = dbContext.Products.Add(new Product
             {
-                Name = "Product and user Management",
-                ID = "management",
-                RedirectUris = new List<Uri> {new("https://management.example.com/login")},
+                DisplayName = "Product and user Management",
+                Id = "management",
+                RedirectUriStrings = new List<string> {"https://management.example.com/login"},
                 Users = new HashSet<User> {uAdmin},
-                ClientID = "management-client-id",
+                ClientId = "management-client-id",
                 CreateObjectUser = uAdmin,
                 UpdateObjectUser = uAdmin
             }).Entity;
 
             var testProduct = dbContext.Products.Add(new Product
             {
-                Name = "testProduct",
-                ID = "product-test-id",
-                RedirectUris = new List<Uri> {new("https://example.com/login")},
+                DisplayName = "testProduct",
+                Id = "product-test-id",
+                RedirectUriStrings = new  List<string>{"https://example.com/login"},
                 Users = new HashSet<User> {uAdmin, uSusi},
-                ClientID = "test-product-client-id",
+                ClientId = "test-product-client-id",
                 CreateObjectUser = uAdmin,
                 UpdateObjectUser = uAdmin
             }).Entity;
             
             var testProduct2 = dbContext.Products.Add(new Product
             {
-                Name = "testProduct2",
-                ID = "product-test-2-id",
-                RedirectUris = new List<Uri> {new("https://example2.com/login"), new Uri("http://example2.com/login")},
+                DisplayName = "testProduct2",
+                Id = "product-test-2-id",
+                RedirectUriStrings = new List<string> {"https://example2.com/login","http://example2.com/login"},
                 Users = new HashSet<User> {uAdmin, uSusi},
-                ClientID = "test-product-2-client-id",
+                ClientId = "test-product-2-client-id",
                 CreateObjectUser = uAdmin,
                 UpdateObjectUser = uAdmin
             }).Entity;

@@ -144,7 +144,7 @@ namespace Management.Data
 
         protected async Task<List<TE>> Paged(IQueryable<TE> queryable, int page, int pageSize, string? orderBy, string? sortOrder)
         {
-            bool orderPropertyExists = typeof(Product).GetProperties().Any(p => p.Name == orderBy);
+            bool orderPropertyExists = typeof(TE).GetProperties().Any(p => p.Name == orderBy);
             if (orderBy is not null && orderPropertyExists)
             {
                 if (sortOrder == "desc")

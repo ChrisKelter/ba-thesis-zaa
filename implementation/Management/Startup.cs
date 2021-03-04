@@ -23,9 +23,8 @@ namespace Management
             var builder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
-                /*.AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json"
-                    ,
-                    optional: true, reloadOnChange: false)*/
+                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
+                    optional: true, reloadOnChange: true)
                 .AddEnvironmentVariables();
 
             Configuration = builder.Build();
@@ -38,7 +37,6 @@ namespace Management
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-
             // database context
             services.AddDbContext<ZaaDbContext>(
                 options =>
@@ -67,7 +65,8 @@ namespace Management
             {
                 options.IncludeErrorDetails = true; // TODO: remove me (just for debugging)
                 options.Authority = Configuration["Auth:Authority"];
-                options.AutomaticRefreshInterval = TimeSpan.FromHours(Configuration.GetValue<double>("Auth:RefreshIntervalHours"));
+                options.AutomaticRefreshInterval =
+                    TimeSpan.FromHours(Configuration.GetValue<double>("Auth:RefreshIntervalHours"));
                 options.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
                 options.TokenValidationParameters.ValidAudiences = new[] {Configuration["Auth:Audience"]};
             });
@@ -104,7 +103,7 @@ namespace Management
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
-                SwaggerConfig.SwaggerUiConfig(app,Configuration);
+                SwaggerConfig.SwaggerUiConfig(app, Configuration);
             }
             else
             {

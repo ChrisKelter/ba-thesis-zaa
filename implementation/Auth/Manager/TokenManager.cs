@@ -1,4 +1,4 @@
-using System;
+/*using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
@@ -66,12 +66,12 @@ namespace Auth.Manager
             {
                 new(Sub, user.Id),
                 new(UniqueName, user.UserName),
-                new(Azp, product.ID),
+                new(Azp, product.Id!),
                 new(Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString()),
             };
 
             // add all products the user has access to the audiences
-            claims.AddRange(user.Products.Select(p => new Claim(Aud, p.ID)));
+            claims.AddRange(user.Products.Select(p => new Claim(Aud, p.Id!)));
 
             // claims.AddRange((await _userManager.GetRolesAsync(user)).Select(userRole => new Claim(ClaimTypes.Role, userRole)));
 
@@ -108,4 +108,4 @@ namespace Auth.Manager
 
         private static bool IsExpired(DateTime expiration) => expiration < DateTime.UtcNow;
     }
-}
+}*/

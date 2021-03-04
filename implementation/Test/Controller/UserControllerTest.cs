@@ -584,7 +584,7 @@ namespace Test.Controller
             var productsAfterRequest = await userManager.Products(user);
             Assert.NotNull(productsAfterRequest);
             Assert.AreEqual(2, productsAfterRequest.Count);
-            var productsAfterRequestIds = productsAfterRequest.Select(p => p.ID).ToList();
+            var productsAfterRequestIds = productsAfterRequest.Select(p => p.Id).ToList();
             CollectionAssert.AreEquivalent(productIds, productsAfterRequestIds);
         }
 
@@ -647,7 +647,7 @@ namespace Test.Controller
             var productsAfterRequest = await userManager.Products(user);
             Assert.NotNull(productsAfterRequest);
             Assert.AreEqual(1, productsAfterRequest.Count);
-            var productsAfterRequestIds = productsAfterRequest.Select(p => p.ID).ToList();
+            var productsAfterRequestIds = productsAfterRequest.Select(p => p.Id).ToList();
             CollectionAssert.Contains(productsAfterRequestIds, "product-test-id");
             CollectionAssert.DoesNotContain(productsAfterRequestIds, "does-not-exist");
         }

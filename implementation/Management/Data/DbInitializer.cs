@@ -62,15 +62,15 @@ namespace Management.Data
 
             var managementProduct = new Product
             {
-                Name = "User and Product Management",
-                ID = "management",
-                ClientID = "management",
+                DisplayName = "User and Product Management",
+                Id = "management",
+                ClientId = "management",
                 CreateObjectUser = adminUser,
                 UpdateObjectUser = adminUser,
-                RedirectUris = new List<Uri>
+                RedirectUriStrings = new List<string>
                 {
-                    new("https://localhost:44346/login"),
-                    new("https://localhost:44346/swagger/oauth2-redirect.html")
+                    "https://localhost:44346/login",
+                    "https://localhost:44346/swagger/oauth2-redirect.html",
                 },
                 Users = new HashSet<User> {adminUser}
             };
@@ -80,12 +80,12 @@ namespace Management.Data
             {
                 context.Products.Add(new Product
                 {
-                    Name = $"The example product #{i}",
-                    ID = $"example{i}",
-                    ClientID = $"exampleID-{i}",
+                    DisplayName = $"The example product #{i}",
+                    Id = $"example{i}",
+                    ClientId = $"exampleID-{i}",
                     CreateObjectUser = adminUser,
                     UpdateObjectUser = adminUser,
-                    RedirectUris = new List<Uri> {new($"https://{i}.example.com/redirect")},
+                    RedirectUriStrings = new List<string> {$"https://{i}.example.com/redirect"},
                     Users = new HashSet<User> {adminUser}
                 });
             }

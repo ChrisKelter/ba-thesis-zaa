@@ -75,11 +75,11 @@ namespace Management.Controllers
             
             var product = new Product
             {
-                Name = request.Name,
-                RedirectUris = request.RedirectUris.Select(u => new Uri(u)).ToList(),
+                DisplayName = request.Name,
+                RedirectUriStrings  = request.RedirectUris,
                 UpdateObjectUser = currentUser,
                 CreateObjectUser = currentUser,
-                ClientID = Util.RandomString(20)
+                ClientId = Util.RandomString(20)
             };
             _logger.LogDebug("saved {Product}", product);
 
@@ -99,8 +99,8 @@ namespace Management.Controllers
             if (username is null) return BadRequest();
             var currentUser = await _userManager.Load(username);
 
-            dbProduct.Name = request.Name;
-            dbProduct.RedirectUris = request.RedirectUris.Select(u => new Uri(u)).ToList();
+            dbProduct.DisplayName = request.Name;
+            dbProduct.RedirectUriStrings = request.RedirectUris;
             dbProduct.UpdateObjectUser = currentUser;
             dbProduct.UpdateObjectDateTime = DateTime.Now;
 
@@ -156,13 +156,13 @@ namespace Management.Controllers
             var product = await _productManager.Load(id);
             if (product is null)
             {
-                _logger.LogWarning($"Tried to delete non existing product {id}");
+                _logger.LogWarning("Tried to delete non existing product {Id}",id);
                 return NotFound();
             }
 
 
             await _productManager.Remove(product);
-            _logger.LogInformation($"deleted product {product}");
+            _logger.LogInformation("deleted product {Product}",product);
             return Ok();
         }
     }

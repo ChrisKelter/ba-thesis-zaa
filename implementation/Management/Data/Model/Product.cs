@@ -1,32 +1,34 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.CompilerServices;
-using System.Threading.Tasks;
+using Newtonsoft.Json;
+using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Management.Data.Model
 {
-    public class Product
+    public class Product : OpenIddictEntityFrameworkCoreApplication<string, Authorization, Token>
     {
-        [Key] public string ID { get; set; } = Guid.NewGuid().ToString();
-
-        public string ClientID { get; set; } = null!;
         public HashSet<User> Users { get; set; } = new();
-        public string Name { get; set; } = null!;
-        public List<Uri> RedirectUris { get; set; } = null!;
-        
         public DateTime CreateObjectDateTime { get; set; } = DateTime.Now;
         public DateTime UpdateObjectDateTime { get; set; } = DateTime.Now;
 
-        public User? CreateObjectUser { get; set; } = null!;
+        [NotMapped]
+        public List<string> RedirectUriStrings
+        {
+            get => JsonConvert.DeserializeObject<List<string>>(RedirectUris);
+            set => RedirectUris = JsonConvert.SerializeObject(value);
+        }
+
+        public User? CreateObjectUser { get; set; }
         public string? CreateObjectUserForeignKey { get; set; } = null!;
 
-        public User? UpdateObjectUser { get; set; } = null!;
+        public User? UpdateObjectUser { get; set; }
         public string? UpdateObjectUserForeignKey { get; set; } = null!;
-        
+
         protected bool Equals(Product other)
         {
-            return this.ID == other.ID;
+            return this.Id == other.Id;
         }
 
         public override bool Equals(object? obj)
@@ -36,9 +38,12 @@ namespace Management.Data.Model
             if (obj.GetType() != this.GetType()) return false;
             return Equals((Product) obj);
         }
+
         public override int GetHashCode()
         {
-            return RuntimeHelpers.GetHashCode(ID);
+            return RuntimeHelpers.GetHashCode(Id);
         }
+
+        public override string ToString() => $"DisplayName: {DisplayName}, ClientId: {ClientId}, Id: {Id}";
     }
 }

@@ -6,79 +6,117 @@ using System.Threading.Tasks;
 using Management.Controllers.DTO;
 using Management.Data.Model;
 using Management.Data.Repository;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using OpenIddict.Abstractions;
+using OpenIddict.Core;
 
 namespace Management.Data.Manager
 {
-    public class ProductManager : IProductManager
+    public class ProductManager : OpenIddictApplicationManager<Product>, IProductManager
     {
-        private readonly ProductRepository _productRepository;
+        // private readonly ProductRepository _productRepository;
         private readonly UserManager _userManager;
         private readonly ILogger<ProductManager> _logger;
-        public ProductManager(ProductRepository productRepository, UserManager userManager, ILogger<ProductManager> logger)
+
+        public ProductManager(UserManager userManager,
+            ILogger<ProductManager> logger, IOpenIddictApplicationCache<Product> cache,
+            IOptionsMonitor<OpenIddictCoreOptions> options, IOpenIddictApplicationStoreResolver resolver) :
+            base(cache, logger, options, resolver)
         {
-            _productRepository = productRepository;
+            // _productRepository = productRepository;
             _userManager = userManager;
             _logger = logger;
         }
 
-        public Task<Product?> Load(string id)
-        {
-            return _productRepository.Get(id);
-        }
+        public async Task<Product?> Load(string id) => await base.FindByIdAsync(id);
 
-        public Task<List<Product>> All()
-        {
-            return _productRepository.GetAll();
-        }
+        public async Task<List<Product>> All() => await base.ListAsync().ToListAsync();
 
         public async Task<Product?> Save(Product product)
         {
             product.Users = product.Users.Where(u => _userManager.Exists(u).Result).ToHashSet();
-            Product saved =  await _productRepository.Exists(product) ? await _productRepository.Update(product) : await _productRepository.Add(product);
+
+
+            if (await Exists(product))
+                await base.UpdateAsync(product);
+            else
+                await base.CreateAsync(product);
+
+            var saved = await base.FindByClientIdAsync(product.ClientId!);
             _logger.LogInformation("Product saved: {Product}", saved);
             return saved;
         }
 
+        private async Task<bool> Exists(Product product) => await Exists(product.Id);
+
+        private async Task<bool> Exists(string? identifier) =>
+            identifier != null && await base.FindByIdAsync(identifier) is null;
+
         public async Task Remove(Product product)
         {
-            await _productRepository.Delete(product);
+            await base.DeleteAsync(product);
             _logger.LogInformation("Product deleted: {Product}", product);
         }
 
-        public async Task<bool> HasUser(Product product, User user)
-        {
-            return await _productRepository.HasUser(product, user);
-        }
+        public async Task<bool> HasUser(Product product, User user) => product.Users.Contains(user);
 
-        public async Task<List<Product>> LoadPaged(PagingRequestDTO pagingRequest)
+        public async Task<PagingResponseDTO<Product>> LoadPaged(PagingRequestDTO pagingRequest)
         {
-            
-            if (String.IsNullOrEmpty(pagingRequest.Filter))
+            var (filtered, count) = await Filter(pagingRequest.Filter);
+
+            var ordered = Order(filtered, pagingRequest.OrderBy);
+
+            if (pagingRequest.SortOrder == "desc")
             {
-                return await _productRepository.Paged(pagingRequest.PageNumber, pagingRequest.PageSize, pagingRequest.OrderBy, pagingRequest.SortOrder);
+                ordered = ordered.Reverse();
             }
 
-            return await _productRepository.PagedAndFiltered(pagingRequest.PageNumber, pagingRequest.PageSize, pagingRequest.OrderBy,
-                pagingRequest.SortOrder, pagingRequest.Filter);
+            List<Product> paged = await Page(ordered, pagingRequest).ToListAsync();
+
+            return new PagingResponseDTO<Product>
+            {
+                count = count,
+                elements = paged
+            };
         }
 
-        public async Task<int> Count()
+        private static IAsyncEnumerable<Product> Page(IAsyncEnumerable<Product> input,
+            PagingRequestDTO pagingRequest) => input
+            .Skip(pagingRequest.PageSize * pagingRequest.PageNumber - 1)
+            .Take(pagingRequest.PageSize);
+
+        private static IAsyncEnumerable<T> Order<T>(IAsyncEnumerable<T> input, string? orderBy)
         {
-            return await _productRepository.Count();
+            PropertyInfo property;
+            try
+            {
+                property = typeof(T).GetProperty(orderBy!)!;
+            }
+            catch (Exception)
+            {
+                return input;
+            }
+
+            return input.OrderBy(t => property!.GetValue(t));
         }
 
-        public async Task<int> Count(string filter)
+        private async Task<(IAsyncEnumerable<Product> filtered, long count)> Filter(string? filter) =>
+            string.IsNullOrEmpty(filter)
+                ? (base.ListAsync(), await base.CountAsync())
+                : (base.ListAsync(ProductFilter(filter)), await base.CountAsync(ProductFilter(filter)));
+
+        private static Func<IQueryable<Product>, IQueryable<Product>> ProductFilter(string filter) =>
+            products => products.Where(p => p.DisplayName != null && p.DisplayName.Contains(filter));
+
+        public async Task<long> Count()
         {
-            string filterValue = filter.Trim();
-            return await _productRepository.CountFiltered(filterValue);
+            return await base.CountAsync();
         }
 
-        public async Task Reload(Product product)
-        {
-            await _productRepository.Reload(product);
-        }
+        public async Task<long> Count(string filter) => await base.CountAsync(q => q.Where(
+            p => p.DisplayName != null && p.DisplayName.Contains(filter)));
+
+        public async Task Reload(Product product) => await Load(product.Id!);
     }
 }

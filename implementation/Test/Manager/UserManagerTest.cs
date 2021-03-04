@@ -465,7 +465,7 @@ namespace Test.Manager
             var produces = (await _userManager.Products(adminUser))!;
             Assert.NotNull(produces);
             Assert.AreEqual(3, produces.Count);
-            var productIds = produces.Select(p => p.ID).ToList();
+            var productIds = produces.Select(p => p.Id).ToList();
             CollectionAssert.Contains(productIds, "management");
             CollectionAssert.Contains(productIds, "product-test-id");
             CollectionAssert.Contains(productIds, "product-test-2-id");

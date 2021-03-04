@@ -64,8 +64,8 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(dbProduct.ID, product.ID, "The id of the requested product and the directly loaded product should be equal");
-            Assert.AreEqual(dbProduct.Name, product.Name, "The name of the requested product and the directly loaded product should be equal");
+            Assert.AreEqual(dbProduct.Id, product.Id, "The id of the requested product and the directly loaded product should be equal");
+            Assert.AreEqual(dbProduct.DisplayName, product.DisplayName, "The name of the requested product and the directly loaded product should be equal");
             CollectionAssert.AreEquivalent(dbProduct.Users, product.Users, "The users of the requested product and the directly loaded product should be equal");
             CollectionAssert.AreEquivalent(dbProduct.RedirectUris, product.RedirectUris, "The RedirectUris of the requested product and the directly loaded product should be equal");
         }
@@ -96,8 +96,8 @@ namespace Test.Controller
             var productId = "product-test-id";
             Product loaded = (await productManager.Load(productId))!;
             Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
-            Assert.AreEqual("testProduct", loaded.Name, $"The name of the loaded product is wrong");
-            loaded.Name = "New Testname";
+            Assert.AreEqual("testProduct", loaded.DisplayName, $"The name of the loaded product is wrong");
+            loaded.DisplayName = "New Testname";
 
             var productJson = new StringContent(
                 JsonConvert.SerializeObject(new ProductDTO(loaded)),
@@ -135,7 +135,7 @@ namespace Test.Controller
             User? userToAdd = await userManager.FindByNameAsync("franz");
             Assert.NotNull(userToAdd);
             Assert.NotNull(loaded);
-            Assert.AreEqual("testProduct", loaded.Name);
+            Assert.AreEqual("testProduct", loaded.DisplayName);
 
             loaded.Users.Add(userToAdd);
             var userIds = loaded.Users.Select(u => u.Id).ToList();
@@ -152,7 +152,7 @@ namespace Test.Controller
             Assert.NotNull(responseString);
             Assert.IsNotEmpty(responseString);
             Assert.NotNull(product);
-            Assert.AreEqual(loaded.Name, product.Name);
+            Assert.AreEqual(loaded.DisplayName, product.Name);
 
             await productManager.Reload(loaded);
 
@@ -175,7 +175,7 @@ namespace Test.Controller
             User? usertoRemove = await userManager.FindByNameAsync("susi");
             Assert.NotNull(usertoRemove);
             Assert.NotNull(loaded);
-            Assert.AreEqual("testProduct", loaded.Name);
+            Assert.AreEqual("testProduct", loaded.DisplayName);
             loaded.Users.Remove(usertoRemove);
             var userIds = loaded.Users.Select(u => u.Id).ToList();
 
@@ -195,7 +195,7 @@ namespace Test.Controller
 
             await productManager.Reload(loaded);
 
-            Assert.AreEqual(loaded.Name, product.Name);
+            Assert.AreEqual(loaded.DisplayName, product.Name);
             Assert.AreEqual(1, loaded.Users.Count);
             Assert.AreEqual(1, product.RedirectUris.Count);
             CollectionAssert.DoesNotContain(loaded.Users, usertoRemove);
@@ -213,7 +213,7 @@ namespace Test.Controller
             var uriToAdd = new Uri("http://example.com/login");
             Product loaded = (await productManager.Load(productId))!;
             Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
-            Assert.AreEqual("testProduct", loaded.Name, $"The name of the loaded product is wrong");
+            Assert.AreEqual("testProduct", loaded.DisplayName, $"The name of the loaded product is wrong");
             loaded.RedirectUris.Add(uriToAdd);
 
             var productJson = new StringContent(
@@ -231,7 +231,7 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(loaded.Name, product.Name, "The name should be the updated name");
+            Assert.AreEqual(loaded.DisplayName, product.Name, "The name should be the updated name");
             Assert.AreEqual(2, product.RedirectUris.Count, $"The product {productId} should have 2 redirect uri");
             CollectionAssert.Contains(product.RedirectUris, uriToAdd, $"The new uri {uriToAdd} should be in the set");
             CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
@@ -248,7 +248,7 @@ namespace Test.Controller
             var uriToRemove = new Uri("https://example.com/login");
             Product loaded = (await productManager.Load(productId))!;
             Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
-            Assert.AreEqual("testProduct", loaded.Name, $"The name of the loaded product is wrong");
+            Assert.AreEqual("testProduct", loaded.DisplayName, $"The name of the loaded product is wrong");
             loaded.RedirectUris.Remove(uriToRemove);
 
             var productJson = new StringContent(
@@ -263,7 +263,7 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(loaded.Name, product.Name, "The name should be the updated name");
+            Assert.AreEqual(loaded.DisplayName, product.Name, "The name should be the updated name");
             Assert.AreEqual(0, product.RedirectUris.Count, $"The product {productId} should have 0 redirect uri");
             CollectionAssert.DoesNotContain(product.RedirectUris, uriToRemove, $"The new uri {uriToRemove} should be in the set");
             CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
@@ -281,7 +281,7 @@ namespace Test.Controller
             };
             Product product = new()
             {
-                Name = "New product name",
+                DisplayName = "New product name",
                 RedirectUris = redirectUris
             };
 
@@ -297,9 +297,9 @@ namespace Test.Controller
             Assert.IsFalse(String.IsNullOrEmpty(responseString));
             var productResponse = JsonConvert.DeserializeObject<Product>(responseString);
             Assert.NotNull(productResponse);
-            Assert.IsFalse(String.IsNullOrEmpty(productResponse.ID));
-            Assert.IsFalse(String.IsNullOrEmpty(productResponse.ClientID));
-            Assert.AreEqual(product.Name, productResponse.Name);
+            Assert.IsFalse(String.IsNullOrEmpty(productResponse.Id));
+            Assert.IsFalse(String.IsNullOrEmpty(productResponse.ClientId));
+            Assert.AreEqual(product.DisplayName, productResponse.DisplayName);
             Assert.AreEqual(0, productResponse.Users.Count);
             Assert.AreEqual(2, productResponse.RedirectUris.Count);
             CollectionAssert.AreEquivalent(product.Users, productResponse.Users);
@@ -332,7 +332,7 @@ namespace Test.Controller
 
             product = new Product()
             {
-                Name = " ",
+                DisplayName = " ",
                 RedirectUris = new List<Uri>()
             };
             productJson = new StringContent(
@@ -345,7 +345,7 @@ namespace Test.Controller
 
             product = new Product()
             {
-                Name = "",
+                DisplayName = "",
                 RedirectUris = new List<Uri>()
             };
             productJson = new StringContent(
