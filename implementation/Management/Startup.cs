@@ -71,17 +71,17 @@ namespace Management
                 options.TokenValidationParameters.ValidAudiences = new[] {Configuration["Auth:Audience"]};
             });
 
-            /*services.AddAuthorization(options =>
-            {
-                
-            });*/
-
+            services.AddOpenIddict()
+                .AddCore(options => options
+                    .UseEntityFrameworkCore()
+                    .UseDbContext<ZaaDbContext>()
+                    .ReplaceDefaultEntities<Product, Authorization, Scope, Token, string>());
 
             // DI
             // services.AddScoped<IService, Service>();
             // services.AddScoped<ProductRepository>();
             services.AddScoped<UserRepository>();
-            // services.AddScoped<IProductManager, ProductManager>();
+            services.AddScoped<ProductManager>();
 
             services.AddControllers().AddNewtonsoftJson(x =>
                 x.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore);

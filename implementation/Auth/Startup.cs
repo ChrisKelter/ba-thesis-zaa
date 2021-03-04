@@ -99,7 +99,6 @@ namespace Auth
             // services.AddScoped<IKeyManager, KeyManager>();
             // services.AddScoped<ITokenManager, TokenManager>();
             // services.AddScoped<IChallengeManager, ChallengeManager>();
-            services.AddScoped<IProductManager, ProductManager>();
             services.AddScoped<ProductManager>();
 
             // services that run in background 

@@ -52,7 +52,7 @@ namespace Test
             }).Entity;
 
             // Insert 3 Product Test data
-            var managementProduct = dbContext.Products.Add(new Product
+            var managementProduct = dbContext.Add(new Product
             {
                 DisplayName = "Product and user Management",
                 Id = "management",
@@ -63,7 +63,7 @@ namespace Test
                 UpdateObjectUser = uAdmin
             }).Entity;
 
-            var testProduct = dbContext.Products.Add(new Product
+            var testProduct = dbContext.Add(new Product
             {
                 DisplayName = "testProduct",
                 Id = "product-test-id",
@@ -74,7 +74,7 @@ namespace Test
                 UpdateObjectUser = uAdmin
             }).Entity;
             
-            var testProduct2 = dbContext.Products.Add(new Product
+            var testProduct2 = dbContext.Add(new Product
             {
                 DisplayName = "testProduct2",
                 Id = "product-test-2-id",

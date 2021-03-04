@@ -19,7 +19,7 @@ namespace Test.Manager
         private WebApplicationFactory<Startup>? _factory;
         private IServiceScope? _scope;
 
-        private IProductManager _productManager = null!;
+        private ProductManager _productManager = null!;
         private UserManager _userManager = null!;
 
 
@@ -29,7 +29,7 @@ namespace Test.Manager
             _factory = new CustomWebApplicationFactory<Startup>();
             _scope = _factory.Services.CreateScope();
 
-            _productManager = _scope.ServiceProvider.GetRequiredService<IProductManager>();
+            _productManager = _scope.ServiceProvider.GetRequiredService<ProductManager>();
             _userManager = _scope.ServiceProvider.GetRequiredService<UserManager>();
         }
 
@@ -60,8 +60,8 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("management", managementProduct.Id);
             StringAssert.AreEqualIgnoringCase("management-client-id", managementProduct.ClientId);
             StringAssert.AreEqualIgnoringCase("Product and user Management", managementProduct.DisplayName);
-            Assert.AreEqual(1, managementProduct.RedirectUris.Count);
-            CollectionAssert.Contains(managementProduct.RedirectUris, new Uri("https://management.example.com/login"));
+            Assert.AreEqual(1, managementProduct.RedirectUriStrings.Count);
+            CollectionAssert.Contains(managementProduct.RedirectUris, "https://management.example.com/login");
             Assert.AreEqual(1, managementProduct.Users.Count);
             CollectionAssert.Contains(managementProduct.Users, adminUser);
             Assert.NotNull(managementProduct.CreateObjectUser);
@@ -77,8 +77,8 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("product-test-id", testProduct.Id);
             StringAssert.AreEqualIgnoringCase("test-product-client-id", testProduct.ClientId);
             StringAssert.AreEqualIgnoringCase("testProduct", testProduct.DisplayName);
-            Assert.AreEqual(1, testProduct.RedirectUris.Count);
-            CollectionAssert.Contains(testProduct.RedirectUris, new Uri("https://example.com/login"));
+            Assert.AreEqual(1, testProduct.RedirectUriStrings.Count);
+            CollectionAssert.Contains(testProduct.RedirectUris, "https://example.com/login");
             Assert.AreEqual(2, testProduct.Users.Count);
             CollectionAssert.Contains(testProduct.Users, adminUser);
             CollectionAssert.Contains(testProduct.Users, susiUser);
@@ -95,9 +95,9 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("product-test-2-id", testProduct2.Id);
             StringAssert.AreEqualIgnoringCase("test-product-2-client-id", testProduct2.ClientId);
             StringAssert.AreEqualIgnoringCase("testProduct2", testProduct2.DisplayName);
-            Assert.AreEqual(2, testProduct2.RedirectUris.Count);
-            CollectionAssert.Contains(testProduct2.RedirectUris, new Uri("https://example2.com/login"));
-            CollectionAssert.Contains(testProduct2.RedirectUris, new Uri("http://example2.com/login"));
+            Assert.AreEqual(2, testProduct2.RedirectUriStrings.Count);
+            CollectionAssert.Contains(testProduct2.RedirectUris, "https://example2.com/login");
+            CollectionAssert.Contains(testProduct2.RedirectUris, "http://example2.com/login");
             Assert.AreEqual(2, testProduct2.Users.Count);
             CollectionAssert.Contains(testProduct2.Users, adminUser);
             CollectionAssert.Contains(testProduct2.Users, susiUser);
@@ -120,7 +120,7 @@ namespace Test.Manager
                 Id = "product-test-2",
                 DisplayName = "Product 2",
                 ClientId = "new-client-id",
-                RedirectUris = new List<Uri> {new("https://2.example.com/login")},
+                RedirectUriStrings = new List<string> {"https://2.example.com/login"},
                 Users = new HashSet<User> {susi},
                 CreateObjectUser = susi,
                 UpdateObjectUser = susi
@@ -131,8 +131,8 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("new-client-id", storedProduct.ClientId);
             StringAssert.AreEqualIgnoringCase("product-test-2", storedProduct.Id);
             StringAssert.AreEqualIgnoringCase("Product 2", storedProduct.DisplayName);
-            Assert.AreEqual(1, storedProduct.RedirectUris.Count);
-            CollectionAssert.Contains(storedProduct.RedirectUris, new Uri("https://2.example.com/login"));
+            Assert.AreEqual(1, storedProduct.RedirectUriStrings.Count);
+            CollectionAssert.Contains(storedProduct.RedirectUris, "https://2.example.com/login");
             Assert.AreEqual(1, storedProduct.Users.Count);
             CollectionAssert.Contains(storedProduct.Users, susi);
             Assert.NotNull(storedProduct.CreateObjectUser);
@@ -155,16 +155,16 @@ namespace Test.Manager
             Assert.NotNull(product);
             product.DisplayName = "Product 33";
             product.Users.Remove(susiUser);
-            product.RedirectUris.Add(new Uri("http://example.com/login"));
+            product.RedirectUriStrings.Add("http://example.com/login");
 
             var stored = (await _productManager.Save(product))!;
             await _productManager.Reload(stored);
             
             Assert.NotNull(product);
             StringAssert.AreEqualIgnoringCase("Product 33", stored.DisplayName);
-            Assert.AreEqual(2, stored.RedirectUris.Count);
-            CollectionAssert.Contains(stored.RedirectUris, new Uri("https://example.com/login"));
-            CollectionAssert.Contains(stored.RedirectUris, new Uri("http://example.com/login"));
+            Assert.AreEqual(2, stored.RedirectUriStrings.Count);
+            CollectionAssert.Contains(stored.RedirectUris, "https://example.com/login");
+            CollectionAssert.Contains(stored.RedirectUris, "http://example.com/login");
             Assert.AreEqual(1, stored.Users.Count);
             CollectionAssert.Contains(stored.Users, adminUser);
             CollectionAssert.DoesNotContain(stored.Users, susiUser);
@@ -182,14 +182,14 @@ namespace Test.Manager
         {
             var product = (await _productManager.Load("product-test-id"))!;
             Assert.NotNull(product);
-            product.Users.Add(new User() {UserName = "max"});
+            product.Users.Add(new User {UserName = "max"});
             
             Product stored = (await _productManager.Save(product))!;
             await _productManager.Reload(stored);
             
             Assert.NotNull(stored);
             Assert.AreEqual(2, stored.Users.Count);
-            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User(){UserName = "max"});
+            CollectionAssert.DoesNotContain(stored.Users.ToList(), new User{UserName = "max"});
         }
 
         [Test]
@@ -197,17 +197,17 @@ namespace Test.Manager
         {
             var product = (await _productManager.Load("product-test-id"))!;
             Assert.NotNull(product);
-            Assert.AreEqual(1, product.RedirectUris.Count);
-            CollectionAssert.Contains(product.RedirectUris, new Uri("https://example.com/login"));
-            product.RedirectUris.Add(new Uri("http://example.com/login"));
+            Assert.AreEqual(1, product.RedirectUriStrings.Count);
+            CollectionAssert.Contains(product.RedirectUris, "https://example.com/login");
+            product.RedirectUriStrings.Add("http://example.com/login");
             
             var stored = (await _productManager.Save(product))!;
             await _productManager.Reload(stored);
             
             Assert.NotNull(stored);
-            Assert.AreEqual(2, product.RedirectUris.Count);
-            CollectionAssert.Contains(product.RedirectUris, new Uri("https://example.com/login"));
-            CollectionAssert.Contains(product.RedirectUris, new Uri("http://example.com/login"));
+            Assert.AreEqual(2, product.RedirectUriStrings.Count);
+            CollectionAssert.Contains(product.RedirectUris, "https://example.com/login");
+            CollectionAssert.Contains(product.RedirectUris, "http://example.com/login");
         }
 
         [Test]
@@ -241,13 +241,13 @@ namespace Test.Manager
         {
             var product = (await _productManager.Load("product-test-id"))!;
             Assert.NotNull(product);
-            Assert.AreEqual(1, product.RedirectUris.Count);
-            CollectionAssert.Contains(product.RedirectUris, new Uri("https://example.com/login"));
+            Assert.AreEqual(1, product.RedirectUriStrings.Count);
+            CollectionAssert.Contains(product.RedirectUriStrings, "https://example.com/login");
 
-            product.RedirectUris.Remove(new Uri("https://example.com/login"));
+            product.RedirectUriStrings.Remove("https://example.com/login");
             var stored = (await _productManager.Save(product))!;
-            Assert.AreEqual(0, product.RedirectUris.Count);
-            CollectionAssert.DoesNotContain(product.RedirectUris, new Uri("https://example.com/login"));
+            Assert.AreEqual(0, product.RedirectUriStrings.Count);
+            CollectionAssert.DoesNotContain(product.RedirectUriStrings, "https://example.com/login");
         }
         
         [Test]
@@ -336,12 +336,12 @@ namespace Test.Manager
             var pagingDto = new PagingRequestDTO {PageSize = 1};
             var productPageOne = (await _productManager.LoadPaged(pagingDto))!;
             Assert.AreEqual(1, productPageOne.Count);
-            StringAssert.AreEqualIgnoringCase("Product and user Management", productPageOne.First().DisplayName);
+            StringAssert.AreEqualIgnoringCase("Product and user Management", productPageOne.Elements.First().DisplayName);
 
             pagingDto.PageNumber = 2;
             var productPageTwo = (await _productManager.LoadPaged(pagingDto))!;
             Assert.AreEqual(1, productPageTwo.Count);
-            StringAssert.AreEqualIgnoringCase("testProduct2", productPageTwo.First().DisplayName);
+            StringAssert.AreEqualIgnoringCase("testProduct2", productPageTwo.Elements.First().DisplayName);
 
             pagingDto.PageSize = 3;
             pagingDto.PageNumber = 1;
@@ -350,7 +350,7 @@ namespace Test.Manager
 
             pagingDto.PageNumber = 2;
             var productsPageSize2Empty = (await _productManager.LoadPaged(pagingDto))!;
-            CollectionAssert.IsEmpty(productsPageSize2Empty);
+            CollectionAssert.IsEmpty(productsPageSize2Empty.Elements);
         }
 
         [Test]
@@ -365,13 +365,13 @@ namespace Test.Manager
 
             var productsEmpty = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(productsEmpty);
-            CollectionAssert.IsEmpty(productsEmpty);
+            CollectionAssert.IsEmpty(productsEmpty.Elements);
 
             pagingDto.Filter = "Man";
             var products = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(products);
             Assert.AreEqual(1, products.Count);
-            StringAssert.AreEqualIgnoringCase("Product and user Management", products.First().DisplayName);
+            StringAssert.AreEqualIgnoringCase("Product and user Management", products.Elements.First().DisplayName);
         }
 
         [Test]
@@ -388,11 +388,11 @@ namespace Test.Manager
             Assert.NotNull(productsDesc);
             Assert.AreEqual(3, productsDesc.Count);
 
-            var product1 = productsDesc[0];
+            var product1 = productsDesc.Elements[0];
             Assert.NotNull(product1);
-            var product2 = productsDesc[1];
+            var product2 = productsDesc.Elements[1];
             Assert.NotNull(product2);
-            var product3 = productsDesc[2];
+            var product3 = productsDesc.Elements[2];
             Assert.NotNull(product3);
             
             StringAssert.AreEqualIgnoringCase("product-test-id", product1.Id);
@@ -413,11 +413,11 @@ namespace Test.Manager
             var productsAsc = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(productsAsc);
             Assert.AreEqual(3, productsAsc.Count);
-            var product1 = productsAsc[0];
+            var product1 = productsAsc.Elements[0];
             Assert.NotNull(product1);
-            var product2 = productsAsc[1];
+            var product2 = productsAsc.Elements[1];
             Assert.NotNull(product2);
-            var product3 = productsAsc[2];
+            var product3 = productsAsc.Elements[2];
             Assert.NotNull(product3);
             
             StringAssert.AreEqualIgnoringCase("management", product1.Id);
@@ -442,11 +442,11 @@ namespace Test.Manager
             var productsAsc = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(productsAsc);
             Assert.AreEqual(3, productsAsc.Count);
-            var product1 = productsAsc[0];
+            var product1 = productsAsc.Elements[0];
             Assert.NotNull(product1);
-            var product2 = productsAsc[1];
+            var product2 = productsAsc.Elements[1];
             Assert.NotNull(product2);
-            var product3 = productsAsc[2];
+            var product3 = productsAsc.Elements[2];
             Assert.NotNull(product3);
             
             StringAssert.AreEqualIgnoringCase("product-test-2-id", product1.Id);

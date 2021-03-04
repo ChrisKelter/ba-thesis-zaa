@@ -8,7 +8,7 @@ using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Management.Data.Model
 {
-    public class Product : OpenIddictEntityFrameworkCoreApplication<string, Authorization, Token>
+    public sealed class Product : OpenIddictEntityFrameworkCoreApplication<string, Authorization, Token>
     {
         public HashSet<User> Users { get; set; } = new();
         public DateTime CreateObjectDateTime { get; set; } = DateTime.Now;
@@ -25,23 +25,17 @@ namespace Management.Data.Model
         public List<string> RedirectUriStrings
         {
             get => RedirectUris is null ? new List<string>() : JsonConvert.DeserializeObject<List<string>>(RedirectUris);
-            set
-            {
-                Console.Out.WriteLine("setting redirect uris: input is "+value);
-                RedirectUris = JsonConvert.SerializeObject(value);
-                Console.Out.WriteLine("set redirect uris:new val "+RedirectUris);
-            }
+            set => RedirectUris = JsonConvert.SerializeObject(value);
         }
 
-
-        [NotMapped]
-        public override string? Permissions
+        public Product()
         {
-            get => _Permissions;
-            set => throw new Exception("can't change permissions");
+            Type = OpenIddictConstants.ClientTypes.Public;
+            Requirements = RequirePkce;
+            Permissions = DefaultPermissions;
         }
-
-        [NotMapped] private static readonly string _Permissions = JsonConvert.SerializeObject(
+        
+        private static readonly string DefaultPermissions = JsonConvert.SerializeObject(
             new List<string>
             {
                 OpenIddictConstants.Permissions.Endpoints.Authorization,
@@ -53,20 +47,14 @@ namespace Management.Data.Model
                 OpenIddictConstants.Permissions.ResponseTypes.Code,
             });
 
-        [NotMapped]
-        public override string? Requirements
-        {
-            get => _Requirements;
-            set => throw new Exception("can't change permissions");
-        }
 
-        [NotMapped] private static readonly string _Requirements = JsonConvert.SerializeObject(
+        private static readonly string RequirePkce = JsonConvert.SerializeObject(
             new List<string>
             {
                 OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange
             });
 
-        protected bool Equals(Product other)
+        private bool Equals(Product other)
         {
             return this.Id == other.Id;
         }

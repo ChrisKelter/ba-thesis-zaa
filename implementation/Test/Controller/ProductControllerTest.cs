@@ -50,7 +50,7 @@ namespace Test.Controller
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var scope = factory.Services.CreateScope();
             using var client = factory.CreateClientWithTestAuth();
-            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            ProductManager productManager = scope.ServiceProvider.GetRequiredService<ProductManager>();
             var productId = "product-test-id";
 
             var dbProduct = (await productManager.Load(productId))!;
@@ -64,10 +64,14 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(dbProduct.Id, product.Id, "The id of the requested product and the directly loaded product should be equal");
-            Assert.AreEqual(dbProduct.DisplayName, product.DisplayName, "The name of the requested product and the directly loaded product should be equal");
-            CollectionAssert.AreEquivalent(dbProduct.Users, product.Users, "The users of the requested product and the directly loaded product should be equal");
-            CollectionAssert.AreEquivalent(dbProduct.RedirectUris, product.RedirectUris, "The RedirectUris of the requested product and the directly loaded product should be equal");
+            Assert.AreEqual(dbProduct.Id, product.Id,
+                "The id of the requested product and the directly loaded product should be equal");
+            Assert.AreEqual(dbProduct.DisplayName, product.DisplayName,
+                "The name of the requested product and the directly loaded product should be equal");
+            CollectionAssert.AreEquivalent(dbProduct.Users, product.Users,
+                "The users of the requested product and the directly loaded product should be equal");
+            CollectionAssert.AreEquivalent(dbProduct.RedirectUris, product.RedirectUris,
+                "The RedirectUris of the requested product and the directly loaded product should be equal");
         }
 
         [Test]
@@ -76,7 +80,7 @@ namespace Test.Controller
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var scope = factory.Services.CreateScope();
             using var client = factory.CreateClientWithTestAuth();
-            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            ProductManager productManager = scope.ServiceProvider.GetRequiredService<ProductManager>();
             var productId = "product-dd2-id";
 
             var dbProduct = (await productManager.Load(productId))!;
@@ -92,7 +96,7 @@ namespace Test.Controller
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var scope = factory.Services.CreateScope();
             using var client = factory.CreateClientWithTestAuth();
-            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            ProductManager productManager = scope.ServiceProvider.GetRequiredService<ProductManager>();
             var productId = "product-test-id";
             Product loaded = (await productManager.Load(productId))!;
             Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
@@ -127,7 +131,7 @@ namespace Test.Controller
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var scope = factory.Services.CreateScope();
             using var client = factory.CreateClientWithTestAuth();
-            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            ProductManager productManager = scope.ServiceProvider.GetRequiredService<ProductManager>();
             UserManager<User> userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
             var productId = "product-test-id";
 
@@ -168,7 +172,7 @@ namespace Test.Controller
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var scope = factory.Services.CreateScope();
             using var client = factory.CreateClientWithTestAuth();
-            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            ProductManager productManager = scope.ServiceProvider.GetRequiredService<ProductManager>();
             UserManager<User> userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
             var productId = "product-test-id";
             Product loaded = (await productManager.Load(productId))!;
@@ -208,13 +212,13 @@ namespace Test.Controller
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var scope = factory.Services.CreateScope();
             using var client = factory.CreateClientWithTestAuth();
-            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            ProductManager productManager = scope.ServiceProvider.GetRequiredService<ProductManager>();
             var productId = "product-test-id";
-            var uriToAdd = new Uri("http://example.com/login");
+            var uriToAdd = "http://example.com/login";
             Product loaded = (await productManager.Load(productId))!;
             Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
             Assert.AreEqual("testProduct", loaded.DisplayName, $"The name of the loaded product is wrong");
-            loaded.RedirectUris.Add(uriToAdd);
+            loaded.RedirectUriStrings.Add(uriToAdd);
 
             var productJson = new StringContent(
                 JsonConvert.SerializeObject(new ProductDTO(loaded)),
@@ -234,7 +238,8 @@ namespace Test.Controller
             Assert.AreEqual(loaded.DisplayName, product.Name, "The name should be the updated name");
             Assert.AreEqual(2, product.RedirectUris.Count, $"The product {productId} should have 2 redirect uri");
             CollectionAssert.Contains(product.RedirectUris, uriToAdd, $"The new uri {uriToAdd} should be in the set");
-            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
+            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris,
+                $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
         }
 
         [Test]
@@ -243,13 +248,13 @@ namespace Test.Controller
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var scope = factory.Services.CreateScope();
             using var client = factory.CreateClientWithTestAuth();
-            IProductManager productManager = scope.ServiceProvider.GetRequiredService<IProductManager>();
+            ProductManager productManager = scope.ServiceProvider.GetRequiredService<ProductManager>();
             var productId = "product-test-id";
-            var uriToRemove = new Uri("https://example.com/login");
+            var uriToRemove = "https://example.com/login";
             Product loaded = (await productManager.Load(productId))!;
             Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
             Assert.AreEqual("testProduct", loaded.DisplayName, $"The name of the loaded product is wrong");
-            loaded.RedirectUris.Remove(uriToRemove);
+            loaded.RedirectUriStrings.Remove(uriToRemove);
 
             var productJson = new StringContent(
                 JsonConvert.SerializeObject(new ProductDTO(loaded)),
@@ -265,8 +270,10 @@ namespace Test.Controller
             Assert.NotNull(product, "The converted product should not be null");
             Assert.AreEqual(loaded.DisplayName, product.Name, "The name should be the updated name");
             Assert.AreEqual(0, product.RedirectUris.Count, $"The product {productId} should have 0 redirect uri");
-            CollectionAssert.DoesNotContain(product.RedirectUris, uriToRemove, $"The new uri {uriToRemove} should be in the set");
-            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris, $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
+            CollectionAssert.DoesNotContain(product.RedirectUris, uriToRemove,
+                $"The new uri {uriToRemove} should be in the set");
+            CollectionAssert.AreEquivalent(loaded.RedirectUris, product.RedirectUris,
+                $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
         }
 
         [Test]
@@ -274,15 +281,15 @@ namespace Test.Controller
         {
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var client = factory.CreateClientWithTestAuth();
-            List<Uri> redirectUris = new List<Uri>()
+            var redirectUris = new List<string>
             {
-                new("http://new.example.com/login"),
-                new("https://new.example.com/login")
+                "http://new.example.com/login",
+                "https://new.example.com/login"
             };
             Product product = new()
             {
                 DisplayName = "New product name",
-                RedirectUris = redirectUris
+                RedirectUriStrings = redirectUris
             };
 
 
@@ -301,7 +308,7 @@ namespace Test.Controller
             Assert.IsFalse(String.IsNullOrEmpty(productResponse.ClientId));
             Assert.AreEqual(product.DisplayName, productResponse.DisplayName);
             Assert.AreEqual(0, productResponse.Users.Count);
-            Assert.AreEqual(2, productResponse.RedirectUris.Count);
+            Assert.AreEqual(2, productResponse.RedirectUriStrings.Count);
             CollectionAssert.AreEquivalent(product.Users, productResponse.Users);
             CollectionAssert.AreEquivalent(product.RedirectUris, productResponse.RedirectUris);
         }
@@ -311,14 +318,14 @@ namespace Test.Controller
         {
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var client = factory.CreateClientWithTestAuth();
-            List<Uri> redirectUris = new List<Uri>()
+            var redirectUris = new List<string>()
             {
-                new("http://new.example.com/login"),
-                new("https://new.example.com/login")
+                "http://new.example.com/login",
+                "https://new.example.com/login"
             };
             Product product = new()
             {
-                RedirectUris = redirectUris
+                RedirectUriStrings = redirectUris
             };
 
 
@@ -333,7 +340,7 @@ namespace Test.Controller
             product = new Product()
             {
                 DisplayName = " ",
-                RedirectUris = new List<Uri>()
+                RedirectUriStrings = new List<string>()
             };
             productJson = new StringContent(
                 JsonConvert.SerializeObject(product),
@@ -346,7 +353,7 @@ namespace Test.Controller
             product = new Product()
             {
                 DisplayName = "",
-                RedirectUris = new List<Uri>()
+                RedirectUriStrings = new List<string>()
             };
             productJson = new StringContent(
                 JsonConvert.SerializeObject(product),
@@ -394,7 +401,8 @@ namespace Test.Controller
 
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
-            var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
+            var productPaginationResponse =
+                JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
 
             CollectionAssert.IsNotEmpty(productPaginationResponse.Elements);
@@ -421,7 +429,8 @@ namespace Test.Controller
 
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
-            var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
+            var productPaginationResponse =
+                JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
 
             CollectionAssert.IsNotEmpty(productPaginationResponse.Elements);
@@ -447,7 +456,8 @@ namespace Test.Controller
 
             var responseString = await response.Content.ReadAsStringAsync();
             Assert.NotNull(responseString);
-            var productPaginationResponse = JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
+            var productPaginationResponse =
+                JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
 
             CollectionAssert.IsNotEmpty(productPaginationResponse.Elements);

@@ -1,4 +1,4 @@
-/*using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -18,10 +18,10 @@ namespace Management.Controllers
     public class ProductController : ControllerBase
     {
         private readonly ILogger<UserController> _logger;
-        private readonly IProductManager _productManager;
+        private readonly ProductManager _productManager;
         private readonly UserManager _userManager;
 
-        public ProductController(ILogger<UserController> logger, IProductManager productManager,
+        public ProductController(ILogger<UserController> logger, ProductManager productManager,
             UserManager userManager)
         {
             _logger = logger;
@@ -42,12 +42,11 @@ namespace Management.Controllers
         [HttpGet("paged")]
         public async Task<ActionResult<PagingResponseDTO<ProductDTO>>> Get([FromQuery] PagingRequestDTO pagingRequest)
         {
-            return new PagingResponseDTO<ProductDTO>()
+            var paged = await _productManager.LoadPaged(pagingRequest);
+            return new PagingResponseDTO<ProductDTO>
             {
-                count = String.IsNullOrEmpty(pagingRequest.Filter)
-                    ? await _productManager.Count()
-                    : await _productManager.Count(pagingRequest.Filter),
-                elements = (await _productManager.LoadPaged(pagingRequest)).Select(p => new ProductDTO(p)).ToList()
+                Count = paged.Count,
+                Elements = paged.Elements.Select(p => new ProductDTO(p)).ToList()
             };
         }
         
@@ -166,4 +165,4 @@ namespace Management.Controllers
             return Ok();
         }
     }
-}*/
+}

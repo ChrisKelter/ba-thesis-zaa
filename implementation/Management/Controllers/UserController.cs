@@ -19,10 +19,10 @@ namespace Management.Controllers
     public class UserController : ControllerBase
     {
         private readonly UserManager _userManager;
-        private readonly IProductManager _productManager;
+        private readonly ProductManager _productManager;
         private readonly ILogger<UserController> _logger;
 
-        public UserController(UserManager userManager, IProductManager productManager, ILogger<UserController> logger)
+        public UserController(UserManager userManager, ProductManager productManager, ILogger<UserController> logger)
         {
             _userManager = userManager;
             _productManager = productManager;

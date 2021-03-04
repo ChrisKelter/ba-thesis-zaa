@@ -20,8 +20,8 @@ namespace Test.Controller
         private CustomWebApplicationFactory<Startup>? _factory;
         private HttpClient _client = null!;
 
-        private const string AuthEndpoint = "/auth/form-authorize";
-        private const string TokenEndpoint = "/auth/token";
+        private const string AuthEndpoint = "/connect/form-authorize";
+        private const string TokenEndpoint = "/connect/token";
 
         [SetUp]
         public void SetUp()
@@ -43,15 +43,15 @@ namespace Test.Controller
         {
             var response = await _client.GetAsync(AuthEndpoint);
 
-            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
             var responseString = await response.Content.ReadAsStringAsync();
-            Assert.IsTrue(responseString.Contains("invalid client_id"));
+            Assert.IsTrue(responseString.Contains("client_id"));
         }
 
         [Test]
         public async Task AuthorizeRedirectWindows()
         {
-            HttpResponseMessage response = await _client.GetAsync("/auth/authorize");
+            HttpResponseMessage response = await _client.GetAsync("/connect/authorize");
             Assert.AreEqual(HttpStatusCode.Redirect, response.StatusCode);
             var redirectUri = response.Headers.Location;
             Assert.IsNotNull(redirectUri);
@@ -61,7 +61,7 @@ namespace Test.Controller
         [Test]
         public async Task AuthorizeRedirectNoWindows()
         {
-            HttpResponseMessage response = await _client.GetAsync("/auth/authorize?state=no-windows");
+            HttpResponseMessage response = await _client.GetAsync("/connect/authorize?state=no-windows");
             Assert.AreEqual(HttpStatusCode.Redirect, response.StatusCode);
             var redirectUri = response.Headers.Location;
             Assert.IsNotNull(redirectUri);
@@ -377,7 +377,7 @@ namespace Test.Controller
         public async Task WindowsAuthorizeNoIdentity()
         {
             var authRequestUri = AuthRequest(out string state, out string codeVerifier,
-                authEndpoint: "/auth/windows-authorize");
+                authEndpoint: "/connect/windows-authorize");
             var authResponse = await _client.PostAsync(authRequestUri, new StringContent(""));
 
             Assert.AreEqual(HttpStatusCode.Unauthorized, authResponse.StatusCode);
@@ -393,7 +393,7 @@ namespace Test.Controller
             var client = factory.CreateClientWithTestAuth();
 
             var authRequestUri = AuthRequest(out string state, out string codeVerifier,
-                authEndpoint: "/auth/windows-authorize");
+                authEndpoint: "/connect/windows-authorize");
             var authResponse = await client.PostAsync(authRequestUri, new StringContent(""));
 
             Assert.AreEqual(HttpStatusCode.Redirect, authResponse.StatusCode);

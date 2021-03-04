@@ -13,7 +13,7 @@ using OpenIddict.Core;
 
 namespace Management.Data.Manager
 {
-    public class ProductManager : OpenIddictApplicationManager<Product>, IProductManager
+    public class ProductManager : OpenIddictApplicationManager<Product>
     {
         // private readonly ProductRepository _productRepository;
         private readonly UserManager _userManager;
@@ -29,7 +29,10 @@ namespace Management.Data.Manager
             _logger = logger;
         }
 
-        public async Task<Product?> Load(string id) => await base.FindByIdAsync(id);
+        public async Task<Product?> Load(string id)
+        {
+            return await base.FindByIdAsync(id);
+        }
 
         public async Task<List<Product>> All() => await base.ListAsync().ToListAsync();
 
@@ -51,7 +54,7 @@ namespace Management.Data.Manager
         private async Task<bool> Exists(Product product) => await Exists(product.Id);
 
         private async Task<bool> Exists(string? identifier) =>
-            identifier != null && await base.FindByIdAsync(identifier) is null;
+            identifier is not null && await base.FindByIdAsync(identifier) is not null;
 
         public async Task Remove(Product product)
         {
