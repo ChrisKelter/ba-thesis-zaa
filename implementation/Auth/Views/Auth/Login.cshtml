@@ -74,7 +74,7 @@
         </div>
         <button type="submit">Login</button>
 
-        @foreach (var (key, value) in Model.request.GetParameters())
+        @foreach (var (key, value) in Model.request.GetParameters().Where((pair) => pair.Key!="username" && pair.Key !="password"))
         {
             @:<input type="hidden" name="@key" value="@value">
         }
