@@ -47,14 +47,12 @@ namespace Auth
             services.AddControllersWithViews()
                 .AddJsonOptions(opt => opt.JsonSerializerOptions.IgnoreNullValues = true);
 
-            /*
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo {Title = "Auth", Version = "v1"});
                 c.CustomSchemaIds(type => type.FullName);
                 c.DocumentFilter<SwaggerControllerFilter>();
             });
-            */
 
             services.AddIdentity<User, UserRole>()
                 .AddEntityFrameworkStores<ZaaDbContext>()
@@ -93,19 +91,8 @@ namespace Auth
                 o.AddPolicy("any", builder => { builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); }));
 
             // DI
-            // services.AddScoped<IService, Service>();
-            // services.AddScoped<IPkceChallengeRepository, PkceChallengeRepository>();
-            // services.AddScoped<IRefreshRepository, RefreshRepository>();
-            // services.AddScoped<ProductRepository>();
             services.AddScoped<UserRepository>();
-
-            // services.AddScoped<IKeyManager, KeyManager>();
-            // services.AddScoped<ITokenManager, TokenManager>();
-            // services.AddScoped<IChallengeManager, ChallengeManager>();
             services.AddScoped<ProductManager>();
-
-            // services that run in background 
-            // services.AddHostedService<DatabaseCleanupService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -114,10 +101,8 @@ namespace Auth
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
-                /*
                 app.UseSwagger();
                 app.UseSwaggerUI(c => { c.SwaggerEndpoint("/swagger/v1/swagger.json", "Auth v1"); });
-                */
             }
 
             app.UseHttpsRedirection();

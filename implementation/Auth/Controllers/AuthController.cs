@@ -7,7 +7,7 @@ using System.Net;
 using System.Net.Mime;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using Auth.DTO;
+using Auth.ViewModel;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Microsoft.AspNetCore;
@@ -108,7 +108,7 @@ namespace Auth.Controllers
                     }));
             }
 
-            if (request.Username is null || request.Password is null)
+            if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrEmpty(request.Password))
             {
                 return View("Login", new LoginViewModel(request, product, "user and password required"));
             }
@@ -123,13 +123,13 @@ namespace Auth.Controllers
             }
 
             // check if user is allowed to use product and generate challenge
-            if (!await _userManager.HasProduct(dbUser,product))
+            if (!await _userManager.HasProduct(dbUser, product))
             {
                 _logger.LogWarning("{User} tried to access unauthorized product", dbUser);
                 return View("Login", new LoginViewModel(request, product, "invalid credentials"));
             }
-            
-            return await ContinuePkce(dbUser, request, product); 
+
+            return await ContinuePkce(dbUser, request, product);
         }
 
         //
