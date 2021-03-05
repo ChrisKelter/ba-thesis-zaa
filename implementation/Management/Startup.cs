@@ -13,6 +13,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Newtonsoft.Json;
+using OpenIddict.Abstractions;
+using OpenIddict.Validation.AspNetCore;
 
 namespace Management
 {
@@ -56,26 +58,43 @@ namespace Management
                 .AddUserManager<UserManager>()
                 .AddDefaultTokenProviders();
 
+            services.Configure<IdentityOptions>(options =>
+            {
+                // Configure Identity to use the same JWT claims as OpenIddict instead
+                // of the legacy WS-Federation claims it uses by default (ClaimTypes),
+                // which saves you from doing the mapping in your authorization controller.
+                options.ClaimsIdentity.UserNameClaimType = OpenIddictConstants.Claims.Name;
+                options.ClaimsIdentity.UserIdClaimType = OpenIddictConstants.Claims.Subject;
+                options.ClaimsIdentity.RoleClaimType = OpenIddictConstants.Claims.Role;
+            });
+            
             services.AddAuthentication(options =>
             {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(options =>
-            {
-                options.IncludeErrorDetails = true; // TODO: remove me (just for debugging)
-                options.Authority = Configuration["Auth:Authority"];
-                options.AutomaticRefreshInterval =
-                    TimeSpan.FromHours(Configuration.GetValue<double>("Auth:RefreshIntervalHours"));
-                options.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
-                options.TokenValidationParameters.ValidAudiences = new[] {Configuration["Auth:Audience"]};
+                options.DefaultScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+                options.DefaultAuthenticateScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
             });
+            // .AddJwtBearer(options =>
+            // {
+            //     options.IncludeErrorDetails = true; // TODO: remove me (just for debugging)
+            //     options.Authority = Configuration["Auth:Authority"];
+            //     options.AutomaticRefreshInterval =
+            //         TimeSpan.FromHours(Configuration.GetValue<double>("Auth:RefreshIntervalHours"));
+            //     options.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
+            //     options.TokenValidationParameters.ValidAudiences = new[] {Configuration["Auth:Audience"]};
+            // });
 
             services.AddOpenIddict()
                 .AddCore(options => options
                     .UseEntityFrameworkCore()
                     .UseDbContext<ZaaDbContext>()
-                    .ReplaceDefaultEntities<Product, Authorization, Scope, Token, string>());
+                    .ReplaceDefaultEntities<Product, Authorization, Scope, Token, string>())
+                .AddValidation(options =>
+                {
+                    options.SetIssuer(Configuration["Auth:Authority"]);
+                    options.UseAspNetCore();
+                    options.UseSystemNetHttp();
+                });
 
             // DI
             // services.AddScoped<IService, Service>();

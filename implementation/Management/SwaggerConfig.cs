@@ -30,7 +30,7 @@ namespace Management
                 });
 
                 const string swaggerAuthName = "swaggerAuth";
-                var discoveryUrl = new Uri(configuration["Auth:Authority"] + "/.well-known/openid-configuration",
+                var discoveryUrl = new Uri(configuration["Auth:Authority"] + ".well-known/openid-configuration",
                     UriKind.Absolute);
 
                 /*
@@ -75,7 +75,7 @@ namespace Management
                             AuthorizationUrl = new Uri(authUrl),
                             TokenUrl = new Uri(tokenUrl),
                             RefreshUrl = new Uri(tokenUrl),
-                            Scopes = new Dictionary<string, string>{{"openid", "required for user data"}}
+                            Scopes = new Dictionary<string, string>{{"openid", "required for user data"}, {"windows-auth", "tries to authorize with windows credentials if present"}}
                         }
                     }
                 });
@@ -114,6 +114,7 @@ namespace Management
                     configuration.GetSection("ProjectDetails").GetValue<string>("Title"));
                 // sets swagger to root path: 
                 // c.RoutePrefix = string.Empty;
+                c.OAuthScopes("openid");
                 c.OAuthUsePkce();
                 c.OAuthClientId("management");
                 c.OAuthClientSecret("");

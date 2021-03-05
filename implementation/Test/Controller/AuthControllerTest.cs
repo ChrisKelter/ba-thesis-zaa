@@ -62,7 +62,7 @@ namespace Test.Controller
         [Test]
         public async Task AuthorizeRedirectNoWindows()
         {
-            var queryString = OpenIdRequestQuery(out string _, out string _, scope:"openid no-windows");
+            var queryString = OpenIdRequestQuery(out string _, out string _, scope:"openid");
             HttpResponseMessage response = await _client.GetAsync("/connect/authorize"+queryString);
             Assert.AreEqual(HttpStatusCode.Redirect, response.StatusCode);
             var redirectUri = response.Headers.Location;
@@ -452,7 +452,7 @@ namespace Test.Controller
             string responseType = "code",
             string codeChallengeMethod = "S256",
             string? challenge = null,
-            string scope = "openid")
+            string scope = "openid windows-auth")
         {
             if (challenge is null)
             {

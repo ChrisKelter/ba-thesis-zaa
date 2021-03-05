@@ -5,10 +5,10 @@
 export const environment = {
   production: false,
   apiServer: 'https://localhost:44346/api',
-  authServer: 'https://localhost:44320',
+  authServer: 'https://localhost:44320/',
   frontendServer: 'https://localhost:44346',
   clientId: 'management',
-  scope: 'TODO',
+  scope: 'openid offline_access',
   storageType: 'storage_type'
 };
 

@@ -50,7 +50,7 @@ namespace Management.Data.Model
 
                 OpenIddictConstants.Permissions.ResponseTypes.Code,
 
-                OpenIddictConstants.Permissions.Prefixes.Scope + "no-windows"
+                OpenIddictConstants.Permissions.Prefixes.Scope + "windows-auth"
             });
 
 

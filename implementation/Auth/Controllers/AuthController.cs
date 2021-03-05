@@ -13,6 +13,7 @@ using Management.Data.Model;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -26,6 +27,7 @@ namespace Auth.Controllers
     [ApiController]
     [Route("~/connect/")]
     [AllowAnonymous]
+    [DisableCors]
     public class AuthController : Controller
     {
         private readonly UserManager _userManager;
@@ -39,17 +41,14 @@ namespace Auth.Controllers
         public AuthController(
             UserManager userManager,
             ProductManager productManager,
-            ILogger<AuthController> logger,
-            //     // IChallengeManager challengeManager, ITokenManager tokenManager,
-            SignInManager<User> signInManager
+            SignInManager<User> signInManager,
+            ILogger<AuthController> logger
         )
         {
             _userManager = userManager;
             _productManager = productManager;
-            _logger = logger;
-            // _challengeManager = challengeManager;
-            // _tokenManager = tokenManager;
             _signInManager = signInManager;
+            _logger = logger;
         }
 
         [HttpGet("hello")]
@@ -67,9 +66,9 @@ namespace Auth.Controllers
             var queryString = Request.HasFormContentType
                 ? QueryString.Create(Request.Form.ToList())
                 : Request.QueryString;
-            return request.HasScope("no-windows")
-                ? Redirect("form-authorize" + queryString)
-                : Redirect("windows-authorize" + queryString);
+            return request.HasScope("windows-auth")
+                ? Redirect("windows-authorize" + queryString)
+                : Redirect("form-authorize" + queryString);
         }
 
         //
@@ -138,9 +137,7 @@ namespace Auth.Controllers
         [HttpGet("windows-authorize")]
         public async Task<IActionResult> WindowsAuth()
         {
-            _logger.LogInformation("windows auth handler");
             var request = RequireOpenIddictRequest();
-            _logger.LogInformation("request is {Request}", request.State);
 
             var (product, productError) = await ValidateProduct(request.RedirectUri, request.ClientId);
             if (productError is not null || product is null)
@@ -191,7 +188,7 @@ namespace Auth.Controllers
         private async Task<IActionResult> ContinuePkce(User dbUser, OpenIddictRequest request, Product product)
         {
             ClaimsPrincipal principal = await _signInManager.CreateUserPrincipalAsync(dbUser);
-            principal.SetScopes(request.GetScopes());
+            principal.SetScopes(request.GetScopes().Where(s=>!s.Equals("windows-auth")));
             principal.SetClaim(OpenIddictConstants.Claims.Subject, product.ClientId);
             return SignIn(new ClaimsPrincipal(principal), OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }

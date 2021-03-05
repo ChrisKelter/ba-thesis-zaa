@@ -74,7 +74,7 @@ namespace Auth
                     options.SetTokenEndpointUris("/connect/token");
                     options.SetUserinfoEndpointUris("/connect/userinfo");
 
-                    options.RegisterScopes("no-windows","scope1");
+                    options.RegisterScopes("windows-auth");
 
                     options
                         .AddEphemeralEncryptionKey()
@@ -109,9 +109,13 @@ namespace Auth
 
             app.UseRouting();
 
+            // enable cross origin requests for all requests. cors is disabled for auth requests in AuthController
+            app.UseCors(options => options
+                .AllowAnyOrigin()
+                .AllowAnyHeader());
+            
             app.UseAuthentication();
             app.UseAuthorization();
-            app.UseCors();
 
             app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
         }
