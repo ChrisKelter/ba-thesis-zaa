@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Net.Mime;
 using System.Threading.Tasks;
 using Management.Data.Model;
 using Microsoft.EntityFrameworkCore;
@@ -61,7 +62,10 @@ namespace Management.Data.Repository
 
         public async Task<bool> HasProduct(User user, Product product) => await _zaaDbContext.Users
             .Include(u => u.Products)
-            .Where(u=>u.Id==user.Id)
-            .AnyAsync(u => u.Products.Any(p=>p.Id == product.Id));
+            .Where(u => u.Id == user.Id)
+            .AnyAsync(u => u.Products.Any(p => p.Id == product.Id));
+
+        public async Task LoadForProduct(Product product) => 
+            await _zaaDbContext.Set<Product>().Include(p => p.Users).FirstOrDefaultAsync(p=>p.Equals(product));
     }
 }

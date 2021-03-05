@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.CompilerServices;
 using Newtonsoft.Json;
@@ -13,7 +14,7 @@ namespace Management.Data.Model
         public HashSet<User> Users { get; set; } = new();
         public DateTime CreateObjectDateTime { get; set; } = DateTime.Now;
         public DateTime UpdateObjectDateTime { get; set; } = DateTime.Now;
-        
+
         public User? CreateObjectUser { get; set; }
         public string? CreateObjectUserForeignKey { get; set; } = null!;
 
@@ -22,19 +23,22 @@ namespace Management.Data.Model
 
 
         [NotMapped]
-        public List<string> RedirectUriStrings
+        public ImmutableList<string> RedirectUriStrings
         {
-            get => RedirectUris is null ? new List<string>() : JsonConvert.DeserializeObject<List<string>>(RedirectUris);
+            get => RedirectUris is null
+                ? ImmutableList<string>.Empty
+                : JsonConvert.DeserializeObject<ImmutableList<string>>(RedirectUris);
             set => RedirectUris = JsonConvert.SerializeObject(value);
         }
 
         public Product()
         {
             Type = OpenIddictConstants.ClientTypes.Public;
+            ConsentType = OpenIddictConstants.ConsentTypes.Implicit;
             Requirements = RequirePkce;
             Permissions = DefaultPermissions;
         }
-        
+
         private static readonly string DefaultPermissions = JsonConvert.SerializeObject(
             new List<string>
             {
@@ -45,6 +49,8 @@ namespace Management.Data.Model
                 OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
 
                 OpenIddictConstants.Permissions.ResponseTypes.Code,
+
+                OpenIddictConstants.Permissions.Prefixes.Scope + "no-windows"
             });
 
 

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using Management.Data;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
@@ -56,7 +57,7 @@ namespace Test
             {
                 DisplayName = "Product and user Management",
                 Id = "management",
-                RedirectUriStrings = new List<string> {"https://management.example.com/login"},
+                RedirectUriStrings = ImmutableList.Create("https://management.example.com/login"),
                 Users = new HashSet<User> {uAdmin},
                 ClientId = "management-client-id",
                 CreateObjectUser = uAdmin,
@@ -67,7 +68,7 @@ namespace Test
             {
                 DisplayName = "testProduct",
                 Id = "product-test-id",
-                RedirectUriStrings = new  List<string>{"https://example.com/login"},
+                RedirectUriStrings = ImmutableList.Create("https://example.com/login"),
                 Users = new HashSet<User> {uAdmin, uSusi},
                 ClientId = "test-product-client-id",
                 CreateObjectUser = uAdmin,
@@ -78,7 +79,7 @@ namespace Test
             {
                 DisplayName = "testProduct2",
                 Id = "product-test-2-id",
-                RedirectUriStrings = new List<string> {"https://example2.com/login","http://example2.com/login"},
+                RedirectUriStrings = ImmutableList.Create("https://example2.com/login","http://example2.com/login"),
                 Users = new HashSet<User> {uAdmin, uSusi},
                 ClientId = "test-product-2-client-id",
                 CreateObjectUser = uAdmin,

@@ -65,8 +65,8 @@
     }
     <form method="post">
         <div class="form-field">
-            <label for="user">User</label>
-            <input id="user" type="text" name="user" autocomplete="username" required>
+            <label for="username">User</label>
+            <input id="username" type="text" name="username" autocomplete="username" required>
         </div>
         <div class="form-field">
             <label for="password">Password</label>
@@ -74,12 +74,9 @@
         </div>
         <button type="submit">Login</button>
 
-        @if (Model.request is not null)
+        @foreach (var (key, value) in Model.request.GetParameters())
         {
-            @foreach (var (key, value) in Model.request.GetParameters())
-            {
-                <input type="hidden" name="@key" value="@value">
-            }
+            @:<input type="hidden" name="@key" value="@value">
         }
     </form>
 </main>

@@ -31,7 +31,9 @@ namespace Management.Data.Manager
 
         public async Task<Product?> Load(string id)
         {
-            return await base.FindByIdAsync(id);
+            var product = await base.FindByIdAsync(id);
+            if (product is not null) await _userManager.LoadForProduct(product);
+            return product;
         }
 
         public async Task<List<Product>> All() => await base.ListAsync().ToListAsync();
@@ -39,12 +41,16 @@ namespace Management.Data.Manager
         public async Task<Product?> Save(Product product)
         {
             product.Users = product.Users.Where(u => _userManager.Exists(u).Result).ToHashSet();
-
-
+            
             if (await Exists(product))
                 await base.UpdateAsync(product);
             else
+            {
+                product.Id = new Guid().ToString();
                 await base.CreateAsync(product);
+            }
+
+            await _userManager.LoadForProduct(product);
 
             var saved = await base.FindByClientIdAsync(product.ClientId!);
             _logger.LogInformation("Product saved: {Product}", saved);
@@ -86,7 +92,7 @@ namespace Management.Data.Manager
 
         private static IAsyncEnumerable<Product> Page(IAsyncEnumerable<Product> input,
             PagingRequestDTO pagingRequest) => input
-            .Skip(pagingRequest.PageSize * pagingRequest.PageNumber - 1)
+            .Skip(pagingRequest.PageSize * (pagingRequest.PageNumber - 1))
             .Take(pagingRequest.PageSize);
 
         private static IAsyncEnumerable<T> Order<T>(IAsyncEnumerable<T> input, string? orderBy)

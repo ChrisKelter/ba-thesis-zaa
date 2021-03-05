@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Threading.Tasks;
 using Management.Data;
 using Management.Data.Manager;
@@ -51,9 +52,8 @@ namespace Auth
                 await applicationManager.Save(new Product
                 {
                     ClientId = "native",
-                    ConsentType = ConsentTypes.Implicit,
                     DisplayName = "Example Native Client",
-                    RedirectUriStrings = new List<string> {"native.app://login"},
+                    RedirectUriStrings = ImmutableList.Create("native.app://login"),
                     Users = {admin},
                 });
             }
@@ -65,9 +65,8 @@ namespace Auth
                 await applicationManager.Save(new Product
                 {
                     ClientId = "postman",
-                    ConsentType = ConsentTypes.Implicit,
                     DisplayName = "Postman",
-                    RedirectUriStrings = new List<string> {"https://oauth.pstmn.io/v1/callback"},
+                    RedirectUriStrings = ImmutableList.Create("https://oauth.pstmn.io/v1/callback"),
                     Users = {admin},
                 });
             }

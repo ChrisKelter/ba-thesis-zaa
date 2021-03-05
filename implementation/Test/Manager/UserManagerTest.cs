@@ -316,7 +316,7 @@ namespace Test.Manager
                 SortOrder = "asc"
             };
 
-            var usersAsc = (await _userManager.LoadPaged(pagingDto))!;
+            var usersAsc = await _userManager.LoadPaged(pagingDto);
             Assert.NotNull(usersAsc);
             Assert.AreEqual(3, usersAsc.Count);
 

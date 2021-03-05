@@ -40,7 +40,7 @@ namespace Auth
             services.AddDbContext<ZaaDbContext>(options =>
                 {
                     options.UseSqlServer(_configuration.GetConnectionString("DefaultConnection"));
-                    options.UseOpenIddict<Product, Authorization, Scope, Token, string>(); 
+                    options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
                 }
             );
 
@@ -67,13 +67,16 @@ namespace Auth
                     .ReplaceDefaultEntities<Product, Authorization, Scope, Token, string>())
                 .AddServer(options =>
                 {
-                    options.AllowAuthorizationCodeFlow();
+                    options
+                        .AllowAuthorizationCodeFlow()
+                        .AllowRefreshTokenFlow();
 
-                    options.SetAuthorizationEndpointUris("/connect/authorize", "/connect/windows-authorize", "/connect/form-authorize");
+                    options.SetAuthorizationEndpointUris("/connect/authorize", "/connect/windows-authorize",
+                        "/connect/form-authorize");
                     options.SetTokenEndpointUris("/connect/token");
                     options.SetUserinfoEndpointUris("/connect/userinfo");
 
-                    options.RegisterScopes("scope1");
+                    options.RegisterScopes("no-windows","scope1");
 
                     options
                         .AddEphemeralEncryptionKey()

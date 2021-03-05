@@ -110,7 +110,8 @@ namespace Test
         {
             var client = CreateClient(new WebApplicationFactoryClientOptions
             {
-                AllowAutoRedirect = false
+                AllowAutoRedirect = false,
+                BaseAddress = new Uri("https://localhost")
             });
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Test");

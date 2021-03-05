@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Management.Data
 {
-    public abstract class Repository<TE, TK> : IRepository<TE, TK> where TE : class, new()
+    public abstract class Repository<TE, TK> : IRepository<TE, TK> where TE : class,new()
     {
         protected readonly ZaaDbContext _zaaDbContext;
 
@@ -86,7 +86,7 @@ namespace Management.Data
 
         public async Task<bool> Exists(TK key)
         {
-            return await _zaaDbContext.Set<TE>().FindAsync(key) is not  null;
+            return await _zaaDbContext.Set<TE>().FindAsync(key) is not null;
         }
 
         public async Task Reload(TE entity)
@@ -97,85 +97,30 @@ namespace Management.Data
         /**
          * https://entityframeworkcore.com/knowledge-base/34899933/sorting-using-property-name-as-string
          */
-        public async Task<List<TE>> Paged(int page, int pageSize, string? orderBy, string? sortOrder)
+        public async Task<List<TE>> Paged(int page, int pageSize, string? orderBy, string? sortOrder) =>
+            await Paged(_zaaDbContext.Set<TE>().AsQueryable(), page, pageSize, orderBy, sortOrder);
+
+        protected async Task<List<TE>> Paged(IQueryable<TE> queryable, int page, int pageSize, string? orderBy,
+            string? sortOrder)
         {
-            // TODO case insensitive check of p.Name = orderBy
-            bool orderPropertyExists = typeof(TE).GetProperties().Any(p => p.Name.ToLower() == orderBy?.ToLower());
-            if (orderBy is not null && orderPropertyExists)
+            var orderPropertyExists = orderBy is not null && typeof(TE).GetProperties()
+                .Any(p => string.Equals(p.Name, orderBy, StringComparison.OrdinalIgnoreCase));
+
+            if (orderBy is null || !orderPropertyExists)
             {
-                if (sortOrder == "desc")
-                {
-                    return await _zaaDbContext.Set<TE>()
-                        .PagedDescending(page, pageSize, orderBy)
-                        .ToListAsync();
-                }
-                
-                return await _zaaDbContext.Set<TE>()
-                    .Paged(page, pageSize, orderBy)
-                    .ToListAsync();
-                
+                orderBy = "id";
             }
 
-            var keyProperty = typeof(TE).GetTypeInfo().GetProperties()
-                .FirstOrDefault(p => Attribute.GetCustomAttribute(p, typeof(KeyAttribute)) is not null);
-            if (keyProperty is null && typeof(TE).BaseType == typeof(IdentityUser))
+            if (sortOrder == "desc")
             {
-                keyProperty = typeof(TE).GetTypeInfo().GetProperties().FirstOrDefault(p =>
-                    Attribute.GetCustomAttributes(p).Any(a => a is PersonalDataAttribute));
-            }
-            
-
-            if (keyProperty is not null)
-            {
-                if (sortOrder == "desc")
-                {
-                    return await _zaaDbContext.Set<TE>()
-                        .PagedDescending(page, pageSize, keyProperty.Name)
-                        .ToListAsync();
-                }
-                
-                return await _zaaDbContext.Set<TE>()
-                    .Paged(page, pageSize, keyProperty.Name)
-                    .ToListAsync();
-            }
-
-            return Enumerable.Empty<TE>().ToList();
-        }
-
-        protected async Task<List<TE>> Paged(IQueryable<TE> queryable, int page, int pageSize, string? orderBy, string? sortOrder)
-        {
-            bool orderPropertyExists = typeof(TE).GetProperties().Any(p => p.Name == orderBy);
-            if (orderBy is not null && orderPropertyExists)
-            {
-                if (sortOrder == "desc")
-                {
-                    return await queryable
-                        .PagedDescending(page, pageSize, orderBy)
-                        .ToListAsync();
-                }
-                
                 return await queryable
-                    .Paged(page, pageSize, orderBy)
+                    .PagedDescending(page, pageSize, orderBy)
                     .ToListAsync();
             }
 
-            var keyProperty = typeof(Product).GetTypeInfo().GetProperties()
-                .FirstOrDefault(p => Attribute.GetCustomAttribute(p, typeof(KeyAttribute)) is not null);
-            if (keyProperty is not null)
-            {
-                if (sortOrder == "desc")
-                {
-                    return await queryable
-                        .PagedDescending(page, pageSize, keyProperty.Name)
-                        .ToListAsync();
-                }
-                
-                return await queryable
-                    .Paged(page, pageSize, keyProperty.Name)
-                    .ToListAsync();
-            }
-
-            return Enumerable.Empty<TE>().ToList();
+            return await queryable
+                .Paged(page, pageSize, orderBy)
+                .ToListAsync();
         }
 
         public async Task<int> Count()

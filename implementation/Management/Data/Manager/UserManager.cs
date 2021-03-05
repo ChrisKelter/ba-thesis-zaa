@@ -170,5 +170,7 @@ namespace Management.Data.Manager
 
         public async Task<bool> HasProduct(User user, Product product) =>
             await _userRepository.HasProduct(user, product);
+
+        public async Task LoadForProduct(Product product) => await _userRepository.LoadForProduct(product);
     }
 }

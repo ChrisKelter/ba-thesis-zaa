@@ -75,7 +75,7 @@ namespace Auth.Controllers
         //
         //
         [HttpGet("form-authorize")]
-        public async Task<IActionResult> Login()
+        public async Task<IActionResult> LoginGet()
         {
             var request = RequireOpenIddictRequest();
 
@@ -87,10 +87,8 @@ namespace Auth.Controllers
             return View("Login", new LoginViewModel(request, product, message));
         }
 
-        //
-        //
         [HttpPost("form-authorize")]
-        public async Task<IActionResult> Login([FromForm] string? user, [FromForm] string? password)
+        public async Task<IActionResult> Login()
         {
             var request = RequireOpenIddictRequest();
 
@@ -110,17 +108,17 @@ namespace Auth.Controllers
                     }));
             }
 
-            if (user is null || password is null)
+            if (request.Username is null || request.Password is null)
             {
                 return View("Login", new LoginViewModel(request, product, "user and password required"));
             }
 
             // oauth parameters are all valid -> try to log in 
             //check if user exists and password matches
-            var dbUser = await _userManager.Load(user);
-            if (dbUser is null || !await _userManager.CheckPasswordAsync(dbUser, password))
+            var dbUser = await _userManager.Load(request.Username);
+            if (dbUser is null || !await _userManager.CheckPasswordAsync(dbUser, request.Password))
             {
-                _logger.LogWarning("{User} tried to log in with invalid credentials", user);
+                _logger.LogWarning("{User} tried to log in with invalid credentials", request.Username);
                 return View("Login", new LoginViewModel(request, product, "invalid credentials"));
             }
 

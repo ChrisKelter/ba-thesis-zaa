@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using Management.Data.Model;
 using Newtonsoft.Json;
@@ -11,7 +12,7 @@ namespace Management.Controllers.DTO
 
         public string? ClientID { get; set; }
         public string Name { get; set; } = null!;
-        public List<string> RedirectUris { get; set; } = new();
+        public ImmutableList<string> RedirectUris { get; set; } = ImmutableList<string>.Empty;
         
         public ProductDTO() { }
 
@@ -20,7 +21,7 @@ namespace Management.Controllers.DTO
             ID = product.Id;
             ClientID = product.ClientId;
             Name = product.DisplayName??"";
-            RedirectUris = JsonConvert.DeserializeObject<List<string>>(product.RedirectUris);
+            RedirectUris = JsonConvert.DeserializeObject<ImmutableList<string>>(product.RedirectUris);
         }
     }
 }

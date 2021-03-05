@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Threading.Tasks;
 using Management.Data.Model;
@@ -14,7 +15,7 @@ namespace Management.Data
         public static async Task Initialize(IServiceProvider services)
         {
             var context = services.GetRequiredService<ZaaDbContext>();
-            
+
             context.Database.EnsureCreated();
 
             // Look for any users.
@@ -34,12 +35,12 @@ namespace Management.Data
             // add admin user
             var adminUser = context.Users.Add(new User
             {
-                UserName = "admin", 
+                UserName = "admin",
                 FirstName = "Admin",
                 LastName = "Istrator",
                 WindowsIdentity =
                     $"{Environment.GetEnvironmentVariable("UserDomain")}\\{Environment.GetEnvironmentVariable("UserName")}",
-                NormalizedUserName = "admin".ToUpper(), 
+                NormalizedUserName = "admin".ToUpper(),
                 Email = "admin@example.com",
                 PasswordHash = passwordHash
             }).Entity;
@@ -54,8 +55,8 @@ namespace Management.Data
                 FirstName = firstNames[i],
                 LastName = lastNames[i],
                 CreateObjectUser = adminUser,
-                NormalizedUserName = u.ToUpper(), 
-                Email = $"{u}@example.com", 
+                NormalizedUserName = u.ToUpper(),
+                Email = $"{u}@example.com",
                 PasswordHash = passwordHash
             }).ToList();
             context.Users.AddRange(users);
@@ -67,11 +68,9 @@ namespace Management.Data
                 ClientId = "management",
                 CreateObjectUser = adminUser,
                 UpdateObjectUser = adminUser,
-                RedirectUriStrings = new List<string>
-                {
+                RedirectUriStrings = ImmutableList.Create<string>(
                     "https://localhost:44346/login",
-                    "https://localhost:44346/swagger/oauth2-redirect.html",
-                },
+                    "https://localhost:44346/swagger/oauth2-redirect.html"),
                 Users = new HashSet<User> {adminUser}
             };
             // context.Products.Add(managementProduct);
