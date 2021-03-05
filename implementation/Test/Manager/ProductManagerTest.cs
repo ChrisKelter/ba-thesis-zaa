@@ -198,7 +198,7 @@ namespace Test.Manager
             Assert.AreEqual(1, product.RedirectUriStrings.Count);
             CollectionAssert.Contains(product.RedirectUriStrings, "https://example.com/login");
 
-            product.RedirectUriStrings = product.RedirectUriStrings.Add("http://example.com/login");
+            product.RedirectUriStrings = product.RedirectUriStrings.Add("https://example2.com/login");
             
             var stored = (await _productManager.Save(product))!;
             await _productManager.Reload(stored);

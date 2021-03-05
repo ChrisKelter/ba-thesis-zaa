@@ -46,7 +46,8 @@ namespace Management.Data.Manager
                 await base.UpdateAsync(product);
             else
             {
-                product.Id = new Guid().ToString();
+                if(string.IsNullOrEmpty(product.Id))
+                    product.Id = Guid.NewGuid().ToString();
                 await base.CreateAsync(product);
             }
 
