@@ -12,5 +12,3 @@ cp $keyname.pem Test/bin/Debug/net5.0/Keys/ &&
 cp $keyname.pub.pem Test/bin/Debug/net5.0/Keys/ 
 
 rm -f $keyname.pem $keyname.pub.pem
-
-openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 1 -nodes

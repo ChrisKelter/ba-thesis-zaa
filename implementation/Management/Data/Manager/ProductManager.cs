@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using Management.Controllers.DTO;
 using Management.Data.Model;
-using Management.Data.Repository;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
@@ -98,17 +96,10 @@ namespace Management.Data.Manager
 
         private static IAsyncEnumerable<T> Order<T>(IAsyncEnumerable<T> input, string? orderBy)
         {
-            PropertyInfo property;
-            try
-            {
-                property = typeof(T).GetProperty(orderBy!)!;
-            }
-            catch (Exception)
-            {
-                return input;
-            }
-
-            return input.OrderBy(t => property!.GetValue(t));
+            if (orderBy is null) return input;
+            var property = typeof(T).GetProperty(orderBy);
+            if (property is null) return input;
+            return input.OrderBy(t => property.GetValue(t));
         }
 
         private async Task<(IAsyncEnumerable<Product> filtered, long count)> Filter(string? filter) =>

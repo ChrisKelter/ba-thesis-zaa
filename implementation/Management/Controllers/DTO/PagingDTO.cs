@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Management.Data.Model;
+﻿using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Management.Controllers.DTO

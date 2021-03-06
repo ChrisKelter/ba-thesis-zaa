@@ -4,12 +4,12 @@ using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Management.Data
 {
-    public class Authorization : OpenIddictEntityFrameworkCoreAuthorization<string, Product, Token>
+    public sealed class Authorization : OpenIddictEntityFrameworkCoreAuthorization<string, Product, Token>
     {
         public Authorization() => Id = Guid.NewGuid().ToString();
     }
 
-    public class Token : OpenIddictEntityFrameworkCoreToken<string, Product, Authorization>
+    public sealed class Token : OpenIddictEntityFrameworkCoreToken<string, Product, Authorization>
     {
         public Token() => Id = Guid.NewGuid().ToString();
     }

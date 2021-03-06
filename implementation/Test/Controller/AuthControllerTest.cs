@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using System.Web;
 using Management;
 using Microsoft.IdentityModel.Tokens;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Startup = Auth.Startup;
