@@ -44,7 +44,7 @@ namespace Management
                 options =>
                 {
                     options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
-                    options.UseOpenIddict<Product, Authorization, Scope, Token, string>(); 
+                    options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
                 }
             );
 
@@ -67,22 +67,13 @@ namespace Management
                 options.ClaimsIdentity.UserIdClaimType = OpenIddictConstants.Claims.Subject;
                 options.ClaimsIdentity.RoleClaimType = OpenIddictConstants.Claims.Role;
             });
-            
+
             services.AddAuthentication(options =>
             {
                 options.DefaultScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
                 options.DefaultAuthenticateScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
             });
-            // .AddJwtBearer(options =>
-            // {
-            //     options.IncludeErrorDetails = true; // TODO: remove me (just for debugging)
-            //     options.Authority = Configuration["Auth:Authority"];
-            //     options.AutomaticRefreshInterval =
-            //         TimeSpan.FromHours(Configuration.GetValue<double>("Auth:RefreshIntervalHours"));
-            //     options.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
-            //     options.TokenValidationParameters.ValidAudiences = new[] {Configuration["Auth:Audience"]};
-            // });
 
             services.AddOpenIddict()
                 .AddCore(options => options
@@ -92,6 +83,7 @@ namespace Management
                 .AddValidation(options =>
                 {
                     options.SetIssuer(Configuration["Auth:Authority"]);
+                    options.AddAudiences(Configuration["Auth:Audience"]);
                     options.UseAspNetCore();
                     options.UseSystemNetHttp();
                 });

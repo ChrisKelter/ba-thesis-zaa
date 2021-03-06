@@ -12,16 +12,17 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
-using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Auth
 {
     public class Startup
     {
-        private readonly IConfiguration _configuration;
+        private readonly IConfiguration _config;
+        private readonly IWebHostEnvironment _env;
 
-        public Startup(IConfiguration configuration)
+        public Startup(IWebHostEnvironment env)
         {
+            _env = env;
             var builder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
@@ -29,8 +30,7 @@ namespace Auth
                     optional: true, reloadOnChange: true)
                 .AddEnvironmentVariables();
 
-            _configuration = builder.Build();
-            // _configuration = configuration;
+            _config = builder.Build();
         }
 
         // This method gets called by the runtime. Use this method to add services to the container.
@@ -39,7 +39,7 @@ namespace Auth
             // database context
             services.AddDbContext<ZaaDbContext>(options =>
                 {
-                    options.UseSqlServer(_configuration.GetConnectionString("DefaultConnection"));
+                    options.UseSqlServer(_config.GetConnectionString("DefaultConnection"));
                     options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
                 }
             );
@@ -47,12 +47,15 @@ namespace Auth
             services.AddControllersWithViews()
                 .AddJsonOptions(opt => opt.JsonSerializerOptions.IgnoreNullValues = true);
 
-            services.AddSwaggerGen(c =>
+            if (_env.IsDevelopment())
             {
-                c.SwaggerDoc("v1", new OpenApiInfo {Title = "Auth", Version = "v1"});
-                c.CustomSchemaIds(type => type.FullName);
-                c.DocumentFilter<SwaggerControllerFilter>();
-            });
+                services.AddSwaggerGen(c =>
+                {
+                    c.SwaggerDoc("v1", new OpenApiInfo {Title = "Auth", Version = "v1"});
+                    c.CustomSchemaIds(type => type.FullName);
+                    c.DocumentFilter<SwaggerControllerFilter>();
+                });
+            }
 
             services.AddIdentity<User, UserRole>()
                 .AddEntityFrameworkStores<ZaaDbContext>()
@@ -76,9 +79,25 @@ namespace Auth
 
                     options.RegisterScopes("windows-auth");
 
-                    options
-                        .AddEphemeralEncryptionKey()
-                        .AddEphemeralSigningKey();
+
+                    var settings = _config.GetSection(AuthOptions.Key).Get<AuthOptions>();
+
+                    options.SetAccessTokenLifetime(settings.AccessTokenLifetime);
+                    options.SetRefreshTokenLifetime(settings.RefreshTokenLifetime);
+
+
+                    // TODO: enable by using an encryption key that is accessible by all products
+                    options.DisableAccessTokenEncryption();
+
+                    if (_env.IsDevelopment())
+                    {
+                        options.AddEphemeralSigningKey().AddEphemeralEncryptionKey();
+                    }
+                    else
+                    {
+                        // TODO: Use Keys from machine store
+                        options.AddEphemeralSigningKey().AddEphemeralEncryptionKey();
+                    }
 
                     options.UseAspNetCore()
                         .EnableAuthorizationEndpointPassthrough()
@@ -96,9 +115,9 @@ namespace Auth
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        public void Configure(IApplicationBuilder app)
         {
-            if (env.IsDevelopment())
+            if (_env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
                 app.UseSwagger();
@@ -113,7 +132,7 @@ namespace Auth
             app.UseCors(options => options
                 .AllowAnyOrigin()
                 .AllowAnyHeader());
-            
+
             app.UseAuthentication();
             app.UseAuthorization();
 

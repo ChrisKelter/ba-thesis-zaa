@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using OpenIddict.Abstractions;
 
 namespace Management.Data
@@ -15,13 +16,13 @@ namespace Management.Data
         public static async Task Initialize(IServiceProvider services)
         {
             var context = services.GetRequiredService<ZaaDbContext>();
-
-            context.Database.EnsureCreated();
+            var logger = services.GetRequiredService<ILogger<Startup>>();
+            await context.Database.EnsureCreatedAsync();
 
             // Look for any users.
             if (context.Users.Any())
             {
-                Console.WriteLine("Database already initialized");
+                logger.LogInformation("Database already initialized");
                 return; // DB has been seeded
             }
 

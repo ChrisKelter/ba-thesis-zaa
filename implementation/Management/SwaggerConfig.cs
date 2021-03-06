@@ -16,20 +16,21 @@ namespace Management
         {
             try
             {
+                var appInfo = configuration.GetSection(SwaggerAppInfo.Key).Get<SwaggerAppInfo>();
                 c.SwaggerDoc("v1", new OpenApiInfo
                 {
-                    Version = configuration["ProjectDetails:Version"],
-                    Title = configuration["ProjectDetails:Title"],
-                    Description = configuration["ProjectDetails:Description"],
+                    Version = appInfo.Version,
+                    Title = appInfo.Title,
+                    Description = appInfo.Description,
                     Contact = new OpenApiContact
                     {
-                        Name = configuration["ProjectDetails:Authors"],
-                        Email = string.Empty,
-                        Url = new Uri(configuration["ProjectDetails:Url"])
+                        Name = appInfo.Authors,
+                        Email = appInfo.Email,
+                        Url = appInfo.Url
                     }
                 });
 
-                const string swaggerAuthName = "swaggerAuth";
+                string swaggerAuthName = "swaggerAuth";
                 var discoveryUrl = new Uri(configuration["Auth:Authority"] + ".well-known/openid-configuration",
                     UriKind.Absolute);
 
@@ -54,7 +55,10 @@ namespace Management
                     }
                 });
                 */
+                
 
+                swaggerAuthName = "manualSwaggerAuth";
+                
                 // discovery works only with swagger ui >= 3.38.0 but swashbuckle 5.6 only includes swagger ui 3.32.5
                 // this means we have to manually load auth config
                 using var httpClient = new HttpClient();
@@ -75,7 +79,12 @@ namespace Management
                             AuthorizationUrl = new Uri(authUrl),
                             TokenUrl = new Uri(tokenUrl),
                             RefreshUrl = new Uri(tokenUrl),
-                            Scopes = new Dictionary<string, string>{{"openid", "required for user data"}, {"windows-auth", "tries to authorize with windows credentials if present"}}
+                            Scopes = new Dictionary<string, string>
+                            {
+                                {"openid", "required for identity token"},
+                                {"windows-auth", "tries to authorize with windows credentials if present"},
+                                {"offline_access", "required for refresh token"}
+                            }
                         }
                     }
                 });
@@ -103,6 +112,8 @@ namespace Management
         
         public static void SwaggerUiConfig(IApplicationBuilder app, IConfiguration configuration)
         {
+            var appInfo = configuration.GetSection(SwaggerAppInfo.Key).Get<SwaggerAppInfo>();
+
             // Enable middleware to serve generated Swagger as a JSON endpoint.
             app.UseSwagger();
 
@@ -110,10 +121,7 @@ namespace Management
             // specifying the Swagger JSON endpoint.
             app.UseSwaggerUI(c =>
             {
-                c.SwaggerEndpoint("/swagger/v1/swagger.json",
-                    configuration.GetSection("ProjectDetails").GetValue<string>("Title"));
-                // sets swagger to root path: 
-                // c.RoutePrefix = string.Empty;
+                c.SwaggerEndpoint("/swagger/v1/swagger.json",appInfo.Title);
                 c.OAuthScopes("openid");
                 c.OAuthUsePkce();
                 c.OAuthClientId("management");

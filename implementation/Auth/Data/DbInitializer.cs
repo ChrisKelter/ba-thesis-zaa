@@ -21,7 +21,7 @@ namespace Auth.Data
 
             if (!await context.Database.GetService<IRelationalDatabaseCreator>().ExistsAsync())
             {
-                Console.Out.WriteLine("The Database must be first created by the Management Server");
+                Console.WriteLine("The Database must be first created by the Management Server");
                 Environment.Exit(1);
             }
 

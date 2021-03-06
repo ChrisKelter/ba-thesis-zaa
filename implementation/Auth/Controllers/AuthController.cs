@@ -128,7 +128,7 @@ namespace Auth.Controllers
                 return View("Login", new LoginViewModel(request, product, "invalid credentials"));
             }
 
-            return await ContinuePkce(dbUser, request, product);
+            return await CreatePrincipalAndSignIn(dbUser, product, request.GetScopes());
         }
 
         //
@@ -182,22 +182,39 @@ namespace Auth.Controllers
                 return Redirect("form-authorize" + Request.QueryString);
             }
 
-            return await ContinuePkce(dbUser, request, product);
+            return await CreatePrincipalAndSignIn(dbUser, product, request.GetScopes());
         }
 
-        private async Task<IActionResult> ContinuePkce(User dbUser, OpenIddictRequest request, Product product)
+        private async Task<IActionResult> CreatePrincipalAndSignIn(User dbUser, Product product, IEnumerable<string> scopes)
         {
             ClaimsPrincipal principal = await _signInManager.CreateUserPrincipalAsync(dbUser);
-            principal.SetScopes(request.GetScopes().Where(s=>!s.Equals("windows-auth")));
-            principal.SetClaim(OpenIddictConstants.Claims.Subject, product.ClientId);
-            return SignIn(new ClaimsPrincipal(principal), OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+            
+            principal.SetScopes(scopes.Where(s=>!s.Equals("windows-auth")));
+            
+            principal.SetClaim(OpenIddictConstants.Claims.Subject, dbUser.Id);
+            
+            principal.SetClaim(OpenIddictConstants.Claims.AuthorizedParty, product.ClientId);
+            dbUser = (await _userManager.LoadUserWithProducts(dbUser.Id))!;
+            IEnumerable<string> audiences = dbUser.Products.Select(p => p.ClientId).Where(id => id != null)!;
+            principal.SetAudiences(audiences);
+            
+            foreach (var claim in principal.Claims.Where(c => c.Type is OpenIddictConstants.Claims.Audience or OpenIddictConstants.Claims.AuthorizedParty))
+            {
+                claim.GetDestinations();
+                claim.SetDestinations(OpenIddictConstants.Destinations.AccessToken);
+                claim.GetDestinations();
+            }
+
+            var claimsPrincipal = new ClaimsPrincipal(principal);
+            
+            return SignIn(claimsPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
 
         private async Task<(Product? product, string? error)> ValidateProduct(string? redirectUri, string? clientId)
         {
             // check if product with given id exists
-            if (clientId is null) return (null, "invalid client_id");
+            if (string.IsNullOrWhiteSpace(clientId)) return (null, "invalid client_id");
             var product = await _productManager.FindByClientIdAsync(clientId);
             if (product is null) return (null, "invalid client_id");
 
@@ -210,94 +227,6 @@ namespace Auth.Controllers
 
             return (product, null);
         }
-
-
-        /*
-         
-         
-                private async Task<RedirectResult> RedirectToCode(AuthorizationRequest req, User dbUser, Product product)
-        {
-            var pkceChallenge = await _challengeManager.Create(req.code_challenge!, dbUser, product);
-            // redirect to redirect uri with code and optional state as parameter
-            string redirectUrl = req.redirect_uri!.AppendArguments(
-                new("code", pkceChallenge.Code),
-                new("state", req.state)
-            );
-            return Redirect(redirectUrl);
-        }
-         
-            private async Task<ActionResult?> ValidateRequest(AuthorizationRequest request)
-        {
-            if (request.response_type != "code")
-                return OAuthError.InvalidRequest("invalid response_type", request);
-
-            if (request.code_challenge_method != "S256")
-                return OAuthError.InvalidRequest("unsupported code_challenge_method", request);
-
-            if (request.scope is null || !request.scope.Split(" ").Contains("openid"))
-                return OAuthError.InvalidScope("openid scope is required by spec", request);
-
-            if (request.code_challenge?.Length is null or < 43 or > 128)
-                return OAuthError.InvalidRequest("invalid code_challenge length", request);
-
-            if (await _challengeManager.Exists(request.code_challenge))
-                return OAuthError.InvalidRequest("duplicate code_challenge", request);
-
-            return null;
-        }
-         
-         [HttpPost("token")]
-        [EnableCors("any")]
-        public async Task<ActionResult<TokenResponse>> Token([FromForm] TokenRequest request) =>
-            request.grant_type switch
-            {
-                "refresh_token" => await Refresh(request),
-                "authorization_code" => await AuthorizationCodeExchange(request),
-                _ => OAuthError.UnsupportedGrantType()
-            };
-
-        private async Task<ActionResult<TokenResponse>> Refresh(TokenRequest request)
-        {
-            if (request.refresh_token is null)
-                return OAuthError.InvalidRequest("refresh_token is required");
-
-            var refreshToken = await _tokenManager.FindAndRemoveRefreshToken(request.refresh_token);
-            if (refreshToken is null)
-                return OAuthError.InvalidGrant("refresh_token invalid");
-
-            if (!await _productManager.HasUser(refreshToken.Product, refreshToken.User))
-                return OAuthError.InvalidGrant("can't access product anymore");
-
-            return Ok(await _tokenManager.GenerateTokenResponse(refreshToken.User, refreshToken.Product));
-        }
-
-        private async Task<ActionResult<TokenResponse>> AuthorizationCodeExchange(TokenRequest request)
-        {
-            if (request.code_verifier is null)
-                return OAuthError.InvalidGrant();
-
-            using SHA256 sha256 = SHA256.Create();
-            var hashed = sha256.ComputeHash(Encoding.UTF8.GetBytes(request.code_verifier));
-            var challenge = Base64UrlEncoder.Encode(hashed);
-
-            var pkceChallenge = await _challengeManager.Load(challenge);
-            if (pkceChallenge is null)
-                return OAuthError.InvalidRequest();
-
-            if (pkceChallenge.Expiration < DateTime.UtcNow)
-                return OAuthError.InvalidGrant("challenge expired");
-
-            if (pkceChallenge.Code != request.code)
-                return OAuthError.InvalidGrant("invalid code");
-
-            if (pkceChallenge.Product.Id != request.client_id)
-                return OAuthError.InvalidGrant("invalid client_id");
-
-            // challenge completed successfully -> delete one time challenge and return access/refresh tokens
-            await _challengeManager.Remove(pkceChallenge);
-
-            return await _tokenManager.GenerateTokenResponse(pkceChallenge.User, pkceChallenge.Product);
-        }*/
 
         private OpenIddictRequest RequireOpenIddictRequest()
         {

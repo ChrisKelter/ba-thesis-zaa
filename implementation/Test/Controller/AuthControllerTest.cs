@@ -339,6 +339,7 @@ namespace Test.Controller
                 new("code_verifier", codeVerifier),
                 new("code", code),
                 new("client_id", "management-client-id"),
+                new("redirect_uri", "https://management.example.com/login"),
             });
 
             var tokenResponse = await _client.PostAsync(TokenEndpoint, tokenForm);
@@ -360,6 +361,7 @@ namespace Test.Controller
             {
                 new("grant_type", "refresh_token"),
                 new("refresh_token", refreshToken),
+                new("client_id", "management-client-id"),
             });
 
             var refreshResponse = await _client.PostAsync(TokenEndpoint, refreshForm);
@@ -417,7 +419,7 @@ namespace Test.Controller
             string responseType = "code",
             string codeChallengeMethod = "S256",
             string? challenge = null,
-            string scope = "openid",
+            string scope = "openid offline_access",
             string? username = "admin",
             string? password = "Passwd1!")
         {
@@ -452,7 +454,7 @@ namespace Test.Controller
             string responseType = "code",
             string codeChallengeMethod = "S256",
             string? challenge = null,
-            string scope = "openid windows-auth")
+            string scope = "openid offline_access windows-auth")
         {
             if (challenge is null)
             {
