@@ -10,8 +10,8 @@ namespace Auth
         public string SigningCert { get; set; } = "sign.crt";
         public string EncryptionCert { get; set; } = "enc.crt";
 
-        public long AccessTokenLifetimeMinutes { get; set; } = 5;
-        public long RefreshTokenLifetimeHours { get; set; } = 5;
+        public double AccessTokenLifetimeMinutes { get; set; } = 5;
+        public double RefreshTokenLifetimeHours { get; set; } = 5;
 
         public TimeSpan AccessTokenLifetime => TimeSpan.FromMinutes(AccessTokenLifetimeMinutes);
         public TimeSpan RefreshTokenLifetime => TimeSpan.FromMinutes(RefreshTokenLifetimeHours);
