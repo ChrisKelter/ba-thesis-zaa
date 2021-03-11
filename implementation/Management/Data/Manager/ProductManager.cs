@@ -97,7 +97,8 @@ namespace Management.Data.Manager
         private static IAsyncEnumerable<T> Order<T>(IAsyncEnumerable<T> input, string? orderBy)
         {
             if (orderBy is null) return input;
-            var property = typeof(T).GetProperty(orderBy);
+            var property = typeof(T).GetProperty(orderBy) ?? typeof(T).GetProperties().FirstOrDefault(p =>
+                p.Name.Contains(orderBy, StringComparison.InvariantCultureIgnoreCase));
             if (property is null) return input;
             return input.OrderBy(t => property.GetValue(t));
         }

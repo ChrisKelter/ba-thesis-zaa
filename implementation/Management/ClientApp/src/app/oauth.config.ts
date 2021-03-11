@@ -13,6 +13,7 @@ export const authConfig: AuthConfig = {
   // loginUrl: env.authServer + '/connect/authorize',
   // tokenEndpoint: env.authServer + '/connect/token',
   redirectUri: env.frontendServer + '/login',
+  logoutUrl: env.frontendServer + '/login',
   clientId: env.clientId,
   scope: env.scope,
   responseType: 'code',

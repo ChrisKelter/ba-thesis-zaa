@@ -125,6 +125,7 @@ namespace Auth
             }
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();
 
             app.UseRouting();
 

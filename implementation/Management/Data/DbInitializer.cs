@@ -20,9 +20,10 @@ namespace Management.Data
             ProductManager productManager = services.GetRequiredService<ProductManager>();
 
             await context.Database.EnsureCreatedAsync();
-            
+
             logger.LogInformation("Initializing database");
 
+            const string password = "Passwd1!";
             var admin = await userManager.Load("admin") ?? await userManager.Save(new User
             {
                 UserName = "admin",
@@ -31,7 +32,7 @@ namespace Management.Data
                 WindowsIdentity =
                     $"{Environment.GetEnvironmentVariable("UserDomain")}\\{Environment.GetEnvironmentVariable("UserName")}",
                 Email = "admin@example.com",
-            }, "Passwd1!") ?? throw new Exception("could not create admin");
+            }, password) ?? throw new Exception("could not create admin");
 
             var max = await userManager.Load("max") ?? await userManager.Save(new User
             {
@@ -39,7 +40,7 @@ namespace Management.Data
                 FirstName = "Max",
                 LastName = "Mustermann",
                 Email = "max@example.com",
-            }, "Passwd1!") ?? throw new Exception("could not create max");
+            }, password) ?? throw new Exception("could not create max");
 
             var susi = await userManager.Load("susi") ?? await userManager.Save(new User
             {
@@ -47,7 +48,7 @@ namespace Management.Data
                 FirstName = "Susi",
                 LastName = "Kaufgern",
                 Email = "susi@example.com",
-            }, "Passwd1!") ?? throw new Exception("could not create susi");
+            }, password) ?? throw new Exception("could not create susi");
 
 
             if (await userManager.Count() < 5)
@@ -55,17 +56,17 @@ namespace Management.Data
                 for (var i = 0; i < 300; i++)
                 {
                     var name = Util.RandomString(8).ToLower();
-                    var saved = await userManager.Save(new User
+                    await userManager.Save(new User
                     {
                         UserName = name,
                         FirstName = name,
                         LastName = name.ToUpper(),
                         Email = name + "@example.com"
-                    }, "Passwd1!");
+                    }, password);
                 }
             }
-            
-            
+
+
             if (await productManager.FindByClientIdAsync("management") is null)
             {
                 const string managementUri = "https://localhost:44346";
@@ -114,7 +115,7 @@ namespace Management.Data
                     });
                 }
             }
-            
+
             logger.LogInformation("Database initialized");
         }
     }
