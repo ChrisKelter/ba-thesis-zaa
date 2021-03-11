@@ -20,13 +20,6 @@ namespace Management.Data
             ProductManager productManager = services.GetRequiredService<ProductManager>();
 
             await context.Database.EnsureCreatedAsync();
-
-            // Look for any users.
-            if (context.Users.Any())
-            {
-                logger.LogInformation("Database already initialized");
-                return; // DB has been seeded
-            }
             
             logger.LogInformation("Initializing database");
 
@@ -59,16 +52,16 @@ namespace Management.Data
 
             if (await userManager.Count() < 5)
             {
-                for (int i = 0; i < 300; i++)
+                for (var i = 0; i < 300; i++)
                 {
                     var name = Util.RandomString(8).ToLower();
-                    await userManager.Save(new User
+                    var saved = await userManager.Save(new User
                     {
                         UserName = name,
                         FirstName = name,
                         LastName = name.ToUpper(),
                         Email = name + "@example.com"
-                    }, name);
+                    }, "Passwd1!");
                 }
             }
             
@@ -108,7 +101,7 @@ namespace Management.Data
                 });
             }
 
-            if (await productManager.Count() < 30)
+            if (await productManager.Count() < 5)
             {
                 for (var i = 1; i < 5; i++)
                 {
