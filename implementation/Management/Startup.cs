@@ -25,7 +25,7 @@ namespace Management
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
                 .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
-                    optional: true, reloadOnChange: true)
+                    optional: true, reloadOnChange: false)
                 .AddEnvironmentVariables();
 
             Configuration = builder.Build();
@@ -74,6 +74,7 @@ namespace Management
                 options.DefaultChallengeScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
             });
 
+            var authOptions = Configuration.GetSection(AuthOptions.Key).Get<AuthOptions>();
             services.AddOpenIddict()
                 .AddCore(options => options
                     .UseEntityFrameworkCore()
@@ -81,8 +82,8 @@ namespace Management
                     .ReplaceDefaultEntities<Product, Authorization, Scope, Token, string>())
                 .AddValidation(options =>
                 {
-                    options.SetIssuer(Configuration["Auth:Authority"]);
-                    options.AddAudiences(Configuration["Auth:Audience"]);
+                    options.SetIssuer(authOptions.Authority);
+                    options.AddAudiences(authOptions.ClientId);
                     options.UseAspNetCore();
                     options.UseSystemNetHttp();
                 });

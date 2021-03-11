@@ -29,10 +29,10 @@ namespace Management
                         Url = appInfo.Url
                     }
                 });
-
+                var authOptions = configuration.GetSection(AuthOptions.Key).Get<AuthOptions>();
+                
                 string swaggerAuthName = "swaggerAuth";
-                var discoveryUrl = new Uri(configuration["Auth:Authority"] + ".well-known/openid-configuration",
-                    UriKind.Absolute);
+                var discoveryUrl = new Uri(authOptions.Authority + ".well-known/openid-configuration");
 
                 /*
                 c.AddSecurityDefinition(swaggerAuthName, new OpenApiSecurityScheme
@@ -56,10 +56,9 @@ namespace Management
                 });
                 */
                 
-
                 swaggerAuthName = "manualSwaggerAuth";
                 
-                // discovery works only with swagger ui >= 3.38.0 but swashbuckle 5.6 only includes swagger ui 3.32.5
+                // pkce with oidc only works on  ui >= 3.43.0 but swashbuckle 6.1.0 only includes swagger ui 3.42
                 // this means we have to manually load auth config
                 using var httpClient = new HttpClient();
                 var responseMessage = httpClient.GetAsync(discoveryUrl).Result;
@@ -113,7 +112,8 @@ namespace Management
         public static void SwaggerUiConfig(IApplicationBuilder app, IConfiguration configuration)
         {
             var appInfo = configuration.GetSection(SwaggerAppInfo.Key).Get<SwaggerAppInfo>();
-
+            var authOptions = configuration.GetSection(AuthOptions.Key).Get<AuthOptions>();
+            
             // Enable middleware to serve generated Swagger as a JSON endpoint.
             app.UseSwagger();
 
@@ -124,7 +124,7 @@ namespace Management
                 c.SwaggerEndpoint("/swagger/v1/swagger.json",appInfo.Title);
                 c.OAuthScopes("openid");
                 c.OAuthUsePkce();
-                c.OAuthClientId("management");
+                c.OAuthClientId(authOptions.ClientId);
                 c.OAuthClientSecret("");
             });
         }
