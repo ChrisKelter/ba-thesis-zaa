@@ -14,6 +14,6 @@ namespace Auth
         public double RefreshTokenLifetimeHours { get; set; } = 5;
 
         public TimeSpan AccessTokenLifetime => TimeSpan.FromMinutes(AccessTokenLifetimeMinutes);
-        public TimeSpan RefreshTokenLifetime => TimeSpan.FromMinutes(RefreshTokenLifetimeHours);
+        public TimeSpan RefreshTokenLifetime => TimeSpan.FromHours(RefreshTokenLifetimeHours);
     }
 }
