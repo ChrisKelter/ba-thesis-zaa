@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.CompilerServices;
+using Auth;
 using Newtonsoft.Json;
 using OpenIddict.Abstractions;
 using OpenIddict.EntityFrameworkCore.Models;
@@ -31,14 +32,6 @@ namespace Management.Data.Model
             set => RedirectUris = JsonConvert.SerializeObject(value);
         }
 
-        public Product()
-        {
-            Type = OpenIddictConstants.ClientTypes.Public;
-            ConsentType = OpenIddictConstants.ConsentTypes.Implicit;
-            Requirements = RequirePkce;
-            Permissions = DefaultPermissions;
-        }
-
         private static readonly string DefaultPermissions = JsonConvert.SerializeObject(
             new List<string>
             {
@@ -50,8 +43,18 @@ namespace Management.Data.Model
 
                 OpenIddictConstants.Permissions.ResponseTypes.Code,
 
-                OpenIddictConstants.Permissions.Prefixes.Scope + "windows-auth"
+                OpenIddictConstants.Permissions.Prefixes.Scope + OpenIddictConstants.Scopes.Profile,
+                OpenIddictConstants.Permissions.Prefixes.Scope +  OpenIddictConstants.Scopes.Email,
+                OpenIddictConstants.Permissions.Prefixes.Scope + CustomScopes.WindowsAuth,
             });
+
+        public Product()
+        {
+            Type = OpenIddictConstants.ClientTypes.Public;
+            ConsentType = OpenIddictConstants.ConsentTypes.Implicit;
+            Requirements = RequirePkce;
+            Permissions = DefaultPermissions;
+        }
 
 
         private static readonly string RequirePkce = JsonConvert.SerializeObject(

@@ -453,7 +453,7 @@ namespace Test.Controller
             string responseType = "code",
             string codeChallengeMethod = "S256",
             string? challenge = null,
-            string scope = "openid offline_access windows-auth")
+            string scope = "openid offline_access windows_auth")
         {
             if (challenge is null)
             {

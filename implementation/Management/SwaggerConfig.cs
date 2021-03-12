@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using Auth;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Management
 {
@@ -66,7 +68,7 @@ namespace Management
                 var authUrl = config.AuthorizationEndpoint ??
                               throw new Exception("Could not retrieve authorization endpoint");
                 var tokenUrl = config.TokenEndpoint ?? throw new Exception("Could not retrieve token endpoint");
-                
+
 
                 c.AddSecurityDefinition(swaggerAuthName, new OpenApiSecurityScheme
                 {
@@ -80,9 +82,11 @@ namespace Management
                             RefreshUrl = new Uri(tokenUrl),
                             Scopes = new Dictionary<string, string>
                             {
-                                {"openid", "required for identity token"},
-                                {"windows-auth", "tries to authorize with windows credentials if present"},
-                                {"offline_access", "required for refresh token"}
+                                {Scopes.OpenId, "required for identity token"},
+                                {Scopes.OfflineAccess, "required for refresh token"},
+                                {CustomScopes.WindowsAuth, "tries to authorize with windows credentials if present"},
+                                {Scopes.Profile, "user profile information in id_token"},
+                                {Scopes.Email, "user email in id_token"},
                             }
                         }
                     }
@@ -122,7 +126,7 @@ namespace Management
             app.UseSwaggerUI(c =>
             {
                 c.SwaggerEndpoint("/swagger/v1/swagger.json",appInfo.Title);
-                c.OAuthScopes("openid");
+                c.OAuthScopes(Scopes.OpenId, CustomScopes.WindowsAuth); //  preselected scopes
                 c.OAuthUsePkce();
                 c.OAuthClientId(authOptions.ClientId);
                 c.OAuthClientSecret("");

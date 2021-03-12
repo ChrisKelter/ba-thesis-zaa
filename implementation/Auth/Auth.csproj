@@ -14,7 +14,6 @@
         <PackageReference Include="OpenIddict" Version="3.0.2" />
         <PackageReference Include="OpenIddict.AspNetCore" Version="3.0.2" />
         <PackageReference Include="OpenIddict.EntityFrameworkCore" Version="3.0.2" />
-        <PackageReference Include="Swashbuckle.AspNetCore" Version="6.1.0" />
     </ItemGroup>
 
     <ItemGroup>

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Auth.Manager;
 using Management.Data;
 using Management.Data.Manager;
 using Management.Data.Model;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
+using OpenIddict.Abstractions;
 
 namespace Auth
 {
@@ -47,15 +49,6 @@ namespace Auth
             services.AddControllersWithViews()
                 .AddJsonOptions(opt => opt.JsonSerializerOptions.IgnoreNullValues = true);
 
-            if (_env.IsDevelopment())
-            {
-                services.AddSwaggerGen(c =>
-                {
-                    c.SwaggerDoc("v1", new OpenApiInfo {Title = "Auth", Version = "v1"});
-                    c.CustomSchemaIds(type => type.FullName);
-                    c.DocumentFilter<SwaggerControllerFilter>();
-                });
-            }
 
             services.AddIdentity<User, UserRole>()
                 .AddEntityFrameworkStores<ZaaDbContext>()
@@ -77,7 +70,7 @@ namespace Auth
                     options.SetTokenEndpointUris("/connect/token");
                     options.SetUserinfoEndpointUris("/connect/userinfo");
 
-                    options.RegisterScopes("windows-auth");
+                    options.RegisterScopes(CustomScopes.WindowsAuth, OpenIddictConstants.Scopes.Profile, OpenIddictConstants.Scopes.Email);
 
 
                     var settings = _config.GetSection(AuthOptions.Key).Get<AuthOptions>();
@@ -112,6 +105,7 @@ namespace Auth
             // DI
             services.AddScoped<UserRepository>();
             services.AddScoped<ProductManager>();
+            services.AddScoped<AuthManager>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -120,8 +114,6 @@ namespace Auth
             if (_env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
-                app.UseSwagger();
-                app.UseSwaggerUI(c => { c.SwaggerEndpoint("/swagger/v1/swagger.json", "Auth v1"); });
             }
 
             app.UseHttpsRedirection();

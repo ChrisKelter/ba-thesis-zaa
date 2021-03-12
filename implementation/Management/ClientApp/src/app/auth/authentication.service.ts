@@ -74,12 +74,12 @@ export class AuthenticationService implements AuthService {
 
   private enableWinAuth(): void {
     const scope = this.oAuthService.scope ?? '';
-    if (!scope.includes('windows-auth')) {
-      this.oAuthService.scope = scope + ' windows-auth';
+    if (!scope.includes('windows_auth')) {
+      this.oAuthService.scope = scope + ' windows_auth';
     }
   }
 
   private disableWinAuth(): void {
-    this.oAuthService.scope = this.oAuthService.scope?.replace('windows-auth', '');
+    this.oAuthService.scope = this.oAuthService.scope?.replace('windows_auth', '');
   }
 }

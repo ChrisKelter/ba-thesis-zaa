@@ -58,7 +58,7 @@ namespace Test
                 // remove the existing context configuration
                 var descriptor = services.SingleOrDefault(d =>
                     d.ServiceType == typeof(DbContextOptions<ZaaDbContext>));
-                if (descriptor != null)
+                if (descriptor is not null)
                     services.Remove(descriptor);
 
                 // database context
