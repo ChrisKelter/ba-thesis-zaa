@@ -13,7 +13,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
-using static Auth.Manager.AuthManager;
 
 namespace Auth.Controllers
 {
@@ -102,29 +101,29 @@ namespace Auth.Controllers
 
             return result switch
             {
-                ProductError productError => Unauthorized(productError.Message),
-                
-            // This Redirect and Unauthorized Combination is needed to allow the windows auth process.
-            // Only when the windows auth process fails then the http refresh redirects to the form login.
-            MissingIdentity => new ContentResult
-            {
-                StatusCode = (int) HttpStatusCode.Unauthorized,
-                ContentType = MediaTypeNames.Text.Html,
-                Content = $"<meta http-equiv=\"refresh\" content=\"1;url=form-authorize{GetQueryString()}\">",
-            },
+                ProductError productError => Forbid(productError.Message),
 
-            AuthenticationError => Redirect("form-authorize" + GetQueryString()),
-            UnauthorizedError => Redirect("form-authorize" + GetQueryString()),
+                // This Redirect and Unauthorized Combination is needed to allow the windows auth process.
+                // Only when the windows auth process fails then the http refresh redirects to the form login.
+                MissingIdentity => new ContentResult
+                {
+                    StatusCode = (int) HttpStatusCode.Unauthorized,
+                    ContentType = MediaTypeNames.Text.Html,
+                    Content = $"<meta http-equiv=\"refresh\" content=\"1;url=form-authorize{GetQueryString()}\">",
+                },
 
-            Success success => SignIn(success.Principal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme),
+                AuthenticationError => Redirect("form-authorize" + GetQueryString()),
+                UnauthorizedError => Redirect("form-authorize" + GetQueryString()),
 
-            _ => throw new ArgumentOutOfRangeException(nameof(result))
-        };
-    }
+                Success success => SignIn(success.Principal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme),
 
-    /**
-     * Extracts the query string from either form or query
-     */
+                _ => throw new ArgumentOutOfRangeException(nameof(result))
+            };
+        }
+
+        /**
+         * Extracts the query string from either form or query
+         */
         private QueryString GetQueryString() => Request.HasFormContentType
             ? QueryString.Create(Request.Form.ToList())
             : Request.QueryString;

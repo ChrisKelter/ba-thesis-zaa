@@ -79,21 +79,17 @@ namespace Auth.Manager
                 if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrEmpty(request.Password))
                 {
                     return (null, new AuthenticationError("user and password required", product));
-                    // View("Login", new LoginViewModel(request, product, "user and password required"));
                 }
 
                 // oauth parameters are all valid -> try to log in 
-                //check if user exists and password matches
+                // check if user exists and password matches
                 var user = await _userManager.Load(request.Username);
                 if (user is null || !await _userManager.CheckPasswordAsync(user, request.Password))
                 {
                     return (null, new AuthenticationError("invalid credentials", product));
-                    // _logger.LogWarning("{User} tried to log in with invalid credentials", request.Username);
-                    // return View("Login", new LoginViewModel(request, product, "invalid credentials"));
                 }
 
                 return (user, null);
-                // check if user is allowed to use product and generate challenge
             });
 
         private async Task<ILoginResult> CreatePrincipal(User user, IEnumerable<string> scopes, string clientId)
@@ -126,26 +122,16 @@ namespace Auth.Manager
             }
 
             identity.AddClaim(Claims.AuthorizedParty, clientId, Destinations.AccessToken);
-            var azp = new Claim(Claims.AuthorizedParty, clientId);
-            azp.SetDestinations(Destinations.AccessToken);
-
-            // principal.SetClaim(azp);
 
             IEnumerable<string> audiences = user.Products.Select(p => p.ClientId).Where(id => id is not null)!;
-            principal.SetAudiences(audiences);
-
-
-            // foreach (var claim in principal.Claims.Where(c => c.Type is OpenIddictConstants.Claims.Audience or OpenIddictConstants.Claims.AuthorizedParty))
-            // {
-            //     claim.GetDestinations();
-            //     claim.SetDestinations(OpenIddictConstants.Destinations.AccessToken);
-            //     claim.GetDestinations();
-            // }
+            foreach (string aud in audiences)
+            {
+                identity.AddClaim(Claims.Audience, aud, Destinations.AccessToken);
+            }
 
             var claimsPrincipal = new ClaimsPrincipal(principal);
 
             return new Success(claimsPrincipal);
-            // return SignIn(claimsPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
 
@@ -160,18 +146,9 @@ namespace Auth.Manager
             if (!await _productManager.HasConsentTypeAsync(product, ConsentTypes.Implicit))
             {
                 return (product, "The specified client application is not correctly configured.");
-                // Forbid(
-                //     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                //     properties: new AuthenticationProperties(new Dictionary<string, string?>
-                //     {
-                //         [OpenIddictServerAspNetCoreConstants.Properties.Error] = OpenIddictConstants.Errors.ServerError,
-                //         [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
-                //             "The specified client application is not correctly configured."
-                //     }));
             }
 
             // check if redirect uri is valid
-
             if (redirectUri is null || !await _productManager.ValidateRedirectUriAsync(product, redirectUri))
             {
                 return (product, "invalid redirect_uri");
