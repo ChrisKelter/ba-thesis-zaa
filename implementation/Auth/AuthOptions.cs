@@ -6,9 +6,8 @@ namespace Auth
     {
         public const string Key = "AuthOptions";
 
-        public string CertPath { get; set; } = "Keys"; 
-        public string SigningCert { get; set; } = "sign.crt";
-        public string EncryptionCert { get; set; } = "enc.crt";
+        public string SigningCertThumbprint { get; set; } = null!;
+        public string EncryptionCertThumbprint { get; set; } = null!;
 
         public double AccessTokenLifetimeMinutes { get; set; } = 5;
         public double RefreshTokenLifetimeHours { get; set; } = 5;

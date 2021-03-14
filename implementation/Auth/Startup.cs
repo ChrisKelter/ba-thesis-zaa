@@ -13,6 +13,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenIddict.Abstractions;
+using static Management.Util;
 
 namespace Auth
 {
@@ -62,33 +63,38 @@ namespace Auth
                 {
                     options
                         .AllowAuthorizationCodeFlow()
-                        .AllowRefreshTokenFlow();
+                        .AllowRefreshTokenFlow()
+                        .RequireProofKeyForCodeExchange();
 
-                    options.SetAuthorizationEndpointUris("/connect/authorize", "/connect/windows-authorize",
+                    options.SetAuthorizationEndpointUris(
+                        "/connect/authorize",
+                        "/connect/windows-authorize",
                         "/connect/form-authorize");
+
                     options.SetTokenEndpointUris("/connect/token");
                     options.SetUserinfoEndpointUris("/connect/userinfo");
 
-                    options.RegisterScopes(CustomScopes.WindowsAuth, OpenIddictConstants.Scopes.Profile, OpenIddictConstants.Scopes.Email);
+                    options.RegisterScopes(CustomScopes.WindowsAuth, OpenIddictConstants.Scopes.Profile,
+                        OpenIddictConstants.Scopes.Email);
 
+                    var authOptions = _config.GetSection(AuthOptions.Key).Get<AuthOptions>();
 
-                    var settings = _config.GetSection(AuthOptions.Key).Get<AuthOptions>();
+                    options.SetAccessTokenLifetime(authOptions.AccessTokenLifetime);
+                    options.SetRefreshTokenLifetime(authOptions.RefreshTokenLifetime);
 
-                    options.SetAccessTokenLifetime(settings.AccessTokenLifetime);
-                    options.SetRefreshTokenLifetime(settings.RefreshTokenLifetime);
-
-
-                    // TODO: enable by using an encryption key that is accessible by all products
-                    options.DisableAccessTokenEncryption();
-
+                    
                     if (_env.IsDevelopment())
                     {
                         options.AddEphemeralSigningKey().AddEphemeralEncryptionKey();
+                        options.DisableAccessTokenEncryption();
                     }
                     else
                     {
-                        // TODO: Use Keys from machine store
-                        options.AddEphemeralSigningKey().AddEphemeralEncryptionKey();
+                        var signingCertificate = LoadCertificate(authOptions.SigningCertThumbprint);
+                        options.AddSigningCertificate(signingCertificate);
+                        
+                        var encryptionCertificate = LoadCertificate(authOptions.EncryptionCertThumbprint);
+                        options.AddEncryptionCertificate(encryptionCertificate);
                     }
 
                     options.UseAspNetCore()

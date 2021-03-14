@@ -84,6 +84,10 @@ namespace Management
                 {
                     options.SetIssuer(authOptions.Authority);
                     options.AddAudiences(authOptions.ClientId);
+                    if (!string.IsNullOrWhiteSpace(authOptions.EncryptionCertThumbprint))
+                    {
+                        options.AddEncryptionCertificate(Util.LoadCertificate(authOptions.EncryptionCertThumbprint));
+                    }
                     options.UseAspNetCore();
                     options.UseSystemNetHttp();
                 });
