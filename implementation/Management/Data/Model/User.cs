@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Identity;
 
@@ -14,7 +13,7 @@ namespace Management.Data.Model
         public string? Gender { get; set; } = null!;
         public string? Birthday { get; set; } = null!;
         public HashSet<Product> Products { get; set; } = new();
-        
+
         public DateTime CreateObjectDateTime { get; set; } = DateTime.Now;
         public DateTime UpdateObjectDateTime { get; set; } = DateTime.Now;
 

@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Management.Data.Model;
+﻿using Management.Data.Model;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Management.Data
 {
@@ -17,11 +13,6 @@ namespace Management.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<Product>().Property(p => p.RedirectUris)
-                .HasConversion(
-                    uris => string.Join(' ', uris.Select(u => u.ToString())),
-                    uris => uris.Split(new[] {' '}).Select(u => new Uri(u, UriKind.Absolute)).ToList()
-                ).Metadata.SetValueComparer(new ValueComparer<List<Uri>>(false));
             
             // build relationships
             modelBuilder.Entity<Product>()
@@ -53,8 +44,8 @@ namespace Management.Data
                 .OnDelete(DeleteBehavior.NoAction);
         }
 
-        public DbSet<Product> Products => Set<Product>();
-        public DbSet<PkceChallenge> Challenges => Set<PkceChallenge>();
-        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+        // public DbSet<Product> Products => Set<Product>();
+        // public DbSet<PkceChallenge> Challenges => Set<PkceChallenge>();
+        // public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     }
 }

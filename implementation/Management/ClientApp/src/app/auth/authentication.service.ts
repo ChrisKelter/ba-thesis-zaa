@@ -1,9 +1,8 @@
 import {Injectable} from '@angular/core';
 import {OAuthService} from 'angular-oauth2-oidc';
 import {StorageService, StorageType} from './storage.service';
-import {state} from '@angular/animations';
 import {AuthService} from 'ngx-auth';
-import { HttpErrorResponse, HttpRequest } from '@angular/common/http';
+import {HttpErrorResponse, HttpRequest} from '@angular/common/http';
 import {from, Observable, of, throwError} from 'rxjs';
 import {catchError, map} from 'rxjs/operators';
 import {TokenResponse} from './TokenResponse';
@@ -28,10 +27,10 @@ export class AuthenticationService implements AuthService {
   // TODO: try avoid created interface
   refreshToken(): Observable<TokenResponse> {
     return from(this.oAuthService.refreshToken()).pipe(map(res => {
-      return  {
-        accessToken: res.access_token,
-        refreshToken: res.refresh_token
-      };
+        return {
+          accessToken: res.access_token,
+          refreshToken: res.refresh_token
+        };
       }),
       catchError(err => {
         this.logout();
@@ -39,6 +38,7 @@ export class AuthenticationService implements AuthService {
       })
     );
   }
+
   refreshShouldHappen(response: HttpErrorResponse, request?: HttpRequest<any>): boolean {
     return response.status === 401;
   }
@@ -47,12 +47,12 @@ export class AuthenticationService implements AuthService {
     console.log(this.oAuthService.tokenEndpoint);
     console.log(req);
     if (!this.oAuthService.tokenEndpoint) {
-    return false;
-  }
+      return false;
+    }
     return req.url.endsWith(this.oAuthService.tokenEndpoint);
   }
 
-  public tryLoginCodeFlow(): Promise<boolean>  {
+  public tryLoginCodeFlow(): Promise<boolean> {
     return this.oAuthService.loadDiscoveryDocumentAndTryLogin();
   }
 
@@ -63,10 +63,23 @@ export class AuthenticationService implements AuthService {
       this.storageService.setType(StorageType.SESSION_STORAGE);
     }
 
-    return this.oAuthService.loadDiscoveryDocumentAndLogin({state: tryWindows ? '' : 'no-windows'});
+    tryWindows ? this.enableWinAuth() : this.disableWinAuth();
+
+    return this.oAuthService.loadDiscoveryDocumentAndLogin();
   }
 
   public logout(): void {
     this.oAuthService.logOut();
+  }
+
+  private enableWinAuth(): void {
+    const scope = this.oAuthService.scope ?? '';
+    if (!scope.includes('windows_auth')) {
+      this.oAuthService.scope = scope + ' windows_auth';
+    }
+  }
+
+  private disableWinAuth(): void {
+    this.oAuthService.scope = this.oAuthService.scope?.replace('windows_auth', '');
   }
 }

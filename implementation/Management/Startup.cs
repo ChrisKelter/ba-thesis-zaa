@@ -4,7 +4,6 @@ using Management.Data;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Management.Data.Repository;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -13,6 +12,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Newtonsoft.Json;
+using OpenIddict.Abstractions;
+using OpenIddict.Validation.AspNetCore;
 
 namespace Management
 {
@@ -23,9 +24,8 @@ namespace Management
             var builder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
-                /*.AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json"
-                    ,
-                    optional: true, reloadOnChange: false)*/
+                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json",
+                    optional: true, reloadOnChange: false)
                 .AddEnvironmentVariables();
 
             Configuration = builder.Build();
@@ -38,10 +38,13 @@ namespace Management
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-
             // database context
             services.AddDbContext<ZaaDbContext>(
-                options => { options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")); }
+                options =>
+                {
+                    options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
+                    options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
+                }
             );
 
             // provides helpful error information in the development environment
@@ -54,31 +57,46 @@ namespace Management
                 .AddUserManager<UserManager>()
                 .AddDefaultTokenProviders();
 
-            services.AddAuthentication(options =>
+            services.Configure<IdentityOptions>(options =>
             {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(options =>
-            {
-                options.IncludeErrorDetails = true; // TODO: remove me (just for debugging)
-                options.Authority = Configuration["Auth:Authority"];
-                options.AutomaticRefreshInterval = TimeSpan.FromHours(Configuration.GetValue<double>("Auth:RefreshIntervalHours"));
-                options.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
-                options.TokenValidationParameters.ValidAudiences = new[] {Configuration["Auth:Audience"]};
+                // Configure Identity to use the same JWT claims as OpenIddict instead
+                // of the legacy WS-Federation claims it uses by default (ClaimTypes),
+                // which saves you from doing the mapping in your authorization controller.
+                options.ClaimsIdentity.UserNameClaimType = OpenIddictConstants.Claims.Name;
+                options.ClaimsIdentity.UserIdClaimType = OpenIddictConstants.Claims.Subject;
+                options.ClaimsIdentity.RoleClaimType = OpenIddictConstants.Claims.Role;
             });
 
-            /*services.AddAuthorization(options =>
+            services.AddAuthentication(options =>
             {
-                
-            });*/
+                options.DefaultScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+                options.DefaultAuthenticateScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+            });
 
+            var authOptions = Configuration.GetSection(AuthOptions.Key).Get<AuthOptions>();
+            services.AddOpenIddict()
+                .AddCore(options => options
+                    .UseEntityFrameworkCore()
+                    .UseDbContext<ZaaDbContext>()
+                    .ReplaceDefaultEntities<Product, Authorization, Scope, Token, string>())
+                .AddValidation(options =>
+                {
+                    options.SetIssuer(authOptions.Authority);
+                    options.AddAudiences(authOptions.ClientId);
+                    if (!string.IsNullOrWhiteSpace(authOptions.EncryptionCertThumbprint))
+                    {
+                        options.AddEncryptionCertificate(Util.LoadCertificate(authOptions.EncryptionCertThumbprint));
+                    }
+                    options.UseAspNetCore();
+                    options.UseSystemNetHttp();
+                });
 
             // DI
             // services.AddScoped<IService, Service>();
-            services.AddScoped<ProductRepository>();
+            // services.AddScoped<ProductRepository>();
             services.AddScoped<UserRepository>();
-            services.AddScoped<IProductManager, ProductManager>();
+            services.AddScoped<ProductManager>();
 
             services.AddControllers().AddNewtonsoftJson(x =>
                 x.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore);
@@ -100,7 +118,7 @@ namespace Management
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
-                SwaggerConfig.SwaggerUiConfig(app,Configuration);
+                SwaggerConfig.SwaggerUiConfig(app, Configuration);
             }
             else
             {

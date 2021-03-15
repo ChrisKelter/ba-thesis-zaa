@@ -58,7 +58,7 @@ namespace Test
                 // remove the existing context configuration
                 var descriptor = services.SingleOrDefault(d =>
                     d.ServiceType == typeof(DbContextOptions<ZaaDbContext>));
-                if (descriptor != null)
+                if (descriptor is not null)
                     services.Remove(descriptor);
 
                 // database context
@@ -68,7 +68,6 @@ namespace Test
                         // const string connectionString = "Server=(localdb)\\mssqllocaldb;Database=ZAA-Test;Trusted_Connection=True;MultipleActiveResultSets=true";
                         // options.UseSqlServer(connectionString);
                         options.UseInMemoryDatabase("ZaaTestDB");
-                        // options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTrackingWithIdentityResolution);
                     });
 
                 // INSERT TEST DATA
@@ -76,9 +75,8 @@ namespace Test
                 using var scope = sp.CreateScope();
                 var scopedServices = scope.ServiceProvider;
                 using var db = scopedServices.GetRequiredService<ZaaDbContext>();
-                
-                var logger = scopedServices
-                    .GetRequiredService<ILogger<CustomWebApplicationFactory<TStartup>>>();
+
+                var logger = scopedServices.GetRequiredService<ILogger<CustomWebApplicationFactory<TStartup>>>();
                 db.Database.EnsureDeleted();
                 db.Database.EnsureCreated();
                 try
@@ -102,15 +100,17 @@ namespace Test
         public static CustomWebApplicationFactory<TStartup> CreateFactoryWithAdmin()
         {
             return new(AuthType.ADMIN_AUTH);
-        }   
-        
-        public static CustomWebApplicationFactory<TStartup> CreateFactoryWithWindowsAdmin() => new(AuthType.WINDOWS_AUTH);
+        }
+
+        public static CustomWebApplicationFactory<TStartup> CreateFactoryWithWindowsAdmin() =>
+            new(AuthType.WINDOWS_AUTH);
 
         public HttpClient CreateClientWithTestAuth()
         {
             var client = CreateClient(new WebApplicationFactoryClientOptions
             {
-                AllowAutoRedirect = false
+                AllowAutoRedirect = false,
+                BaseAddress = new Uri("https://localhost")
             });
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Test");
@@ -121,7 +121,8 @@ namespace Test
         {
             return CreateClient(new WebApplicationFactoryClientOptions
             {
-                AllowAutoRedirect = false
+                AllowAutoRedirect = false,
+                BaseAddress = new Uri("https://localhost")
             });
         }
     }

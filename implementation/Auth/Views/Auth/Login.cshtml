@@ -1,0 +1,39 @@
+@model Auth.ViewModel.LoginViewModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>ZAA Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<main>
+    <h1>Login</h1>
+    @if (Model.product is not null)
+    {
+        <p>@Model.product.DisplayName</p>
+    }
+    @if (Model.message is not null)
+    {
+        <p id="message">@Model.message</p>
+    }
+    <form method="post">
+        <div class="form-field">
+            <label for="username">User</label>
+            <input id="username" type="text" name="username" autocomplete="username" required>
+        </div>
+        <div class="form-field">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit">Login</button>
+
+        @foreach (var (key, value) in Model.request.GetParameters().Where((pair) => pair.Key!="username" && pair.Key !="password"))
+        {
+            @:<input type="hidden" name="@key" value="@value">
+        }
+    </form>
+</main>
+</body>
+
+</html>

@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Management.Data.Model;
+﻿using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Management.Controllers.DTO
@@ -32,7 +30,7 @@ namespace Management.Controllers.DTO
     [BindProperties]
     public class PagingResponseDTO<T>
     {
-        public int count = 0;
-        public List<T> elements = new();
+        public long Count = 0;
+        public List<T> Elements = new();
     }
 }

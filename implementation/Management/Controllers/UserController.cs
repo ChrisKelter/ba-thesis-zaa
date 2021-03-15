@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Management.Controllers.DTO;
@@ -19,10 +18,10 @@ namespace Management.Controllers
     public class UserController : ControllerBase
     {
         private readonly UserManager _userManager;
-        private readonly IProductManager _productManager;
+        private readonly ProductManager _productManager;
         private readonly ILogger<UserController> _logger;
 
-        public UserController(UserManager userManager, IProductManager productManager, ILogger<UserController> logger)
+        public UserController(UserManager userManager, ProductManager productManager, ILogger<UserController> logger)
         {
             _userManager = userManager;
             _productManager = productManager;
@@ -41,10 +40,10 @@ namespace Management.Controllers
         {
             return new PagingResponseDTO<UserDTO>()
             {
-                count = String.IsNullOrEmpty(pagingRequest.Filter)
+                Count = String.IsNullOrEmpty(pagingRequest.Filter)
                     ? await _userManager.Count()
                     : await _userManager.Count(pagingRequest.Filter),
-                elements = (await _userManager.LoadPaged(pagingRequest)).Select(u => new UserDTO(u)).ToList()
+                Elements = (await _userManager.LoadPaged(pagingRequest)).Select(u => new UserDTO(u)).ToList()
             };
         }
         
