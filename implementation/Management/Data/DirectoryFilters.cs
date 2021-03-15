@@ -1,0 +1,26 @@
+﻿using System;
+using System.DirectoryServices.AccountManagement;
+using Management.Data.Model;
+
+namespace Management.Data
+{
+    public class DirectoryFilters : AdvancedFilters
+    {
+        private static string CREATED_ATTRIBUTE = "whenCreated";
+        private static string UPDATED_ATTRIBUTE = "whenChanged";
+        
+        public DirectoryFilters(Principal p) : base(p) {}
+
+        public void CreatedAfter(DateTime value)
+        {
+            var strValue = value.ToString("yyyyMMddHHmmss.0Z");
+            AdvancedFilterSet(CREATED_ATTRIBUTE, strValue, typeof(string), MatchType.GreaterThanOrEquals);
+        }
+
+        public void UpdatedAfter(DateTime value)
+        {
+            var strValue = value.ToString("yyyyMMddHHmmss.0Z");
+            AdvancedFilterSet(UPDATED_ATTRIBUTE, strValue, typeof(string), MatchType.GreaterThanOrEquals);
+        }
+    }
+}

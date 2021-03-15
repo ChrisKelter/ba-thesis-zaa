@@ -1,11 +1,8 @@
-﻿using System.Collections.Generic;
-using System.ComponentModel.Design;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using System.DirectoryServices;  
 using System.DirectoryServices.AccountManagement;
 using System.Linq;
-using Management.Data.Model;
-
 
 namespace Management.Data.Manager
 {
@@ -26,8 +23,12 @@ namespace Management.Data.Manager
             return Task.Run(() => {  
                 PrincipalContext context = new PrincipalContext(ContextType.ApplicationDirectory, "localhost",
                     "CN=zaa-ad-1,DC=zaa,DC=at");  
-                UserPrincipal principal = new(context);  
+                UserPrincipal principal = new(context);
                 principal.UserPrincipalName = $"*{keyword}*";
+                
+                var filter = new DirectoryFilters(principal);
+                filter.CreatedAfter(DateTime.UtcNow.AddDays(-1));
+                
                 PrincipalSearcher searcher = new(principal);
                 return searcher.FindAll()
                     .AsQueryable().Cast<UserPrincipal>()
