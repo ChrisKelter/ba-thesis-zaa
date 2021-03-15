@@ -40,8 +40,6 @@ export class AuthenticationService implements AuthService {
   }
 
   refreshShouldHappen(response: HttpErrorResponse, request?: HttpRequest<any>): boolean {
-    console.log(this.oAuthService.getAccessTokenExpiration());
-    console.log(Date.now());
     return this.oAuthService.getAccessTokenExpiration() < Date.now() || response.status === 401;
   }
 
