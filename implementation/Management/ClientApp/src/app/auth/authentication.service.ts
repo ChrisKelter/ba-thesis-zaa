@@ -17,7 +17,7 @@ export class AuthenticationService implements AuthService {
   }
 
   isAuthorized(): Observable<boolean> {
-    return of(this.oAuthService.hasValidAccessToken());
+    return of(!!this.oAuthService.getRefreshToken());
   }
 
   getAccessToken(): Observable<string> {
@@ -40,12 +40,12 @@ export class AuthenticationService implements AuthService {
   }
 
   refreshShouldHappen(response: HttpErrorResponse, request?: HttpRequest<any>): boolean {
-    return response.status === 401;
+    console.log(this.oAuthService.getAccessTokenExpiration());
+    console.log(Date.now());
+    return this.oAuthService.getAccessTokenExpiration() < Date.now() || response.status === 401;
   }
 
   verifyRefreshToken(req: HttpRequest<any>): boolean {
-    console.log(this.oAuthService.tokenEndpoint);
-    console.log(req);
     if (!this.oAuthService.tokenEndpoint) {
       return false;
     }
@@ -66,6 +66,10 @@ export class AuthenticationService implements AuthService {
     tryWindows ? this.enableWinAuth() : this.disableWinAuth();
 
     return this.oAuthService.loadDiscoveryDocumentAndLogin();
+  }
+
+  public loadDiscoveryDocument(): void {
+    this.oAuthService.loadDiscoveryDocument().then();
   }
 
   public logout(): void {
