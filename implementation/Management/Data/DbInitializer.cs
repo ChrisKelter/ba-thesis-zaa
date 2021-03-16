@@ -1,91 +1,121 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Collections.Immutable;
+using System.Threading.Tasks;
+using Management.Data.Manager;
 using Management.Data.Model;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Management.Data
 {
     public static class DbInitializer
     {
-        public static void Initialize(ZaaDbContext context)
+        public static async Task Initialize(IServiceProvider services)
         {
-            context.Database.EnsureCreated();
+            var context = services.GetRequiredService<ZaaDbContext>();
+            var logger = services.GetRequiredService<ILogger<Startup>>();
+            UserManager userManager = services.GetRequiredService<UserManager>();
+            ProductManager productManager = services.GetRequiredService<ProductManager>();
 
-            // Look for any users.
-            if (context.Users.Any())
+            await context.Database.EnsureCreatedAsync();
+
+            logger.LogInformation("Initializing database");
+
+            const string password = "Passwd1!";
+            var admin = await userManager.Load("admin") ?? await userManager.Save(new User
             {
-                Console.WriteLine("Database already initialized");
-                return; // DB has been seeded
-            }
-
-            Console.WriteLine("Initializing database");
-
-
-            // Passwd1!
-            const string passwordHash =
-                "AQAAAAEAACcQAAAAEDNz3AvRCsDjgzrMoub805HoYicuNJM788Qdiv5u7FgdTiztfbyJTnc4LbeF6QLKLA==";
-
-            // add admin user
-            var adminUser = context.Users.Add(new User
-            {
-                UserName = "admin", 
+                UserName = "admin",
                 FirstName = "Admin",
                 LastName = "Istrator",
                 WindowsIdentity =
                     $"{Environment.GetEnvironmentVariable("UserDomain")}\\{Environment.GetEnvironmentVariable("UserName")}",
-                NormalizedUserName = "admin".ToUpper(), 
                 Email = "admin@example.com",
-                PasswordHash = passwordHash
-            }).Entity;
+            }, password) ?? throw new Exception("could not create admin");
 
-            // add non admin users to db
-            var userNames = new[] {"max", "susi"};
-            var firstNames = new[] {"Max", "Susi"};
-            var lastNames = new[] {"Mustermann", "Kaufgern"};
-            var users = userNames.Select((u, i) => new User
+            var max = await userManager.Load("max") ?? await userManager.Save(new User
             {
-                UserName = u,
-                FirstName = firstNames[i],
-                LastName = lastNames[i],
-                CreateObjectUser = adminUser,
-                NormalizedUserName = u.ToUpper(), 
-                Email = $"{u}@example.com", 
-                PasswordHash = passwordHash
-            }).ToList();
-            context.Users.AddRange(users);
+                UserName = "max",
+                FirstName = "Max",
+                LastName = "Mustermann",
+                Email = "max@example.com",
+            }, password) ?? throw new Exception("could not create max");
 
-            var managementProduct = new Product
+            var susi = await userManager.Load("susi") ?? await userManager.Save(new User
             {
-                Name = "User and Product Management",
-                ID = "management",
-                ClientID = "management",
-                CreateObjectUser = adminUser,
-                UpdateObjectUser = adminUser,
-                RedirectUris = new List<Uri>
+                UserName = "susi",
+                FirstName = "Susi",
+                LastName = "Kaufgern",
+                Email = "susi@example.com",
+            }, password) ?? throw new Exception("could not create susi");
+
+
+            if (await userManager.Count() < 5)
+            {
+                for (var i = 0; i < 300; i++)
                 {
-                    new("https://localhost:44346/login"),
-                    new("https://localhost:44346/swagger/oauth2-redirect.html")
-                },
-                Users = new HashSet<User> {adminUser}
-            };
-            context.Products.Add(managementProduct);
+                    var name = Util.RandomString(8).ToLower();
+                    await userManager.Save(new User
+                    {
+                        UserName = name,
+                        FirstName = name,
+                        LastName = name.ToUpper(),
+                        Email = name + "@example.com"
+                    }, password);
+                }
+            }
 
-            for (var i = 1; i < 5; i++)
+
+            if (await productManager.FindByClientIdAsync("management") is null)
             {
-                context.Products.Add(new Product
+                const string managementUri = "https://localhost:44346";
+                await productManager.Save(new Product
                 {
-                    Name = $"The example product #{i}",
-                    ID = $"example{i}",
-                    ClientID = $"exampleID-{i}",
-                    CreateObjectUser = adminUser,
-                    UpdateObjectUser = adminUser,
-                    RedirectUris = new List<Uri> {new($"https://{i}.example.com/redirect")},
-                    Users = new HashSet<User> {adminUser}
+                    ClientId = "management",
+                    DisplayName = "User and Product Management",
+                    RedirectUriStrings = ImmutableList.Create($"{managementUri}/swagger/oauth2-redirect.html",
+                        $"{managementUri}/login"),
+                    Users = {admin},
                 });
             }
 
-            context.SaveChanges();
+            if (await productManager.FindByClientIdAsync("native") is null)
+            {
+                await productManager.Save(new Product
+                {
+                    ClientId = "native",
+                    DisplayName = "Example Native Client",
+                    RedirectUriStrings = ImmutableList.Create("native.app://login"),
+                    Users = {admin, max, susi},
+                });
+            }
+
+            if (await productManager.FindByClientIdAsync("postman") is null)
+            {
+                await productManager.Save(new Product
+                {
+                    ClientId = "postman",
+                    DisplayName = "Postman",
+                    RedirectUriStrings = ImmutableList.Create("https://oauth.pstmn.io/v1/callback"),
+                    Users = {admin, max},
+                });
+            }
+
+            if (await productManager.Count() < 5)
+            {
+                for (var i = 1; i < 5; i++)
+                {
+                    await productManager.Save(new Product
+                    {
+                        ClientId = Util.RandomString(20),
+                        DisplayName = $"The example product #{i}",
+                        RedirectUriStrings = ImmutableList.Create($"https://{i}.example.com/redirect"),
+                        Users = new HashSet<User> {admin, susi}
+                    });
+                }
+            }
+
+            logger.LogInformation("Database initialized");
         }
     }
 }

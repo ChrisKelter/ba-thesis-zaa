@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Runtime.Versioning;
 using System.Threading.Tasks;
 using Auth;
 using Management.Controllers.DTO;
@@ -316,7 +313,7 @@ namespace Test.Manager
                 SortOrder = "asc"
             };
 
-            var usersAsc = (await _userManager.LoadPaged(pagingDto))!;
+            var usersAsc = await _userManager.LoadPaged(pagingDto);
             Assert.NotNull(usersAsc);
             Assert.AreEqual(3, usersAsc.Count);
 
@@ -465,7 +462,7 @@ namespace Test.Manager
             var produces = (await _userManager.Products(adminUser))!;
             Assert.NotNull(produces);
             Assert.AreEqual(3, produces.Count);
-            var productIds = produces.Select(p => p.ID).ToList();
+            var productIds = produces.Select(p => p.Id).ToList();
             CollectionAssert.Contains(productIds, "management");
             CollectionAssert.Contains(productIds, "product-test-id");
             CollectionAssert.Contains(productIds, "product-test-2-id");

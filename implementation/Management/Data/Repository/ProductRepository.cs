@@ -1,4 +1,4 @@
-﻿using System;
+﻿/*using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -24,7 +24,7 @@ namespace Management.Data.Repository
         {
             return await _zaaDbContext.Set<Product>()
                 .Include(p => p.Users)
-                .FirstOrDefaultAsync(p => p.ID.Equals(key));
+                .FirstOrDefaultAsync(p => p.Id!.Equals(key));
         }
 
         public async Task<bool> Exists(Product product)
@@ -34,7 +34,7 @@ namespace Management.Data.Repository
 
         public async Task<bool> HasUser(Product product, User user)
         {
-            Product stored = await Get(product.ID) ?? throw new InvalidOperationException("Product not stored in database");
+            Product stored = await Get(product.Id!) ?? throw new InvalidOperationException("Product not stored in database");
             return stored.Users.Contains(user);
         }
 
@@ -43,7 +43,7 @@ namespace Management.Data.Repository
         {
             var filterValue = filter.Trim();
             var filteredProducts = _zaaDbContext.Products
-                .Where(p => p.Name.Contains(filterValue));
+                .Where(p => p.DisplayName!=null&&p.DisplayName.Contains(filterValue));
             
             // to pagination
             return await Paged(filteredProducts, page, pageSize, orderBy, sortOrder);
@@ -51,7 +51,7 @@ namespace Management.Data.Repository
 
         public async Task<int> CountFiltered(string filter)
         {
-            return await _zaaDbContext.Products.Where(p => p.Name.Contains(filter)).CountAsync();
+            return await _zaaDbContext.Products.Where(p => p.DisplayName!=null && p.DisplayName.Contains(filter)).CountAsync();
         }
     }
-}
+}*/

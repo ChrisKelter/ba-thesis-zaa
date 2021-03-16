@@ -18,10 +18,10 @@ namespace Management.Controllers
     public class ProductController : ControllerBase
     {
         private readonly ILogger<UserController> _logger;
-        private readonly IProductManager _productManager;
+        private readonly ProductManager _productManager;
         private readonly UserManager _userManager;
 
-        public ProductController(ILogger<UserController> logger, IProductManager productManager,
+        public ProductController(ILogger<UserController> logger, ProductManager productManager,
             UserManager userManager)
         {
             _logger = logger;
@@ -42,12 +42,11 @@ namespace Management.Controllers
         [HttpGet("paged")]
         public async Task<ActionResult<PagingResponseDTO<ProductDTO>>> Get([FromQuery] PagingRequestDTO pagingRequest)
         {
-            return new PagingResponseDTO<ProductDTO>()
+            var paged = await _productManager.LoadPaged(pagingRequest);
+            return new PagingResponseDTO<ProductDTO>
             {
-                count = String.IsNullOrEmpty(pagingRequest.Filter)
-                    ? await _productManager.Count()
-                    : await _productManager.Count(pagingRequest.Filter),
-                elements = (await _productManager.LoadPaged(pagingRequest)).Select(p => new ProductDTO(p)).ToList()
+                Count = paged.Count,
+                Elements = paged.Elements.Select(p => new ProductDTO(p)).ToList()
             };
         }
         
@@ -75,11 +74,11 @@ namespace Management.Controllers
             
             var product = new Product
             {
-                Name = request.Name,
-                RedirectUris = request.RedirectUris.Select(u => new Uri(u)).ToList(),
+                DisplayName = request.Name,
+                RedirectUriStrings  = request.RedirectUris,
                 UpdateObjectUser = currentUser,
                 CreateObjectUser = currentUser,
-                ClientID = Util.RandomString(20)
+                ClientId = Util.RandomString(20)
             };
             _logger.LogDebug("saved {Product}", product);
 
@@ -99,8 +98,8 @@ namespace Management.Controllers
             if (username is null) return BadRequest();
             var currentUser = await _userManager.Load(username);
 
-            dbProduct.Name = request.Name;
-            dbProduct.RedirectUris = request.RedirectUris.Select(u => new Uri(u)).ToList();
+            dbProduct.DisplayName = request.Name;
+            dbProduct.RedirectUriStrings = request.RedirectUris;
             dbProduct.UpdateObjectUser = currentUser;
             dbProduct.UpdateObjectDateTime = DateTime.Now;
 
@@ -156,13 +155,13 @@ namespace Management.Controllers
             var product = await _productManager.Load(id);
             if (product is null)
             {
-                _logger.LogWarning($"Tried to delete non existing product {id}");
+                _logger.LogWarning("Tried to delete non existing product {Id}",id);
                 return NotFound();
             }
 
 
             await _productManager.Remove(product);
-            _logger.LogInformation($"deleted product {product}");
+            _logger.LogInformation("deleted product {Product}",product);
             return Ok();
         }
     }

@@ -10,9 +10,10 @@ export const oauthModuleConfig: OAuthModuleConfig = {
 
 export const authConfig: AuthConfig = {
   issuer: env.authServer,
-  // loginUrl: env.authServer + '/auth/authorize',
-  // tokenEndpoint: env.authServer + '/auth/token',
+  // loginUrl: env.authServer + '/connect/authorize',
+  // tokenEndpoint: env.authServer + '/connect/token',
   redirectUri: env.frontendServer + '/login',
+  logoutUrl: env.frontendServer + '/login',
   clientId: env.clientId,
   scope: env.scope,
   responseType: 'code',

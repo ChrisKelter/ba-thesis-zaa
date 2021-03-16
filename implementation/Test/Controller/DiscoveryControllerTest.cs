@@ -42,7 +42,7 @@ namespace Test.Controller
         [Test]
         public async Task Jwks()
         {
-            var response = await _client.GetAsync("/.well-known/jwks.json");
+            var response = await _client.GetAsync("/.well-known/jwks");
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
 
             var responseString = await response.Content.ReadAsStringAsync();

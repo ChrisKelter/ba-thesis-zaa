@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Security;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Web;
 
 namespace Management
@@ -36,6 +38,15 @@ namespace Management
             }
 
             return new string(randomString);
+        }
+        
+        public static X509Certificate2 LoadCertificate(string thumbprint)
+        {
+            using var certStore = new X509Store(StoreName.My, StoreLocation.CurrentUser);
+            certStore.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly);
+            var find = certStore.Certificates.Find(X509FindType.FindByThumbprint, thumbprint, false);
+            if (find.Count != 1) throw new SecurityException($"Could not find certificate with thumbprint {thumbprint} in store!");
+            return find[0]!;
         }
     }
 }

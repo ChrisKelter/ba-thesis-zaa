@@ -1,8 +1,5 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using Management.Data.Model;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Management.Controllers.DTO
 {
