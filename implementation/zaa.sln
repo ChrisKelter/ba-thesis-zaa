@@ -6,6 +6,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Management", "Management\Ma
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Auth", "Auth\Auth.csproj", "{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ExampleClients", "ExampleClients", "{98B0F3A3-E27C-4269-9B37-D710C089B28E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinFormsClient", "WinFormsClient\WinFormsClient.csproj", "{29D80AE4-13B2-4B32-82B6-DC900E24CDA9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +28,12 @@ Global
 		{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{29D80AE4-13B2-4B32-82B6-DC900E24CDA9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{29D80AE4-13B2-4B32-82B6-DC900E24CDA9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{29D80AE4-13B2-4B32-82B6-DC900E24CDA9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{29D80AE4-13B2-4B32-82B6-DC900E24CDA9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{29D80AE4-13B2-4B32-82B6-DC900E24CDA9} = {98B0F3A3-E27C-4269-9B37-D710C089B28E}
 	EndGlobalSection
 EndGlobal
