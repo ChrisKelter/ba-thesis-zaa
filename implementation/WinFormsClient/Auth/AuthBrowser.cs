@@ -14,37 +14,35 @@ namespace WinFormsClient.Auth
     {
         public async Task<BrowserResult> InvokeAsync(BrowserOptions options, CancellationToken cancel = default)
         {
-            var result = new BrowserResult {ResultType = UserCancel};
+            var source = new TaskCompletionSource<BrowserResult>();
+            cancel.Register(() => source.TrySetCanceled(cancel));
+
             var webView = new WebView2 {Dock = DockStyle.Fill};
-            
-            // TODO: maybe find a better option without need for semaphore
-            var semaphore = new SemaphoreSlim(0, 1);
 
             // The webview needs a folder where it can write its cache and other temporary files
-            var userDataFolder =
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "WinFormsClient");
-            var environment = CoreWebView2Environment.CreateAsync(null, userDataFolder).Result;
+            var userDataFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinFormsClient");
+            var environment = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
             await webView.EnsureCoreWebView2Async(environment);
 
             // when a navigation to another url starts we check if is the redirect url
             webView.CoreWebView2.NavigationStarting += (_, args) =>
             {
-                if (args.Uri.StartsWith(options.EndUrl,StringComparison.OrdinalIgnoreCase))
+                if (args.Uri.StartsWith(options.EndUrl, StringComparison.OrdinalIgnoreCase))
                 {
-                    result = new BrowserResult{ResultType = Success, Response = args.Uri};
-                    semaphore.Release();
+                    source.SetResult(new BrowserResult {ResultType = Success, Response = args.Uri});
                 }
             };
-            
+
             // set the initial url the webview loads
             webView.Source = new Uri(options.StartUrl);
 
             // with windows auth no ui is needed. we give it timeout and only show the ui if it's necessary
             var timeout = TimeSpan.FromSeconds(1);
-            if (options.DisplayMode == DisplayMode.Hidden && await semaphore.WaitAsync(timeout, cancel))
+            if (options.DisplayMode == DisplayMode.Hidden)
             {
-                return result;
+                await Task.Delay(timeout, cancel);
+                if (source.Task.IsCompleted) return source.Task.Result;
             }
 
             // create form window where the webview will be visible
@@ -55,16 +53,15 @@ namespace WinFormsClient.Auth
                 Width = 480,
                 Height = 480,
             };
-            
+
             // when the user closes the webview window we return with the UserCancel result
-            form.FormClosed += (_,_) => semaphore.Release();
+            form.FormClosed += (_, _) => source.SetResult(new BrowserResult {ResultType = UserCancel});
 
             form.Controls.Add(webView);
             form.Show();
 
-            await semaphore.WaitAsync(cancel);
+            var result = await source.Task;
             form.Hide();
-            
             return result;
         }
     }
