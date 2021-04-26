@@ -23,7 +23,6 @@ namespace Management.Jobs
             _logger = logger;
             _activeDirectoryManager = activeDirectoryManager;
             _userManager = userManager;
-
         }
         
         public async Task Execute(IJobExecutionContext context)

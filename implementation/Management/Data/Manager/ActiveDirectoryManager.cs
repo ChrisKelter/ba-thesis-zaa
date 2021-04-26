@@ -6,6 +6,7 @@ using System.DirectoryServices.AccountManagement;
 using System.Linq;
 using Management.Data.Model;
 using Microsoft.Extensions.Configuration;
+using Quartz.Logging;
 
 namespace Management.Data.Manager
 {
@@ -105,13 +106,15 @@ namespace Management.Data.Manager
             string updateDate = GetPropertyFromADPrincipal(principal, "whenChanged");
             if (!String.IsNullOrEmpty(updateDate))
             {
-                user.UpdateObjectDateTime = DateTime.Parse(updateDate);
+                // add Z to define that date in string is in UTC (see ISO)
+                user.UpdateObjectDateTime = DateTime.Parse(updateDate + "Z");
             }
             
             string createDate= GetPropertyFromADPrincipal(principal, "whenCreated");
             if (!String.IsNullOrEmpty(createDate))
             {
-                user.CreateObjectDateTime = DateTime.Parse(createDate);;
+                // add Z to define that date in string is in UTC (see ISO)
+                user.CreateObjectDateTime = DateTime.Parse(createDate + "Z");;
             }
 
             return user;

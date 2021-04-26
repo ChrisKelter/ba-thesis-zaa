@@ -225,9 +225,14 @@ namespace Management.Data.Manager
                     }
                 }
                 
-                else
+                else if (updateUser is null)
                 {
                     Logger.LogError($"user with username '{adUser.UserName}' does not exist");
+                }
+
+                else
+                {
+                    Logger.LogInformation($"user '{adUser.UserName}' has previously updated and won't be changed");
                 }
             }
         }
