@@ -193,6 +193,11 @@ namespace Management.Data.Manager
                         Logger.LogError($"failed to import new user '{adUser.UserName}' from AD");
                     }
                 }
+
+                else
+                {
+                    Logger.LogError($"user with username '{adUser.UserName}' already exists");
+                }
             }
         }
 
@@ -218,6 +223,11 @@ namespace Management.Data.Manager
                     {
                         Logger.LogError($"failed to update user '{adUser.UserName}' from AD");
                     }
+                }
+                
+                else
+                {
+                    Logger.LogError($"user with username '{adUser.UserName}' does not exist");
                 }
             }
         }
