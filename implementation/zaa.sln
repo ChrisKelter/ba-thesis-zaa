@@ -25,4 +25,7 @@ Global
 		{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D435DED2-9E05-43AC-A3C0-DC894E96B6FB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+	EndGlobalSection
 EndGlobal
+0
