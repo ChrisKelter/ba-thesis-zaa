@@ -1,6 +1,5 @@
 ﻿using System;
 using System.DirectoryServices.AccountManagement;
-using Management.Data.Model;
 
 namespace Management.Data
 {
@@ -21,6 +20,7 @@ namespace Management.Data
         {
             var strValue = value.ToString("yyyyMMddHHmmss.0Z");
             AdvancedFilterSet(UPDATED_ATTRIBUTE, strValue, typeof(string), MatchType.GreaterThanOrEquals);
+            AdvancedFilterSet(CREATED_ATTRIBUTE, strValue, typeof(string), MatchType.LessThanOrEquals); // to get just users that has been created
         }
     }
 }

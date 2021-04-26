@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.DirectoryServices.AccountManagement;
 using System.Linq;
 using System.Threading.Tasks;
 using Management.Controllers.DTO;
@@ -172,5 +173,50 @@ namespace Management.Data.Manager
             await _userRepository.HasProduct(user, product);
 
         public async Task LoadForProduct(Product product) => await _userRepository.LoadForProduct(product);
+
+        public async Task ImportUsersFromActiveDirectory(List<User> adUsers)
+        {
+            foreach (var adUser in adUsers)
+            {
+                if (!await Exists(adUser.UserName))
+                {
+                    var saved = await Save(adUser);
+                    if (saved != null)
+                    {
+                        Logger.LogInformation($"imported new user '{saved.UserName}' from AD");
+                    }
+
+                    else
+                    {
+                        Logger.LogError($"failed to import new user '{adUser.UserName}' from AD");
+                    }
+                }
+            }
+        }
+
+        public async Task UpdateUsersFromActiveDirectory(List<User> adUsers)
+        {
+            foreach (var adUser in adUsers)
+            {
+                var updateUser = await Load(adUser.UserName);
+                if (updateUser != null && updateUser.UpdateObjectDateTime < adUser.UpdateObjectDateTime)
+                {
+                    updateUser.FirstName = adUser.FirstName;
+                    updateUser.LastName = adUser.LastName;
+                    updateUser.Email = adUser.Email;
+                    
+                    var saved = await Save(updateUser);
+                    if (saved != null)
+                    {
+                        Logger.LogInformation($"updated user '{saved.UserName}' from AD");
+                    }
+
+                    else
+                    {
+                        Logger.LogError($"failed to update user '{adUser.UserName}' from AD");
+                    }
+                }
+            }
+        }
     }
 }
