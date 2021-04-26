@@ -52,6 +52,16 @@ namespace Test
                         x.DefaultScheme = TestAuthHandler.DefaultScheme;
                     }).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(
                         TestAuthHandler.DefaultScheme, options => { });
+                    
+                }
+
+
+                // fixed quarz loggin error
+                var quarz = services.SingleOrDefault(d =>
+                    d.ServiceType.Namespace != null && d.ServiceType.Namespace.Contains("Quartz.Simpl"));
+                if (quarz is not null)
+                {
+                    services.Remove(quarz);
                 }
 
 
