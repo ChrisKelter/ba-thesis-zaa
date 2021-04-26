@@ -180,6 +180,8 @@ namespace Management.Data.Manager
             {
                 if (!await Exists(adUser.UserName))
                 {
+                    adUser.UpdateObjectDateTime = DateTime.Now;
+                    adUser.CreateObjectDateTime = DateTime.Now;
                     var saved = await Save(adUser);
                     if (saved != null)
                     {
@@ -204,6 +206,7 @@ namespace Management.Data.Manager
                     updateUser.FirstName = adUser.FirstName;
                     updateUser.LastName = adUser.LastName;
                     updateUser.Email = adUser.Email;
+                    updateUser.UpdateObjectDateTime = DateTime.Now;
                     
                     var saved = await Save(updateUser);
                     if (saved != null)
