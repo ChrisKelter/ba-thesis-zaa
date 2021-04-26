@@ -13,12 +13,10 @@ namespace Management.Data.Manager
     {
         private readonly string Name;
         private readonly string Container;
-        private readonly int Sync; 
         public ActiveDirectoryManager(IConfiguration configuration)
         {
             Name = configuration["ActiveDirectory:Name"];
             Container = configuration["ActiveDirectory:Container"];
-            Sync = Convert.ToInt32(configuration["ActiveDirectory:Sync"]);
         }
         
         public Task<User> Load(string userName)
@@ -44,16 +42,9 @@ namespace Management.Data.Manager
                 PrincipalSearcher searcher = new(principal);
                 return searcher.FindAll()
                     .AsQueryable().Cast<UserPrincipal>()
-                    .Where(u => u.Guid.HasValue)
+                    .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName))
                     .Select(u => CreateUserObject(u))
                     .ToList();
-                /*
-                return searcher.FindAll()
-                    .AsQueryable().Cast<UserPrincipal>()
-                    .Where(u => u.Guid.HasValue)
-                    .Select(p => new User(p))
-                    .OrderBy(u => u.lastname)
-                    .ToList();*/
             });  
         }
 
@@ -67,7 +58,6 @@ namespace Management.Data.Manager
             UserPrincipal principal = new(context);
             
             var filter = new DirectoryFilters(principal);
-            //filter.CreatedAfter(DateTime.UtcNow.AddDays(Sync));
             filter.CreatedAfter(after);
             
             PrincipalSearcher searcher = new(principal);
@@ -78,25 +68,18 @@ namespace Management.Data.Manager
                 .Select(u => CreateUserObject(u))
                 .ToList()
             );
-            
-            /*PrincipalSearcher searcher = new(principal);
-            return Task.Run(() => searcher.FindAll()
-                .AsQueryable().Cast<UserPrincipal>()
-                .Where(u => u.Guid.HasValue)
-                .ToList());*/
         }
 
         public Task<List<User>> LoadUpdatedAfter(TimeSpan timeSpan)
         {
             var after = DateTime.UtcNow.Subtract(timeSpan);
             
-            PrincipalContext context = new PrincipalContext(ContextType.ApplicationDirectory, 
+            PrincipalContext context = new(ContextType.ApplicationDirectory, 
                 Name,
                 Container);  
             UserPrincipal principal = new(context);
             
             var filter = new DirectoryFilters(principal);
-            //filter.UpdatedAfter(DateTime.UtcNow.AddDays(Sync));
             filter.UpdatedAfter(after);
 
             PrincipalSearcher searcher = new(principal);
@@ -107,12 +90,6 @@ namespace Management.Data.Manager
                 .Select(u => CreateUserObject(u))
                 .ToList()
             );
-            /* OLD 
-            return Task.Run(() => searcher.FindAll()
-                .AsQueryable().Cast<UserPrincipal>()
-                .Where(u => u.Guid.HasValue)
-                .ToList());
-                */
         }
 
         private User CreateUserObject(UserPrincipal principal)
