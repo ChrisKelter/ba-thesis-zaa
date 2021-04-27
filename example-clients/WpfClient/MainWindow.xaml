@@ -1,0 +1,19 @@
+﻿<Window x:Class="WpfClient.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfClient"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" MinHeight="64"/>
+            <RowDefinition Height="*" MinHeight="64"/>
+            <RowDefinition Height="8*"/>
+            </Grid.RowDefinitions>
+        <Button Name="FormLoginButton" Click="FormLoginButtonClick" Grid.Row="0">Form Login</Button>
+        <Button Name="WinAuthLoginButton" Click="WinAuthButtonClick" Grid.Row="1">Windows Auth Login</Button>
+        <TextBox IsReadOnly="True" Name="TextBox" Grid.Row="2" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto">abc</TextBox>
+    </Grid>
+</Window>

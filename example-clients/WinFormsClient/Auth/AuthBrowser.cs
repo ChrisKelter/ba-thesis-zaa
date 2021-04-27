@@ -26,10 +26,11 @@ namespace WinFormsClient.Auth
             await webView.EnsureCoreWebView2Async(environment);
 
             // when a navigation to another url starts we check if is the redirect url
-            webView.CoreWebView2.NavigationStarting += (_, args) =>
+            webView.NavigationStarting += (_, args) =>
             {
                 if (args.Uri.StartsWith(options.EndUrl, StringComparison.OrdinalIgnoreCase))
                 {
+                    args.Cancel = true;
                     source.SetResult(new BrowserResult {ResultType = Success, Response = args.Uri});
                 }
             };
