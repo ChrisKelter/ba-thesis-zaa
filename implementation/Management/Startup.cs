@@ -4,6 +4,7 @@ using Management.Data;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Management.Data.Repository;
+using Management.Jobs;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -14,6 +15,7 @@ using Microsoft.Extensions.Hosting;
 using Newtonsoft.Json;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
+using Quartz;
 
 namespace Management
 {
@@ -91,12 +93,24 @@ namespace Management
                     options.UseAspNetCore();
                     options.UseSystemNetHttp();
                 });
+            
+            // Quartz.NET
+            services.AddQuartz(q =>
+            {
+                q.UseMicrosoftDependencyInjectionScopedJobFactory();
+
+                // Register the job, loading the schedule from configuration
+                q.AddJob<ActiveDirectorySyncJob>(Configuration);
+            });
+
+            services.AddQuartzHostedService(q => q.WaitForJobsToComplete = true);
 
             // DI
             // services.AddScoped<IService, Service>();
             // services.AddScoped<ProductRepository>();
             services.AddScoped<UserRepository>();
             services.AddScoped<ProductManager>();
+            services.AddScoped<IActiveDirectoryManager, ActiveDirectoryManager>();
 
             services.AddControllers().AddNewtonsoftJson(x =>
                 x.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore);
