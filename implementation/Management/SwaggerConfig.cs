@@ -33,63 +33,14 @@ namespace Management
                 });
                 var authOptions = configuration.GetSection(AuthOptions.Key).Get<AuthOptions>();
                 
-                string swaggerAuthName = "swaggerAuth";
+                // swagger ui can retrieve the openid configuration automatically 
+                const string swaggerAuthName = "swaggerAuth";
                 var discoveryUrl = new Uri(authOptions.Authority + ".well-known/openid-configuration");
 
-                /*
                 c.AddSecurityDefinition(swaggerAuthName, new OpenApiSecurityScheme
                 {
                     Type = SecuritySchemeType.OpenIdConnect,
                     OpenIdConnectUrl = discoveryUrl,
-                });
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
-                    {
-                        new OpenApiSecurityScheme
-                        {
-                            Reference = new OpenApiReference
-                            {
-                                Id = swaggerAuthName,
-                                Type = ReferenceType.SecurityScheme
-                            }
-                        },
-                        new List<string>()
-                    }
-                });
-                */
-                
-                swaggerAuthName = "manualSwaggerAuth";
-                
-                // pkce with oidc only works on  ui >= 3.43.0 but swashbuckle 6.1.0 only includes swagger ui 3.42
-                // this means we have to manually load auth config
-                using var httpClient = new HttpClient();
-                var responseMessage = httpClient.GetAsync(discoveryUrl).Result;
-                var config = new OpenIdConnectConfiguration(responseMessage.Content.ReadAsStringAsync().Result);
-                var authUrl = config.AuthorizationEndpoint ??
-                              throw new Exception("Could not retrieve authorization endpoint");
-                var tokenUrl = config.TokenEndpoint ?? throw new Exception("Could not retrieve token endpoint");
-
-
-                c.AddSecurityDefinition(swaggerAuthName, new OpenApiSecurityScheme
-                {
-                    Type = SecuritySchemeType.OAuth2,
-                    Flows = new OpenApiOAuthFlows
-                    {
-                        AuthorizationCode = new OpenApiOAuthFlow
-                        {
-                            AuthorizationUrl = new Uri(authUrl),
-                            TokenUrl = new Uri(tokenUrl),
-                            RefreshUrl = new Uri(tokenUrl),
-                            Scopes = new Dictionary<string, string>
-                            {
-                                {Scopes.OpenId, "required for identity token"},
-                                {Scopes.OfflineAccess, "required for refresh token"},
-                                {CustomScopes.WindowsAuth, "tries to authorize with windows credentials if present"},
-                                {Scopes.Profile, "user profile information in id_token"},
-                                {Scopes.Email, "user email in id_token"},
-                            }
-                        }
-                    }
                 });
                 c.AddSecurityRequirement(new OpenApiSecurityRequirement
                 {
