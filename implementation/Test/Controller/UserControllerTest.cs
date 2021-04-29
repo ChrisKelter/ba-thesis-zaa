@@ -62,7 +62,7 @@ namespace Test.Controller
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
 
             Assert.NotNull(responseUser, "The converted product should not be null");
-            Assert.AreEqual(dbUser.Id, responseUser.Id, "The id of the requested user and the directly loaded user should be equal");
+            Assert.AreEqual(dbUser.Id, responseUser!.Id, "The id of the requested user and the directly loaded user should be equal");
             Assert.AreEqual(dbUser.UserName, responseUser.Username, "The username of the requested user and the directly loaded user should be equal");
         }
 
@@ -102,7 +102,7 @@ namespace Test.Controller
             var responseUsers = JsonConvert.DeserializeObject<List<UserDTO>>(responseString);
             Assert.NotNull(responseUsers);
 
-            Assert.AreEqual(dbUsers.Count, responseUsers.Count);
+            Assert.AreEqual(dbUsers.Count, responseUsers!.Count);
             CollectionAssert.AreEquivalent(dbUsers, responseUsers);
         }
 
@@ -133,7 +133,7 @@ namespace Test.Controller
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
 
-            StringAssert.AreEqualIgnoringCase(dbUser.Email, responseUser.Email);
+            StringAssert.AreEqualIgnoringCase(dbUser.Email, responseUser!.Email);
             StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
             StringAssert.AreEqualIgnoringCase(dbUser.UserName, responseUser.Username);
             StringAssert.AreEqualIgnoringCase(dbUser.FirstName, responseUser.FirstName);
@@ -168,7 +168,7 @@ namespace Test.Controller
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
 
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
-            StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser.Id);
+            StringAssert.AreEqualIgnoringCase(dbUser.Id, responseUser!.Id);
             await userManager.Reload(dbUser); // reloading user from dbcontext
             Assert.IsTrue(await userManager.CheckPasswordAsync(dbUser, dtoUser.Password));
         }
@@ -246,7 +246,7 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
-            StringAssert.AreEqualIgnoringCase(user.Username, responseUser.Username);
+            StringAssert.AreEqualIgnoringCase(user.Username, responseUser!.Username);
             StringAssert.AreEqualIgnoringCase(user.Email, responseUser.Email);
             StringAssert.AreEqualIgnoringCase(user.FirstName, responseUser.FirstName);
             StringAssert.AreEqualIgnoringCase(user.LastName, responseUser.LastName);
@@ -283,16 +283,17 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             var responseUser = JsonConvert.DeserializeObject<UserDTO>(responseString);
-            StringAssert.AreEqualIgnoringCase(user.Username, responseUser.Username);
+            Assert.NotNull(responseUser);
+            StringAssert.AreEqualIgnoringCase(user.Username, responseUser!.Username);
             StringAssert.AreEqualIgnoringCase(user.Email, responseUser.Email);
             StringAssert.AreEqualIgnoringCase(user.FirstName, responseUser.FirstName);
             StringAssert.AreEqualIgnoringCase(user.LastName, responseUser.LastName);
             Assert.NotNull(responseUser.CreateObjectDatetime);
             Assert.NotNull(responseUser.UpdateObjectDateTime);
 
-            var dbUser = (await userManager.LoadById(responseUser.Id!))!;
+            var dbUser = (await userManager.LoadById(responseUser.Id!));
             Assert.NotNull(dbUser);
-            Assert.IsFalse(await userManager.CheckPasswordAsync(dbUser, null));
+            Assert.IsFalse(await userManager.CheckPasswordAsync(dbUser!, null));
         }
 
         [Test]
@@ -363,7 +364,7 @@ namespace Test.Controller
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.Elements);
+            Assert.NotNull(responsePaged!.Elements);
             Assert.AreEqual(3, responsePaged.Elements.Count);
             Assert.AreEqual(3, responsePaged.Count);
 
@@ -392,7 +393,7 @@ namespace Test.Controller
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.Elements);
+            Assert.NotNull(responsePaged!.Elements);
             Assert.AreEqual(2, responsePaged.Elements.Count);
             Assert.AreEqual(2, responsePaged.Count);
 
@@ -419,7 +420,7 @@ namespace Test.Controller
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.Elements);
+            Assert.NotNull(responsePaged!.Elements);
             Assert.AreEqual(3, responsePaged.Elements.Count);
             Assert.AreEqual(3, responsePaged.Count);
 
@@ -448,7 +449,7 @@ namespace Test.Controller
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.Elements);
+            Assert.NotNull(responsePaged!.Elements);
             Assert.AreEqual(2, responsePaged.Elements.Count);
             Assert.AreEqual(2, responsePaged.Count);
 
@@ -475,7 +476,7 @@ namespace Test.Controller
             var responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.Elements);
+            Assert.NotNull(responsePaged!.Elements);
             Assert.AreEqual(1, responsePaged.Elements.Count);
             Assert.AreEqual(3, responsePaged.Count);
             StringAssert.AreEqualIgnoringCase("susi", responsePaged.Elements.First().Username);
@@ -488,7 +489,7 @@ namespace Test.Controller
             responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.Elements);
+            Assert.NotNull(responsePaged!.Elements);
             Assert.AreEqual(1, responsePaged.Elements.Count);
             Assert.AreEqual(3, responsePaged.Count);
             StringAssert.AreEqualIgnoringCase("franz", responsePaged.Elements.First().Username);
@@ -501,7 +502,7 @@ namespace Test.Controller
             responsePaged = JsonConvert.DeserializeObject<PagingResponseDTO<UserDTO>>(responseString);
             Assert.NotNull(responsePaged);
 
-            Assert.NotNull(responsePaged.Elements);
+            Assert.NotNull(responsePaged!.Elements);
             Assert.AreEqual(0, responsePaged.Elements.Count);
             Assert.AreEqual(3, responsePaged.Count);
         }
@@ -518,7 +519,7 @@ namespace Test.Controller
             Assert.IsFalse(String.IsNullOrEmpty(responseString));
             var user = JsonConvert.DeserializeObject<UserDTO>(responseString);
             Assert.NotNull(user);
-            StringAssert.AreEqualIgnoringCase("admin", user.Username);
+            StringAssert.AreEqualIgnoringCase("admin", user!.Username);
             StringAssert.AreEqualIgnoringCase("Admin", user.FirstName);
             StringAssert.AreEqualIgnoringCase("Istrator", user.LastName);
         }
@@ -537,8 +538,8 @@ namespace Test.Controller
             var products = JsonConvert.DeserializeObject<List<ProductDTO>>(responseString);
             Assert.NotNull(products);
 
-            var productIds = products.Select(p => p.ID).ToList();
-            Assert.AreEqual(3, products.Count);
+            var productIds = products!.Select(p => p.ID).ToList();
+            Assert.AreEqual(3, products!.Count);
             CollectionAssert.Contains(productIds, "management");
             CollectionAssert.Contains(productIds, "product-test-id");
             CollectionAssert.Contains(productIds, "product-test-2-id");
@@ -658,7 +659,7 @@ namespace Test.Controller
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var scope = factory.Services.CreateScope();
             using var client = factory.CreateClientWithTestAuth();
-            UserManager userManager = scope.ServiceProvider.GetRequiredService<UserManager>();
+            scope.ServiceProvider.GetRequiredService<UserManager>();
 
             var productIds = new List<string> {"management", "product-test-id"};
             var userId = "user-id-not-exists";

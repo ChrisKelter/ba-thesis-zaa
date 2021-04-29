@@ -63,7 +63,7 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(dbProduct.Id, product.Id,
+            Assert.AreEqual(dbProduct.Id, product!.Id,
                 "The id of the requested product and the directly loaded product should be equal");
             Assert.AreEqual(dbProduct.DisplayName, product.DisplayName,
                 "The name of the requested product and the directly loaded product should be equal");
@@ -118,7 +118,7 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual("New Testname", product.Name, "The name should be the updated name");
+            Assert.AreEqual("New Testname", product!.Name, "The name should be the updated name");
             Assert.AreEqual(1, product.RedirectUris.Count, $"The product {productId} should have 1 redirect uri");
             CollectionAssert.AreEquivalent(loadedAfterRequest.RedirectUriStrings, product.RedirectUris,
                 $"The redirect uris of hte product {productId} should not be changed");
@@ -155,7 +155,7 @@ namespace Test.Controller
             Assert.NotNull(responseString);
             Assert.IsNotEmpty(responseString);
             Assert.NotNull(product);
-            Assert.AreEqual(loaded.DisplayName, product.Name);
+            Assert.AreEqual(loaded.DisplayName, product!.Name);
 
             await productManager.Reload(loaded);
 
@@ -198,7 +198,7 @@ namespace Test.Controller
 
             await productManager.Reload(loaded);
 
-            Assert.AreEqual(loaded.DisplayName, product.Name);
+            Assert.AreEqual(loaded.DisplayName, product!.Name);
             Assert.AreEqual(1, loaded.Users.Count);
             Assert.AreEqual(1, product.RedirectUris.Count);
             CollectionAssert.DoesNotContain(loaded.Users, usertoRemove);
@@ -234,7 +234,7 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(loaded.DisplayName, product.Name, "The name should be the updated name");
+            Assert.AreEqual(loaded.DisplayName, product!.Name, "The name should be the updated name");
             Assert.AreEqual(2, product.RedirectUris.Count, $"The product {productId} should have 2 redirect uri");
             CollectionAssert.Contains(product.RedirectUris, uriToAdd, $"The new uri {uriToAdd} should be in the set");
             CollectionAssert.AreEquivalent(loaded.RedirectUriStrings, product.RedirectUris,
@@ -267,7 +267,7 @@ namespace Test.Controller
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(loaded.DisplayName, product.Name, "The name should be the updated name");
+            Assert.AreEqual(loaded.DisplayName, product!.Name, "The name should be the updated name");
             Assert.AreEqual(0, product.RedirectUris.Count, $"The product {productId} should have 0 redirect uri");
             CollectionAssert.DoesNotContain(product.RedirectUris, uriToRemove,
                 $"The new uri {uriToRemove} should be in the set");
@@ -302,7 +302,7 @@ namespace Test.Controller
             Assert.IsFalse(String.IsNullOrEmpty(responseString));
             var productResponse = JsonConvert.DeserializeObject<ProductDTO>(responseString);
             Assert.NotNull(productResponse);
-            Assert.IsFalse(String.IsNullOrEmpty(productResponse.ID));
+            Assert.IsFalse(String.IsNullOrEmpty(productResponse!.ID));
             Assert.IsFalse(String.IsNullOrEmpty(productResponse.ClientID));
             Assert.AreEqual(product.DisplayName, productResponse.Name);
             // Assert.AreEqual(0, productResponse.Users.Count);
@@ -402,7 +402,7 @@ namespace Test.Controller
                 JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
 
-            CollectionAssert.IsNotEmpty(productPaginationResponse.Elements);
+            CollectionAssert.IsNotEmpty(productPaginationResponse!.Elements);
             Assert.AreEqual(1, productPaginationResponse.Elements.Count);
             Assert.AreEqual(3, productPaginationResponse.Count);
 
@@ -430,7 +430,7 @@ namespace Test.Controller
                 JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
 
-            CollectionAssert.IsNotEmpty(productPaginationResponse.Elements);
+            CollectionAssert.IsNotEmpty(productPaginationResponse!.Elements);
             Assert.AreEqual(1, productPaginationResponse.Elements.Count);
             Assert.AreEqual(3, productPaginationResponse.Count);
 
@@ -457,7 +457,7 @@ namespace Test.Controller
                 JsonConvert.DeserializeObject<PagingResponseDTO<ProductDTO>>(responseString);
             Assert.NotNull(productPaginationResponse);
 
-            CollectionAssert.IsNotEmpty(productPaginationResponse.Elements);
+            CollectionAssert.IsNotEmpty(productPaginationResponse!.Elements);
             Assert.AreEqual(1, productPaginationResponse.Elements.Count);
             Assert.AreEqual(1, productPaginationResponse.Count);
 
@@ -482,7 +482,7 @@ namespace Test.Controller
             var managementUsers = JsonConvert.DeserializeObject<List<UserDTO>>(responseManagementString);
             Assert.NotNull(managementUsers);
 
-            Assert.AreEqual(1, managementUsers.Count);
+            Assert.AreEqual(1, managementUsers!.Count);
             var adminManagement = managementUsers.FirstOrDefault(u => u.Username == "admin");
             Assert.NotNull(adminManagement);
 
@@ -494,7 +494,7 @@ namespace Test.Controller
             var testProductUsers = JsonConvert.DeserializeObject<List<UserDTO>>(responseTestProductString);
             Assert.NotNull(testProductUsers);
 
-            Assert.AreEqual(2, testProductUsers.Count);
+            Assert.AreEqual(2, testProductUsers!.Count);
             var adminTestProduct = testProductUsers.FirstOrDefault(u => u.Username == "admin");
             var susiTestProduct = testProductUsers.FirstOrDefault(u => u.Username == "susi");
             Assert.NotNull(adminTestProduct);
