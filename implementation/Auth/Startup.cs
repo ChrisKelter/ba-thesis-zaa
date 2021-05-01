@@ -109,6 +109,7 @@ namespace Auth
 
             // DI
             services.AddScoped<UserRepository>();
+            services.AddScoped<ProductRepository>();
             services.AddScoped<ProductManager>();
             services.AddScoped<AuthManager>();
         }

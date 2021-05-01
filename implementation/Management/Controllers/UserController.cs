@@ -50,16 +50,9 @@ namespace Management.Controllers
         [HttpGet("current")]
         public async Task<ActionResult<UserDTO>> GetCurrent()
         {
-            var username = User.Identity?.Name;
-            if (username is null) return BadRequest();
-            
-            var current = await _userManager.Load(username);
-            if (current is null)
-            {
-                return BadRequest();
-            }
-            
-            return new UserDTO(current);
+            var currentUser = await _userManager.LoadCurrentUser(User);
+            if (currentUser is null) return NotFound();
+            return new UserDTO(currentUser);
         }
 
         // GET api/<UserController>/5
@@ -90,9 +83,9 @@ namespace Management.Controllers
                     {Code = "UserExists", Description = $"User with username {request.Username} already exits"});
             }
 
-            var username = User.Identity?.Name;
-            if (username is null) return BadRequest();
-            var currentUser = await _userManager.Load(username);
+            var currentUser = await _userManager.LoadCurrentUser(User);
+            if (currentUser is null) return BadRequest(new IdentityError{Code = "Current User", Description = "Unable to load current user"});
+            
             var createUser = new User()
             {
                 UserName = request.Username,
@@ -123,10 +116,8 @@ namespace Management.Controllers
             var dbUser = await _userManager.LoadById(id);
             if (dbUser is null) return NotFound();
             
-            var username = User.Identity?.Name;
-            if (username is null) return BadRequest();
-            var currentUser = await _userManager.Load(username);
-            if (currentUser is null) return BadRequest();
+            var currentUser = await _userManager.LoadCurrentUser(User);
+            if (currentUser is null) return BadRequest(new IdentityError{Code = "Current User", Description = "Unable to load current user"});
             
             bool existing = await _userManager.Exists(request.Username);
             if (existing && request.Username != dbUser.UserName)
@@ -139,7 +130,6 @@ namespace Management.Controllers
             dbUser.Email = request.Email;
             dbUser.FirstName = request.FirstName;
             dbUser.LastName = request.LastName;
-            dbUser.UpdateObjectDateTime = DateTime.Now;
             dbUser.UpdateObjectUser = currentUser;
 
             var result = await _userManager.Save(dbUser, request.Password);
@@ -160,6 +150,9 @@ namespace Management.Controllers
         {
             var dbUser = await _userManager.LoadUserWithProducts(id);
             if (dbUser is null) return NotFound();
+            
+            var currentUser = await _userManager.LoadCurrentUser(User);
+            if (currentUser is null) return BadRequest(new IdentityError{Code = "Current User", Description = "Unable to load current user"});
 
             if (productIds.Count == 0)
             {
@@ -172,11 +165,14 @@ namespace Management.Controllers
                 var dbProduct = await _productManager.Load(productId);
                 if (dbProduct is not null)
                 {
+                    dbProduct.UpdateObjectUser = currentUser;
+                    dbProduct.UpdateObjectDateTime = DateTime.Now;
                     products.Add(dbProduct);
                 }
             }
 
             dbUser.Products = products;
+            dbUser.UpdateObjectUser = currentUser;
             var savedUser =  await _userManager.Save(dbUser);
             if (savedUser is null)
             {
@@ -197,7 +193,7 @@ namespace Management.Controllers
             var user = await _userManager.FindByIdAsync(id);
             if (user is null)
             {
-                _logger.LogWarning($"Tried to delete non existing user {id}");
+                _logger.LogWarning($"Failed to delete user with id {id}");
                 return NotFound();
             }
 

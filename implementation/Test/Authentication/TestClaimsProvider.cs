@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Security.Claims;
+using OpenIddict.Abstractions;
 
 namespace Test.Authentication
 {
@@ -22,8 +23,7 @@ namespace Test.Authentication
         {
             var provider = new TestClaimsProvider();
             provider.Claims.Add(new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()));
-            provider.Claims.Add(new Claim(ClaimTypes.Name, "admin"));
-            provider.Claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+            provider.Claims.Add(new Claim(OpenIddictConstants.Claims.Subject, "user-id-admin"));    //changed to OpenIddict Claims
 
             return provider;
         } 
@@ -35,11 +35,11 @@ namespace Test.Authentication
             return provider;
         }
  
-        public static TestClaimsProvider WithUserClaims()
+        public static TestClaimsProvider WithSusiClaims()
         {
             var provider = new TestClaimsProvider();
             provider.Claims.Add(new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()));
-            provider.Claims.Add(new Claim(ClaimTypes.Name, "User"));
+            provider.Claims.Add(new Claim(OpenIddictConstants.Claims.Subject, "user-id-susi"));
  
             return provider;
         }

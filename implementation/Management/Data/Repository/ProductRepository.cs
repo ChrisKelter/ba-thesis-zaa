@@ -1,8 +1,6 @@
-﻿/*using System;
+﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using Management.Data.Model;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +27,7 @@ namespace Management.Data.Repository
 
         public async Task<bool> Exists(Product product)
         {
-            return await _zaaDbContext.Products.AnyAsync(p => p.Equals(product));
+            return await _zaaDbContext.Products.AsQueryable().AnyAsync(p => p.Equals(product));
         }
 
         public async Task<bool> HasUser(Product product, User user)
@@ -42,7 +40,7 @@ namespace Management.Data.Repository
             string filter)
         {
             var filterValue = filter.Trim();
-            var filteredProducts = _zaaDbContext.Products
+            var filteredProducts = _zaaDbContext.Products.AsQueryable()
                 .Where(p => p.DisplayName!=null&&p.DisplayName.Contains(filterValue));
             
             // to pagination
@@ -51,7 +49,8 @@ namespace Management.Data.Repository
 
         public async Task<int> CountFiltered(string filter)
         {
-            return await _zaaDbContext.Products.Where(p => p.DisplayName!=null && p.DisplayName.Contains(filter)).CountAsync();
+            return await _zaaDbContext.Products.AsQueryable()
+                .Where(p => p.DisplayName!=null && p.DisplayName.Contains(filter)).CountAsync();
         }
     }
-}*/
+}

@@ -36,7 +36,7 @@ namespace Test
                     switch (_authType)
                     {
                         case AuthType.USER_AUTH:
-                            services.AddScoped<TestClaimsProvider>(_ => TestClaimsProvider.WithUserClaims());
+                            services.AddScoped<TestClaimsProvider>(_ => TestClaimsProvider.WithSusiClaims());
                             break;
                         case AuthType.ADMIN_AUTH:
                             services.AddScoped<TestClaimsProvider>(_ => TestClaimsProvider.WithAdminClaims());
