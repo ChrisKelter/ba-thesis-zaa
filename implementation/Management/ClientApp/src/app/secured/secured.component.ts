@@ -1,10 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import {AuthenticationService} from '../auth/authentication.service';
-import {OAuthService, OAuthStorage} from 'angular-oauth2-oidc';
 import {User} from '../data/model/user';
 import {Router} from '@angular/router';
-import {UserService} from "../data/service/user.service";
-import {MatSnackBar} from "@angular/material/snack-bar";
+import {UserService} from '../data/service/user.service';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-secured',
