@@ -335,26 +335,22 @@ namespace Test.Manager
         {
             var pagingDto = new PagingRequestDTO {PageSize = 1};
             var productPageOne = await _productManager.LoadPaged(pagingDto);
-            Assert.AreEqual(3, productPageOne.Count);
-            Assert.AreEqual(1, productPageOne.Elements.Count);
-            StringAssert.AreEqualIgnoringCase("Product and user Management", productPageOne.Elements.First().DisplayName);
+            Assert.AreEqual(1, productPageOne.Count);
+            StringAssert.AreEqualIgnoringCase("Product and user Management", productPageOne.First().DisplayName);
 
             pagingDto.PageNumber = 2;
             var productPageTwo = await _productManager.LoadPaged(pagingDto);
-            Assert.AreEqual(3, productPageTwo.Count);
-            Assert.AreEqual(1, productPageTwo.Elements.Count);
-            StringAssert.AreEqualIgnoringCase("testProduct2", productPageTwo.Elements.First().DisplayName);
+            Assert.AreEqual(1, productPageTwo.Count);
+            StringAssert.AreEqualIgnoringCase("testProduct2", productPageTwo.First().DisplayName);
 
             pagingDto.PageSize = 3;
             pagingDto.PageNumber = 1;
             var productsPageSize2 = await _productManager.LoadPaged(pagingDto);
             Assert.AreEqual(3, productsPageSize2.Count);
-            Assert.AreEqual(3, productsPageSize2.Elements.Count);
 
             pagingDto.PageNumber = 2;
             var productsPageSize2Empty = await _productManager.LoadPaged(pagingDto);
-            Assert.AreEqual(3,productsPageSize2Empty.Count);
-            CollectionAssert.IsEmpty(productsPageSize2Empty.Elements);
+            CollectionAssert.IsEmpty(productsPageSize2Empty);
         }
 
         [Test]
@@ -369,13 +365,13 @@ namespace Test.Manager
 
             var productsEmpty = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(productsEmpty);
-            CollectionAssert.IsEmpty(productsEmpty.Elements);
+            CollectionAssert.IsEmpty(productsEmpty);
 
             pagingDto.Filter = "Man";
             var products = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(products);
             Assert.AreEqual(1, products.Count);
-            StringAssert.AreEqualIgnoringCase("Product and user Management", products.Elements.First().DisplayName);
+            StringAssert.AreEqualIgnoringCase("Product and user Management", products.First().DisplayName);
         }
 
         [Test]
@@ -392,11 +388,11 @@ namespace Test.Manager
             Assert.NotNull(productsDesc);
             Assert.AreEqual(3, productsDesc.Count);
 
-            var product1 = productsDesc.Elements[0];
+            var product1 = productsDesc[0];
             Assert.NotNull(product1);
-            var product2 = productsDesc.Elements[1];
+            var product2 = productsDesc[1];
             Assert.NotNull(product2);
-            var product3 = productsDesc.Elements[2];
+            var product3 = productsDesc[2];
             Assert.NotNull(product3);
             
             StringAssert.AreEqualIgnoringCase("product-test-id", product1.Id);
@@ -417,11 +413,11 @@ namespace Test.Manager
             var productsAsc = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(productsAsc);
             Assert.AreEqual(3, productsAsc.Count);
-            var product1 = productsAsc.Elements[0];
+            var product1 = productsAsc[0];
             Assert.NotNull(product1);
-            var product2 = productsAsc.Elements[1];
+            var product2 = productsAsc[1];
             Assert.NotNull(product2);
-            var product3 = productsAsc.Elements[2];
+            var product3 = productsAsc[2];
             Assert.NotNull(product3);
             
             StringAssert.AreEqualIgnoringCase("management", product1.Id);
@@ -446,11 +442,11 @@ namespace Test.Manager
             var productsAsc = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(productsAsc);
             Assert.AreEqual(3, productsAsc.Count);
-            var product1 = productsAsc.Elements[0];
+            var product1 = productsAsc[0];
             Assert.NotNull(product1);
-            var product2 = productsAsc.Elements[1];
+            var product2 = productsAsc[1];
             Assert.NotNull(product2);
-            var product3 = productsAsc.Elements[2];
+            var product3 = productsAsc[2];
             Assert.NotNull(product3);
             
             StringAssert.AreEqualIgnoringCase("product-test-2-id", product1.Id);

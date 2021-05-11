@@ -4,6 +4,8 @@ using System.Security;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Web;
+using System.Security.Claims;
+using OpenIddict.Abstractions;
 
 namespace Management
 {
@@ -48,5 +50,8 @@ namespace Management
             if (find.Count != 1) throw new SecurityException($"Could not find certificate with thumbprint {thumbprint} in store!");
             return find[0]!;
         }
+
+        public static string? UserId(this ClaimsPrincipal user) =>
+            user.FindFirst(OpenIddictConstants.Claims.Subject)?.Value;
     }
 }

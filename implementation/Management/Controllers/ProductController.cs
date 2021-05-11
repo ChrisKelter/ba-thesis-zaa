@@ -45,8 +45,10 @@ namespace Management.Controllers
             var paged = await _productManager.LoadPaged(pagingRequest);
             return new PagingResponseDTO<ProductDTO>
             {
-                Count = paged.Count,
-                Elements = paged.Elements.Select(p => new ProductDTO(p)).ToList()
+                Count = String.IsNullOrEmpty(pagingRequest.Filter)
+                    ? await _productManager.Count()
+                    : await _productManager.Count(pagingRequest.Filter),
+                Elements = paged.Select(p => new ProductDTO(p)).ToList()
             };
         }
         
@@ -68,9 +70,8 @@ namespace Management.Controllers
                 return BadRequest("New Product should have a name");
             }
             
-            var username = User.Identity?.Name;
-            if (username is null) return BadRequest();
-            var currentUser = await _userManager.Load(username);
+            var currentUser = await _userManager.LoadCurrentUser(User);
+            if (currentUser is null) return BadRequest(new IdentityError{Code = "Current User", Description = "Unable to load current user"});
             
             var product = new Product
             {
@@ -78,9 +79,9 @@ namespace Management.Controllers
                 RedirectUriStrings  = request.RedirectUris,
                 UpdateObjectUser = currentUser,
                 CreateObjectUser = currentUser,
-                ClientId = Util.RandomString(20)
+                ClientId = Guid.NewGuid().ToString()
             };
-            _logger.LogDebug("saved {Product}", product);
+            _logger.LogDebug("Created new product {Product}", product);
 
             var saved = await _productManager.Save(product);
             if (saved is null) return BadRequest();
@@ -94,14 +95,12 @@ namespace Management.Controllers
             var dbProduct = await _productManager.Load(id); 
             if (dbProduct is null) return NotFound($"Product {id}");
 
-            var username = User.Identity?.Name;
-            if (username is null) return BadRequest();
-            var currentUser = await _userManager.Load(username);
+            var currentUser = await _userManager.LoadCurrentUser(User);
+            if (currentUser is null) return BadRequest(new IdentityError{Code = "Current User", Description = "Unable to load current user"});
 
             dbProduct.DisplayName = request.Name;
             dbProduct.RedirectUriStrings = request.RedirectUris;
             dbProduct.UpdateObjectUser = currentUser;
-            dbProduct.UpdateObjectDateTime = DateTime.Now;
 
             var saved = await _productManager.Save(dbProduct);
             if (saved is null) return BadRequest();
@@ -114,6 +113,9 @@ namespace Management.Controllers
         {
             var dbProduct = await _productManager.Load(id);
             if (dbProduct is null) return NotFound();
+            
+            var currentUser = await _userManager.LoadCurrentUser(User);
+            if (currentUser is null) return BadRequest(new IdentityError{Code = "Current User", Description = "Unable to load current user"});
 
             if (userIds.Count == 0)
             {
@@ -128,11 +130,14 @@ namespace Management.Controllers
                     var dbUser = await _userManager.LoadById(userId);
                     if (dbUser is not null)
                     {
+                        dbUser.UpdateObjectDateTime = DateTime.Now;
+                        dbUser.UpdateObjectUser = currentUser;
                         users.Add(dbUser);
                     }
                 }
 
                 dbProduct.Users = users;
+                dbProduct.UpdateObjectUser = currentUser;
             }
 
             var savedProduct =  await _productManager.Save(dbProduct);

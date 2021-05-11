@@ -54,6 +54,7 @@ namespace Management
 
             services.AddSwaggerGen(SwaggerConfig.SwaggerGenOptions(Configuration));
 
+            
             services.AddIdentity<User, UserRole>()
                 .AddEntityFrameworkStores<ZaaDbContext>()
                 .AddUserManager<UserManager>()
@@ -107,7 +108,7 @@ namespace Management
 
             // DI
             // services.AddScoped<IService, Service>();
-            // services.AddScoped<ProductRepository>();
+            services.AddScoped<ProductRepository>();
             services.AddScoped<UserRepository>();
             services.AddScoped<ProductManager>();
             services.AddScoped<IActiveDirectoryManager, ActiveDirectoryManager>();

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.DirectoryServices.AccountManagement;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Management.Controllers.DTO;
 using Management.Data.Model;
@@ -60,12 +61,14 @@ namespace Management.Data.Manager
             {
                 return await Update(user, password);
             }
-
+            
             return await Create(user, password);
         }
 
         private async Task<User?> Create(User user, string? password)
         {
+            user.UpdateObjectDateTime = DateTime.Now;
+            user.CreateObjectDateTime = DateTime.Now;
             var result = await (password is null ? CreateAsync(user) : CreateAsync(user, password));
 
             if (!result.Succeeded)
@@ -81,6 +84,7 @@ namespace Management.Data.Manager
 
         private async Task<User?> Update(User user, string? password)
         {
+            user.UpdateObjectDateTime = DateTime.Now;
             if (password is not null)
             {
                 // TODO validation?
@@ -90,8 +94,7 @@ namespace Management.Data.Manager
                     return null;
                 }
             }
-
-            user.UpdateObjectDateTime = DateTime.Now;
+            
             var updateResult = await UpdateUserAsync(user);
             if (!updateResult.Succeeded)
             {
@@ -180,8 +183,6 @@ namespace Management.Data.Manager
             {
                 if (!await Exists(adUser.UserName))
                 {
-                    adUser.UpdateObjectDateTime = DateTime.Now;
-                    adUser.CreateObjectDateTime = DateTime.Now;
                     var saved = await Save(adUser);
                     if (saved != null)
                     {
@@ -211,8 +212,7 @@ namespace Management.Data.Manager
                     updateUser.FirstName = adUser.FirstName;
                     updateUser.LastName = adUser.LastName;
                     updateUser.Email = adUser.Email;
-                    updateUser.UpdateObjectDateTime = DateTime.Now;
-                    
+
                     var saved = await Save(updateUser);
                     if (saved != null)
                     {
@@ -235,6 +235,14 @@ namespace Management.Data.Manager
                     Logger.LogInformation($"user '{adUser.UserName}' has previously updated and won't be changed");
                 }
             }
+        }
+
+        public async Task<User?> LoadCurrentUser(ClaimsPrincipal user)
+        {
+            var currentUserId = user.UserId();
+            if (currentUserId is null) return null;
+            
+            return await LoadById(currentUserId);
         }
     }
 }
