@@ -1,12 +1,24 @@
 \chapter{Hintergrund und Related Work}
 \section{Authentifizierungsserver - Oskar}
 Was warum
-\section{Technologien - Christopher}
+\section{Technologien}
 \subsection{Anforderungen}
+Der zentrale Authentifizierungs- und Autorisierungsservice soll Benutzer anhand einer klassichen \texttt{formularbasierten Authentifizierung} mit Benutzername und Kennwort als auch mithilfe der \texttt{Windows Authentifizierung} authentifizieren. Die Autorisierung soll Anhand eines \texttt{Tokens}, der nach erfolgreicher Authentifizierung erstellt wird erfolgen. Dieser Token soll möglichst kompakt gehalten werden und die Produkte enthalten, die dem authentifzierten Benutzer vorab zugewiesen wurden. \\
+Für die Verwaltung der Benutzer- und Produktdaten und die zuordnung zwischen Benutzer und Produkten soll über eine Webanwendung ermöglicht werden und die Daten sollen auf einem \texttt{Microsoft SQL Server} persitent abgespeichert werden. Außerdem soll der Service, die Funktionaliät bieten, Benutzer aus einem \texttt{Active Directory zu importieren} bzw. die Benutzerdaten zu aktualisieren.  \\ \\
+Der Authentifizuierungs- und Autorisierungsmechanismus sollte über folgende Technologien möglich sein:
+\begin{itemize}
+\item \textbf{Windows Presentation Foundation (WPF)} und \textbf{Windows Forms}\\
+Grafik-Frameworks des .NET Frameworks.
+\item \textbf{AngularJS}\\
+JavaScript Webframework
+\item \textbf{Angular}\\
+TypeScript Webframework
+\end{itemize}
+Außerdem soll die Anwendung einen Mechanismus zur Verfügung stellen, der dafür sorgt, dass die Benutzerdaten zwischen dem zentralen Authentifizierungs- und Autorisierungsservice und den einzlenen Produkten \texttt{synchron} sind.
 \subsection{.NET 5}
-.NET ist eine kostenlose Entwicklungsplatform zum Entwicklen von verschiedenen Arten an Apps, unter anderem: Web-Apps, Web-APIs, Dektopanwendungen, Mobile Apps, usw. \\
+.NET ist eine kostenlose Entwicklungsplatform zum Entwicklen von verschiedenen Arten an Apps, unter anderem: Web-Apps, Web-APIs, Dektopanwendungen, Mobile Apps, uvm. \\
 Die Platform ist Open Source und verwendet MIT und Apache2 Lizenzen. Außerdem ist .NET 5 Platformübergreifen, daher können Anwendungen für die gänigsten Betriebssyteme entwickelt werden. Windows, Linux und macOS werden von den Desktop-Betriebssystemen unterstützt und sowohl Anroid als auch iOS werden von den Mobilen-Betribssytemen unterstützt. \\
-Anwendungen können in C\#, F\# und Visual Basic geschrieben werden, allerdings werden gewissen Erweiterungen nur für eine auswahl der genannten Sprachen zur Verfügung gestellt.
+Anwendungen können in C\#, F\# und Visual Basic geschrieben werden, allerdings werden gewissen Erweiterungen nur für eine Auswahl der genannten Sprachen zur Verfügung gestellt.
 \subsection{NuGet}
 NuGet ist ein für .NET konzipierter Softwarepaket-Manager. Dieser Manager ermöglicht das einfache Einbinden von Softwarepaketen in .NET-Projekten. Entwickelter Code kann als Paket auf \texttt{nuget.org} oder einem privaten Host veröffentlich werden, diese Pakte können dann von anderen Entwickler*innen wiederum verwendet werden.
 \subsection{ASP.NET Core}
