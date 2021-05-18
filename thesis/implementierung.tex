@@ -1,6 +1,28 @@
 \chapter{Implementierung}
 \section{Authentifizierungsserver - Oskar}
 \subsection{Mechanismus}
+Open Authorization (OAuth) und Security Assertion Markup Language (SAML) sind 2 weitverbreitete standardisierte offene Protokolle für die Implementierung einer zentralen Authentifizierung.
+
+\subsubsection{SAML}
+Die Security Assertion Markup Language (SAML) ist ein von der Organization for the Advancement of Structured Information Standards (OASIS) entwickeltes Framework zur Authentifizierung \cite{SAML-TECH}.
+Bei SAML wird unterschieden zwischen dem Identity Provider(IDP), der die Benutzer verwaltet und dem Service Porvider (SP), der einen Authentifizierten Nutzer benötigt. 
+Für verschiedene Anforderungen spezifiziert SAML unterschiedliche Abläufe.
+Zuerst wird unterschieden ob der Nutzer den Anmeldevorgang beim SP oder IDP beginnt. In unserem Fall wird hier beim SP begonnen, da sich Nutzer in den jeweiligen Produkten anmelden sollen. Die nächste Entscheidung legt fest auf wie die Nachrichten zwischen den Servern und dem Client ausgetauscht werden. Die Einfachste Variante ist hier das Redirect/POST Binding bei dem der IDP nach erfolgreicher Anmeldung die Response an den Client sendet, der sie an den SP weiterleitet. Aus diesen Entscheidungen ergibt sich als Ablauf "`SSO-SP-redir-POST"'.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=.5\linewidth]{SSO-SP-redir-POST}
+    \caption{SSO-SP-redir-POST\label{img:SSO-SP-redir-POST}}
+\end{figure}
+
+Dieser Ablauf (Abb. \ref{img:SSO-SP-redir-POST}) startet damit, dass bei einer nicht Authentifizierten Anfrage an den SP \textbf{(1)} dieser den Client zum IDP mit einem AuthnRequest weiterleitet \textbf{(2)}. Der IDP erhält den AuthnRequest und Antwortet mit einer Seite \textbf{(3)} auf der sich der Nutzer anmeldet \textbf{(4)}. Nach erfolgreicher Anmeldung leitet der IDP eine Signierte Antwort an den Client weiter \textbf{(5)}, der diese anschließend mit einem  Post Request an den SP schickt \textbf{(6)}. Der SP verwendet nun diese Antwort um zu bestätigen, dass der Nutzer berechtigt ist.
+
+
+\subsubsection{OAuth 2.0}
+OAuth ist ein von der Internet Engineering Task Force (IETF) standardisiertes Framework zur Authorisierung \cite{RFC6749}.
+Laut den OAuth 2.0 Security Best Current Practices \cite{I-D.ietf-oauth-security-topics} ist der Proof Key for Code Exchange (PKCE) \cite{RFC7636} Ablauf zu verwenden.
+
+
 \subsection{Umsetzung}
 \subsection{Synchronisierungskonzept - Christopher}
 OpenID Connect, JWT, Scopes 
