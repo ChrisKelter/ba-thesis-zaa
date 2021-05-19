@@ -7,7 +7,7 @@ Open Authorization (OAuth) und Security Assertion Markup Language (SAML) sind 2 
 Die Security Assertion Markup Language (SAML) ist ein von der Organization for the Advancement of Structured Information Standards (OASIS) entwickeltes Framework zur Authentifizierung \cite{SAML-TECH}.
 Bei SAML wird unterschieden zwischen dem Identity Provider(IDP), der die Benutzer verwaltet und dem Service Porvider (SP), der einen Authentifizierten Nutzer benötigt. 
 Für verschiedene Anforderungen spezifiziert SAML unterschiedliche Abläufe.
-Zuerst wird unterschieden ob der Nutzer den Anmeldevorgang beim SP oder IDP beginnt. In unserem Fall wird hier beim SP begonnen, da sich Nutzer in den jeweiligen Produkten anmelden sollen. Die nächste Entscheidung legt fest auf wie die Nachrichten zwischen den Servern und dem Client ausgetauscht werden. Die Einfachste Variante ist hier das Redirect/POST Binding bei dem der IDP nach erfolgreicher Anmeldung die Response an den Client sendet, der sie an den SP weiterleitet. Aus diesen Entscheidungen ergibt sich als Ablauf "`SSO-SP-redir-POST"'.
+Zuerst wird unterschieden ob der Nutzer den Anmeldevorgang beim SP oder IDP beginnt. In diesem Fall wird hier beim SP begonnen, da sich Nutzer in den jeweiligen Produkten anmelden sollen. Die nächste Entscheidung legt fest auf wie die Nachrichten zwischen den Servern und dem Client ausgetauscht werden. Die Einfachste Variante ist hier das Redirect/POST Binding bei dem der IDP nach erfolgreicher Anmeldung die Response an den Client sendet, der sie an den SP weiterleitet. Aus diesen Entscheidungen ergibt sich als Ablauf "`SSO-SP-redir-POST"'.
 
 \begin{figure}[ht]
     \centering
@@ -19,17 +19,75 @@ Dieser Ablauf (Abb. \ref{img:SSO-SP-redir-POST}) startet damit, dass bei einer n
 
 
 \subsubsection{OAuth 2.0}
-OAuth ist ein von der Internet Engineering Task Force (IETF) standardisiertes Framework zur Authorisierung \cite{RFC6749}.
-Laut den OAuth 2.0 Security Best Current Practices \cite{I-D.ietf-oauth-security-topics} ist der Proof Key for Code Exchange (PKCE) \cite{RFC7636} Ablauf zu verwenden.
+OAuth ist ein von der Internet Engineering Task Force (IETF) standardisiertes Framework zur Authorisierung \cite{RFC6749}. Bei OAuth sind folgende vier Rollen definiert:
+\begin{itemize}
+    \item \texttt{Resource Owner}: Der Endnutzer.
+    \item \texttt{Resource Server}: Der Server, für den sich der \texttt{Resource Owner} mittels Token ausweisen muss.
+    \item \texttt{Client}: Das Programm mit welchem der \texttt{Resource Owner} auf den \texttt{Resource Server} zugreift.
+    \item \texttt{Authorization Server}: Dieser Server stellt an nach erfolgreicher Authentifizierung dem \texttt{resource owner} einen Token aus.
+\end{itemize}
 
+Wie auch SAML spezifiziert OAuth verschiedene Abläufe je nach Anforderungen. 
+Laut den OAuth 2.0 Security Best Current Practices \cite{I-D.ietf-oauth-security-topics} ist in für unseren Anwendungsfall der Code Flow mit Proof Key for Code Exchange (PKCE) \cite{RFC7636} Ablauf zu verwenden.
+
+\begin{figure}[ht]
+    \centering
+   \begin{lstlisting}[numbers=none,frame=none]
+                                                 +-------------------+
+                                                 |   Authz Server    |
+       +--------+                                | +---------------+ |
+       |        |--(A)- Authorization Request ---->|               | |
+       |        |       + t(code_verifier), t_m  | | Authorization | |
+       |        |                                | |    Endpoint   | |
+       |        |<-(B)---- Authorization Code -----|               | |
+       |        |                                | +---------------+ |
+       | Client |                                |                   |
+       |        |                                | +---------------+ |
+       |        |--(C)-- Access Token Request ---->|               | |
+       |        |          + code_verifier       | |    Token      | |
+       |        |                                | |   Endpoint    | |
+       |        |<-(D)------ Access Token ---------|               | |
+       +--------+                                | +---------------+ |
+                                                 +-------------------+
+   \end{lstlisting}
+   
+    \caption{Proof Key for Code Exchange\label{img:PKCE}}
+\end{figure}
+
+Dieser Ablauf (Abb. \ref{img:PKCE}) startet damit, dass der \texttt{Resource Owner} einen Token benötigt um auf den \texttt{Resource Server} zugreifen zu können. Um diesen Token zu erhalten wird ein \texttt{Authorization Request} an den \texttt{Authorization Server} gesendet \textbf{(A)}. Dieser enthält folgende Parameter:
+\begin{itemize}
+    \item \texttt{response\_type}: Mit dem wert \texttt{code} wird spezifiziert, dass der Code Flow verwendet wird
+    \item \texttt{client\_id}: Eine eindeutige Zeichenkette, der den am \texttt{Authorization Server} konfigurierten \texttt{Client} identifiziert.
+    \item \texttt{redirect\_uri}: An diese URI wird der \texttt{Client} nach Autorisierung weiter geleitet.
+    \item \texttt{scope}: Mit einer Liste von Zeichenketten wird festgelegt, welche Berechtigungen angefordert werden.
+    \item \texttt{state}: Eine zufällig generierte Zeichenkette um sicherzugehen, dass die Weiterleitung von diesem \texttt{Authorization Request} kommt.
+    \item \texttt{code\_challenge\_method}: Mit diesem Wert wird spezifiziert wie die \texttt{code\_challenge} berechnet wird. Hier ist der Wert \texttt{S256} vorgegeben.
+    \item \texttt{code\_challenge}: Bei der Methode \texttt{S256} wird diese erstellt indem eine zufällige Zeichenkette (\texttt{code\_verifier}) zuerst mit SHA256 gehasht und anschließend mit Base64 kodiert wird.
+\end{itemize}
+
+Anschließend meldet sich der \texttt{Resource Owner} am \texttt{Authorization Server} an. Dieser leitet nach erfolgreicher Authentifizierung per \texttt{HTTP redirect} an den \texttt{Client} weiter \textbf{(B)}. Bei dieser Weiterleitung werden der \texttt{code} und der \texttt{state} übergeben.
+
+Der \texttt{Client} tauscht nach überprüfen des \texttt{state} den \texttt{code} am \texttt{Authorization Server} gegen den Access Token aus \textbf{(C)}. Bei diesem \texttt{Access Token Request} werden folgende Parameter benötigt:
+\begin{itemize}
+    \item \texttt{grant\_type} Mit \texttt{authorization\_code} wird festgelegt, dass es sich um einen \texttt{Access Token Request}  handelt.
+    \item \texttt{code} Der im vorherigen Schritt erhaltene \texttt{code}.
+    \item \texttt{code\_verifier} Der zum generieren der \texttt{code\_challenge} verwendete Wert.
+    \item \texttt{redirect\_uri} Selber Wert wie im \texttt{Authorization Request}.
+    \item \texttt{client\_id} Selber Wert wie im \texttt{Authorization Request}.
+\end{itemize}
+
+Der \texttt{Authorization Server} überprüft ob diese Parameter mit dem \texttt{Authorization Request} übereinstimmen. Insbesondere wird die \texttt{code\_challenge} aus dem \texttt{code\_verifier} generiert und mit der ursprünglichen verglichen. Nach erfolgreicher Überprüfung wird mit dem \texttt{Access Token} an den \texttt{Client} geantwortet \textbf{(D)}.
+
+Durch die expliziten Verwendung eines Token bei OAuth im Vergleich zu SAML bietet sich OAuth besser für dieses Projekt an. Vor allem der Anwendungsfall, dass ein einzelner Client verschiedene Server nach einmaliger Anmeldung lässt sich mit dem Token elegant implementieren.
+
+\subsection{Synchronisierungskonzept - Christopher}
+OpenID Connect, JWT, Scopes
 
 \subsection{Umsetzung}
-\subsection{Synchronisierungskonzept - Christopher}
-OpenID Connect, JWT, Scopes 
+
 \section{Managementserver - Christopher}
 \subsection{Backend}
 \subsection{Frontend}
-
 
 
 %?    
