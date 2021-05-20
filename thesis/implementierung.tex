@@ -69,21 +69,42 @@ Anschließend meldet sich der \texttt{Resource Owner} am \texttt{Authorization S
 
 Der \texttt{Client} tauscht nach überprüfen des \texttt{state} den \texttt{code} am \texttt{Authorization Server} gegen den Access Token aus \textbf{(C)}. Bei diesem \texttt{Access Token Request} werden folgende Parameter benötigt:
 \begin{itemize}
-    \item \texttt{grant\_type} Mit \texttt{authorization\_code} wird festgelegt, dass es sich um einen \texttt{Access Token Request}  handelt.
-    \item \texttt{code} Der im vorherigen Schritt erhaltene \texttt{code}.
-    \item \texttt{code\_verifier} Der zum generieren der \texttt{code\_challenge} verwendete Wert.
-    \item \texttt{redirect\_uri} Selber Wert wie im \texttt{Authorization Request}.
-    \item \texttt{client\_id} Selber Wert wie im \texttt{Authorization Request}.
+    \item \texttt{grant\_type}: Mit \texttt{authorization\_code} wird festgelegt, dass es sich um einen \texttt{Access Token Request}  handelt.
+    \item \texttt{code}: Der im vorherigen Schritt erhaltene \texttt{code}.
+    \item \texttt{code\_verifier}: Der zum generieren der \texttt{code\_challenge} verwendete Wert.
+    \item \texttt{redirect\_uri}: Selber Wert wie im \texttt{Authorization Request}.
+    \item \texttt{client\_id   }: Selber Wert wie im \texttt{Authorization Request}.
 \end{itemize}
 
 Der \texttt{Authorization Server} überprüft ob diese Parameter mit dem \texttt{Authorization Request} übereinstimmen. Insbesondere wird die \texttt{code\_challenge} aus dem \texttt{code\_verifier} generiert und mit der ursprünglichen verglichen. Nach erfolgreicher Überprüfung wird mit dem \texttt{Access Token} an den \texttt{Client} geantwortet \textbf{(D)}.
+\\
 
-Durch die expliziten Verwendung eines Token bei OAuth im Vergleich zu SAML bietet sich OAuth besser für dieses Projekt an. Vor allem der Anwendungsfall, dass ein einzelner Client verschiedene Server nach einmaliger Anmeldung lässt sich mit dem Token elegant implementieren.
+Durch die expliziten Verwendung eines Token bei OAuth im Vergleich zu SAML bietet sich OAuth besser für dieses Projekt an. Vor allem der Anwendungsfall, dass ein einzelner Client mit verschiedenen Servern nach einmaliger Anmeldung kommuniziert lässt sich mit dem Token elegant implementieren.
 
 \subsection{Synchronisierungskonzept - Christopher}
 OpenID Connect, JWT, Scopes
 
 \subsection{Umsetzung}
+Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect nötig sind manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein open source Framework zu verwenden.
+
+Hier gibt es mehrere mit ASP.NET CORE kompatible:
+\begin{itemize}
+    \item IdentityServer4 \cite{IdentityServer4}
+    \item SimpleIdServer \cite{SimpleIdServer}
+    \item OpenIddict \cite{OpenIddict}
+\end{itemize}
+
+Da IdentityServer4 seit Oktober 2020 für den Produktiven Einsatz ein Kostenintensives Bezahlmodell verwendet ist dieses Framework keine Option für uns. OpenIddict hat im Vergleich zu SimpleIdServer eine weitaus ausführlichere Dokumentation und auf GitHub ca. 30 mal mehr Sterne. Aus diesen Gründen wurde OpennIddict als Framework gewählt.
+\\
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=.8\linewidth]{auth-flow}
+    \caption{Authentifizierungsablauf\label{img:auth-flow}}
+\end{figure}
+
+Um die Unterstützung von Form-Auth als auch Windows-Auth zu ermöglichen muss dem Server mitgeteilt werden welche Variante genutzt werden sollte. Dies geschieht über den OpenId Parameter \texttt{scope}. Der Ablauf ist  in (Abb. \ref{img:auth-flow}) veranschaulicht. Falls die Liste an Scopes \texttt{windows\_auth} enthält wird zunächst auf den Windows-Auth Enpoint weitergeleitet. Falls diese Authentifizierung fehlschlägt oder der \texttt{windows\_auth} Scope nicht enthalten ist, wird an den Form-Auth Enpoint verwiesen an dem ein Loginformular mit Benutzername und Passwort zurückgegeben wird.
+
 
 \section{Managementserver - Christopher}
 \subsection{Backend}
