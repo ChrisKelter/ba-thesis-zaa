@@ -77,8 +77,4 @@ export class UserService {
     }
     return this.apiService.delete('/user/' + user.id);
   }
-
-  public current(): Observable<User> {
-    return this.apiService.get<User>('/user/current');
-  }
 }

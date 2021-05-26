@@ -46,15 +46,7 @@ namespace Management.Controllers
                 Elements = (await _userManager.LoadPaged(pagingRequest)).Select(u => new UserDTO(u)).ToList()
             };
         }
-        
-        [HttpGet("current")]
-        public async Task<ActionResult<UserDTO>> GetCurrent()
-        {
-            var currentUser = await _userManager.LoadCurrentUser(User);
-            if (currentUser is null) return NotFound();
-            return new UserDTO(currentUser);
-        }
-
+      
         // GET api/<UserController>/5
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDTO>> Get(string id)
