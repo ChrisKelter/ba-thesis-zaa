@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -7,9 +9,12 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using Management;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using OpenIddict.Abstractions;
+using OpenIddict.Server;
 using Startup = Auth.Startup;
 
 namespace Test.Controller
@@ -55,7 +60,7 @@ namespace Test.Controller
             Assert.AreEqual(HttpStatusCode.Redirect, response.StatusCode);
             var redirectUri = response.Headers.Location;
             Assert.IsNotNull(redirectUri);
-            Assert.IsTrue(redirectUri!.OriginalString.Contains("windows-authorize"));
+            Assert.IsTrue(redirectUri!.OriginalString.Contains("windows-authorize"), redirectUri.ToString());
         }
 
         [Test]
@@ -66,7 +71,24 @@ namespace Test.Controller
             Assert.AreEqual(HttpStatusCode.Redirect, response.StatusCode);
             var redirectUri = response.Headers.Location;
             Assert.IsNotNull(redirectUri);
-            Assert.IsTrue(redirectUri!.OriginalString.Contains("form-authorize"));
+            Assert.IsTrue(redirectUri!.OriginalString.Contains("form-authorize"), redirectUri.ToString());
+        }
+        
+        [Test]
+        public async Task GetLoginForm()
+        {
+            var queryString = OpenIdRequestQuery(out string _, out string _, clientId:"management-client-id");
+            HttpResponseMessage response = await _client.GetAsync("/connect/form-authorize"+queryString);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Test]
+        public async Task GetLoginFormInvalidClientId()
+        {
+            var queryString = OpenIdRequestQuery(out string _, out string _, clientId:"invalid");
+            HttpResponseMessage response = await _client.GetAsync("/connect/form-authorize"+queryString);
+            var responseString = await response.Content.ReadAsStringAsync();
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
         }
 
         [Test]
@@ -129,78 +151,7 @@ namespace Test.Controller
             Assert.IsTrue(responseString.Contains("invalid_request"));
             Assert.IsTrue(responseString.Contains("code_challenge_method"));
         }
-
-        /*
-        [Test]
-        public async Task CodeChallengeTooShort()
-        {
-            var form = OpenIdRequestForm(out string state, out string codeVerifier, challenge: "x",
-                username: "admin",
-                password: "Passwd1!");
-            var authResponse = await _client.PostAsync(AuthEndpoint, form);
-
-            Assert.AreEqual(HttpStatusCode.Redirect, authResponse.StatusCode);
-            var redirectUri = authResponse.Headers.Location;
-            Assert.IsNotNull(redirectUri);
-            var query = HttpUtility.ParseQueryString(redirectUri!.Query);
-
-            Assert.AreEqual(state, query["state"]);
-            Assert.AreEqual("invalid_request", query["error"]);
-            Assert.AreEqual("invalid code_challenge length", query["error_description"]);
-        }*/
-
-        /*
-        [Test]
-        public async Task CodeChallengeTooLong()
-        {
-            var form = OpenIdRequestForm(out string state, out string codeVerifier,
-                challenge: new string('x', 40960));
-            var authResponse = await _client.PostAsync(AuthEndpoint, form);
-
-            Assert.AreEqual(HttpStatusCode.Redirect, authResponse.StatusCode);
-            var redirectUri = authResponse.Headers.Location;
-            Assert.IsNotNull(redirectUri);
-            var query = HttpUtility.ParseQueryString(redirectUri!.Query);
-
-            Assert.AreEqual(state, query["state"]);
-            Assert.AreEqual("invalid_request", query["error"]);
-            Assert.AreEqual("invalid code_challenge length", query["error_description"]);
-        }
-        */
-
-        /*
-        [Test]
-        public async Task DuplicateChallenge()
-        {
-            var challenge = Util.RandomString(64);
-            var form = OpenIdRequestForm(out string state, out string codeVerifier, challenge: challenge,
-                username: "admin",
-                password: "Passwd1!");
-
-            var authResponse1 = await _client.PostAsync(AuthEndpoint, form);
-
-            Assert.AreEqual(HttpStatusCode.Redirect, authResponse1.StatusCode);
-            var redirectUri1 = authResponse1.Headers.Location;
-            Assert.IsNotNull(redirectUri1);
-            var query1 = HttpUtility.ParseQueryString(redirectUri1!.Query);
-
-            Assert.AreEqual(state, query1["state"]);
-            Assert.IsNotNull(query1["code"]);
-
-            var authResponse2 = await _client.PostAsync(AuthEndpoint, form);
-
-            Assert.AreEqual(HttpStatusCode.Redirect, authResponse2.StatusCode);
-            var redirectUri2 = authResponse2.Headers.Location;
-            Assert.IsNotNull(redirectUri2);
-            var query2 = HttpUtility.ParseQueryString(redirectUri2!.Query);
-
-            Assert.AreEqual(state, query2["state"]);
-
-            Assert.AreEqual("invalid_request", query2["error"]);
-            Assert.AreEqual("duplicate code_challenge", query2["error_description"]);
-        }
-        */
-
+        
         [Test]
         public async Task InvalidPassword()
         {
@@ -410,6 +361,54 @@ namespace Test.Controller
 
             var code = redirectQuery["code"];
             Assert.IsNotNull(code);
+        }       
+        
+        [Test]
+        public async Task AuthorizeProfileEmailScopes()
+        {
+            var form = OpenIdRequestForm(out string state, out string codeVerifier, scope: "openid offline_access profile email");
+            var authResponse = await _client.PostAsync(AuthEndpoint, form);
+
+            Assert.AreEqual(HttpStatusCode.Redirect, authResponse.StatusCode);
+            Assert.IsNotNull(authResponse.Headers.Location);
+            var redirect = authResponse.Headers.Location!;
+            var redirectQuery = HttpUtility.ParseQueryString(new UriBuilder(redirect).Query);
+
+            var returnState = redirectQuery["state"];
+            Assert.AreEqual(state, returnState);
+
+            var code = redirectQuery["code"];
+            Assert.IsNotNull(code);
+
+            var tokenForm = new FormUrlEncodedContent(new KeyValuePair<string?, string?>[]
+            {
+                new("grant_type", "authorization_code"),
+                new("code_verifier", codeVerifier),
+                new("code", code),
+                new("client_id", "management-client-id"),
+                new("redirect_uri", "https://management.example.com/login"),
+            });
+
+            var tokenResponse = await _client.PostAsync(TokenEndpoint, tokenForm);
+            var tokenResponseBody = await tokenResponse.Content.ReadAsStringAsync();
+            Assert.AreEqual(HttpStatusCode.OK, tokenResponse.StatusCode, tokenResponseBody);
+            JObject jsonToken = JObject.Parse(tokenResponseBody);
+
+
+            var idToken = jsonToken["id_token"];
+            Assert.IsNotNull(idToken,jsonToken.ToString());
+            var parsedToken = (JwtSecurityToken) new JwtSecurityTokenHandler().ReadToken(idToken!.ToString());
+            var claims = parsedToken.Claims;
+            Assert.IsNotNull(claims, parsedToken.ToString());
+            var familyName = claims.FirstOrDefault(claim => claim.Type.Equals(OpenIddictConstants.Claims.FamilyName));
+            var givenName = claims.FirstOrDefault(claim => claim.Type.Equals(OpenIddictConstants.Claims.GivenName));
+            var id = claims.FirstOrDefault(claim => claim.Type.Equals(OpenIddictConstants.Claims.Subject));
+            var email = claims.FirstOrDefault(claim => claim.Type.Equals(OpenIddictConstants.Claims.Email));
+            
+            Assert.IsNotNull(familyName, claims.ToString());
+            Assert.IsNotNull(givenName, claims.ToString());
+            Assert.IsNotNull(id, claims.ToString());
+            Assert.IsNotNull(email, claims.ToString());
         }
 
         private static FormUrlEncodedContent OpenIdRequestForm(out string state, out string codeVerifier,
