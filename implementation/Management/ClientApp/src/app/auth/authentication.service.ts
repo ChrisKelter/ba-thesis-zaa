@@ -6,6 +6,7 @@ import {HttpErrorResponse, HttpRequest} from '@angular/common/http';
 import {from, Observable, of, throwError} from 'rxjs';
 import {catchError, map} from 'rxjs/operators';
 import {TokenResponse} from './TokenResponse';
+import {User} from '../data/model/user';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +15,16 @@ export class AuthenticationService implements AuthService {
 
   constructor(private oAuthService: OAuthService,
               private storageService: StorageService) {
+  }
+
+  getCurrentUser(): User{
+    const claims: any = this.oAuthService.getIdentityClaims();
+    const user = new User();
+    user.id = claims.sub;
+    user.lastName = claims.family_name;
+    user.firstName = claims.given_name;
+    user.username = claims.nickname;
+    return user;
   }
 
   isAuthorized(): Observable<boolean> {

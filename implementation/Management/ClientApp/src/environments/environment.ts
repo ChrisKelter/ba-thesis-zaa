@@ -8,7 +8,7 @@ export const environment = {
   authServer: 'https://localhost:44320/',
   frontendServer: 'https://localhost:44346',
   clientId: 'management',
-  scope: 'openid offline_access',
+  scope: 'openid offline_access profile',
   storageType: 'storage_type'
 };
 
