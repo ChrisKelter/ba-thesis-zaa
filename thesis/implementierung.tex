@@ -84,8 +84,10 @@ Durch die expliziten Verwendung eines Token bei OAuth im Vergleich zu SAML biete
 \subsection{Synchronisierungskonzept - Christopher}
 OpenID Connect, JWT, Scopes
 
+\subsection{Windows Authentifizierung}
+
 \subsection{Umsetzung}
-Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect nötig sind manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein open source Framework zu verwenden.
+Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect benötigten Methoden manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein open source Framework zu verwenden.
 
 Hier gibt es mehrere mit ASP.NET CORE kompatible:
 \begin{itemize}
@@ -104,6 +106,8 @@ Da IdentityServer4 seit Oktober 2020 für den Produktiven Einsatz ein Kosteninte
 \end{figure}
 
 Um die Unterstützung von Form-Auth als auch Windows-Auth zu ermöglichen muss dem Server mitgeteilt werden welche Variante genutzt werden sollte. Dies geschieht über den OpenId Parameter \texttt{scope}. Der Ablauf ist  in (Abb. \ref{img:auth-flow}) veranschaulicht. Falls die Liste an Scopes \texttt{windows\_auth} enthält wird zunächst auf den Windows-Auth Enpoint weitergeleitet. Falls diese Authentifizierung fehlschlägt oder der \texttt{windows\_auth} Scope nicht enthalten ist, wird an den Form-Auth Enpoint verwiesen an dem ein Loginformular mit Benutzername und Passwort zurückgegeben wird.
+
+Nach erfolgreicher Authentifizierung wird der PKCE Ablauf fortgesetzt indem der Token vorbereitet und mit dem \texttt{code} verknüpft wird. 
 
 
 \section{Managementserver - Christopher}
