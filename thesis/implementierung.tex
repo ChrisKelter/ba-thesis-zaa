@@ -85,6 +85,13 @@ Durch die expliziten Verwendung eines Token bei OAuth im Vergleich zu SAML biete
 OpenID Connect, JWT, Scopes
 
 \subsection{Windows Authentifizierung}
+Die Windows Authentifizierung nutzt das Kerberos Protokoll, welches in RFC4120 definiert ist \cite{RFC4120}. Dabei erhält ein Windows-Client nach erfolgreicher Anmeldung in der Domäne vom Kerberos-Server ein Ticket. Wenn sich dieser Windows-Client zu einem Webserver verbindet und in der Antwort mit Statuscode 401 einen \texttt{WWW-Authenticate} Header mit dem Wert \texttt{Negotiate} erhält wird der Kerberos Ablauf gestartet. Der Client lässt sich vom Kerberos-Server ein spezifisches Ticket für diesen Webserver ausstellen. Diese Anfrage wird mit dem zuvor erhaltenen Ticket authentifiziert. Nach Erhalt des spezifischen Tickets kann dieses im \texttt{Authorization} Header an den Webserver übermittelt werden. Um sicherzustellen, dass dieses Spezifische Ticket vom Kerberos-Server ausgestellt ist verschlüsselt dieser das Ticket mit einem Passwort, das lediglich dem Webserver und dem Kerberos-Server bekannt ist.
+\\
+
+Um die Windows-Authentifizierung in ASP.NET zu aktivieren wird in der Methode \texttt{ConfigureServices} folgende Codezeile benötigt:
+\\\verb+services.AddAuthentication(IISDefaults.AuthenticationScheme);+\\
+Zusätzlich muss in den \texttt{iisSettings} der \texttt{launchSettings.json} Datei der Eintrag
+\\\verb+"windowsAuthentication": true+ hinzugefügt werden. Da in diesem Projekt die Windows-Authentifizierung neben der Form-Authentifizierung funktionieren sollte, muss auch die \texttt{anonymousAuthentication} aktiviert bleiben. Da standardmäßig die anonyme Authentifizierung verwendet wird muss in der Controller Methode, bei der Windows Authentifizierung gewünscht ist diese Explizit mit der Annotation \texttt{[Authorize]} aktiviert werden.
 
 \subsection{Umsetzung}
 Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect benötigten Methoden manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein open source Framework zu verwenden.
