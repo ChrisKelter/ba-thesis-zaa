@@ -29,10 +29,7 @@ export class SecuredComponent implements OnInit {
   }
 
   loadCurrent(): void {
-    this.userService.current().subscribe(
-      success => this.currentUser = success,
-      error => this.snackBar.open('Failed to load current user', '', { duration: 5000})
-    );
+    this.currentUser = this.authenticationService.getCurrentUser();
   }
 
 }

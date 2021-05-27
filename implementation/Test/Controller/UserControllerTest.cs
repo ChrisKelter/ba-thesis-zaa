@@ -506,24 +506,7 @@ namespace Test.Controller
             Assert.AreEqual(0, responsePaged.Elements.Count);
             Assert.AreEqual(3, responsePaged.Count);
         }
-
-        [Test]
-        public async Task LoadCurrentUser()
-        {
-            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
-            using var client = factory.CreateClientWithTestAuth();
-
-            var response = await client.GetAsync("/api/user/current");
-            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-            var responseString = await response.Content.ReadAsStringAsync();
-            Assert.IsFalse(String.IsNullOrEmpty(responseString));
-            var user = JsonConvert.DeserializeObject<UserDTO>(responseString);
-            Assert.NotNull(user);
-            StringAssert.AreEqualIgnoringCase("admin", user!.Username);
-            StringAssert.AreEqualIgnoringCase("Admin", user.FirstName);
-            StringAssert.AreEqualIgnoringCase("Istrator", user.LastName);
-        }
-
+        
         [Test]
         public async Task ProductsByUserId()
         {
