@@ -16,10 +16,9 @@ namespace Management.Data.Manager
 {
     public class UserManager : UserManager<User>
     {
-        private readonly RoleManager<UserRole> _roleManager;
         private readonly UserRepository _userRepository;
 
-        public UserManager(RoleManager<UserRole> roleManager,
+        public UserManager(
             IUserStore<User> store,
             IOptions<IdentityOptions> optionsAccessor,
             IPasswordHasher<User> passwordHasher,
@@ -31,7 +30,6 @@ namespace Management.Data.Manager
             UserRepository userRepository) : base(store, optionsAccessor, passwordHasher, userValidators,
             passwordValidators, keyNormalizer, errors, services, logger)
         {
-            _roleManager = roleManager;
             _userRepository = userRepository;
         }
 
