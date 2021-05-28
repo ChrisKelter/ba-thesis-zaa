@@ -8,9 +8,6 @@ namespace Management.Data.Manager
 {
     public interface IActiveDirectoryManager
     {
-        Task<User> Load(string userName);
-        Task<List<User>> Find(string keyword);
-
         Task<List<User>> LoadCreatedAfter(TimeSpan timeSpan);
 
         Task<List<User>> LoadUpdatedAfter(TimeSpan timeSpan);

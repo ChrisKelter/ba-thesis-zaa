@@ -19,35 +19,6 @@ namespace Management.Data.Manager
             Name = configuration["ActiveDirectory:Name"];
             Container = configuration["ActiveDirectory:Container"];
         }
-        
-        public Task<User> Load(string userName)
-        {
-            return Task.Run(() =>
-            {
-                PrincipalContext context = new(ContextType.ApplicationDirectory, 
-                    Name,
-                    Container);
-                return CreateUserObject(UserPrincipal.FindByIdentity(context, IdentityType.UserPrincipalName, userName));
-            });
-        }
-
-        public Task<List<User>> Find(string keyword)
-        {
-            return Task.Run(() => {  
-                PrincipalContext context = new PrincipalContext(ContextType.ApplicationDirectory, 
-                    Name,
-                    Container);  
-                UserPrincipal principal = new(context);
-                principal.UserPrincipalName = $"*{keyword}*";
-
-                PrincipalSearcher searcher = new(principal);
-                return searcher.FindAll()
-                    .AsQueryable().Cast<UserPrincipal>()
-                    .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName))
-                    .Select(u => CreateUserObject(u))
-                    .ToList();
-            });  
-        }
 
         public Task<List<User>> LoadCreatedAfter(TimeSpan timeSpan)
         {
