@@ -6,10 +6,13 @@ using System.DirectoryServices.AccountManagement;
 using System.Linq;
 using Management.Data.Model;
 using Microsoft.Extensions.Configuration;
-using Quartz.Logging;
 
 namespace Management.Data.Manager
 {
+    /// <summary>
+    /// The <c>ActiveDirectoryManager</c> class.
+    /// Contains all Methods for querying the connected active directory
+    /// </summary>
     public class ActiveDirectoryManager : IActiveDirectoryManager
     {
         private readonly string Name;
@@ -20,6 +23,11 @@ namespace Management.Data.Manager
             Container = configuration["ActiveDirectory:Container"];
         }
 
+        /// <summary>
+        /// Loads all users from the connected active directory which has been new created  in the given timespan
+        /// </summary>
+        /// <param name="timeSpan">Timespan to the past in which the creation of the users will take into account</param>
+        /// <returns>The List of users</returns>
         public Task<List<User>> LoadCreatedAfter(TimeSpan timeSpan)
         {
             var after = DateTime.UtcNow.Subtract(timeSpan);
@@ -42,6 +50,11 @@ namespace Management.Data.Manager
             );
         }
 
+        /// <summary>
+        /// Loads all users form the connected active directory which has ben updated in the given timespan
+        /// </summary>
+        /// <param name="timeSpan">Timespan to the past in which the update of the users will take into account</param>
+        /// <returns>The List of users</returns>
         public Task<List<User>> LoadUpdatedAfter(TimeSpan timeSpan)
         {
             var after = DateTime.UtcNow.Subtract(timeSpan);
@@ -64,6 +77,11 @@ namespace Management.Data.Manager
             );
         }
 
+        /// <summary>
+        /// Converts the UserPrincipal object to the User object
+        /// </summary>
+        /// <param name="principal">The UserPrincipal form the active directory</param>
+        /// <returns>The converted user</returns>
         private User CreateUserObject(UserPrincipal principal)
         {
             var user = new User
@@ -92,6 +110,13 @@ namespace Management.Data.Manager
             return user;
         }
 
+        /// <summary>
+        /// Determines the value of the given property of the UserPrincipal which has been requested from the active directory
+        /// which is not an Property of the UserPrincipal object.
+        /// </summary>
+        /// <param name="principal">UserPrincipal which will be queried</param>
+        /// <param name="property">Property after which the UserPrincipal will be queried</param>
+        /// <returns></returns>
         private string GetPropertyFromADPrincipal(Principal principal, string property)
         {
             DirectoryEntry? directoryEntry = principal.GetUnderlyingObject() as DirectoryEntry;
