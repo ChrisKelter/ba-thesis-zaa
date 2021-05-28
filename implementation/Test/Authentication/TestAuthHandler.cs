@@ -27,12 +27,6 @@ namespace Test.Authentication
  
         protected override Task<AuthenticateResult> HandleAuthenticateAsync()
         {
-            var claims = new[]
-            {
-                new Claim(ClaimTypes.Name, "admin"),
-                new Claim(ClaimTypes.Role, "Admin"),
-                new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString())
-            };
             var identity = new ClaimsIdentity(_claims, "Test");
             var principal = new ClaimsPrincipal(identity);
             var ticket = new AuthenticationTicket(principal, "Test");

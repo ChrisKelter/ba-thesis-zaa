@@ -82,7 +82,132 @@ Der \texttt{Authorization Server} überprüft ob diese Parameter mit dem \texttt
 Durch die expliziten Verwendung eines Token bei OAuth im Vergleich zu SAML bietet sich OAuth besser für dieses Projekt an. Vor allem der Anwendungsfall, dass ein einzelner Client mit verschiedenen Servern nach einmaliger Anmeldung kommuniziert lässt sich mit dem Token elegant implementieren.
 
 \subsection{Synchronisierungskonzept - Christopher}
-OpenID Connect, JWT, Scopes
+Neben dem Authentifizierungsmechanismus ist die Synchronisierung der Benutzerdaten ein wesentlicher Aspekt des Systems. Dabei stellten sich Anfangs folgende Fragestellungen:
+\begin{enumerate}
+\item Sollen die Benutzerdaten nur zentral über die geforderte Webanwendung geändert werden beziehungsweise, sollen nur neue Benutzer über diese Webanwendung hinzugefügt werden können?
+\item Sollen neue Benutzer und vorhandene Benutzerdaten auf jeden einzelnen Produkt hinzugefügt bzw. bearbeitet werden können?
+\end{enumerate}
+Bei der näheren Betrachtung dieser Fragestellungen stellte sich schnell heraus, dass es sinnvoller ist, wenn die Benutzerdaten nur zentral verwaltet werden. Einerseits kann dadurch viel Netzwerkverkehr gespart werden, da z.B. bei der Erstellung eines neuen Benutzers nicht extra abgefragt werden muss, ob ein Benutzer mit diesem Benutzernamen bereits existiert. Andererseits können dadurch auch Syncronsierungskonfikte vermieden werden, wenn auf mehreren Produkten Zeitgleich die Benutzerdatein eines Benutzers bearbeitet werden oder eine automatisierte Aktualisierung der Benutzerdaten über das Active Directory erfolgt. \\ \\
+%
+Nachdem festgelegt wurde, dass die Benutzerverwaltung nur zentral über die Webanwendung erfolgen soll, stellt sich die Frage wann die Synchronisierung zwischen dem Zentralen Authentifizierungs- und Authorisierungsservice erfolgen soll. Dafür wurden zwei Arten in betracht gezogen:
+\begin{enumerate}
+\item \textit{Synchron}, bei dem jedes Produkt sofort über die Änderung informiert wird und die aktuellen Benutzerdaten übertragen bekommt. \cite{KUBLER201582}
+\item \textit{Asynchron}, bei diesem Mechanismus werden die einzelnen Produkte über keine Änderungen informiert. In diesem Fall spricht man von Fauler synchronisation. \cite{KUBLER201582}
+\end{enumerate}
+Aus den zwei Arten lassen sich folgende Szenarios ableiten, durch die die Benutzerdatensyncronisierung gewährleitet werden kann:
+\begin{enumerate}
+\item Eine Option wäre die Benutzerdaten bei jedem \textit{Login} zu übergeben. Dadurch können neue Benutzer  sofort in das Produkt übernommen werden und sollten Benutzerdaten geändert worden sein, werden diese impliziet aktuallisiert. Dabei würde es sich um eine \textit{Asynchrone Variante} handeln.
+\item Eine weitere Möglichkeit wäre den Zentralen Authentifizierungs- und Authorisierungsservice \textit{regelmäßig abfragen}, ob sich Benutzerdaten geändert haben. Dabei würde es sich ebenfalls um eine \textit{Asynchrone Variante} handeln.
+\item Die dritte Option wäre zum Beispiel eine\texttt{Netzwerk-Socket} Verbindung zwischen den  Produkten und dem Zentralen Service zu erstellen und der Service übermittelt allen Produkten die Benutzerdatenänderungen bzw. gegenbenfalls die neu hinzugefügten Benutzer. In diesem Fall würde man von einer \textit{Synchronen Variante} sprechen.
+\end{enumerate}
+Jedes Szenario hat seine Nachteile. In Option 1 werden bei jedem Login unnötig Daten übermittelt, wohingegen Option 2 unnötige Anfragen an den Zentralen Service sendet und in der dritten Option muss eine permanente Netzwerk-Verbindung aufgebaut werden. Außerdem muss bei einem Netzwerkausfall ein spezieller Mechanismus implementiert werden, damit keine Änderungen verloren gehen. Außerdem muss für die letzten 2 Optionen zusätzlich ein Sicherheitsmechanismus eingebaut werden, damit die Daten nicht von unbefugten Parteien abgefangen bzw. abgefragt werden können. \\ \\
+Aufgrund der überwiegenden Nachteile für die letzten zwei Optionen wurde die \textit{Asychrone Variante} mithilfe des Logins gewählt.
+\subsubsection{OpenID Connect}
+Da wie bereits näher erläutert wurde der OAuth 2.0 Standard zur Authentifizierung verwendet wird und zur Benutzerdatensychronisierung die Option über die Anmeldung gewählt wurde, hat sich der OpenID Connect Standard empfohlen, der den OAuth Standard erweitert. \\ \\
+% OpenID Connect explanation
+OpenID Connect 1.0 ist eine einfache Identitätsschicht über dem OAuth 2.0-Protokoll" (Zitat einfügen) nach RFC6749. \\ \\
+Nach dem OpenID Connect Protokoll kann nach einer erfolgreichen Anmeldung ein zusätzlicher Token dem Client zurückgegeben werden, der \texttt{ID Token}. Dieser Token kann Informationen über die Identität des Benutzer  enthalten. Außerdem wird eine weitere durch den OAuth Access Token geschützte API, der Benutzerinfo-Endpunkt, für den Zugriff auf die Benutzerdaten  eingeführt. \\ \\
+Durch die Verwendung von OpenID Connect im Zusammenhang mit OAuth 2.0 ändern sich folgende Bezeichnungen:
+\begin{itemize}
+\item Der Autorisierungsserver wird als \texttt{OpenID Provider (OP)} bezeichnet
+\item Der Client der die Autorisierung startet wird als \texttt{Relying Party (RP)} bezeichnet.
+\end{itemize}
+%
+\textbf{Authentifizierungsanfrage} \\
+Im Gegensatz zum OAuth 2.0 Standard ist folgender Paramenter im OpenID Connect Standard zwingend erforderlich:
+\begin{itemize}
+\item \texttt{scope} Für OpenID Connect Anfragen muss dieser \textit{openid} enthalten und der ID Token wird nach erfolgreicher autorisierung dem Client übermittelt, ansonsten wird eine normale OAuth 2.0 Authentifierunganfrage gestartet.
+\end{itemize}
+\textbf{ID Token} \\
+Der ID Token wird als \textit{JSON Web Token} dargestellt und muss folgende Attribute auch \texttt{Claims} enthalten.
+\begin{itemize}
+\item Mit dem Claim \texttt{iss} (engl. Issuer) wird der OpenID Provider identifiziert.
+\item Der Claim \texttt{sub} (engl. Subject) enthält die Benutzer-ID des authenifizierten Benutzers, diese ID
+\item Mit \texttt{aud} (engl. Audicence) werden die IDs der Produkte bzw. Anwendungen angegeben für die der Token bestimmt ist. Der Claim muss auf jeden Fall die Client ID der Relying Party enthlaten. Wenn der Claim mehere IDs enhält, werden diese als Array angegeben, bei nur einer ID wird diese als einfacher Text angegeben.
+\item \texttt{exp} (egl. Expires At) gibt an wie lange der Token gültig ist.
+\item \texttt{iat} (engl. Issued At) gibt an wann der Token ausgestellt wurde.
+\end{itemize}
+Der ID Token kann noch viele weitere Claims enthalten. \\ \\
+%
+\textbf{Abfragen von Benutzerdaten} \\
+Der OpenID Connect Standard bietet zwei Möglichkeiten, die Benutzerdaten an seine Relying Parties zu übermitteln:
+\begin{itemize}
+\item Bei der \texttt{Anmeldung}.
+\item Über den durch OAuth Access Token geschützten \texttt{Benutzerinfo-Endpunkt} 
+\end{itemize}
+Die einfachste Art, ist über die Anmeldung, da einfach dem \texttt{Scope}-Parameter ein entsprechende Werte hinzugefügt werden müssen, damit die gewünschten Benutzerdaten als Claims im ID Token an die Relying Party gesendet werden. \\ \\
+Alternativ kann mithilfe des Benutzerinfo-Endpunkts des OpenID Providers und dem OAuth 2.0 Access Tokenes dem an bei der Anmeldung erhalten hat die Benutzerdaten abfragen. Dabei ist eine Anfrage mit HTTP Post oder HTTP Get möglich. \\ \\
+OpenID Connect definiert folgende Standard Werte für den Scope-Parameter um bestimmte Benutzerdaten zu erhalten. \\
+\newpage
+%
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ p{3cm}  p{10cm} }
+\hline
+\textbf{Scope-Wert} & \textbf{Claims} \\ \hline
+profile & name, family\_name, given\_name, middle\_name, nickname, preferred \_username, \newline profile, picture, website, gender, birthdate, zoneinfo, locale, und updated\_at \\ 
+email & email, email\_verified \\
+address & formatted, street\_address, locality, region, postal\_code, country \\ 
+phone & phone\_number, phone\_number\_verified \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table}
+Alternativ können mithile des \texttt{Claims}-Paramter selbst definierte Claims oder einzelne Claims über den Benutzerinfo-Endpunkt abefragt werden.
+
+\subsubsection{JSON Web Tokens}
+JSON Web Tokens (JWT) sind eine offene, dem Industriestandard RFC 7519 entsprechende Methode zur sicheren Darstellung von Claims zwischen zwei oder mehreren Parteien. (Zitat) \\ \\
+%
+Ein JWT besteht aus 3 Teilen, dem \textit{Header}, \textit{Payload} und der \textit{Signatur}. Diese Teile werden durch eine Punkt getrennt und in vereinfacht folgendermaßen dargestellt:
+\begin{center}
+\texttt{xxx.yyy.zz}
+\end{center}
+Die einzelnen Teil des Tokens werden setzten sich im Detail wie folgt zusammen:
+\begin{itemize}
+\item \texttt{Header} \\
+Der Header besteht, wie im Beispiel angegeben, meistens aus zwei Teilen:
+\begin{lstlisting}
+{
+  "typ": "JWT",
+  "alg": "HS256"
+}
+\end{lstlisting}
+Der Type gibt die Art des Tokens an. Üblicherweise wird dort im Falle von JSON Web Tokens JWT angegeben. Im zweiten Attribute wird der verwendete Signaturalgurithmus, wie Beispielsweise HS256 oder RSA angegeben. Das JSON Objekt muss \texttt{Base64Url} kodiert werden.
+\item \texttt{Payload} \\
+Der zweite Teil des Tokens enthält die sogenannten Claims. Ensprechend RFC7519 wird zwischen 3 Arten unterschieden:
+\begin{enumerate}
+\item \textit{Registered Claims} sind vordefinierte Claims und werden strengstens Empfohlen zu verwenden. Zu ihnen gehören Beispielsweise \texttt{iss}, \texttt{exp}, \texttt{sub} oder \texttt{aud}. Die genannten Claims kommen auch im OpenID Connect Standard vor und haben dieselbe Bedeutung.
+\item \textit{Public Claims} sind für den öffentliche Verwendung gedacht sind und enthalten allgemeine Informatione wie z.B. Namen oder die Email-Adresse eines Benutzers.
+\item \textit{Private Claims} sind benutzerdefinierte Claims, um Anwendungsspezifische Informationen zu teilen, darunter Fallen zum Beispiel Mitarbeiter-ID oder Abteilungsname.
+\end{enumerate}
+Das JSON Objekt eines Payloads könnte wie folgt aussehen:
+\begin{lstlisting}
+{
+  "sub": "1234567890",
+  "name": "John Doe",
+  "admin": true
+}
+\end{lstlisting}
+Wie beim Header muss auch der Payload \texttt{Base64URL} kodiert werden.
+\item \texttt{Signatur} \\
+Der letzte Teil des Tokens ist die Signatur. Um die Signatur zu erhalten, werden die kodierten Header und Payload Daten zusammen mit einem Geheimschlüssel mithilfe des im Header angegebenen Algorithmuses signiert. \\
+Annstelle des Geheimschlüssels kann auch ein Verfahren mit Privatem und Öffentlichem Schlüssel verwendet werden. \\ \\
+Mit der Signatur wird sichergestellt, dass die Daten während er Übertragung nicht manipuliert wurden und bei der Verwendung des Verfahrens mit Privatem und Öffentlichen Schüssel kann zusätzlich noch Überprüft werden, ob der JWT vom ensprechenden Absender stammt.\\ \\
+Die Signatur eines Tokens könnte wie folgt bestimmt werden:
+\begin{lstlisting}
+HMACSHA256(
+  base64UrlEncode(header) + "." +
+  base64UrlEncode(payload),
+  secret)
+\end{lstlisting}
+\end{itemize}
+%
+Diese 3 Teile ergeben zusammen einen kompakten Token, der sich gut mit HTTP übertragen lässt. Üblicherweise wird der Token im Header einer HTTP Anfrage im \texttt{Authorization} Feld nach dem \texttt{Bearer} Schema angegeben. Durch das verwenden von JWT wird ein Zustandsloser Authetifizierungsmechanismus ermöglicht. \\ \\
+Einerseits erfordert die Verwendung von \texttt{OpenID Connect}, den Einsatz von JWT, andererseits Sprechen noch weitere Argumente für die Verwendung dieser Token:
+\begin{itemize}
+\item Da JWT JSON verwendet, werden die DAten in einer weniger ausführlicheren Form Dargestellt, als bei XML, das z.B. SAML verwendet. Daher ist die Kordierung von JWTs viel kleiner und kompakter im Vergleich zu SAML. Daher müssen weniger Daten übertragen werden.
+\item Der große Nachteil von Single Web Tokens (SWT) ist, das sie mithilfe des HMAC-Algorithmues durch einen gemeinsamen Geheimschlüssel symmetrisch siginiert werden. JWT ermöglicht, wie bereits Erklärt ein Signaturverfahren mithilfe eins Öffentliche- und Privaten Schlüsels.
+\item Außerdem werden für die meisten Programmiersprachen JSON-Parser zur Verfügung gestellt, mit dennen es möglich ist, dass die JSON Objekte direkt zugeordnet werden können. Dies macht die Verwendung von JWT einfacher, als Mechanismen, die XML verwenden, da es keine natürliche Zuordnung von XML-Dokumenten zu Objekten gibt.
+\end{itemize}
 
 \subsection{Windows Authentifizierung}
 Die Windows Authentifizierung nutzt das Kerberos Protokoll, welches in RFC4120 definiert ist \cite{RFC4120}. Dabei erhält ein Windows-Client nach erfolgreicher Anmeldung in der Domäne vom Kerberos-Server ein Ticket. Wenn sich dieser Windows-Client zu einem Webserver verbindet und in der Antwort mit Statuscode 401 einen \texttt{WWW-Authenticate} Header mit dem Wert \texttt{Negotiate} erhält wird der Kerberos Ablauf gestartet. Der Client lässt sich vom Kerberos-Server ein spezifisches Ticket für diesen Webserver ausstellen. Diese Anfrage wird mit dem zuvor erhaltenen Ticket authentifiziert. Nach Erhalt des spezifischen Tickets kann dieses im \texttt{Authorization} Header an den Webserver übermittelt werden. Um sicherzustellen, dass dieses Spezifische Ticket vom Kerberos-Server ausgestellt ist verschlüsselt dieser das Ticket mit einem Passwort, das lediglich dem Webserver und dem Kerberos-Server bekannt ist.
@@ -119,7 +244,27 @@ Nach erfolgreicher Authentifizierung wird der PKCE Ablauf fortgesetzt indem der 
 
 \section{Managementserver - Christopher}
 \subsection{Backend}
+\begin{itemize}
+\item Pagination (ressourcenschonende datenübertragung)
+\item Zuweisung zwischen Benutzer und Produkten bedseitig möglich
+\item Active Directory Import und aktualisierung + Scheduler
+\end{itemize}
 \subsection{Frontend}
+\begin{itemize}
+\item Der Import von Angular Material Componenten in eigenes Modul ausgelaget für Übersichtlichkeit
+\item angular-oauth2-oidc package verwendet für Anmeldung => leicht, da OpenID Connect standard verwendet wurde
+\item ngx-auth, bietet Interface, die implementiert werden müssen, damit ProtectedGuard zum Schützen der Routen verwendet werden kann im routing-module
+\end{itemize}
+Views:
+\begin{itemize}
+\item Anmeldung
+\item Produktübersicht mit lazy Pagination
+\item Benutzerübersicht mit lazy Pagination
+\end{itemize}
+Erstellung von neuen Benutzer oder Produkten via Dialog. \\ Zuweisung Benutzer zu Produkt via Dialog. \\
+Zuweisung Produkt zu Benutzer via Dialog. \\
+Generic Config Dialog erstellt für allgemeine abfragen. \\
+Für Auth eigenen Storage SErvice erstellt, damit augewählt werden kann ob die Tokens im session oder local storage gespeichert werden (stichwort: Angemeldet bleiben)
 
 
 %?    
