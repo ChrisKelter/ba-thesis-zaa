@@ -1,4 +1,39 @@
 \chapter{Benutzeranleitung - Christopher \& Oskar}
 
+\section{Systemanforderungen}
+\subsection{Server}
+\subsection{Managementclient}
+\section{Konfiguration}
 
-Installation, wichtigste Features
+Die Konfiguration erfolgt für die Server über die jeweilige \texttt{appsettings.json} Datei und für das Management-Frontend über die \texttt{environment.prod.ts}
+
+\subsection{Authentifizierungsserver}
+Für den Authentifizierungsserver müssen folgende Einstellungen vorgenommen werden:
+
+\begin{itemize}
+    \item Datenbankverbindung:
+     Diese wird über den \texttt{DefaultConnection} Parameter im \texttt{ConnectionStrings} Objekt angegeben.
+     \item Zertifikate:
+     Zum Signieren und verschlüsseln der Tokens werden Zertifikate aus dem Zertifikatstore geladen. Dazu müssen die Thumbprints dieser Zertifikate in den Parametern \texttt{EncryptionCertThumbprint} und \texttt{SigningCertThumbprint} des \texttt{AuthOptions} Objekts angegeben werden. 
+\end{itemize}
+
+Die Lebenszeiten der Tokens können über die Parameter \texttt{AccessTokenLifetimeMinutes} und \texttt{RefreshTokenLifetimeHours} überschrieben werden. Die Voreinstellung liegt hier bei jeweils 5 Minuten bzw. 5 Stunden.
+Zusätzlich können die von ASP.NET zur Verfügung gestellten Konfigurationen wie etwa LogLevel konfiguriert werden.
+
+\includeCodeSnippet{implementation/Auth/appsettings.json}{json}{Authentifizierungsserver Konfiguration - appsettings.json}{2-9}
+
+\subsection{Managementserver}
+Der Managementserver muss, wie alle Produkte, konfiguriert werden um den Authentifizierungsserver verwenden zu können. Dazu benötigt es die \texttt{ClientId} unter der das Produkt registriert ist. Die URL unter der der Authentifizierungsserver erreichbar ist wird mit dem \texttt{Authority} Attribut angegeben. Um den Authentifizierungstoken zu lesen wird noch das Verschlüsselungszertifikat mit dem \texttt{EncryptionCertThumbprint} Parameter angegeben
+\\
+Wie auch der Authentifizierungsserver benötigt der Managementserver Zugriff auf die Datenbank.\\
+Um die Active Directory Synchronisierung zu verwenden müssen für diesen im \texttt{ActiveDirectory} Objekt die Parametern \texttt{Name} und \texttt{Container} festgelegt werden. Das Intervall der Synchronisierung wird im \texttt{ActiveDirectorySyncJob} Parameter mit der Cronjob-Syntax bestimmt.
+\\
+Die in \texttt{ProjectDetails} festgelegten Werte werden für Swagger benötigt.
+
+\includeCodeSnippet{implementation/Management/appsettings.json}{json}{Managementserver Konfiguration - appsettings.json}{9-23}
+
+\subsection{Managementclient}
+Der Managementclient benötigt die Urls unter denen der Managementserver, der Authentifizierungsserver und der Frontendclient erreichbar sind. Zusätzlich muss die \texttt{clientId} und der benötigte \texttt{scope} konfiguriert werden. Der \texttt{windows\_auth} Scope wird automatisch je nach Nutzerpräferenz angefügt. Der \texttt{storageType} gibt an unter welchem Key gespeichert wird ob die Anmeldung nach Schließen des Browsers bestehen bleiben sollte.
+\includeCode{implementation/Management/ClientApp/src/environments/environment.prod.ts}{typescript}{Managementclient Konfiguration - environment.prod.ts}
+\section{Schnittstellen}
+\section{Funktionsanleitung}
