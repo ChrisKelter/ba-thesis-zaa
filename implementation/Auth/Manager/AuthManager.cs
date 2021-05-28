@@ -112,7 +112,6 @@ namespace Auth.Manager
                 identity.AddClaim(Claims.Nickname, user.UserName, Destinations.IdentityToken);
                 if (user.Birthday is not null)
                     identity.AddClaim(Claims.Birthdate, user.Birthday, Destinations.IdentityToken);
-                // identity.AddClaim(Claims.Picture, dbUser.Picture, Destinations.IdentityToken); TODO? add profile picture to user
             }
 
             if (principal.HasScope(Scopes.Email))

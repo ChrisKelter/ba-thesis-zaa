@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Net.Http;
 using Auth.Manager;
 using Management.Data;
 using Management.Data.Manager;
@@ -105,7 +106,7 @@ namespace Auth
             services.AddAuthentication(IISDefaults.AuthenticationScheme);
 
             services.AddCors(o =>
-                o.AddPolicy("any", builder => { builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); }));
+                o.AddPolicy("any", builder => { builder.AllowAnyOrigin().WithMethods(HttpMethod.Options.Method,HttpMethod.Get.Method).AllowAnyHeader(); }));
 
             // DI
             services.AddScoped<UserRepository>();
