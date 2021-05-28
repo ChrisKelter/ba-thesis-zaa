@@ -69,16 +69,17 @@ Anschließend meldet sich der \texttt{Resource Owner} am \texttt{Authorization S
 
 Der \texttt{Client} tauscht nach überprüfen des \texttt{state} den \texttt{code} am \texttt{Authorization Server} gegen den Access Token aus \textbf{(C)}. Bei diesem \texttt{Access Token Request} werden folgende Parameter benötigt:
 \begin{itemize}
-    \item \texttt{grant\_type} Mit \texttt{authorization\_code} wird festgelegt, dass es sich um einen \texttt{Access Token Request}  handelt.
-    \item \texttt{code} Der im vorherigen Schritt erhaltene \texttt{code}.
-    \item \texttt{code\_verifier} Der zum generieren der \texttt{code\_challenge} verwendete Wert.
-    \item \texttt{redirect\_uri} Selber Wert wie im \texttt{Authorization Request}.
-    \item \texttt{client\_id} Selber Wert wie im \texttt{Authorization Request}.
+    \item \texttt{grant\_type}: Mit \texttt{authorization\_code} wird festgelegt, dass es sich um einen \texttt{Access Token Request}  handelt.
+    \item \texttt{code}: Der im vorherigen Schritt erhaltene \texttt{code}.
+    \item \texttt{code\_verifier}: Der zum generieren der \texttt{code\_challenge} verwendete Wert.
+    \item \texttt{redirect\_uri}: Selber Wert wie im \texttt{Authorization Request}.
+    \item \texttt{client\_id   }: Selber Wert wie im \texttt{Authorization Request}.
 \end{itemize}
 
 Der \texttt{Authorization Server} überprüft ob diese Parameter mit dem \texttt{Authorization Request} übereinstimmen. Insbesondere wird die \texttt{code\_challenge} aus dem \texttt{code\_verifier} generiert und mit der ursprünglichen verglichen. Nach erfolgreicher Überprüfung wird mit dem \texttt{Access Token} an den \texttt{Client} geantwortet \textbf{(D)}.
+\\
 
-Durch die expliziten Verwendung eines Token bei OAuth im Vergleich zu SAML bietet sich OAuth besser für dieses Projekt an. Vor allem der Anwendungsfall, dass ein einzelner Client verschiedene Server nach einmaliger Anmeldung lässt sich mit dem Token elegant implementieren.
+Durch die expliziten Verwendung eines Token bei OAuth im Vergleich zu SAML bietet sich OAuth besser für dieses Projekt an. Vor allem der Anwendungsfall, dass ein einzelner Client mit verschiedenen Servern nach einmaliger Anmeldung kommuniziert lässt sich mit dem Token elegant implementieren.
 
 \subsection{Synchronisierungskonzept - Christopher}
 Neben dem Authentifizierungsmechanismus ist die Synchronisierung der Benutzerdaten ein wesentlicher Aspekt des Systems. Dabei stellten sich Anfangs folgende Fragestellungen:
@@ -207,7 +208,39 @@ Einerseits erfordert die Verwendung von \texttt{OpenID Connect}, den Einsatz von
 \item Der große Nachteil von Single Web Tokens (SWT) ist, das sie mithilfe des HMAC-Algorithmues durch einen gemeinsamen Geheimschlüssel symmetrisch siginiert werden. JWT ermöglicht, wie bereits Erklärt ein Signaturverfahren mithilfe eins Öffentliche- und Privaten Schlüsels.
 \item Außerdem werden für die meisten Programmiersprachen JSON-Parser zur Verfügung gestellt, mit dennen es möglich ist, dass die JSON Objekte direkt zugeordnet werden können. Dies macht die Verwendung von JWT einfacher, als Mechanismen, die XML verwenden, da es keine natürliche Zuordnung von XML-Dokumenten zu Objekten gibt.
 \end{itemize}
+
+\subsection{Windows Authentifizierung}
+Die Windows Authentifizierung nutzt das Kerberos Protokoll, welches in RFC4120 definiert ist \cite{RFC4120}. Dabei erhält ein Windows-Client nach erfolgreicher Anmeldung in der Domäne vom Kerberos-Server ein Ticket. Wenn sich dieser Windows-Client zu einem Webserver verbindet und in der Antwort mit Statuscode 401 einen \texttt{WWW-Authenticate} Header mit dem Wert \texttt{Negotiate} erhält wird der Kerberos Ablauf gestartet. Der Client lässt sich vom Kerberos-Server ein spezifisches Ticket für diesen Webserver ausstellen. Diese Anfrage wird mit dem zuvor erhaltenen Ticket authentifiziert. Nach Erhalt des spezifischen Tickets kann dieses im \texttt{Authorization} Header an den Webserver übermittelt werden. Um sicherzustellen, dass dieses Spezifische Ticket vom Kerberos-Server ausgestellt ist verschlüsselt dieser das Ticket mit einem Passwort, das lediglich dem Webserver und dem Kerberos-Server bekannt ist.
+\\
+
+Um die Windows-Authentifizierung in ASP.NET zu aktivieren wird in der Methode \texttt{ConfigureServices} folgende Codezeile benötigt:
+\\\verb+services.AddAuthentication(IISDefaults.AuthenticationScheme);+\\
+Zusätzlich muss in den \texttt{iisSettings} der \texttt{launchSettings.json} Datei der Eintrag
+\\\verb+"windowsAuthentication": true+ hinzugefügt werden. Da in diesem Projekt die Windows-Authentifizierung neben der Form-Authentifizierung funktionieren sollte, muss auch die \texttt{anonymousAuthentication} aktiviert bleiben. Da standardmäßig die anonyme Authentifizierung verwendet wird muss in der Controller Methode, bei der Windows Authentifizierung gewünscht ist diese Explizit mit der Annotation \texttt{[Authorize]} aktiviert werden.
+
 \subsection{Umsetzung}
+Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect benötigten Methoden manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein open source Framework zu verwenden.
+
+Hier gibt es mehrere mit ASP.NET CORE kompatible:
+\begin{itemize}
+    \item IdentityServer4 \cite{IdentityServer4}
+    \item SimpleIdServer \cite{SimpleIdServer}
+    \item OpenIddict \cite{OpenIddict}
+\end{itemize}
+
+Da IdentityServer4 seit Oktober 2020 für den Produktiven Einsatz ein Kostenintensives Bezahlmodell verwendet ist dieses Framework keine Option für uns. OpenIddict hat im Vergleich zu SimpleIdServer eine weitaus ausführlichere Dokumentation und auf GitHub ca. 30 mal mehr Sterne. Aus diesen Gründen wurde OpennIddict als Framework gewählt.
+\\
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=.8\linewidth]{auth-flow}
+    \caption{Authentifizierungsablauf\label{img:auth-flow}}
+\end{figure}
+
+Um die Unterstützung von Form-Auth als auch Windows-Auth zu ermöglichen muss dem Server mitgeteilt werden welche Variante genutzt werden sollte. Dies geschieht über den OpenId Parameter \texttt{scope}. Der Ablauf ist  in (Abb. \ref{img:auth-flow}) veranschaulicht. Falls die Liste an Scopes \texttt{windows\_auth} enthält wird zunächst auf den Windows-Auth Enpoint weitergeleitet. Falls diese Authentifizierung fehlschlägt oder der \texttt{windows\_auth} Scope nicht enthalten ist, wird an den Form-Auth Enpoint verwiesen an dem ein Loginformular mit Benutzername und Passwort zurückgegeben wird.
+
+Nach erfolgreicher Authentifizierung wird der PKCE Ablauf fortgesetzt indem der Token vorbereitet und mit dem \texttt{code} verknüpft wird. 
+
 
 \section{Managementserver - Christopher}
 \subsection{Backend}

@@ -62,8 +62,8 @@ Bei den Systemtests handelt es sich um reine Blackbox-Tests, da diese sich and a
  Um dieses Dockerfile in der Gitlab-CI Umgebung nutzen zu können muss es lokal gebaut und anschließend in die Gitlab Container-Registry des Projektes gepusht werden.
  Dies könnte auch automatisiert über einen weiteren CI-Job geschehen, durch die Konfiguration der Firewall sind jedoch die apk Resourcen nicht erreichbar.
  
- Für das kompilieren der Latex These wird das Docker Image \texttt{blang/latex} verwendet. 
- Auf diesem sind die benötigten Voraussetzungen für vorinstalliert um die Arbeit mit \texttt{latexmk} zu kompilieren.
+ Für das Kompilieren der Latex These wird das Docker Image \texttt{blang/latex} verwendet. 
+ Auf diesem sind die benötigten Voraussetzungen vorinstalliert um die Arbeit mit \texttt{latexmk} zu kompilieren.
  \\
  
  Die CI-Konfiguration besteht aus zwei sogenannten Stages:
@@ -79,8 +79,13 @@ Bei den Systemtests handelt es sich um reine Blackbox-Tests, da diese sich and a
  Um die benötigte Zeit des Kompiliervorganges des Frontends deutlich zu verkürzen werden die npm Module im Cache zwischengespeichert.
  So müssen nicht bei jedem Vorgang alle Abhängigkeiten aufs neue Heruntergeladen werden.
  
- \includeCodeSnippet{.gitlab-ci.yml}{gitlab-ci}{NPM Cache Konfiguration -- .gitlab-ci.yml}{4-10}
+ \includeCodeSnippet{.gitlab-ci.yml}{gitlab-ci}{NPM Cache Konfiguration -- .gitlab-ci.yml}{42-46}
  
  Die jeweiligen Jobs werden nur ausgeführt, falls Änderungen in den zugehörige Dateien vorgenommen wurden.
  Dies geschieht über den \texttt{only:changes} Parameter.
- \includeCodeSnippet{.gitlab-ci.yml}{gitlab-ci}{only:changes -- gitlab-ci.yml}{29-35}
+ \includeCodeSnippet{.gitlab-ci.yml}{gitlab-ci}{only:changes -- gitlab-ci.yml}{23-29}
+ 
+ Um die Testabdeckung auszugeben werden die tests mit dem Befehl \texttt{dotnet test /p:CollectCoverage=true} ausgeführt. Zum Parsen der Ausgabe kommt folgender Reg~Ex Ausdruck zum Einsatz: \verb#\| Total[^|]*\|[^|]*\s+([\d\.]+)#\\
+ Dieser ermittelt die gesamte Zeilenabdeckung des Auth und Management Codes.
+\\
+Für den Angular Teil des Management Servers wird neben dem Kompiliervorgang noch der Angular Code Linter ausgeführt, der auf einige Codeprobleme aufmerksam macht.
