@@ -172,9 +172,6 @@ namespace Management.Data.Manager
             return await _userRepository.GetUserWithProducts(id);
         }
 
-        public async Task<bool> HasProduct(User user, Product product) =>
-            await _userRepository.HasProduct(user, product);
-
         public async Task LoadForProduct(Product product) => await _userRepository.LoadForProduct(product);
 
         public async Task ImportUsersFromActiveDirectory(List<User> adUsers)
