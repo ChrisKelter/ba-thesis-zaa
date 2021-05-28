@@ -211,7 +211,27 @@ Einerseits erfordert die Verwendung von \texttt{OpenID Connect}, den Einsatz von
 
 \section{Managementserver - Christopher}
 \subsection{Backend}
+\begin{itemize}
+\item Pagination (ressourcenschonende datenübertragung)
+\item Zuweisung zwischen Benutzer und Produkten bedseitig möglich
+\item Active Directory Import und aktualisierung + Scheduler
+\end{itemize}
 \subsection{Frontend}
+\begin{itemize}
+\item Der Import von Angular Material Componenten in eigenes Modul ausgelaget für Übersichtlichkeit
+\item angular-oauth2-oidc package verwendet für Anmeldung => leicht, da OpenID Connect standard verwendet wurde
+\item ngx-auth, bietet Interface, die implementiert werden müssen, damit ProtectedGuard zum Schützen der Routen verwendet werden kann im routing-module
+\end{itemize}
+Views:
+\begin{itemize}
+\item Anmeldung
+\item Produktübersicht mit lazy Pagination
+\item Benutzerübersicht mit lazy Pagination
+\end{itemize}
+Erstellung von neuen Benutzer oder Produkten via Dialog. \\ Zuweisung Benutzer zu Produkt via Dialog. \\
+Zuweisung Produkt zu Benutzer via Dialog. \\
+Generic Config Dialog erstellt für allgemeine abfragen. \\
+Für Auth eigenen Storage SErvice erstellt, damit augewählt werden kann ob die Tokens im session oder local storage gespeichert werden (stichwort: Angemeldet bleiben)
 
 
 %?    
