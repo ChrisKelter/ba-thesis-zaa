@@ -4,7 +4,11 @@ using Quartz;
 
 namespace Management
 {
-    // https://andrewlock.net/using-quartz-net-with-asp-net-core-and-worker-services/
+    /// <summary>
+    /// The <c>QuartzConfig</c> Class.
+    /// Contains the configuration of the Quartz.NET cron scheduler
+    /// Source for this has been queried from https://andrewlock.net/using-quartz-net-with-asp-net-core-and-worker-services/
+    /// </summary>
     public static class QuartzConfig
     {
         public static void AddJob<T>(
