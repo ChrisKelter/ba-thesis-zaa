@@ -2,7 +2,12 @@
 
 \section{Systemanforderungen}
 \subsection{Server}
+Die beiden Server benötigen eine gemeinsame Datenbank. Diese muss vom Entity Framework Core 5.0 unterstützt werden. Eine Liste der unterstützten Datenbank Anbindungen befindet sich auf \url{https://docs.microsoft.com/en-us/ef/core/providers}.
+
 \subsection{Managementclient}
+Um den User- und Produktmanager zu verwenden wird ein Browser mit aktiviertem Javascript benötigt, der Angular unterstützt. Dazu zählen die neuesten Versionen von Chrome, Firefox, Edge und Safari.
+\subsection{Windows Forms Client}
+Um einen Windows Forms Client verwenden zu können ist es nötig einen Webbrowser einzubinden. Dazu wird in der Beispielimplementierung \texttt{WebView2} verwendet. WebView2 ist unter Windows 10, Windows 8.1 und Windows 7 unterstützt und benötigt die Installation der \texttt{Microsoft Edge WebView2 Runtime}. Die Installationsdatei dazu ist unter \url{https://developer.microsoft.com/en-us/microsoft-edge/webview2} verfügbbar. 	
 \section{Konfiguration}
 
 Die Konfiguration erfolgt für die Server über die jeweilige \texttt{appsettings.json} Datei und für das Management-Frontend über die \texttt{environment.prod.ts}
@@ -36,4 +41,21 @@ Die in \texttt{ProjectDetails} festgelegten Werte werden für Swagger benötigt.
 Der Managementclient benötigt die Urls unter denen der Managementserver, der Authentifizierungsserver und der Frontendclient erreichbar sind. Zusätzlich muss die \texttt{clientId} und der benötigte \texttt{scope} konfiguriert werden. Der \texttt{windows\_auth} Scope wird automatisch je nach Nutzerpräferenz angefügt. Der \texttt{storageType} gibt an unter welchem Key gespeichert wird ob die Anmeldung nach Schließen des Browsers bestehen bleiben sollte.
 \includeCode{implementation/Management/ClientApp/src/environments/environment.prod.ts}{typescript}{Managementclient Konfiguration - environment.prod.ts}
 \section{Schnittstellen}
+
+Der Authentifizierungsserver hat einige Schnittstellen, die für die Authentifizierung benötigt werden. Diese Endpoints halten sich an den OpenID Connect Standard.
+\begin{itemize}
+    \item \texttt{GET} -- \texttt{/.well-known/openid-configuration}\\
+    Hier ist die OpenID Connect Konfigurationsdatei verfügbar. Sie enthält verweise auf die weiteren Schnittstellen, erlaubte Scopes und verfügbare Claims. Diese Schnittstelle sollte von Clients als erstes aufgerufen werden um die benötigten Informationen zu erhalten.
+    
+    \item \texttt{GET} -- \texttt{/.well-known/jwks}\\
+    Der Öffentliche Schlüssel um die Signatur des IdentityToken zu überprüfen.    
+    
+    \item \texttt{GET/POST} -- \texttt{/connect/authorize}\\
+    An diese Schnittstelle muss der Authorization Request Laut OpenId Connect Standard gesendet werden. Der Scope \texttt{windows\_auth} gibt hier an, ob Windows Authentification verwendet werden soll.
+    \item \texttt{POST} -- \texttt{/connect/token}\\
+    Der Token Endpoint hat zwei Aufgaben. Nach Erhalt des \texttt{code} wird dieser hier gegen die Tokens eingelöst werden. Nach Ablauf des Access Token können mit dem Refresh Token neue Tokens angefordert werden.
+    \item \texttt{GET} -- \texttt{/connect/userinfo}\\
+    Die Userinfo Schnittstelle gibt den Identity Token Zurück. 
+    
+\end{itemize}
 \section{Funktionsanleitung}
