@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Auth;
 using Auth.Manager;
@@ -10,6 +11,7 @@ using Management.Data.Model;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
+using OpenIddict.Abstractions;
 
 namespace Test.Manager
 {
@@ -826,6 +828,53 @@ namespace Test.Manager
             StringAssert.AreEqualIgnoringCase("admin@example.com", admin.Email);
             StringAssert.AreEqualIgnoringCase("DOMAIN\\WindowsIdentity", admin.WindowsIdentity);
             Assert.Null(admin.UpdateObjectUser);
+        }
+
+        [Test]
+        public async Task CurrentUser()
+        {
+            var claims = new List<Claim>() 
+            { 
+                new(OpenIddictConstants.Claims.Subject, "user-id-admin"),
+            };
+            
+            var identity = new ClaimsIdentity(claims, "TestAuth");
+            var claimsPrincipal = new ClaimsPrincipal(identity);
+
+            var currentUser = (await _userManager.LoadCurrentUser(claimsPrincipal))!;
+            Assert.NotNull(currentUser);
+            Assert.AreEqual("user-id-admin", currentUser.Id);
+            StringAssert.AreEqualIgnoringCase("admin", currentUser.UserName);
+            StringAssert.AreEqualIgnoringCase("Admin", currentUser.FirstName);
+            StringAssert.AreEqualIgnoringCase("Istrator", currentUser.LastName);
+            StringAssert.AreEqualIgnoringCase("admin@example.com", currentUser.Email);
+            StringAssert.AreEqualIgnoringCase("DOMAIN\\WindowsIdentity", currentUser.WindowsIdentity);
+            Assert.Null(currentUser.UpdateObjectUser);
+        }
+
+        [Test]
+        public async Task CurrentUserWithNotExistingUsername()
+        {
+            var claims = new List<Claim>() 
+            { 
+                new(OpenIddictConstants.Claims.Subject, "user-id-not-existing"),
+            };
+            
+            var identity = new ClaimsIdentity(claims, "TestAuth");
+            var claimsPrincipal = new ClaimsPrincipal(identity);
+
+            var currentUser = await _userManager.LoadCurrentUser(claimsPrincipal);
+            Assert.IsNull(currentUser);
+        }
+
+        [Test]
+        public async Task CurrentUserNotContainingSubjectAttribute()
+        {
+            var identity = new ClaimsIdentity(new List<Claim>(), "TestAuth");
+            var claimsPrincipal = new ClaimsPrincipal(identity);
+
+            var currentUser = await _userManager.LoadCurrentUser(claimsPrincipal);
+            Assert.IsNull(currentUser);
         }
     }
 
