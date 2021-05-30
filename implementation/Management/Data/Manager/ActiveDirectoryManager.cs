@@ -17,6 +17,10 @@ namespace Management.Data.Manager
     {
         private readonly string Name;
         private readonly string Container;
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="configuration"></param>
         public ActiveDirectoryManager(IConfiguration configuration)
         {
             Name = configuration["ActiveDirectory:Name"];
@@ -104,7 +108,7 @@ namespace Management.Data.Manager
             if (!String.IsNullOrEmpty(createDate))
             {
                 // add Z to define that date in string is in UTC (see ISO)
-                user.CreateObjectDateTime = DateTime.Parse(createDate + "Z");;
+                user.CreateObjectDateTime = DateTime.Parse(createDate + "Z");
             }
 
             return user;

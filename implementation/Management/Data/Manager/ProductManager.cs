@@ -23,6 +23,7 @@ namespace Management.Data.Manager
         private readonly UserManager _userManager;
         private readonly ILogger<ProductManager> _logger;
 
+        /// <inheritdoc />
         public ProductManager(UserManager userManager,
             ProductRepository productRepository,
             ILogger<ProductManager> logger, IOpenIddictApplicationCache<Product> cache,

@@ -59,17 +59,15 @@ namespace Test.Controller
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
 
             var responseString = await response.Content.ReadAsStringAsync();
-            var product = JsonConvert.DeserializeObject<Product>(responseString);
+            var product = JsonConvert.DeserializeObject<ProductDTO>(responseString);
             Assert.NotNull(responseString, "The result of the request should not be null");
             Assert.IsNotEmpty(responseString, "The result of the request should not be empty");
             Assert.NotNull(product, "The converted product should not be null");
-            Assert.AreEqual(dbProduct.Id, product!.Id,
+            Assert.AreEqual(dbProduct.Id, product!.ID,
                 "The id of the requested product and the directly loaded product should be equal");
-            Assert.AreEqual(dbProduct.DisplayName, product.DisplayName,
+            Assert.AreEqual(dbProduct.DisplayName, product.Name,
                 "The name of the requested product and the directly loaded product should be equal");
-            CollectionAssert.AreEquivalent(dbProduct.Users, product.Users,
-                "The users of the requested product and the directly loaded product should be equal");
-            CollectionAssert.AreEquivalent(dbProduct.RedirectUris, product.RedirectUris,
+            CollectionAssert.AreEquivalent(dbProduct.RedirectUriStrings.ToList(), product.RedirectUris,
                 "The RedirectUris of the requested product and the directly loaded product should be equal");
         }
 

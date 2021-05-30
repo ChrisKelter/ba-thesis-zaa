@@ -15,6 +15,7 @@ namespace Management.Data.Repository
     /// <remarks>All Methods are running asynchronous.</remarks>
     public class ProductRepository : Repository<Product, string>
     {
+        /// <inheritdoc />
         public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext) { }
         
         /// <summary>

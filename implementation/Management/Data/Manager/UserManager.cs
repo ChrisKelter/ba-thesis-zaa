@@ -24,6 +24,7 @@ namespace Management.Data.Manager
     {
         private readonly UserRepository _userRepository;
 
+        /// <inheritdoc />
         public UserManager(
             IUserStore<User> store,
             IOptions<IdentityOptions> optionsAccessor,

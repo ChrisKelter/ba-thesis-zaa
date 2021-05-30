@@ -17,6 +17,7 @@ namespace Management.Data
     {
         protected readonly ZaaDbContext _zaaDbContext;
 
+        /// <inheritdoc />
         protected Repository(ZaaDbContext zaaDbContext)
         {
             this._zaaDbContext = zaaDbContext;
@@ -145,7 +146,8 @@ namespace Management.Data
         /// <returns>The List of Elements</returns>
         public async Task<List<TE>> Paged(int page, int pageSize, string? orderBy, string? sortOrder) =>
             await Paged(_zaaDbContext.Set<TE>().AsQueryable(), page, pageSize, orderBy, sortOrder);
-        
+
+        /// <inheritdoc cref="Paged" />
         protected async Task<List<TE>> Paged(IQueryable<TE> queryable, int page, int pageSize, string? orderBy,
             string? sortOrder)
         {
