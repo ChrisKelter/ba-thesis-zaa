@@ -180,6 +180,50 @@ namespace Test.Manager
         }
 
         [Test]
+        public async Task AddUserWithExistingUsername()
+        {
+            var adminUser = (await _userManager.Load("admin"))!;
+            Assert.NotNull(adminUser);
+            
+            var franzUser = (await _userManager.Load("franz"))!;
+            Assert.NotNull(franzUser);
+            
+            var newUser = new User
+            {
+                UserName = "susi",
+                Email = "new.susi@example.com",
+                FirstName = "New",
+                LastName = "Susi",
+                CreateObjectUser = franzUser,
+                UpdateObjectUser = franzUser
+            };
+            
+            var users = await _userManager.All();
+            var exists = await _userManager.Exists(newUser.UserName);
+            Assert.IsTrue(exists);
+            Assert.AreEqual(3, users.Count);
+            
+            var stored = (await _userManager.Save(newUser))!;
+            Assert.IsNull(stored);
+            
+            var loadedAfterStore = (await _userManager.Load(newUser.UserName))!;
+            // Attributes check
+            StringAssert.AreEqualIgnoringCase("user-id-susi", loadedAfterStore.Id);
+            StringAssert.AreEqualIgnoringCase("susi", loadedAfterStore.UserName);
+            StringAssert.AreEqualIgnoringCase("susi@example.com", loadedAfterStore.Email);
+            StringAssert.AreEqualIgnoringCase("Susi", loadedAfterStore.FirstName);
+            StringAssert.AreEqualIgnoringCase("Kaufgern", loadedAfterStore.LastName);
+            Assert.AreEqual(adminUser, loadedAfterStore.CreateObjectUser);
+            Assert.AreEqual(adminUser, loadedAfterStore.UpdateObjectUser);
+            Assert.NotNull(loadedAfterStore.CreateObjectDateTime);
+            Assert.NotNull(loadedAfterStore.UpdateObjectDateTime);
+            Assert.IsNotEmpty(loadedAfterStore.PasswordHash);
+
+            users = await _userManager.All();
+            Assert.AreEqual(3, users.Count);
+        }
+
+        [Test]
         public async Task UpdateUser()
         {
             var franzUser = (await _userManager.Load("franz"))!;
