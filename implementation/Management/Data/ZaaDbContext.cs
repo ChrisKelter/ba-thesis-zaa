@@ -48,6 +48,9 @@ namespace Management.Data
                 .OnDelete(DeleteBehavior.NoAction);
         }
 
+        /// <summary>
+        /// Represents the Product Entities
+        /// </summary>
         public DbSet<Product> Products => Set<Product>();
     }
 }
