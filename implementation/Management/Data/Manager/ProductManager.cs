@@ -38,25 +38,31 @@ namespace Management.Data.Manager
 
         public async Task<Product?> Save(Product product)
         {
+            //ensure just existing users are assigned to the product
             product.Users = product.Users.Where(u => _userManager.Exists(u).Result).ToHashSet();
             product.UpdateObjectDateTime = DateTime.Now;
             
+            // update product
             if (await _productRepository.Exists(product))
+            {
                 await base.UpdateAsync(product);
+                _logger.LogInformation($"updated existing product {product}");
+            }
+                
 
+            // create new product
             else
             {
                 product.CreateObjectDateTime = DateTime.Now;
                 if(string.IsNullOrEmpty(product.Id))
                     product.Id = Guid.NewGuid().ToString();
                 await base.CreateAsync(product);
+                _logger.LogInformation($"created new product {product}");
             }
-
-            await _userManager.LoadForProduct(product);
-
-            var saved = await base.FindByClientIdAsync(product.ClientId!);
-            _logger.LogInformation($"saved product {product}");
-            return saved;
+            
+            //product id has to exist because for updating the products need its primary key and 
+            // if a new product will be created the product is getting an id.
+            return await _productRepository.Get(product.Id!);
         }
 
         public async Task Remove(Product product)

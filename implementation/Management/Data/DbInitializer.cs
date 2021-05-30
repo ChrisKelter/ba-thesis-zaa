@@ -9,8 +9,16 @@ using Microsoft.Extensions.Logging;
 
 namespace Management.Data
 {
+    /// <summary>
+    /// The <c>DbInitializer</c> class.
+    /// Responsible for initializing the database
+    /// </summary>
     public static class DbInitializer
     {
+        /// <summary>
+        /// Created the database and inserts test data
+        /// </summary>
+        /// <param name="services">IServiceProvider service object</param>
         public static async Task Initialize(IServiceProvider services)
         {
             var context = services.GetRequiredService<ZaaDbContext>();

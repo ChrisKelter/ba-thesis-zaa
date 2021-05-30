@@ -3,9 +3,11 @@ using System.Linq.Expressions;
 
 namespace Management.Data
 {
-    /**
-     * Quelle: https://entityframeworkcore.com/knowledge-base/34899933/sorting-using-property-name-as-string
-     */
+    /// <summary>
+    /// The <c>IQueryableExtensions</c> class.
+    /// Contains all queryable extensions regarding the pagination
+    /// Source for this has been queried from https://entityframeworkcore.com/knowledge-base/34899933/sorting-using-property-name-as-string
+    /// </summary>
     public static class IQueryableExtensions
     {
         public static IOrderedQueryable<TSource> OrderBy<TSource>(this IQueryable<TSource> source, string propertyName)
