@@ -11,8 +11,8 @@ namespace Management.Data.Repository
     /// The <c>ProductRepository</c> class.
     /// It is the data repository for the product entity and contains all methods that deal with
     /// querying the database according to the product.
-    /// All Methods are running asynchronous.
     /// </summary>
+    /// <remarks>All Methods are running asynchronous.</remarks>
     public class ProductRepository : Repository<Product, string>
     {
         public ProductRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext) { }

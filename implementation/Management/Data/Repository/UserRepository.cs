@@ -10,8 +10,8 @@ namespace Management.Data.Repository
     /// The <c>UserRepository</c> class.
     /// It is the data repository for the user entity and contains all methods that deal with
     /// querying the database according to the user.
-    /// All Methods are running asynchronous.
     /// </summary>
+    /// <remarks>All Methods are running asynchronous.</remarks>
     public class UserRepository : Repository<User, string>
     {
         public UserRepository(ZaaDbContext zaaDbContext) : base(zaaDbContext)

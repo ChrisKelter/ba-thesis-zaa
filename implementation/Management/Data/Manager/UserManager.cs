@@ -18,8 +18,8 @@ namespace Management.Data.Manager
     /// The <c>UserManager</c> class.
     /// Contains all methods that deal with the user entity.
     /// The class extends the UserManager from the ASP.NET UserIdentity Manager.
-    /// All methods a running asynchronous.
     /// </summary>
+    /// <remarks>All Methods are running asynchronous.</remarks>
     public class UserManager : UserManager<User>
     {
         private readonly UserRepository _userRepository;

@@ -8,8 +8,9 @@ namespace Management.Data
 {
     /// <summary>
     /// The <c>Repository</c> cass.
-    /// Is the master class with the basic database queries. All methods are running asynchronously
+    /// Is the master class with the basic database queries.
     /// </summary>
+    /// <remarks>All methods are running asynchronously</remarks>
     /// <typeparam name="TE">Entity Class</typeparam>
     /// <typeparam name="TK">Primary Key data type</typeparam>
     public abstract class Repository<TE, TK> : IRepository<TE, TK> where TE : class,new()

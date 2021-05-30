@@ -12,6 +12,11 @@ using OpenIddict.Core;
 
 namespace Management.Data.Manager
 {
+    /// <summary>
+    /// Contains all methods that deal with the product entity.
+    /// The class extends the OpenIddictApplication Manager.
+    /// </summary>
+    /// <remarks>All Methods are running asynchronous.</remarks>
     public class ProductManager : OpenIddictApplicationManager<Product>
     {
         private readonly ProductRepository _productRepository;

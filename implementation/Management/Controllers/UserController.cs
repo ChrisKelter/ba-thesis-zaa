@@ -12,6 +12,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Management.Controllers
 {
+    /// <summary>
+    /// The <c>UserController</c> class.
+    /// Handles the REST API requests of the user. 
+    /// </summary>
+    /// <remarks>All Methods are running asynchronous.</remarks>
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
@@ -27,14 +32,22 @@ namespace Management.Controllers
             _productManager = productManager;
             _logger = logger;
         }
-
-        // GET: api/<UserController>
+        
+        /// <summary>
+        /// Loads all users
+        /// </summary>
+        /// <returns>The List of all users</returns>
         [HttpGet]
         public async Task<List<UserDTO>> Get()
         {
             return (await _userManager.All()).Select(u => new UserDTO(u)).ToList();
         }
 
+        /// <summary>
+        /// Loads a set of users in pagination manner in respect to <paramref name="pagingRequest"/>
+        /// </summary>
+        /// <param name="pagingRequest">Defines sort direction, sort attribute, number of elements and page number</param>
+        /// <returns>List of users</returns>
         [HttpGet("paged")]
         public async Task<ActionResult<PagingResponseDTO<UserDTO>>> Get([FromQuery] PagingRequestDTO pagingRequest)
         {
@@ -47,7 +60,11 @@ namespace Management.Controllers
             };
         }
       
-        // GET api/<UserController>/5
+        /// <summary>
+        /// Loads a user identified by its id.
+        /// </summary>
+        /// <param name="id">Id of user to load</param>
+        /// <returns>The user or NotFound if no user exists by the <paramref name="id"/></returns>
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDTO>> Get(string id)
         {
@@ -55,6 +72,11 @@ namespace Management.Controllers
             return loaded is null ? NotFound() : new UserDTO(loaded);
         }
 
+        /// <summary>
+        /// Loads products by the id of a user
+        /// </summary>
+        /// <param name="id">Id of the user</param>
+        /// <returns>List of products or NotFound if the user no user exists by the <paramref name="id"/></returns>
         [HttpGet("products/{id}")]
         public async Task<ActionResult<List<ProductDTO>>> GetProductsByUserId(string id)
         {
@@ -64,7 +86,11 @@ namespace Management.Controllers
                 (await _userManager.Products(loaded)).Select(p => new ProductDTO(p)).ToList();
         }
 
-        // POST api/<UserController>
+        /// <summary>
+        /// Creates a new user.
+        /// </summary>
+        /// <param name="request">The new users</param>
+        /// <returns>The new user or BadRequest if the user already exists or the storing of the user fails.</returns>
         [HttpPost]
         public async Task<ActionResult<UserDTO>> Post([FromBody] UserDTO request)
         {
@@ -101,7 +127,27 @@ namespace Management.Controllers
             return Ok(UserDTO.Create(createdUser));
         }
         
-        // PUT api/<UserController>/5
+        /// <summary>
+        /// Updates a user by the <paramref name="id"/>.
+        /// </summary>
+        /// <param name="id">Id of the user to update</param>
+        /// <param name="request">The user to update</param>
+        /// <returns>
+        /// <list type="bullet">
+        /// <item>
+        /// <term>User</term>
+        /// <description>User successfully updated</description>
+        /// </item>
+        /// <item>
+        /// <term>NotFound</term>
+        /// <description>Not user found with <paramref name="id"/></description>
+        /// </item>
+        /// <item>
+        /// <term>BadRequest</term>
+        /// <description>Failed to get current user or failed to save user into the database</description>
+        /// </item>
+        /// </list>
+        /// </returns>
         [HttpPut("{id}")]
         public async Task<ActionResult<UserDTO>> Put(string id, [FromBody] UserDTO request)
         {
