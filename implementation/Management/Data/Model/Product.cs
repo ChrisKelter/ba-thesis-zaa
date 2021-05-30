@@ -10,15 +10,23 @@ using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Management.Data.Model
 {
+    /// <summary>
+    /// The <c>Product</c> class.
+    /// Describes the product entity and extends the OpenIddict application entity
+    /// </summary>
     public sealed class Product : OpenIddictEntityFrameworkCoreApplication<string, Authorization, Token>
     {
+        /// <value>Gets and Sets the List of assigned users</value>
         public HashSet<User> Users { get; set; } = new();
+        /// <value>Gets and Sets the time of the creation of the product</value>
         public DateTime CreateObjectDateTime { get; set; } = DateTime.Now;
+        /// <value>Gets and Sets the time of the last update of the product</value>
         public DateTime UpdateObjectDateTime { get; set; } = DateTime.Now;
-
+        /// <value>Gets and sets the user, that created the product</value>
         public User? CreateObjectUser { get; set; }
+        
         public string? CreateObjectUserForeignKey { get; set; } = null!;
-
+        /// <value>Gets and sets the user, that updated the product the last time</value>
         public User? UpdateObjectUser { get; set; }
         public string? UpdateObjectUserForeignKey { get; set; } = null!;
 
@@ -62,12 +70,19 @@ namespace Management.Data.Model
             {
                 OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange
             });
-
+        
         private bool Equals(Product other)
         {
             return this.Id == other.Id;
         }
 
+        
+        /// <summary>
+        /// Checks is <paramref name="obj"/> is equal by reference or <paramref name="obj"/> has the same type and the value of
+        /// the id attribute is equal.
+        /// </summary>
+        /// <param name="obj">Object to check</param>
+        /// <returns>True if the object reference is equal or the type is equal and the id attribute has the same value</returns>
         public override bool Equals(object? obj)
         {
             if (ReferenceEquals(null, obj)) return false;
@@ -76,6 +91,10 @@ namespace Management.Data.Model
             return Equals((Product) obj);
         }
 
+        /// <summary>
+        /// Calculates a hash code with the id attribute
+        /// </summary>
+        /// <returns>A hash code</returns>
         public override int GetHashCode()
         {
             return RuntimeHelpers.GetHashCode(Id);

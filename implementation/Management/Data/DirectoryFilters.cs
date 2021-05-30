@@ -3,13 +3,17 @@ using System.DirectoryServices.AccountManagement;
 
 namespace Management.Data
 {
+    /// <summary>
+    /// The <c>DirectoryFilters</c> class.
+    /// The custom filters to query the active regarding the create date and update date
+    /// </summary>
     public class DirectoryFilters : AdvancedFilters
     {
         private static string CREATED_ATTRIBUTE = "whenCreated";
         private static string UPDATED_ATTRIBUTE = "whenChanged";
         
         public DirectoryFilters(Principal p) : base(p) {}
-
+        
         public void CreatedAfter(DateTime value)
         {
             var strValue = value.ToString("yyyyMMddHHmmss.0Z");

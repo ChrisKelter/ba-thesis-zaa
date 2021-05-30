@@ -6,49 +6,32 @@ using System.DirectoryServices.AccountManagement;
 using System.Linq;
 using Management.Data.Model;
 using Microsoft.Extensions.Configuration;
-using Quartz.Logging;
 
 namespace Management.Data.Manager
 {
+    /// <summary>
+    /// The <c>ActiveDirectoryManager</c> class.
+    /// Contains all Methods for querying the connected active directory
+    /// </summary>
     public class ActiveDirectoryManager : IActiveDirectoryManager
     {
         private readonly string Name;
         private readonly string Container;
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="configuration"></param>
         public ActiveDirectoryManager(IConfiguration configuration)
         {
             Name = configuration["ActiveDirectory:Name"];
             Container = configuration["ActiveDirectory:Container"];
         }
-        
-        public Task<User> Load(string userName)
-        {
-            return Task.Run(() =>
-            {
-                PrincipalContext context = new(ContextType.ApplicationDirectory, 
-                    Name,
-                    Container);
-                return CreateUserObject(UserPrincipal.FindByIdentity(context, IdentityType.UserPrincipalName, userName));
-            });
-        }
 
-        public Task<List<User>> Find(string keyword)
-        {
-            return Task.Run(() => {  
-                PrincipalContext context = new PrincipalContext(ContextType.ApplicationDirectory, 
-                    Name,
-                    Container);  
-                UserPrincipal principal = new(context);
-                principal.UserPrincipalName = $"*{keyword}*";
-
-                PrincipalSearcher searcher = new(principal);
-                return searcher.FindAll()
-                    .AsQueryable().Cast<UserPrincipal>()
-                    .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName))
-                    .Select(u => CreateUserObject(u))
-                    .ToList();
-            });  
-        }
-
+        /// <summary>
+        /// Loads all users from the connected active directory which has been new created  in the given timespan
+        /// </summary>
+        /// <param name="timeSpan">Timespan to the past in which the creation of the users will take into account</param>
+        /// <returns>The List of users</returns>
         public Task<List<User>> LoadCreatedAfter(TimeSpan timeSpan)
         {
             var after = DateTime.UtcNow.Subtract(timeSpan);
@@ -65,12 +48,17 @@ namespace Management.Data.Manager
             return Task.Run(() => searcher.FindAll()
                 .AsQueryable()
                 .Cast<UserPrincipal>()
-                .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName))
+                .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName) && !string.IsNullOrEmpty(u.SamAccountName))
                 .Select(u => CreateUserObject(u))
                 .ToList()
             );
         }
 
+        /// <summary>
+        /// Loads all users form the connected active directory which has ben updated in the given timespan
+        /// </summary>
+        /// <param name="timeSpan">Timespan to the past in which the update of the users will take into account</param>
+        /// <returns>The List of users</returns>
         public Task<List<User>> LoadUpdatedAfter(TimeSpan timeSpan)
         {
             var after = DateTime.UtcNow.Subtract(timeSpan);
@@ -87,17 +75,23 @@ namespace Management.Data.Manager
             return Task.Run(() => searcher.FindAll()
                 .AsQueryable()
                 .Cast<UserPrincipal>()
-                .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName))
+                .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName) && !string.IsNullOrEmpty(u.SamAccountName))
                 .Select(u => CreateUserObject(u))
                 .ToList()
             );
         }
 
+        /// <summary>
+        /// Converts the UserPrincipal object to the User object
+        /// </summary>
+        /// <param name="principal">The UserPrincipal form the active directory</param>
+        /// <returns>The converted user</returns>
         private User CreateUserObject(UserPrincipal principal)
         {
             var user = new User
             {
                 UserName = principal.UserPrincipalName,
+                WindowsIdentity = principal.SamAccountName,
                 FirstName = principal.GivenName,
                 LastName = principal.Surname,
                 Email = principal.EmailAddress,
@@ -114,12 +108,19 @@ namespace Management.Data.Manager
             if (!String.IsNullOrEmpty(createDate))
             {
                 // add Z to define that date in string is in UTC (see ISO)
-                user.CreateObjectDateTime = DateTime.Parse(createDate + "Z");;
+                user.CreateObjectDateTime = DateTime.Parse(createDate + "Z");
             }
 
             return user;
         }
 
+        /// <summary>
+        /// Determines the value of the given property of the UserPrincipal which has been requested from the active directory
+        /// which is not an Property of the UserPrincipal object.
+        /// </summary>
+        /// <param name="principal">UserPrincipal which will be queried</param>
+        /// <param name="property">Property after which the UserPrincipal will be queried</param>
+        /// <returns></returns>
         private string GetPropertyFromADPrincipal(Principal principal, string property)
         {
             DirectoryEntry? directoryEntry = principal.GetUnderlyingObject() as DirectoryEntry;

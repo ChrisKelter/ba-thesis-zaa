@@ -8,6 +8,11 @@ using Quartz;
 
 namespace Management.Jobs
 {
+    /// <summary>
+    /// The <c>ActiveDirectorySyncJob</c> class.
+    /// Contains the Job which is responsible for the periodic querying of the active directory to
+    /// determine all updated und new users
+    /// </summary>
     [DisallowConcurrentExecution]
     public class ActiveDirectorySyncJob : IJob
     {

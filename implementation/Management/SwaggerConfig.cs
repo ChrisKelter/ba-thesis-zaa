@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net.Http;
 using Auth;
 using Microsoft.AspNetCore.Builder;
@@ -31,6 +32,11 @@ namespace Management
                         Url = appInfo.Url
                     }
                 });
+                
+                // Include API documentation from code
+                var filePath = Path.Combine(System.AppContext.BaseDirectory, "Management.xml");
+                c.IncludeXmlComments(filePath);
+                
                 var authOptions = configuration.GetSection(AuthOptions.Key).Get<AuthOptions>();
                 
                 // swagger ui can retrieve the openid configuration automatically 

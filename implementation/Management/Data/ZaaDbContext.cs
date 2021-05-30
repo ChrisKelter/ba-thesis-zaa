@@ -4,6 +4,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Management.Data
 {
+    /// <summary>
+    /// The <c>ZaaDbContext</c> class
+    /// Additional configuration of the Entity Framework Core Entities
+    /// </summary>
     public class ZaaDbContext : IdentityDbContext<User, UserRole, string>
     {
         public ZaaDbContext(DbContextOptions<ZaaDbContext> options) : base(options)
@@ -44,6 +48,9 @@ namespace Management.Data
                 .OnDelete(DeleteBehavior.NoAction);
         }
 
+        /// <summary>
+        /// Represents the Product Entities
+        /// </summary>
         public DbSet<Product> Products => Set<Product>();
     }
 }

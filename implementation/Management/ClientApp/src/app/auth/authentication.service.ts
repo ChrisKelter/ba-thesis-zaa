@@ -35,7 +35,6 @@ export class AuthenticationService implements AuthService {
     return of(this.oAuthService.getAccessToken());
   }
 
-  // TODO: try avoid created interface
   refreshToken(): Observable<TokenResponse> {
     return from(this.oAuthService.refreshToken()).pipe(map(res => {
         return {
