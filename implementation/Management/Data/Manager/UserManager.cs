@@ -329,11 +329,12 @@ namespace Management.Data.Manager
             foreach (var adUser in adUsers)
             {
                 var updateUser = await Load(adUser.UserName);
-                if (updateUser != null && updateUser.UpdateObjectDateTime < adUser.UpdateObjectDateTime)
+                if (updateUser != null && adUser.WindowsIdentity == updateUser.WindowsIdentity && updateUser.UpdateObjectDateTime < adUser.UpdateObjectDateTime)
                 {
                     updateUser.FirstName = adUser.FirstName;
                     updateUser.LastName = adUser.LastName;
                     updateUser.Email = adUser.Email;
+                    updateUser.UpdateObjectUser = null;
 
                     var saved = await Save(updateUser);
                     if (saved != null)

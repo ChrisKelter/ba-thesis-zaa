@@ -689,8 +689,7 @@ namespace Test.Manager
         {
             var usersCountBeforeImport = await _userManager.Count();
             Assert.AreEqual(3, usersCountBeforeImport);
-            
-            
+
             await _userManager.ImportUsersFromActiveDirectory(ActiveDirectoryTestCases.ImportWithExistingWindowsIdentity);
             var usersCount = await _userManager.Count();
             Assert.AreEqual(4, usersCount);
@@ -718,5 +717,116 @@ namespace Test.Manager
             Assert.IsTrue(await _userManager.Exists("susi"));
             Assert.IsTrue(await _userManager.Exists("franz"));
         }
+
+        [Test]
+        public async Task UpdateFromActiveDirectory()
+        {
+            var usersCountBeforeImport = await _userManager.Count();
+            Assert.AreEqual(3, usersCountBeforeImport);
+
+            await _userManager.UpdateUsersFromActiveDirectory(ActiveDirectoryTestCases.UpdateSuccess);
+            var usersCount = await _userManager.Count();
+            Assert.AreEqual(3, usersCount);
+
+            var admin = (await _userManager.Load("admin"))!;
+            Assert.NotNull(admin);
+            Assert.IsFalse(string.IsNullOrEmpty(admin.Id));
+            Assert.AreEqual("user-id-admin", admin.Id);
+            StringAssert.AreEqualIgnoringCase("admin", admin.UserName);
+            StringAssert.AreEqualIgnoringCase("new admin", admin.FirstName);
+            StringAssert.AreEqualIgnoringCase("Theistrator", admin.LastName);
+            StringAssert.AreEqualIgnoringCase("new-admin@theistrator.com", admin.Email);
+            StringAssert.AreEqualIgnoringCase("DOMAIN\\WindowsIdentity", admin.WindowsIdentity);
+            Assert.Null(admin.UpdateObjectUser);
+        }
+        
+        [Test]
+        public async Task UpdateFromActiveDirectoryNotExistingUsername()
+        {
+            var usersCountBeforeImport = await _userManager.Count();
+            Assert.AreEqual(3, usersCountBeforeImport);
+
+            await _userManager.UpdateUsersFromActiveDirectory(ActiveDirectoryTestCases.UpdateWithNotExistingUsername);
+            var usersCount = await _userManager.Count();
+            Assert.AreEqual(3, usersCount);
+
+            var admin = (await _userManager.Load("admin"))!;
+            Assert.NotNull(admin);
+            Assert.IsFalse(string.IsNullOrEmpty(admin.Id));
+            Assert.AreEqual("user-id-admin", admin.Id);
+            StringAssert.AreEqualIgnoringCase("admin", admin.UserName);
+            StringAssert.AreEqualIgnoringCase("new admin", admin.FirstName);
+            StringAssert.AreEqualIgnoringCase("Theistrator", admin.LastName);
+            StringAssert.AreEqualIgnoringCase("new-admin@theistrator.com", admin.Email);
+            StringAssert.AreEqualIgnoringCase("DOMAIN\\WindowsIdentity", admin.WindowsIdentity);
+            Assert.Null(admin.UpdateObjectUser);
+            
+            Assert.IsFalse(await _userManager.Exists("susi300"));
+            Assert.IsTrue(await _userManager.Exists("susi"));
+            Assert.IsTrue(await _userManager.Exists("franz"));
+            
+            var susi = (await _userManager.Load("susi"))!;
+            Assert.AreEqual("user-id-susi", susi.Id);
+            StringAssert.AreEqualIgnoringCase("susi", susi.UserName);
+            StringAssert.AreEqualIgnoringCase("Susi", susi.FirstName);
+            StringAssert.AreEqualIgnoringCase("Kaufgern", susi.LastName);
+            StringAssert.AreEqualIgnoringCase("susi@example.com", susi.Email);
+            Assert.IsNull(susi.WindowsIdentity);
+            Assert.AreEqual(admin, susi.UpdateObjectUser);
+            
+            var franz = (await _userManager.Load("franz"))!;
+            Assert.AreEqual("user-id-franz", franz.Id);
+            StringAssert.AreEqualIgnoringCase("franz", franz.UserName);
+            StringAssert.AreEqualIgnoringCase("Franz", franz.FirstName);
+            StringAssert.AreEqualIgnoringCase("Supergau", franz.LastName);
+            StringAssert.AreEqualIgnoringCase("franz@example.com", franz.Email);
+            Assert.IsNull(franz.WindowsIdentity);
+            Assert.AreEqual(admin, franz.UpdateObjectUser);
+        }
+
+        [Test]
+        public async Task UpdateFromActiveDirectoryDbUserUpdateDateTimeGreater()
+        {
+            var usersCountBeforeImport = await _userManager.Count();
+            Assert.AreEqual(3, usersCountBeforeImport);
+
+            await _userManager.UpdateUsersFromActiveDirectory(ActiveDirectoryTestCases.UpdateWithUpdateDateTimeGreater);
+            var usersCount = await _userManager.Count();
+            Assert.AreEqual(3, usersCount);
+
+            var admin = (await _userManager.Load("admin"))!;
+            Assert.NotNull(admin);
+            Assert.IsFalse(string.IsNullOrEmpty(admin.Id));
+            Assert.AreEqual("user-id-admin", admin.Id);
+            StringAssert.AreEqualIgnoringCase("admin", admin.UserName);
+            StringAssert.AreEqualIgnoringCase("Admin", admin.FirstName);
+            StringAssert.AreEqualIgnoringCase("Istrator", admin.LastName);
+            StringAssert.AreEqualIgnoringCase("admin@example.com", admin.Email);
+            StringAssert.AreEqualIgnoringCase("DOMAIN\\WindowsIdentity", admin.WindowsIdentity);
+            Assert.Null(admin.UpdateObjectUser);
+        }
+
+        [Test]
+        public async Task UpdateFromActiveDirectoryWindowsIdentityNotEqual()
+        {
+            var usersCountBeforeImport = await _userManager.Count();
+            Assert.AreEqual(3, usersCountBeforeImport);
+
+            await _userManager.UpdateUsersFromActiveDirectory(ActiveDirectoryTestCases.UpdateWithWindowsIdenityNotEqual);
+            var usersCount = await _userManager.Count();
+            Assert.AreEqual(3, usersCount);
+
+            var admin = (await _userManager.Load("admin"))!;
+            Assert.NotNull(admin);
+            Assert.IsFalse(string.IsNullOrEmpty(admin.Id));
+            Assert.AreEqual("user-id-admin", admin.Id);
+            StringAssert.AreEqualIgnoringCase("admin", admin.UserName);
+            StringAssert.AreEqualIgnoringCase("Admin", admin.FirstName);
+            StringAssert.AreEqualIgnoringCase("Istrator", admin.LastName);
+            StringAssert.AreEqualIgnoringCase("admin@example.com", admin.Email);
+            StringAssert.AreEqualIgnoringCase("DOMAIN\\WindowsIdentity", admin.WindowsIdentity);
+            Assert.Null(admin.UpdateObjectUser);
+        }
     }
+
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Management.Data.Model;
+using NUnit.Framework;
 
 namespace Test.Manager
 {
@@ -98,6 +99,80 @@ namespace Test.Manager
                 CreateObjectDateTime = DateTime.Now,
                 UpdateObjectDateTime = DateTime.Now,
                 WindowsIdentity = "DOMAIN\\not2"
+            }
+        };
+
+        public static readonly List<User> UpdateSuccess = new()
+        {
+            new()
+            {
+                UserName = "admin",
+                FirstName = "new admin",
+                LastName = "Theistrator",
+                Email = "new-admin@theistrator.com",
+                WindowsIdentity = "DOMAIN\\WindowsIdentity",
+                UpdateObjectDateTime = DateTime.Now.AddDays(1)
+            }
+        };
+        
+        public static readonly List<User> UpdateNotEquivalentWindowsIdentity = new()
+        {
+            new()
+            {
+                UserName = "admin",
+                FirstName = "new admin",
+                LastName = "Theistrator",
+                Email = "new-admin@theistrator.com",
+                WindowsIdentity = "DOMAIN\\WindowsIdentity",
+                UpdateObjectDateTime = DateTime.Now.AddDays(1)
+            }
+        };
+
+        public static readonly List<User> UpdateWithNotExistingUsername = new()
+        {
+            new User()
+            {
+                UserName = "sisi300",
+                FirstName = "Susi3",
+                LastName = "Kaufgern00",
+                Email = "susi@kaufgern300.com",
+                WindowsIdentity = "DOMAIN\\WindowsIdentity",
+                UpdateObjectDateTime = DateTime.Now.AddDays(1)
+            },
+            new()
+            {
+                UserName = "admin",
+                FirstName = "new admin",
+                LastName = "Theistrator",
+                Email = "new-admin@theistrator.com",
+                WindowsIdentity = "DOMAIN\\WindowsIdentity",
+                UpdateObjectDateTime = DateTime.Now.AddDays(1)
+            }
+        };
+
+        public static readonly List<User> UpdateWithUpdateDateTimeGreater = new()
+        {
+            new()
+            {
+                UserName = "admin",
+                FirstName = "new admin",
+                LastName = "Theistrator",
+                Email = "new-admin@theistrator.com",
+                WindowsIdentity = "DOMAIN\\WindowsIdentity",
+                UpdateObjectDateTime = DateTime.Now.AddDays(-1)
+            }
+        };
+        
+        public static readonly List<User> UpdateWithWindowsIdenityNotEqual = new()
+        {
+            new()
+            {
+                UserName = "admin",
+                FirstName = "new admin",
+                LastName = "Theistrator",
+                Email = "new-admin@theistrator.com",
+                WindowsIdentity = "DOMAIN\\WindowsIdentityNotEqual",
+                UpdateObjectDateTime = DateTime.Now.AddDays(-1)
             }
         };
     }
