@@ -39,7 +39,7 @@ namespace Management.Controllers
         /// Loads all users
         /// </summary>
         /// <returns>The List of all users</returns>
-        /// <response code="200">List of all users</response>
+        /// <response code="200">List of all users will be returned.</response>
         [HttpGet]
         public async Task<List<UserDTO>> Get()
         {
@@ -49,9 +49,9 @@ namespace Management.Controllers
         /// <summary>
         /// Loads a set of users in pagination manner in respect to <paramref name="pagingRequest"/>
         /// </summary>
-        /// <param name="pagingRequest">Defines sort direction, sort attribute, number of elements and page number</param>
-        /// <returns>List of users and the number of all available users in the respect of the filter</returns>
-        /// <response code="200">List of users and the number of all available users in the respect of the filter</response>
+        /// <param name="pagingRequest">Defines sort direction, sort attribute, number of elements and page number.</param>
+        /// <returns>List of users and the number of all available users in the respect of the filter.</returns>
+        /// <response code="200">Returns a list of users and the number of all available users in the respect of the filter.</response>
         [HttpGet("paged")]
         public async Task<ActionResult<PagingResponseDTO<UserDTO>>> Get([FromQuery] PagingRequestDTO pagingRequest)
         {
@@ -67,10 +67,10 @@ namespace Management.Controllers
         /// <summary>
         /// Loads a user identified by its id.
         /// </summary>
-        /// <param name="id">Id of user to load</param>
-        /// <returns>The user or NotFound if no user exists by the <paramref name="id"/></returns>
-        /// <response code="200">The requested user</response>
-        /// <response code="404">user with id not found</response>
+        /// <param name="id">Id of user to load.</param>
+        /// <returns>The user or NotFound if no user exists by the <paramref name="id"/>.</returns>
+        /// <response code="200">The requested user.</response>
+        /// <response code="404">No user with <paramref name="id"/> found.</response>
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDTO>> Get(string id)
         {
@@ -79,12 +79,12 @@ namespace Management.Controllers
         }
 
         /// <summary>
-        /// Loads products by the id of a user
+        /// Loads products by the <paramref name="id"/> of a user.
         /// </summary>
         /// <param name="id">Id of the user</param>
         /// <returns>List of products or NotFound if the user no user exists by the <paramref name="id"/></returns>
-        /// <response code="200">List of products</response>
-        /// <response code="404">User with the <paramref name="id"/> not found</response>
+        /// <response code="200">List of products will be returned.</response>
+        /// <response code="404">User with the <paramref name="id"/> not found.</response>
         [HttpGet("products/{id}")]
         public async Task<ActionResult<List<ProductDTO>>> GetProductsByUserId(string id)
         {
@@ -100,9 +100,10 @@ namespace Management.Controllers
         /// </summary>
         /// <param name="request">The new users</param>
         /// <returns>The new user or BadRequest if the user already exists or the storing of the user fails.</returns>
-        /// <response code="200">A user with the same username already exists</response>
-        /// <response code="400">Unable to load current authenticated user who performs action</response>
-        /// <response code="500">Failed to create new user</response>
+        /// <response code="200">The new user has successfully be created and will be returned.</response>
+        /// <response code="404">A user with the same username already exists.</response>
+        /// <response code="400">Unable to load current authenticated user who performs action.</response>
+        /// <response code="500">Failed to create new user.</response>
         [HttpPost]
         public async Task<ActionResult<UserDTO>> Post([FromBody] UserDTO request)
         {
@@ -139,10 +140,10 @@ namespace Management.Controllers
         /// <param name="id">Id of the user to update</param>
         /// <param name="request">The user to update</param>
         /// <returns></returns>
-        /// <response code="200">Updated user</response>
-        /// <response code="404">user with id not found</response>
-        /// <response code="400">Unable to load current authenticated user who performs action</response>
-        /// <response code="500">Failed to save updated userdata</response>
+        /// <response code="200">The user has successfully be updated and will be returned.</response>
+        /// <response code="404">The user with the <paramref name="id"/> could not be found.</response>
+        /// <response code="400">Unable to load current authenticated user who performs action.</response>
+        /// <response code="500">Failed to save the user.</response>
         [HttpPut("{id}")]
         public async Task<ActionResult<UserDTO>> Put(string id, [FromBody] UserDTO request)
         {
@@ -176,15 +177,15 @@ namespace Management.Controllers
 
         /// <summary>
         /// Removes all previously assigned products of the user identified by <paramref name="id"/> and
-        /// assigns the list of products identified by <paramref name="productIds"/> to the user identified by <paramref name="id"/>
+        /// assigns the list of products identified by <paramref name="productIds"/> to the user identified by <paramref name="id"/>.
         /// </summary>
-        /// <param name="id">Id of the user</param>
-        /// <param name="productIds">List of the ids of the products</param>
-        /// <returns>User with assigned products</returns>
-        /// <response code="200">Updated user</response>
-        /// <response code="404">user with id not found</response>
-        /// <response code="400">Unable to load current authenticated user who performs action</response>
-        /// <response code="500">Failed to save updated userdata</response>
+        /// <param name="id">Id of the user.</param>
+        /// <param name="productIds">List of the ids of the products.</param>
+        /// <returns>User with assigned products.</returns>
+        /// <response code="200">The products haven been successfully assigned to the user and the updated user will be returned.</response>
+        /// <response code="404">The user with the <paramref name="id"/> could not be found.</response>
+        /// <response code="400">Unable to load current authenticated user who performs action.</response>
+        /// <response code="500">Failed to save the user.</response>
         [HttpPut("products/{id}")]
         public async Task<ActionResult<UserDTO>> AssignProducts(string id, [FromBody] List<string> productIds)
         {
@@ -220,11 +221,11 @@ namespace Management.Controllers
         }
         
         /// <summary>
-        /// Deletes the user identified by <paramref name="id"/>
+        /// Deletes the user identified by <paramref name="id"/>.
         /// </summary>
-        /// <param name="id">Id of the user to remove</param>
-        /// <response code="200">User successfully removed</response>
-        /// <response code="404">user with <paramref name="id"/> not found</response>
+        /// <param name="id">Id of the user to remove.</param>
+        /// <response code="200">User successfully removed.</response>
+        /// <response code="404">User with <paramref name="id"/> not found.</response>
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id)
         {
