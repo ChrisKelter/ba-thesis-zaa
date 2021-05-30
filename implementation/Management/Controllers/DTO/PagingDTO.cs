@@ -3,6 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Management.Controllers.DTO
 {
+    /// <summary>
+    /// The <c>PagingRequestDTO</c> class.
+    /// Is is the data transfer object for pagination requests via the REST API.
+    /// </summary>
     [BindProperties]
     public class PagingRequestDTO
     {

@@ -6,6 +6,10 @@ namespace Management.Controllers.DTO
 {
     public class ProductDTO
     {
+        /// <summary>
+        /// The <c>ProductDTO</c> class.
+        /// It is the data transfer object for transferring product data via the REST API.
+        /// </summary>
         public string? ID { get; set; }
 
         public string? ClientID { get; set; }

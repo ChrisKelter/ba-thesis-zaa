@@ -5,6 +5,10 @@ namespace Management.Controllers.DTO
 {
     public class UserDTO
     {
+        /// <summary>
+        /// The <c>UserDTO</c> class.
+        /// It is the data transfer object for transferring user data via the REST API.
+        /// </summary>
         public string? Id { get; set; } = null!;
         public string Username { get; set; } = null!;
         public string Email { get; set; } = null!;
