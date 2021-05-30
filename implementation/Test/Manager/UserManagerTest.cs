@@ -557,5 +557,14 @@ namespace Test.Manager
             var saved = await _userManager.RemoveProducts(user);
             Assert.Null(saved);
         }
+
+        [Test]
+        [TestCase("DOMAIN\\WindowsIdentity", true)]
+        [TestCase("DOmAIN\\ThisWindowsIdentityDoesNotExist", false)]
+        public async Task ExistsByWindowsIdentity(string windowsIdentity, bool expectedResult)
+        {
+            var exists = await _userManager.ExistsByWindowsIdentity(windowsIdentity);
+            Assert.AreEqual(exists, expectedResult);
+        }
     }
 }
