@@ -42,28 +42,9 @@ namespace Test.System
             _zaaDbContext = _managementScope.ServiceProvider.GetRequiredService<ZaaDbContext>();
             
             // Auth
-            /*_authFactory = new SeleniumWebApplicationFactory<Auth.Startup>();
+            _authFactory = new SeleniumWebApplicationFactory<Auth.Startup>();
             _authScope = _authFactory.Services.CreateScope();
-            _authManager = _authScope.ServiceProvider.GetRequiredService<AuthManager>();*/
-        }
-
-        private async Task WaitForAngularClient()
-        {
-            Thread.Sleep(10000);//waits min 10 seconds
-            
-            var client = _managementFactory?.CreateClient();
-            if (client != null && _managementFactory != null)
-            {
-                HttpResponseMessage response;
-                response = await client.GetAsync(_managementFactory.RootUri);
-                while (response.StatusCode != HttpStatusCode.OK)
-                {
-                    Thread.Sleep(2000);
-                    response = await client.GetAsync(_managementFactory.RootUri);
-                }
-            }
-            
-            
+            _authManager = _authScope.ServiceProvider.GetRequiredService<AuthManager>();
         }
 
         private void DisposeFactories()
@@ -86,7 +67,6 @@ namespace Test.System
         {
             SetupFactoriesAndManagers();
             await _zaaDbContext.Database.EnsureDeletedAsync();
-            await WaitForAngularClient();
         }
 
         [OneTimeTearDown]
@@ -101,7 +81,7 @@ namespace Test.System
             _zaaDbContext.Database.EnsureCreated();
             try
             {
-                Utilities.InitializeDbForTests(_zaaDbContext);
+                Utilities.InitializeDbForSelenium(_zaaDbContext);
             }
             catch (Exception ex)
             {

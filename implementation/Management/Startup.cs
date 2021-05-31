@@ -145,7 +145,7 @@ namespace Management
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();
-            if (!env.IsDevelopment())
+            if (!env.IsDevelopment() && !env.IsEnvironment("Selenium"))
             {
                 app.UseSpaStaticFiles();
             }
@@ -162,10 +162,9 @@ namespace Management
             {
                 // To learn more about options for serving an Angular SPA from ASP.NET Core,
                 // see https://go.microsoft.com/fwlink/?linkid=864501
-                
-                string path = Directory.GetCurrentDirectory();
 
-                spa.Options.SourcePath = "ClientApp";
+
+                //spa.Options.SourcePath = "ClientApp";
                 if (env.IsDevelopment())
                 {
                     spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
@@ -175,9 +174,7 @@ namespace Management
                 
                 else if (env.IsEnvironment("Selenium"))
                 {
-                    spa.Options.SourcePath = "C:/Users/chris/Documents/Studium/zaa/implementation/Management/ClientApp";
                     spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
-                    spa.UseAngularCliServer(npmScript: "start");
                 }
             });
         }
