@@ -8,6 +8,7 @@ using Management.Jobs;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SpaServices.AngularCli;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -161,12 +162,22 @@ namespace Management
             {
                 // To learn more about options for serving an Angular SPA from ASP.NET Core,
                 // see https://go.microsoft.com/fwlink/?linkid=864501
+                
+                string path = Directory.GetCurrentDirectory();
 
                 spa.Options.SourcePath = "ClientApp";
                 if (env.IsDevelopment())
                 {
                     spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
                     // spa.UseAngularCliServer(npmScript: "start");    
+                }
+                
+                
+                else if (env.IsEnvironment("Selenium"))
+                {
+                    spa.Options.SourcePath = "C:/Users/chris/Documents/Studium/zaa/implementation/Management/ClientApp";
+                    spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
+                    spa.UseAngularCliServer(npmScript: "start");
                 }
             });
         }
