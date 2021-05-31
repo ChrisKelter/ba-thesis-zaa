@@ -111,12 +111,25 @@ namespace Test.System
                 var tryWindowsAuthSlide = driver.FindElement(By.Id("login-tryWindows"));
                 var loginButton = driver.FindElement(By.Id("login-button"));
                 
-                Assert.IsTrue(rememberLoginSlide.Displayed);
-                Assert.IsTrue(tryWindowsAuthSlide.Displayed);
-                Assert.IsTrue(loginButton.Displayed);
-                
+                Assert.NotNull(rememberLoginSlide);
+                Assert.NotNull(tryWindowsAuthSlide);
+                Assert.NotNull(loginButton);
+
                 tryWindowsAuthSlide.Click();
                 loginButton.Click();
+                
+                new WebDriverWait(driver, new TimeSpan(0, 2,0)).Until(driver=>((IJavaScriptExecutor)driver).ExecuteScript("return document.readyState").Equals("complete"));
+
+                var userNameInput = driver.FindElement(By.Id("username"));
+                var passwordInput = driver.FindElement(By.Id("password"));
+                var loginAuthButton = driver.FindElement(By.Id("login"));
+                Assert.NotNull(userNameInput);
+                Assert.NotNull(passwordInput);
+                Assert.NotNull(loginAuthButton);
+                
+                userNameInput.SendKeys("admin");
+                passwordInput.SendKeys("Passwd1!");
+                loginAuthButton.Click();
             }
         }
 
