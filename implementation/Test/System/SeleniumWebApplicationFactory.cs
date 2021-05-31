@@ -47,6 +47,16 @@ namespace Test
         
         protected override TestServer CreateServer(IWebHostBuilder builder)
         {
+            if (typeof(TStartup) == typeof(Management.Startup))
+            {
+                builder.UseUrls("https://localhost:44346");
+            }
+
+            else
+            {
+                builder.UseUrls("https://localhost:44320");
+            }
+            
             _host = builder.Build();
             _host.Start();
             RootUri = _host.ServerFeatures.Get<IServerAddressesFeature>().Addresses.LastOrDefault();
