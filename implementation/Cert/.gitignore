@@ -2,3 +2,4 @@
 # dont't ever check them into version control
 *
 !.gitignore
+!keygen.sh
