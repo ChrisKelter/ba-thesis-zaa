@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Firefox;
+using OpenQA.Selenium.Remote;
 using OpenQA.Selenium.Support.UI;
 
 namespace Test.System
@@ -35,9 +36,9 @@ namespace Test.System
             _userManager = _managementScope.ServiceProvider.GetRequiredService<UserManager>();
             
             // Auth
-            _authFactory = new SeleniumWebApplicationFactory<Auth.Startup>();
+            /*_authFactory = new SeleniumWebApplicationFactory<Auth.Startup>();
             _authScope = _authFactory.Services.CreateScope();
-            _authManager = _authScope.ServiceProvider.GetRequiredService<AuthManager>();
+            _authManager = _authScope.ServiceProvider.GetRequiredService<AuthManager>();*/
         }
 
         [TearDown]
@@ -72,7 +73,10 @@ namespace Test.System
             options.Profile = profile;
             options.AddArgument("--ignore-certificate-errors");
             
-            using (var driver = new FirefoxDriver(options))
+            var ffOptions = new FirefoxOptions();
+            ffOptions.AcceptInsecureCertificates = true;
+
+            using (var driver = new FirefoxDriver(ffOptions))
             {
                 driver.Navigate().GoToUrl(_managementFactory?.RootUri);
                 var link = driver.FindElement(By.PartialLinkText("TFS Test API"));
