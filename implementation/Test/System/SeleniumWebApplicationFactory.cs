@@ -2,36 +2,25 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using Auth;
-using Management.Data;
-using Management.Data.Model;
+using Management;
 using Microsoft.AspNetCore;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.SpaServices.AngularCli;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Test.Authentication;
 
 namespace Test
 {
     public class SeleniumWebApplicationFactory<TStartup> : WebApplicationFactory<TStartup> where TStartup : class
     {
         public string? RootUri { get; set; } //Save this use by tests
- 
+
         Process? _process;
         IWebHost? _host;
 
         public SeleniumWebApplicationFactory()
         {
-            if (typeof(TStartup) == typeof(Management.Startup))
+            if (typeof(TStartup) == typeof(Startup))
             {
                 ClientOptions.BaseAddress = new Uri("https://localhost:44346"); //will follow redirects by default
                 CreateServer(CreateWebHostBuilder());
@@ -43,13 +32,11 @@ namespace Test
                 ClientOptions.BaseAddress = new Uri("https://localhost:44320"); //will follow redirects by default
                 CreateServer(CreateWebHostBuilder());
             }
-            
-            
         }
-        
+
         protected override TestServer CreateServer(IWebHostBuilder builder)
         {
-            if (typeof(TStartup) == typeof(Management.Startup))
+            if (typeof(TStartup) == typeof(Startup))
             {
                 builder.UseUrls("https://localhost:44346");
             }
@@ -58,15 +45,15 @@ namespace Test
             {
                 builder.UseUrls("https://localhost:44320");
             }
-            
+
             _host = builder.Build();
             _host.Start();
             RootUri = _host.ServerFeatures.Get<IServerAddressesFeature>().Addresses.LastOrDefault();
             // not used but needed in the CreateServer method logic
             return new TestServer(new WebHostBuilder().UseStartup<TStartup>());
         }
-        
-        
+
+
         protected override IWebHostBuilder CreateWebHostBuilder()
         {
             var builder = WebHost.CreateDefaultBuilder(Array.Empty<string>());
@@ -136,10 +123,11 @@ namespace Test
         }
 */
         [ExcludeFromCodeCoverage]
-        protected override void Dispose(bool disposing) 
+        protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);
-            if (disposing) {
+            if (disposing)
+            {
                 _host?.Dispose();
                 _process?.CloseMainWindow(); //Be sure to stop Selenium Standalone
             }

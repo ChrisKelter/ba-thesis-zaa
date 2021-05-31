@@ -1,20 +1,15 @@
 ﻿using System;
-using System.Net;
-using System.Net.Http;
-using System.Threading;
-using System.Threading.Tasks;
 using Auth.Manager;
 using Management;
 using Management.Data;
 using Management.Data.Manager;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
-using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
+using OpenQA.Selenium.Edge;
 using OpenQA.Selenium.Firefox;
 using OpenQA.Selenium.Remote;
-using OpenQA.Selenium.Support.UI;
+using Test.System.Pom;
 
 namespace Test.System
 {
@@ -31,6 +26,9 @@ namespace Test.System
         private SeleniumWebApplicationFactory<Auth.Startup>? _authFactory;
         private IServiceScope? _authScope;
         private AuthManager _authManager = null!;
+        private RemoteWebDriver _driver = null!;
+        private string _managementRoot = null!;
+        private string _authRoot = null!;
 
         private void SetupFactoriesAndManagers()
         {
@@ -40,11 +38,13 @@ namespace Test.System
             _productManager = _managementScope.ServiceProvider.GetRequiredService<ProductManager>();
             _userManager = _managementScope.ServiceProvider.GetRequiredService<UserManager>();
             _zaaDbContext = _managementScope.ServiceProvider.GetRequiredService<ZaaDbContext>();
-            
+            _managementRoot = _managementFactory!.RootUri!;
+
             // Auth
             _authFactory = new SeleniumWebApplicationFactory<Auth.Startup>();
             _authScope = _authFactory.Services.CreateScope();
             _authManager = _authScope.ServiceProvider.GetRequiredService<AuthManager>();
+            _authRoot = _authFactory!.RootUri!;
         }
 
         private void DisposeFactories()
@@ -54,7 +54,7 @@ namespace Test.System
             _managementScope = null;
             _managementFactory?.Dispose();
             _managementFactory = null;
-            
+
             // Auth
             _authScope?.Dispose();
             _authScope = null;
@@ -63,18 +63,18 @@ namespace Test.System
         }
 
         [OneTimeSetUp]
-        public async Task OneTimeSetUo()
+        public void OneTimeSetUp()
         {
             SetupFactoriesAndManagers();
-            await _zaaDbContext.Database.EnsureDeletedAsync();
+            _zaaDbContext.Database.EnsureDeleted();
         }
 
         [OneTimeTearDown]
-        public void DisposeWebFactories()
+        public void OneTimeTearDown()
         {
             DisposeFactories();
         }
-        
+
         [SetUp]
         public void SetupTest()
         {
@@ -83,60 +83,45 @@ namespace Test.System
             {
                 Utilities.InitializeDbForSelenium(_zaaDbContext);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 Console.Error.WriteLine("Failed to insert data for test");
+                throw;
             }
+
+            // _driver = new FirefoxDriver(new FirefoxOptions {AcceptInsecureCertificates = true});
+            _driver = new ChromeDriver();
         }
 
         [TearDown]
         public void TearDownTest()
         {
+            _driver.Quit();
             _zaaDbContext.Database.EnsureDeleted();
         }
-        
-        [Test]
-        public void TestWithFirefoxDriver()
+
+
+        [TestCase("susi", "Passwd1!", "Susi Kaufgern")]
+        [TestCase("admin", "Passwd1!", "Admin Istrator")]
+        public void SuccessfulFormLogin(string username, string password, string fullName)
         {
-            HttpClient? client = _managementFactory?.CreateClient();
-            HttpClient? authClient = _authFactory?.CreateClient();
+            _driver.Navigate().GoToUrl(_managementRoot);
+            ManageLoginPage manageLoginPage = new(_driver, _managementRoot);
+            Assert.IsTrue(manageLoginPage.AllDisplayed());
 
-            var ffOptions = new FirefoxOptions();
-            ffOptions.AcceptInsecureCertificates = true;
+            manageLoginPage.ToggleWindowsAuth();
+            manageLoginPage.StartLogin();
 
-            using (var driver = new FirefoxDriver(ffOptions))
-            {
-                driver.Navigate().GoToUrl(_managementFactory?.RootUri);
-                var rememberLoginSlide = driver.FindElement(By.Id("login-remember"));
-                var tryWindowsAuthSlide = driver.FindElement(By.Id("login-tryWindows"));
-                var loginButton = driver.FindElement(By.Id("login-button"));
-                
-                Assert.NotNull(rememberLoginSlide);
-                Assert.NotNull(tryWindowsAuthSlide);
-                Assert.NotNull(loginButton);
+            AuthLoginPage authLoginPage = new(_driver, _authRoot);
+            Assert.IsTrue(authLoginPage.AllDisplayed());
 
-                tryWindowsAuthSlide.Click();
-                loginButton.Click();
-                
-                new WebDriverWait(driver, new TimeSpan(0, 2,0)).Until(driver=>((IJavaScriptExecutor)driver).ExecuteScript("return document.readyState").Equals("complete"));
+            authLoginPage.Login(username, password);
 
-                var userNameInput = driver.FindElement(By.Id("username"));
-                var passwordInput = driver.FindElement(By.Id("password"));
-                var loginAuthButton = driver.FindElement(By.Id("login"));
-                Assert.NotNull(userNameInput);
-                Assert.NotNull(passwordInput);
-                Assert.NotNull(loginAuthButton);
-                
-                userNameInput.SendKeys("admin");
-                passwordInput.SendKeys("Passwd1!");
-                loginAuthButton.Click();
-            }
-        }
+            Console.Out.WriteLine(_driver.Url);
 
-        [Test]
-        public void secondTest()
-        {
-            
+            SecuredPage securedPage = new(_driver, _managementRoot);
+
+            Assert.AreEqual(fullName, securedPage.MyName);
         }
     }
 }

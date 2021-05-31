@@ -120,7 +120,7 @@ namespace Test
             
             var uFranz = dbContext.Users.Add(new User()
             {
-                Id  = "user-id-franz",
+                Id  = Guid.NewGuid().ToString(),
                 UserName =  "franz",
                 NormalizedUserName = "FRANZ",
                 Email = "franz@example.com",
@@ -137,7 +137,7 @@ namespace Test
                 DisplayName = "Product and user Management",
                 Id = Guid.NewGuid().ToString(),
                 RedirectUriStrings = ImmutableList.Create("https://localhost:44346/login"),
-                Users = new HashSet<User> {uAdmin},
+                Users = new HashSet<User> {uAdmin, uSusi},
                 ClientId = "management",
                 CreateObjectUser = uAdmin,
                 UpdateObjectUser = uAdmin
@@ -146,7 +146,7 @@ namespace Test
             var testProduct = dbContext.Add(new Product
             {
                 DisplayName = "testProduct",
-                Id = "product-test-id",
+                Id = Guid.NewGuid().ToString(),
                 RedirectUriStrings = ImmutableList.Create("https://example.com/login"),
                 Users = new HashSet<User> {uAdmin, uSusi},
                 ClientId = "test-product-client-id",
