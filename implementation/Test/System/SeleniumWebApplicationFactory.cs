@@ -75,8 +75,10 @@ namespace Test
             return builder;
         }
 
+        /*
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            builder.UseEnvironment("Selenium");
             /*builder.ConfigureTestServices(services =>
             {
                 // fixed quarz loggin error
@@ -128,11 +130,11 @@ namespace Test
                 {
                     logger.LogInformation("The Auth service is does not init the data");
                 }
-        });*/
+        });
 
             base.ConfigureWebHost(builder);
         }
-
+*/
         [ExcludeFromCodeCoverage]
         protected override void Dispose(bool disposing) 
         {
