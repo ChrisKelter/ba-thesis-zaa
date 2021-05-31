@@ -31,7 +31,6 @@ dotnet-build:
 dotnet-test:
     stage: test
     script: 
-        - "/bin/sh keygen.sh"
         - "cd Test"
         - "dotnet test /p:CollectCoverage=true"
     needs: [dotnet-build]
