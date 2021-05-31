@@ -6,14 +6,12 @@ using Management.Data.Manager;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using OpenQA.Selenium.Chrome;
-using OpenQA.Selenium.Edge;
 using OpenQA.Selenium.Firefox;
 using OpenQA.Selenium.Remote;
-using Test.System.Pom;
 
 namespace Test.System
 {
-    public class SeleniumTest
+    public abstract class SeleniumTestBase
     {
         // Management
         private SeleniumWebApplicationFactory<Startup>? _managementFactory;
@@ -26,9 +24,9 @@ namespace Test.System
         private SeleniumWebApplicationFactory<Auth.Startup>? _authFactory;
         private IServiceScope? _authScope;
         private AuthManager _authManager = null!;
-        private RemoteWebDriver _driver = null!;
-        private string _managementRoot = null!;
-        private string _authRoot = null!;
+        protected RemoteWebDriver _driver = null!;
+        protected string _managementRoot = null!;
+        protected string _authRoot = null!;
 
         private void SetupFactoriesAndManagers()
         {
@@ -90,7 +88,9 @@ namespace Test.System
             }
 
             // _driver = new FirefoxDriver(new FirefoxOptions {AcceptInsecureCertificates = true});
-            _driver = new ChromeDriver();
+            var chromeOptions = new ChromeOptions();
+            chromeOptions.AddArgument("--headless");
+            _driver = new ChromeDriver(chromeOptions);
         }
 
         [TearDown]
@@ -98,30 +98,6 @@ namespace Test.System
         {
             _driver.Quit();
             _zaaDbContext.Database.EnsureDeleted();
-        }
-
-
-        [TestCase("susi", "Passwd1!", "Susi Kaufgern")]
-        [TestCase("admin", "Passwd1!", "Admin Istrator")]
-        public void SuccessfulFormLogin(string username, string password, string fullName)
-        {
-            _driver.Navigate().GoToUrl(_managementRoot);
-            ManageLoginPage manageLoginPage = new(_driver, _managementRoot);
-            Assert.IsTrue(manageLoginPage.AllDisplayed());
-
-            manageLoginPage.ToggleWindowsAuth();
-            manageLoginPage.StartLogin();
-
-            AuthLoginPage authLoginPage = new(_driver, _authRoot);
-            Assert.IsTrue(authLoginPage.AllDisplayed());
-
-            authLoginPage.Login(username, password);
-
-            Console.Out.WriteLine(_driver.Url);
-
-            SecuredPage securedPage = new(_driver, _managementRoot);
-
-            Assert.AreEqual(fullName, securedPage.MyName);
         }
     }
 }
