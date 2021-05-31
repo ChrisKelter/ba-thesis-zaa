@@ -18,6 +18,7 @@
         <mat-slide-toggle
           class="checkbox-remember-margin"
           color="primary"
+          id="login-remember"
           [(ngModel)]="remember">
           Angemeldet bleiben
         </mat-slide-toggle>
@@ -25,10 +26,11 @@
           class="example-margin"
           color="primary"
           [(ngModel)]="tryWindows"
+          id="login-tryWindows"
           >
           Windows Auth
         </mat-slide-toggle><br>
-        <button mat-flat-button (click)="doLogin()">Anmelden</button><br>
+        <button mat-flat-button (click)="doLogin()" id="login-button">Anmelden</button><br>
       </mat-card-actions>
     </mat-card>
   </div>

@@ -9,9 +9,11 @@ using Management.Data;
 using Management.Data.Model;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.SpaServices.AngularCli;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -68,13 +70,14 @@ namespace Test
         protected override IWebHostBuilder CreateWebHostBuilder()
         {
             var builder = WebHost.CreateDefaultBuilder(Array.Empty<string>());
+            builder.UseEnvironment("Selenium");
             builder.UseStartup<TStartup>();
             return builder;
         }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder.ConfigureTestServices(services =>
+            /*builder.ConfigureTestServices(services =>
             {
                 // fixed quarz loggin error
                 var quarz = services.SingleOrDefault(d =>
@@ -100,7 +103,7 @@ namespace Test
                     });
 
                 // INSERT TEST DATA
-                using var sp = services.BuildServiceProvider();
+                /*using var sp = services.BuildServiceProvider();
                 using var scope = sp.CreateScope();
                 var scopedServices = scope.ServiceProvider;
                 using var db = scopedServices.GetRequiredService<ZaaDbContext>();
@@ -125,13 +128,11 @@ namespace Test
                 {
                     logger.LogInformation("The Auth service is does not init the data");
                 }
-                
-                
-            });
+        });*/
 
             base.ConfigureWebHost(builder);
         }
-        
+
         [ExcludeFromCodeCoverage]
         protected override void Dispose(bool disposing) 
         {
