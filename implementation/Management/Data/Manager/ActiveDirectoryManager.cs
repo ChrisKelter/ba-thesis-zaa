@@ -97,7 +97,7 @@ namespace Management.Data.Manager
             return Task.Run(() => searcher.FindAll()
                 .AsQueryable()
                 .Cast<UserPrincipal>()
-                .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName) && !string.IsNullOrEmpty(u.SamAccountName))
+                .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName))
                 .Select(u => CreateUserObject(u))
                 .ToList()
             );
@@ -122,7 +122,7 @@ namespace Management.Data.Manager
             return Task.Run(() => searcher.FindAll()
                 .AsQueryable()
                 .Cast<UserPrincipal>()
-                .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName) && !string.IsNullOrEmpty(u.SamAccountName))
+                .Where(u => u.Guid.HasValue && !string.IsNullOrEmpty(u.UserPrincipalName))
                 .Select(u => CreateUserObject(u))
                 .ToList()
             );
@@ -138,7 +138,7 @@ namespace Management.Data.Manager
             var user = new User
             {
                 UserName = principal.UserPrincipalName,
-                WindowsIdentity = principal.SamAccountName,
+                WindowsIdentity = principal.UserPrincipalName,
                 FirstName = principal.GivenName,
                 LastName = principal.Surname,
                 Email = principal.EmailAddress,
