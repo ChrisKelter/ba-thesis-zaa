@@ -18,10 +18,10 @@ namespace Test.System
             manageLoginPage.ToggleWindowsAuth();
             manageLoginPage.StartLogin();
 
-            AuthLoginPage authLoginPage = new(_driver, _authRoot);
-            Assert.IsTrue(authLoginPage.AllDisplayed());
+            FormAuthPage formAuthPage = new(_driver, _authRoot);
+            Assert.IsTrue(formAuthPage.AllDisplayed());
 
-            authLoginPage.Login(username, password);
+            formAuthPage.Login(username, password);
 
             Console.Out.WriteLine(_driver.Url);
 

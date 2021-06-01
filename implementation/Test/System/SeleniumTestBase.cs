@@ -75,7 +75,7 @@ namespace Test.System
         }
 
         [SetUp]
-        public void SetupTest()
+        public virtual void SetupTest()
         {
             _zaaDbContext.Database.EnsureCreated();
             try
@@ -90,7 +90,6 @@ namespace Test.System
 
             // _driver = new FirefoxDriver(new FirefoxOptions {AcceptInsecureCertificates = true});
             var chromeOptions = new ChromeOptions();
-            chromeOptions.AddArgument("--headless");
             _driver = new ChromeDriver(chromeOptions);
         }
 

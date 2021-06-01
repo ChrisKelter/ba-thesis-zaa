@@ -6,16 +6,16 @@
     <mat-icon>more_vert</mat-icon>
   </button>
   <mat-menu #toolbarMenu="matMenu">
-    <button mat-menu-item [routerLink]="['manage-products']">
+    <button mat-menu-item [routerLink]="['manage-products']" id="menu-item-products">
       <mat-icon>account_tree</mat-icon>
       Produkte
     </button>
-    <button mat-menu-item [routerLink]="['manage-users']">
+    <button mat-menu-item [routerLink]="['manage-users']" id="menu-item-users">
       <mat-icon>account_circle</mat-icon>
       Benutzer
     </button>
     <mat-divider></mat-divider>
-    <button mat-menu-item (click)="doLogout()">
+    <button mat-menu-item (click)="doLogout()" id="menu-item-logout">
       <mat-icon>exit_to_app</mat-icon>
       Abmelden
     </button>
