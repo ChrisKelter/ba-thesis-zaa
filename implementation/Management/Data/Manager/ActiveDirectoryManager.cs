@@ -29,8 +29,8 @@ namespace Management.Data.Manager
             _name = configuration["ActiveDirectory:Name"];
             _container = configuration["ActiveDirectory:Container"];
             _contextType = DetermineContextType(configuration["ActiveDirectory:ContextType"]);
-            _userName = configuration["ActiveDirectory:username"];
-            _password = configuration["ActiveDirectory:password"];
+            _userName = configuration["ActiveDirectory:Username"];
+            _password = configuration["ActiveDirectory:Password"];
         }
 
         /// <summary>
