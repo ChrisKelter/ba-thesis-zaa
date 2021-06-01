@@ -69,6 +69,26 @@
 }
 
 
+
+\lstdefinelanguage{typescript}{
+    basicstyle=\ttfamily\footnotesize,
+    commentstyle=\color{eclipseStrings}, % style of comment
+    stringstyle=\color{eclipseKeywords}, % style of strings
+    numbers=left,
+    tabsize=4,
+    numberstyle=\scriptsize,
+    stepnumber=1,
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    frame=lines,
+    morestring=[b]",
+    morestring=[b]',
+    comment=[l]{//},
+    morecomment=[s]{/*}{*/}
+}
+
+
 \lstdefinelanguage{docker}{
 	keywords={FROM, RUN},
 	sensitive=false,

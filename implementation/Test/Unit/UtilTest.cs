@@ -56,7 +56,7 @@ namespace Test
                 ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
             };
             var s = JsonConvert.SerializeObject(product, settings);
-            Console.WriteLine(s);
+            Assert.IsNotNull(s);
         }
     }
 }

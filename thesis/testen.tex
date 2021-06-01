@@ -21,10 +21,10 @@ Alle Komponententests befindet sich im Projekt \texttt{Test} im Ordner \texttt{M
 %
 \textbf{Simulierung von Datenbankzugriffen} \\
 Obwohl wie bereits vorher beschrieben bei Komponententests isolierte Komponenten getestet werden und mithilfe von Mock-Objekten referenzierte Artefakte simuliert werden, wurde die entscheidung getroffen, dass die Datenbankabfragen nicht simuliert werden, da es in diesem Fall wichtiger schien, das verhalten der Datenbank richtig abzubilden. Um zu erreichen, dass eine In-Memory Datenbank zum Testen verwendet. Dafür wurde die \texttt{Startup.cs},  in der die Datenbankverbindung für das System definiert wird überschrieben und für jede Testmethode zurückgesetzt, damit jeder Testfall, den selben Ausgangspunkt erhält. \\
- \includeCodeSnippet{implementation/Test/Manager/UserManagerTest.cs}{c}{UserManagerTest Setup Methode}{22-29}
+ \includeCodeSnippet{implementation/Test/Integration/Manager/UserManagerTest.cs}{c}{UserManagerTest Setup Methode}{22-29}
 In Listing xx ist die Setupmethode gegeben, die vor jeder Testmethode aufgerufen wird. Dort wird mithilfe einer einer speziellen \texttt{Factory} einen neue Instanz der \texttt{Startup.cs} erstellt, die die \texttt{In-Memory Datenbank} für die Tests mit den Testdaten erstellt. \\
 Dank dieser Factory kann auf das Dependency Injection des .NET Frameworks zugeriffen, was den Zugriff zur Testenden Klasse mit dem dazugehörigen Datenbankzugriff ermöglicht. 
-  \includeCodeSnippet{implementation/Test/Manager/UserManagerTest.cs}{c}{UserManagerTest Tear Methode}{30-38}
+  \includeCodeSnippet{implementation/Test/Integration/Manager/UserManagerTest.cs}{c}{UserManagerTest Tear Methode}{30-38}
 Damit es zu keinem Speicherleck kommt, wird nach dem Abschluss jeder Testmethode die Teardown Methode aus Listing xx aufgerufen, die dafür sorgt, dass die Factory und alle dazugeöhrigen Objekte entsorgt werden.\\ \\
 %
 \texttt{Active Directory} \\
@@ -36,7 +36,7 @@ Die Erstellten Integrationstests sind wie die Komponententests im Projektordner 
 Wie für die Komponententests wurde auch bei den Integrationstest dieselbe \texttt{Factory} verwendet um die \texttt{In-Memory Testdatenbank} mit den dazugehörigen Testdaten zu erhalten. Zusätzlich wurde wurde mit dieser Factory für jeden Test ein \texttt{HTTP-Client} erstellt, der die verschiedenen HTTP Anfragen erstellt und entsprechenden Antworten empfängt. Die Antworten werden automatisiert mit dem Testframework NUnit ausgewertet.\\ \\
 \textbf{Authorisierung} \\
 Da der Managmentservice nur von Benutzern verwendet werden kann, die eine ensprechende Berechtigung besitzten, muss für die Tests die Authentfizierung simuliert werden. Dafür wurde mithilfe in der \texttt{Factory}, die bereits die Datenbankverbindung überschreibt auch der Authentifizierungshandler überschrieben.
-\includeCodeSnippet{implementation/Test/Controller/UserControllerTest.cs}{c}{RemoveUser}{324-336}
+\includeCodeSnippet{implementation/Test/Integration/Controller/UserControllerTest.cs}{c}{RemoveUser}{324-336}
 Wie in Listing xx in Zeile 327 ersichtlich wurde die Factory so erstellt erstellt, dass der dazugehörige erstellte HTTP-Client, bei der die HTTP Anfragen an den Server als Benutzer gesendet werden, der die Berechtigung besitzt im Managementservice Änderungen vorzunehmen. Dafür wurde im Authentifizerungshandler das Attribut \texttt{OpenIddictConstants.Claims.Subject} mit einer ID eines Benutzers, der in der Testdatenbank die benötigte Administratosberechtigung besitzt gesetzt.
 \subsection{System Tests}
 Bei den Systemtests handelt es sich um reine Blackbox-Tests, da diese sich and auf die Funktions- und Anforderungspezifikation und nicht auf die Implementierung des Systems konzentrieren. 

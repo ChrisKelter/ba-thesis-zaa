@@ -70,7 +70,7 @@ namespace WinFormsClient.Auth
         }
         
         /**
-         * Returns the access token.
+         * Returns the identity token.
          * If it is expired first attempts a refresh
          * throws SecurityException if no valid access token can be retrieved
          */

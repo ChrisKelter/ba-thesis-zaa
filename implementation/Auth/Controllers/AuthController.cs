@@ -36,6 +36,7 @@ namespace Auth.Controllers
          * depending on the existence of the CustomScopes.WindowsAuth scope 
          */
         [HttpGet("authorize")]
+        [HttpPost("authorize")]
         public RedirectResult Authorize()
         {
             var request = RequireOpenIddictRequest();
