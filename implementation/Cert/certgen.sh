@@ -17,7 +17,7 @@ echo "Encryption Cert $encthumb"
 rm $name.key $name.cer
 
 # install the certs
-myStore=~/.dotnet/corefx/cryptography/x509stores/
+myStore=~/.dotnet/corefx/cryptography/x509stores/my/
 mkdir -p $myStore
 cp *.pfx $myStore
 echo "certificates installed"
