@@ -1,42 +1,54 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading.Tasks;
 
 namespace Test.System
 {
-    public class AngularClient
+    public class AngularClient : IDisposable
     {
-        private Process cmd;
-        
-        public AngularClient()
-        {
-            cmd = new Process();
-            cmd.StartInfo.FileName = "cmd.exe";
-            cmd.StartInfo.RedirectStandardInput = true;
-            cmd.StartInfo.RedirectStandardOutput = true;
-            cmd.StartInfo.CreateNoWindow = true;
-            cmd.StartInfo.UseShellExecute = false;
-            cmd.Start();
-        }
+        private Process? _process;
 
-
-        public void start()
+        public Task Start()
         {
-            var clientAppPath = ClientAppPath();
-            if (clientAppPath is not null)
+            if (_process != null) throw new InvalidOperationException("already started");
+            var completionSource = new TaskCompletionSource();
+
+            _process = Process.Start(new ProcessStartInfo("ng.cmd")
             {
-                cmd.StandardInput.WriteLine("cd " + clientAppPath);
-                cmd.StandardInput.WriteLine("npm start");
+                Arguments = "serve",
+                WorkingDirectory = ClientAppPath(),
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                RedirectStandardInput = true,
+            });
+
+            if (_process == null) completionSource.SetException(new Exception("could not start node"));
+            else
+            {
+                _process.BeginOutputReadLine();
+                _process.BeginErrorReadLine();
+
+                _process.ErrorDataReceived += (_, eventArgs) =>
+                {
+                    if (eventArgs.Data?.Contains("ERR", StringComparison.InvariantCultureIgnoreCase) ?? false)
+                    {
+                        completionSource.SetException(new Exception("failed to start " + eventArgs.Data));
+                    }
+                };
+                _process.OutputDataReceived += (_, eventArgs) =>
+                {
+                    if (eventArgs.Data?.Contains("open your browser") ?? false)
+                    {
+                        completionSource.SetResult();
+                    }
+                };
             }
+
+            return completionSource.Task;
         }
 
-        public void stop()
-        {
-            cmd.Kill();
-            cmd.Close();
-        }
-
-        private static string? ClientAppPath()
+        private static string ClientAppPath()
         {
             var currentDir = AppContext.BaseDirectory;
             DirectoryInfo? parentDir = Directory.GetParent(currentDir);
@@ -50,7 +62,13 @@ namespace Test.System
                 return parentDir.FullName + Path.DirectorySeparatorChar + "Management" + Path.DirectorySeparatorChar + "ClientApp";
             }
 
-            return null;
+            throw new FileNotFoundException("could not find ClientApp directory");
+        }
+
+        public void Dispose()
+        {
+            _process?.Kill(true);
+            _process?.Dispose();
         }
     }
 }
