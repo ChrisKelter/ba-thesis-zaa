@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 
-namespace Test
+namespace Test.System
 {
     public class SeleniumWebApplicationFactory<TStartup> : WebApplicationFactory<TStartup> where TStartup : class
     {

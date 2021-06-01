@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using OpenIddict.Abstractions;
 
-namespace Test.Manager
+namespace Test.Integration.Manager
 {
     public class AuthManagerTest
     {

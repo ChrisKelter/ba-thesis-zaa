@@ -31,9 +31,8 @@ dotnet-build:
 dotnet-test:
     stage: test
     script: 
-        - "/bin/sh Cert/certgen.sh"
         - "cd Test"
-        - "dotnet test /p:CollectCoverage=true"
+        - 'dotnet test /p:CollectCoverage=true --filter "FullyQualifiedName~Test.Integration|FullyQualifiedName~Test.Unit"'
     needs: [dotnet-build]
     only:
         changes: 
@@ -45,6 +44,7 @@ node-build:
     - "cd implementation/Management/ClientApp"
     - "npm set cache .npm"
   script: 
+    - "npm audit"
     - "npm ci"
     - "npm run build"
     - "npm run lint"
