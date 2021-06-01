@@ -31,6 +31,7 @@ dotnet-build:
 dotnet-test:
     stage: test
     script: 
+        - "cd Cert && /bin/sh certgen.sh && cd .." 
         - "cd Test"
         - 'dotnet test /p:CollectCoverage=true --filter "FullyQualifiedName~Test.Integration|FullyQualifiedName~Test.Unit"'
     needs: [dotnet-build]
