@@ -31,6 +31,7 @@ dotnet-build:
 dotnet-test:
     stage: test
     script: 
+        - "/bin/sh Cert/certgen.sh"
         - "cd Test"
         - "dotnet test /p:CollectCoverage=true"
     needs: [dotnet-build]
