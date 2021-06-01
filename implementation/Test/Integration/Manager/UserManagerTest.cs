@@ -4,7 +4,6 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Auth;
-using Auth.Manager;
 using Management.Controllers.DTO;
 using Management.Data.Manager;
 using Management.Data.Model;
@@ -12,8 +11,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using OpenIddict.Abstractions;
+using Test.Manager;
 
-namespace Test.Manager
+namespace Test.Integration.Manager
 {
     public class UserManagerTest
     {

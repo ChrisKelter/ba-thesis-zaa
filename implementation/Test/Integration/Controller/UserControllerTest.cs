@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using NUnit.Framework;
 
-namespace Test.Controller
+namespace Test.Integration.Controller
 {
     public class UserControllerTest
     {

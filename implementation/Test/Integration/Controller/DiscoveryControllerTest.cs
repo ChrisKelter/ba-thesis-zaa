@@ -6,7 +6,7 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 using NUnit.Framework;
 
-namespace Test.Controller
+namespace Test.Integration.Controller
 {
     public class DiscoveryControllerTest
     {

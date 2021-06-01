@@ -9,15 +9,13 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using Management;
-using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using OpenIddict.Abstractions;
-using OpenIddict.Server;
 using Startup = Auth.Startup;
 
-namespace Test.Controller
+namespace Test.Integration.Controller
 {
     public class AuthControllerTest
     {
