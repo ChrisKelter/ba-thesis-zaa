@@ -15,16 +15,67 @@ namespace Management.Data.Manager
     /// </summary>
     public class ActiveDirectoryManager : IActiveDirectoryManager
     {
-        private readonly string Name;
-        private readonly string Container;
+        private readonly string _name;
+        private readonly string _container;
+        private readonly ContextType _contextType;
+        private readonly string _userName;
+        private readonly string _password;
         /// <summary>
-        /// 
+        /// Creates the ActiveDirectoryManager and sets the properties from the values of the <c>appsettings.json</c>
         /// </summary>
         /// <param name="configuration"></param>
         public ActiveDirectoryManager(IConfiguration configuration)
         {
-            Name = configuration["ActiveDirectory:Name"];
-            Container = configuration["ActiveDirectory:Container"];
+            _name = configuration["ActiveDirectory:Name"];
+            _container = configuration["ActiveDirectory:Container"];
+            _contextType = DetermineContextType(configuration["ActiveDirectory:ContextType"]);
+            _userName = configuration["ActiveDirectory:username"];
+            _password = configuration["ActiveDirectory:password"];
+        }
+
+        /// <summary>
+        /// Determines the ContextType from the string <paramref name="type"/>
+        /// </summary>
+        /// <param name="type">ContextType as string</param>
+        /// <returns>The appropriate ContextType</returns>
+        private static ContextType DetermineContextType(string type)
+        {
+            switch (type)
+            {
+                case "Domain":
+                    return ContextType.Domain;
+                case "Machine":
+                    return ContextType.Machine;
+                case "ApplicationDirectory":
+                    return ContextType.ApplicationDirectory;
+                default:
+                    return ContextType.ApplicationDirectory;
+            }
+        }
+
+        /// <summary>
+        /// Creates a PrincipalContext according to the class properties. 
+        /// </summary>
+        /// <returns>a PrincipalContext to query the active directory</returns>
+        private PrincipalContext CreatePrincipalContext()
+        {
+            // create context without username and password auth
+            if (string.IsNullOrEmpty(_userName) || string.IsNullOrEmpty(_password))
+            {
+                return new PrincipalContext(
+                    _contextType,
+                    _name,
+                    _container
+                );
+            }
+
+            return new PrincipalContext(
+                _contextType,
+                _name,
+                _container,
+                _userName,
+                _password
+            );
         }
 
         /// <summary>
@@ -35,10 +86,8 @@ namespace Management.Data.Manager
         public Task<List<User>> LoadCreatedAfter(TimeSpan timeSpan)
         {
             var after = DateTime.UtcNow.Subtract(timeSpan);
-            
-            PrincipalContext context = new PrincipalContext(ContextType.ApplicationDirectory, 
-                Name,
-                Container);  
+
+            PrincipalContext context = CreatePrincipalContext();
             UserPrincipal principal = new(context);
             
             var filter = new DirectoryFilters(principal);
@@ -62,10 +111,8 @@ namespace Management.Data.Manager
         public Task<List<User>> LoadUpdatedAfter(TimeSpan timeSpan)
         {
             var after = DateTime.UtcNow.Subtract(timeSpan);
-            
-            PrincipalContext context = new(ContextType.ApplicationDirectory, 
-                Name,
-                Container);  
+
+            PrincipalContext context = CreatePrincipalContext();
             UserPrincipal principal = new(context);
             
             var filter = new DirectoryFilters(principal);
