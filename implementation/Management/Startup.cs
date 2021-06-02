@@ -8,6 +8,7 @@ using Management.Jobs;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SpaServices.AngularCli;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -163,19 +164,20 @@ namespace Management
                 // see https://go.microsoft.com/fwlink/?linkid=864501
 
 
-                //spa.Options.SourcePath = "ClientApp";
-                if (env.IsDevelopment())
+                if ( env.IsDevelopment())
                 {
                     spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
-                    // spa.UseAngularCliServer(npmScript: "start");    
                 }
                 
-                
-                else if (env.IsEnvironment("Selenium"))
+                else
                 {
-                    spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
+                    spa.Options.SourcePath = Util.ClientAppPath();
+                    spa.UseAngularCliServer("start");
                 }
             });
         }
+     
+        
     }
+    
 }

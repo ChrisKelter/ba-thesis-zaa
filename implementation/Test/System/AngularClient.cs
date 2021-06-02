@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
-using System.IO;
 using System.Threading.Tasks;
+using Management;
 
 namespace Test.System
 {
@@ -17,7 +17,7 @@ namespace Test.System
             _process = Process.Start(new ProcessStartInfo("ng.cmd")
             {
                 Arguments = "serve",
-                WorkingDirectory = ClientAppPath(),
+                WorkingDirectory = Util.ClientAppPath(),
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 RedirectStandardInput = true,
@@ -47,24 +47,7 @@ namespace Test.System
 
             return completionSource.Task;
         }
-
-        private static string ClientAppPath()
-        {
-            var currentDir = AppContext.BaseDirectory;
-            DirectoryInfo? parentDir = Directory.GetParent(currentDir);
-            while (parentDir is not null && parentDir.Exists && parentDir.Name.ToLower() != "implementation")
-            {
-                parentDir = parentDir.Parent;
-            }
-
-            if (parentDir is not null && parentDir.Name.ToLower() == "implementation")
-            {
-                return parentDir.FullName + Path.DirectorySeparatorChar + "Management" + Path.DirectorySeparatorChar + "ClientApp";
-            }
-
-            throw new FileNotFoundException("could not find ClientApp directory");
-        }
-
+        
         public void Dispose()
         {
             _process?.Kill(true);
