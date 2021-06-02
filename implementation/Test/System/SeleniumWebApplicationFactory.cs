@@ -75,14 +75,16 @@ namespace Test.System
             {
                 builder.ConfigureTestServices(services =>
                 {
+                    // remove original Database context
                     var descriptor = services.SingleOrDefault(d =>
                         d.ServiceType == typeof(DbContextOptions<ZaaDbContext>));
                     if (descriptor is not null)
                         services.Remove(descriptor);
 
+                    // override with new Database Context
                     services.AddDbContext<ZaaDbContext>(options =>
                         {
-                            options.UseSqlite("Filename=systemtest.db");
+                            options.UseMySQL("server=mysql;database=zaa;user=root;password=password");
                             options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
                         }
                     );
