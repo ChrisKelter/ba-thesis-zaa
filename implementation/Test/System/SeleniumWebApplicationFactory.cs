@@ -84,7 +84,8 @@ namespace Test.System
                     // override with new Database Context
                     services.AddDbContext<ZaaDbContext>(options =>
                         {
-                            options.UseMySQL("server=mysql;database=zaa;user=root;password=password");
+                            const string connectionString = "server=mysql;database=zaa;user=root;password=password";
+                            options.UseMySql(connectionString,ServerVersion.AutoDetect(connectionString));
                             options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
                         }
                     );
