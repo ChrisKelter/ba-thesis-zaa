@@ -64,7 +64,6 @@ system-test:
     - "cd Cert && /bin/sh certgen.sh && cd .."
     - "cd Test"
     - 'dotnet test /p:CollectCoverage=true --filter "FullyQualifiedName~System"'
-  needs: [ dotnet-build, node-build ]
   cache:
       key: node-cache
       paths:
