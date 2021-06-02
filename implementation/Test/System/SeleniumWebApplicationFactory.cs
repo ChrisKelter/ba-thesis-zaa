@@ -70,11 +70,16 @@ namespace Test.System
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            // override database if on linux, because it does not support localdb
-            if (OSPlatform.CurrentPlatform.IsUnix)
+            // override database because localdb only works with windows
+            if (!OSPlatform.CurrentPlatform.IsWindows)
             {
                 builder.ConfigureTestServices(services =>
                 {
+                    var descriptor = services.SingleOrDefault(d =>
+                        d.ServiceType == typeof(DbContextOptions<ZaaDbContext>));
+                    if (descriptor is not null)
+                        services.Remove(descriptor);
+
                     services.AddDbContext<ZaaDbContext>(options =>
                         {
                             options.UseSqlite();
@@ -83,6 +88,7 @@ namespace Test.System
                     );
                 });
             }
+
             base.ConfigureWebHost(builder);
         }
 
