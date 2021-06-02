@@ -69,10 +69,11 @@ system-test:
       paths:
         - implementation/Management/ClientApp/.npm/
   services:
-    - mysql:latest
+    - name: mcr.microsoft.com/mssql/server:latest
+      alias: mssql
   variables:
-    MYSQL_DATABASE: zaa
-    MYSQL_ROOT_PASSWORD: password
+    ACCEPT_EULA: Y
+    SA_PASSWORD: Passwd1!
 
 latex:
   stage: build
