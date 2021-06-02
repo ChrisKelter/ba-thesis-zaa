@@ -5,7 +5,7 @@ using Management.Data.Model;
 using Newtonsoft.Json;
 using NUnit.Framework;
 
-namespace Test
+namespace Test.Unit
 {
     public class Tests
     {

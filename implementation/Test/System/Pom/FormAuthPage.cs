@@ -2,13 +2,13 @@ using OpenQA.Selenium;
 
 namespace Test.System.Pom
 {
-    public class AuthLoginPage : Pom
+    public class FormAuthPage : Pom
     {
         private readonly IWebElement _username;
         private readonly IWebElement _password;
         private readonly IWebElement _submit;
 
-        public AuthLoginPage(IWebDriver driver, string baseUrl) : base(driver, baseUrl + "/connect/form-authorize")
+        public FormAuthPage(IWebDriver driver, string baseUrl) : base(driver, baseUrl + "/connect/form-authorize")
         {
             _username = driver.FindElement(By.Id("username"));
             _password = driver.FindElement(By.Id("password"));

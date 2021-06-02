@@ -7,14 +7,15 @@ namespace Test.System.Pom
 {
     public abstract class Pom
     {
+        protected TimeSpan Timeout = TimeSpan.FromSeconds(15);
+
         protected Pom(IWebDriver driver, string url)
         {
-            var timeout = new TimeSpan(0, 0, 15);
 
-            new WebDriverWait(driver, timeout)
+            new WebDriverWait(driver, Timeout)
                 .Until(webDriver => webDriver.Url.StartsWith(url));
             
-            new WebDriverWait(driver, timeout).Until(executor =>
+            new WebDriverWait(driver, Timeout).Until(executor =>
                 ((IJavaScriptExecutor) executor)
                 .ExecuteScript("return document.readyState")
                 .Equals("complete"));
