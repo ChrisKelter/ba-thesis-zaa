@@ -3,11 +3,16 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Management;
+using Management.Data;
+using Management.Data.Model;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using NUnit.Framework.Internal;
 
 namespace Test.System
 {
@@ -60,6 +65,25 @@ namespace Test.System
             builder.UseEnvironment("Selenium");
             builder.UseStartup<TStartup>();
             return builder;
+        }
+
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            // override database if on linux, because it does not support localdb
+            if (OSPlatform.CurrentPlatform.IsUnix)
+            {
+                builder.ConfigureTestServices(services =>
+                {
+                    services.AddDbContext<ZaaDbContext>(options =>
+                        {
+                            options.UseSqlite();
+                            options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
+                        }
+                    );
+                });
+            }
+            base.ConfigureWebHost(builder);
         }
 
         /*
