@@ -82,7 +82,7 @@ namespace Test.System
 
                     services.AddDbContext<ZaaDbContext>(options =>
                         {
-                            options.UseSqlite();
+                            options.UseSqlite("Filename=systemtest.db");
                             options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
                         }
                     );
