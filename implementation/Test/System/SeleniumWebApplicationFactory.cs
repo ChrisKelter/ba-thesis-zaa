@@ -84,7 +84,7 @@ namespace Test.System
                     // override with new Database Context
                     services.AddDbContext<ZaaDbContext>(options =>
                         {
-                            const string connectionString = "Server=mssql;User Id=sa;Password=Passwd1!;";
+                            const string connectionString = "Server=mssql;User Id=sa;Password=Passwd1!;Database=ZAA-Selenium;MultipleActiveResultSets=true";
                             options.UseSqlServer(connectionString);
                             options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
                         }
