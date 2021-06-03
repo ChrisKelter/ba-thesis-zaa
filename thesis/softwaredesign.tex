@@ -1,0 +1,243 @@
+\chapter{Softwaredesign}
+\section{Anforderungen}
+Der zentrale Authentifizierungs- und Autorisierungsservice soll Benutzer anhand einer klassichen \texttt{formularbasierten Authentifizierung} mit Benutzername und Kennwort als auch mithilfe der \texttt{Windows Authentifizierung} authentifizieren. Die Autorisierung soll Anhand eines \texttt{Tokens}, der nach erfolgreicher Authentifizierung erstellt wird erfolgen. Dieser Token soll möglichst kompakt gehalten werden und die Produkte enthalten, die dem authentifzierten Benutzer vorab zugewiesen wurden. \\
+Für die Verwaltung der Benutzer- und Produktdaten und die zuordnung zwischen Benutzer und Produkten soll über eine Webanwendung ermöglicht werden und die Daten sollen auf einem \texttt{Microsoft SQL Server} persitent abgespeichert werden. Außerdem soll der Service, die Funktionaliät bieten, Benutzer aus einem \texttt{Active Directory} zu importieren bzw. die Benutzerdaten zu aktualisieren.  \\ \\
+Der Authentifizuierungs- und Autorisierungsmechanismus sollte über folgende Technologien möglich sein:
+\begin{itemize}
+\item \textbf{Windows Presentation Foundation (WPF)} und \textbf{Windows Forms}\\
+Grafik-Frameworks des .NET Frameworks.
+\item \textbf{AngularJS}\\
+JavaScript Webframework
+\item \textbf{Angular}\\
+TypeScript Webframework
+\end{itemize}
+Außerdem soll die Anwendung einen Mechanismus zur Verfügung stellen, der dafür sorgt, dass die Benutzerdaten zwischen dem zentralen Authentifizierungs- und Autorisierungsservice und den einzlenen Produkten \texttt{synchron} sind.
+\section{Anwendungsfälle}
+Anhand der Anforderungen wurde das System entsprechend in Abbildung. \ref{img:system_parts} dargestellt in zwei Teile aufgeteilt.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=.7\linewidth]{design_aufteilung}
+    \caption{Softwaredesign: Systemteile\label{img:system_parts}}
+\end{figure}
+\subsection{Authentifizeirungs und Authoriserungsserver}
+Kurzbeschreibung für was ist der Sever genau zuständig. Usecase diagramm.
+\subsubsection{Akteure}
+Beschreibung der auftretenden Akteure
+\subsubsection{Spezifikation}
+Spezifikation der einzlnen use cases \\
+Tabellenvorlage:
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{•} \\ \hline
+Kurzbeschreibung & \\ 
+Akteure &  \\
+Vorbedingungen & \\
+Auslösendes Ereignis &  \\ 
+Ergebnis & \\
+Hauptszenario & \\
+Alternativszenarien &  \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\
+\newpage
+\subsection{Managmentserver}
+Der Managementserver biete wie in den Anwendungsfällen in Abbildung \ref{img:usecases_management} dargestellt, die funktionalität, die Benutzer und Produkte zu verwalten.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=1\linewidth]{use_case_management}
+    \caption{Softwaredesign: Anwendugnsfälle des Managementservers \label{img:usecases_management}}
+\end{figure}
+\subsubsection{Akteure}
+\begin{itemize}
+\item \texttt{Administrator}: Benutzer der Zugriff auf die Webanwendung hat, um die Benutzer und Produkte, zu verwalten.
+\item \texttt{Scheduler}: Überprüft in regelmäßigen Abständen, ob im Active Directory neue Benutzer angelegt wurden oder vorhandene Benutzer geändert wurden.
+\end{itemize}
+\subsubsection{Spezifikation}
+In der Spezifikation werden die Hauptszenarien bezüglich der \texttt{Benutzerverwaltung}, der \texttt{Produktverwaltung} und der Schnittstelle zum \texttt{Active Directory} näher erläutert. \\ \\
+\textbf{Spezifikation der Anwenndungsfälle bezüglich der Benutzerverwaltung} \\
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Benutzer erstellen} \\ \hline
+Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen neuen Benutzer zu erstellen. \\ 
+Akteure & Administrator \\
+Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Administrator initiert einen Erstellvorgang  \\ 
+Ergebnis & Neuer Benutzer wird persitent abgespeichert \\
+Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Überprüfen ob ein Benutzer mit dem angegeben Benutzernamen bereits existiert. 3. Neuer Benutzer wird persitent abgespeichert. 4. Hinweis anzeigen, dass neuer Benutzer erstellt wurde. \\
+Alternativszenarien & \begin{itemize} \itemsep0em
+\item Mindestens ein erfoderliches Attribute wurde nicht gesetzt.
+\item Benutzer mit angegeben Benutzernamen existiert bereits.
+\end{itemize}  \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\
+%
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Benutzer bearbeiten} \\ \hline
+Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen vorhandenen Benutzer zu bearbeiten. \\ 
+Akteure & Administrator \\
+Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Administrator initiert einen Bearbeitungsvorgang  \\ 
+Ergebnis & Die Attribute des Benutzers werden geändert. \\
+Hauptsenzario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Überprüfen ob ein neues Kennwort für den Benutzer gesetzt wurde. 3. Benutzer mit den geänderten Attributen speichern. 4. Hinweins anzeigen, dass er Benutzer erfolgreich gespeichert wurde. \\
+Alternativszenarien & \begin{itemize} \itemsep0em
+\item Mindestens ein erfoderliches Attribute wurde nicht gesetzt.
+\item Benutzer mit angegeben Benutzernamen existiert bereits.
+\end{itemize}  \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\
+%
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Benutzer löschen} \\ \hline
+Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen vorhandenen Benutzer zu löschen. \\ 
+Akteure & Administator \\
+Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Administrator initiert einen Bearbeitungsvorgang  \\ 
+Ergebnis & Der Benutzer wird vollständig vom System entfernt. \\
+Hauptszenario & 1. Überprüfen ob der Benutzer wiklich gelöscht werden soll. 2. Benutzer vollständig entfernenn. 3. Hinweis anzeigen, dass der Benutzer erfolgreich gelöscht wurde. \\
+Alternativszenarien & \begin{itemize} \itemsep0em
+\item Benutzer soll nicht gelöscht werden.
+\end{itemize}  \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\
+%
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Produkte zuweisen} \\ \hline
+Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einem Benutzer ausgewählte Produkte zugewiesen werden.   \\ 
+Akteure & Administrator \\
+Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Benutzermanagment} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Administrator initiert einen Produktzuweisungsvorgang  \\ 
+Ergebnis & Dem Benutzer werden die gewählten Produkte zugewiesen. \\
+Hauptszenario & 1. Die Produkte werden aus einer filterbaren Liste ausgewählt. 2. Die ausgewählten Produkte werden dem Benutzer zugeordnet. 3. Hinweis anzeigen, dass die Produkte dem Benutzer erfolgreich zugeordnet wurden.\\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\ \\
+% 
+% Produkt Management
+%
+\textbf{Spezifikation der Anwenndungsfälle bezüglich der Produktverwaltung} \\
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Produkt erstellen} \\ \hline
+Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein neues Produkt zu erstellen. \\ 
+Akteure & Administator \\
+Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Administrator initiert einen Erstellvorgang  \\ 
+Ergebnis & Neues Produkt wird persitent abgespeichert \\
+Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Neues Produkt persitent abspeichern. 3. Hinweis anzeigen, dass neues Produkt erstellt wurde. \\
+Alternativszenarien & \begin{itemize} \itemsep0em
+\item Mindestens ein erfoderliches Attribute wurde nicht gesetzt.
+\end{itemize}  \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\
+%
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Produkt bearbeiten} \\ \hline
+Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein vorhandenes Produkt zu bearbeiten. \\ 
+Akteure & Administrator \\
+Vorbedingungen & Administrator ist am Managementserver angemeldet und befinet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Administrator initiert einen Bearbeitungsvorgang  \\ 
+Ergebnis & Die Attribute des Prodkutes werden geändert. \\
+Hauptsenzario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Produkt mit den geänderten Attributen speichern. 4. Hinweis anzeigen, dass das Produkt erfolgreich gespeichert wurde. \\
+Alternativszenarien & \begin{itemize} \itemsep0em
+\item Mindestens ein erforderliches Attribute wurde nicht gesetzt.
+\end{itemize}  \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\
+%
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Produkt löschen} \\ \hline
+Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein vorhandenes Produkt zu löschen. \\ 
+Akteure & Administrator \\
+Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Administrator initiert einen Bearbeitungsvorgang  \\ 
+Ergebnis & Das Produkt wird vollständig vom System entfernt. \\
+Hauptszenario & 1. Überprüfen ob das Produkt wiklich gelöscht werden soll. 2. Produkt vollständig entfernenn. 3. Hinweis anzeigen, dass das Produkt erfolgreich gelöscht wurde. \\
+Alternativszenarien & \begin{itemize} \itemsep0em
+\item Produkt soll nicht gelöscht werden.
+\end{itemize}  \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\
+%
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Benutzer zuweisen} \\ \hline
+Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einem Produkt ausgewählte Benutzer zugewiesen werden.   \\ 
+Akteure & Administator \\
+Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Administrator initiert einen Benutzerzuweisungsvorgang  \\ 
+Ergebnis & Dem Prodkt werden die gewählten Benutzer zugewiesen. \\
+Hauptszenario & 1. Die Benutzer werden aus einer filterbaren Liste ausgewählt. 2. Die ausgewählten Benutzer werden dem Produkt zugeordnet. 3. Hinweis anzeigen, dass die Benutzer dem Produkt erfolgreich zugeordnet wurden.\\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\
+% 
+% Active Directory Import
+%
+\textbf{Spezifikation der Anwenndungsfälle bezüglich dem Active Directory} \\
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Neue Benutzer importieren} \\ \hline
+Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um eine Liste an neuen Benutzern aus dem verbunden Active Directory zu importieren.\\ 
+Akteure & Scheduler \\
+Vorbedingungen & Verbindung zum Active Directory hergestellt. \\
+Auslösendes Ereignis & Scheduler initiert einen Importvorgang. \\ 
+Ergebnis & Liste an Benutzern wird persitent abgespeichert. \\
+Hauptszenario & 1. Liste an Benutzern ermitteln, die Importiert werden sollen. 2. Für jeden Benutzer überprüfen ob das Attribut WindowsIdentiy gesetzt ist. 2. Für jeden Benutzer Überprüfen ob ein Benutzer mit dem gegebenen Benutzername bereits existiert 3. Für jeden Benutzer überprüfen, ob ein Benutzer mit der gegeben WindowsIdentiy bereits existiert 4. Benutzer werden gespeichert \\
+Alternativszenarien & \begin{itemize} \itemsep0em
+\item WindowsIdentity Attribute wurde nicht gesetzt
+\item Benutzer  mit Benutzername existiert bereits
+\item Benutzer mit WindowsIdentity existiert bereits
+\end{itemize}  \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\
+%
+\begin{table}[h]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Benutzer aktualisieren} \\ \hline
+Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um eine Liste von Benutzern aus dem verbunden Active Directory zu aktualisieren.\\ 
+Akteure & Scheduler \\
+Vorbedingungen & Verbindung zum Active Directory hergestellt. \\
+Auslösendes Ereignis & Scheduler initiert einen Aktualisierungsvorgang. \\ 
+Ergebnis & Liste an Benutzern wird aktualisiert abgespeichert. \\
+Hauptszenario & 1. Liste an Benutzern ermitteln, die aktualisiert werden sollen. 2. Für jeden Benutzer überprüfen ob das Attribut WindowsIdentiy des Benutzers aus dem Active Directrory equivalent zum bereits abgespeicherten Benutzer ist. 3. Für jeden Benutzer Überprüfen ob die Benutzerdaten aus dem Active Directory aktueller sind, als die Benutzerdaten des abgespeicherten Benutzers. 4. Benutzer werden gespeichert \\
+Alternativszenarien & \begin{itemize} \itemsep0em
+\item WindowsIdentity Attribute aus Active Directory stimmt mit abgespeicherten Benutzer nicht überein.
+\item Benutzerdaten des abgespeicherten Benutzers sind aktueller als Benutzerdaten aus dem Active Directory
+\end{itemize}  \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\end{table} \\
