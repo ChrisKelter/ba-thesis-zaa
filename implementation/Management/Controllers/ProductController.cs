@@ -107,6 +107,11 @@ namespace Management.Controllers
             if (request.Name.Replace(" ", "").Length == 0)
             {
                 return BadRequest("New Product should have a name");
+            }  
+            
+            if (request.RedirectUris.Any(uri => string.IsNullOrEmpty(uri) || uri.Contains("http://")))
+            {
+                return BadRequest("Invalid Redirect Uri");
             }
             
             var currentUser = await _userManager.LoadCurrentUser(User);
