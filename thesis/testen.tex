@@ -19,22 +19,53 @@ Es ist möglich Meilensteine und sogenannte \texttt{Issues} zu erstellen. Diese 
 \end{itemize}
 \section{Tests}
 "Das Testen der Software ist eine der häufigsten Methoden zur Sicherung der Qualität komplexer Compuersoftwaresyteme." \cite{testing} Durch das regelmäßige und frühzeitige Schreiben von Softwaretests können Fehler zeitig gefunden und behoben werden. Neben dem ermitteln von Fehlern kann mithilfe des Testens überpüft werden, ob das System die angegeben Anforderungen erfüllt. https://www.brightsolutions.de/blog/software-testing/ Beim Softwaretesten unterscheidet man Grundlegend zwischen funktionalen Tests, bei denen überprüft wird ob das System den Spezifikationen enspricht und den nicht funktionalen Tests die unter anderem die Leistung, Sicherheit und die Benutzerfreundlichkeit überprüfen.
-\subsection{Klassifizierung von Tests}
-Softwaretests lassen sich je nach heranggehensweise bei der Erstellung der Testfälle Klassifizieren also \texttt{Blackbox Tests} oder \texttt{Whitebox Tests}.
+\subsection{Prüfmethoden}
+Softwaretests lassen sich je nach heranggehensweise bei der Erstellung der Testfälle Klassifizieren:
+\begin{itemize}
+\item Blackbox Tests
+\item Whitebox Tests
+\end{itemize}
+Eine kombination aus \texttt{Black-} und \texttt{Whitebox} Tests ist ebenfalls möglich.
 \subsubsection{Backbox Tests}
 Bei diser Art von Tests wird der Quellcode des Programms nicht betrachtet, da die Tests basierend der Anforderungsspezifikation erfolgen. Mithilfe dieser Tests kann eine Validierung der Gesamtfunktionalität des System erfolgen. \cite{blackandwhite}
 \subsubsection{Whitebox Tests}
 Bei den "Whitebox Tests" werden die Testfälle vom Quellcode abgeleitet. Dabei erfolgt hautsächlich eine Konzentration auf den Kontroll- oder Datenfluss des Programms. Oft wird das Ziel verfolgt gewissen Abdeckungskriterien, wie z.B.eine Pfad- oder Zweigabdeckung zu erfüllen. \cite{blackandwhite}
-\subsection{Komponententests}
+\subsection{Prüfebenen}
+In der Prüfebene erfolgt eine Unterscheindung nach Entwicklungsphase, in welcher der Test ansetzt. Je nach Entwicklungsphase gibt es folgende Arten von Tests:
+\begin{itemize}
+\item Komponententest
+\item Integrationstest
+\item Systemtest
+\item Abnahmetest
+\end{itemize}
+Im V-Model, wie in Abbildung \ref{img:v_model} werden die einzelnen Teststufen entsprechend der Entwicklungsphase dargestellt.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=.8\linewidth]{v-model}
+    \caption{Qualitätssicherung: V Model\label{img:v_model}}
+\end{figure} \\
+Bei V-Modell handelt es sich um ein Vorgehensmodel zur Entwicklung von Softwaresystemen und ist ähnlich organisiert wie das Wasserfallmodell. Die Entwicklungsphasen werden durch Teststufen erweitert, dabei wird jeder einzelnen Entwicklungsphase eine Testphase gegenübergestellt.
+\subsubsection{Komponententests}
 Bei den Komponententests handelt es sich um die vorher beschriebenen \texttt{Whitebox Tests}. Mit ihrer Hilfe werden atomare Programmeinheiten, sogenannte Units getestet. Ein Unit können einzlenne Funktionen, Klassen, Pakete, Bibliotheken oder Module sein. Das Ziel ist es, die Korrekheit der einzlenen Komponenten unabhängig von anderen Komponenten zu überprüfen.\\ \\
 %
-Kompoententests sollten  während des gesamten Entwicklungsprozesses erstellen und regelmäßig auszuführen. Dadurch können Fehler schnell erkannt und behoben werden. Außerdem eignen sich Komponeneten Tests gut zur Testgetriebenen Entwicklung, da sie schnell und einfach geschrieben werden können. \\ \\
+Komponententests sollten  während des gesamten Entwicklungsprozesses erstellen und regelmäßig auszuführen. Dadurch können Fehler schnell erkannt und behoben werden. Außerdem eignen sich Komponeneten Tests gut zur Testgetriebenen Entwicklung, da sie schnell und einfach geschrieben werden können. \\ \\
 %
-Da isolierte Funktionalitäten, d.h. ohne interaktion mit anderen Modulen, getestet werden, ist es nötig das externe Komponenten, wie zum Beispiel Datenbanken oder Dateien simuliert werden. Zur Simulierung werden unter anderem Fakes, Stubs oder Mocks verwendet werden. \\ \\
+Es ist möglich Funktionalitäten isoliert, d.h. ohne interaktion mit anderen Modulen, zu testen. Dafür ist es nötig das externe Komponenten, wie zum Beispiel Datenbanken oder Dateien simuliert werden. Zur Simulierung werden unter anderem Fakes, Stubs oder Mocks verwendet. \\ \\
 Auch nach der Entwicklung des Systems sind Komponententests noch sehr Hilfreich, da sie nach einer Erweiterung des Programms oder nach dem Refaktoring überprüfen können, ob die einzelnen Komponenten noch korrekt ausgeführt werden. \\ \\
 %
-Zum Erstellen von automatisierten Tests, existieren eine vielzahl an Testframeworks für die gängisten Programmiersprache, wie zum Beispiel NUnit oder JUnit. Außerdem existieren Integrationen mit den gängigsten Entwicklungsumgebungen, was die Testung und Überprüfung der korrektheit vereinfacht.
-\subsubsection{Implementation}
+Zum Erstellen von automatisierten Tests, existieren eine vielzahl an Testframeworks für die gängisten Programmiersprache, wie zum Beispiel NUnit oder JUnit. Außerdem existieren Integrationen mit den gängigsten Entwicklungsumgebungen, was die Testung und Überprüfung der korrektheit vereinfacht. \cite{6982627}
+\subsubsection{Integrationstests}
+Integrationstests sind eine Kombination aus Whitebox- und Blackboxtests, da hier die integration seperat getesteter Komponenten zusammengesetzt werden und überprüft werden soll, ob diese die zusammensetzung wieder ein lauffähiges System ergibt. \cite{131377}
+\subsubsection{Systemtests}
+Bei den Systemtests handelt es sich um reine Blackbox-Tests, da diese sich and auf die Funktions- und Anforderungspezifikation und nicht auf die Implementierung des Systems konzentrieren. \\ \\
+System Tests prüfen das Zusammenwirken des Gesamtsystems auf Basis des Pflichtenheftes. In der Regel werden sie in der letzten Phase vor der Auslieferung bzw. vor dem Akzeptanztests durch den Kunden ausgeführt. \\ \\
+Als Testbasis können Bespielsweise ausgearbeitete Anwendungsfälle, die Systemdokumentation oder eine Benutzeranleitung verwendet werden. Die Testumgebung sollte der Produktivumgebung möglichst nahe kommen und es sollte keine Simulation von Softwareartefakten wie in Integrations- und Komponententests üblich erfolgen. Außerdem werden diese Tests üblicherweise von unabhängigen Tester*innen durchgeführt. \\ \\
+Da Systemtes das gesamte System betrachten gibt es verschiedene Arten, 
+\subsubsection{Abnahmetest}
+Wie bei den Systemtests, erfolgt eine Testung des Gesamtsystems. Der grundlegende Unterschied zum Systemtest ist, dass diese Tests im Verantwortungsbereich des Auftraggebers liegen und in der realen Einsatzumgebung ausgeführt werden sollten.
+%
+\subsection{Implementation}
+\subsubsection{Komponententests}
 Wie bereits unter \texttt{Verwendete Technologien} erwähnt wurde zum Testen der Komponenten das Testframework NUnit verwendet. \\
 Alle Komponententests befindet sich im Projekt \texttt{Test} im Ordner \texttt{Manager}. Dort wurden alle Funktionalitäten der einzelnen \texttt{Manager}-Klassen getestet. Insgesamt wurden 59s Komponententests geschrieben. Bei diesen Tests wurde der kontrollflussorientierte Ansatz gewählt, was bedeutet, dass die Testfällen aus den internen Berechnungspfaden ermittelt wurden. Als Überdeckungskriterium wurde die Zweigüberdeckung gewählt. Bei dieser Überdeckung werden die Testfälle so erstellt, bei einer If-Bedingung alle Alternativen durchlaufen werden. \\ \\
 %
@@ -49,9 +80,7 @@ Damit es zu keinem Speicherleck kommt, wird nach dem Abschluss jeder Testmethode
 %
 \texttt{Active Directory} \\
 Der \texttt{ActiveDirectoryManager}, der die Methoden für den Import der Benutzerdaten aus einem konfigurierten Active Directory zur Verfügung stellt, konnte leider nicht automatisiert getestet werden, da kein frei zugängliches Mockframework existiert, dass das Mocken von statischen Klassen ermöglicht, da die Abfragen an das Active Directory über eine Statische Klasse die vom .NET-Framework zur Verfügung gestellt wird, verwendet wird.
-\subsection{Integrationstests}
-Integrationstests sind eine Kombination aus Whitebox- und Blackboxtests, da hier die integration seperat getesteter Komponenten zusammengesetzt werden und überprüft werden soll, ob diese die zusammensetzung wieder ein lauffähiges System ergibt.
-\subsubsection{Implementation}
+\subsubsection{Integrationstests}
 Die Erstellten Integrationstests sind wie die Komponententests im Projektordner \texttt{Test} im Unterordner \texttt{Controller} zu finden. Bei diesen Tests wurden alle REST API Schnittstellen getestet. Insgesamt wurden 65 Tests erstellt. Von diesen Tests betreffen ca. 60\% den Managmentservice des Systems und 40\% den Authentifizierungs- und Authorisierungsservice. Wie bei den Komponententest wurde auf eine Zweigabdeckung geachtet, allerdings wurden Laufzeitfehler, die eine Fehlermeldung zurückgeben, wenn zum Beispiel das abspeichern der Daten in die Datenbank fehlschlägt nicht geprüft. \\ \\
 Wie für die Komponententests wurde auch bei den Integrationstest dieselbe \texttt{Factory} verwendet um die \texttt{In-Memory Testdatenbank} mit den dazugehörigen Testdaten zu erhalten. Zusätzlich wurde wurde mit dieser Factory für jeden Test ein \texttt{HTTP-Client} erstellt, der die verschiedenen HTTP Anfragen erstellt und entsprechenden Antworten empfängt. Die Antworten werden automatisiert mit dem Testframework NUnit ausgewertet.\\ \\
 \textbf{Authorisierung} \\
@@ -62,14 +91,10 @@ Wie in Listing xx in Zeile 327 ersichtlich wurde die Factory so erstellt erstell
 \texttt{OpenIddictConstants.Claims.Subject}
 \end{center}
 mit einer \texttt{Id} eines Benutzers, der in der Testdatenbank die benötigte Administratosberechtigung besitzt gesetzt.
-\subsection{System Tests}
-Bei den Systemtests handelt es sich um reine Blackbox-Tests, da diese sich and auf die Funktions- und Anforderungspezifikation und nicht auf die Implementierung des Systems konzentrieren. 
-\subsubsection{Impementation}
+\subsubsection{Systemtests}
 4 Augenprinzip gestetet
-Äquivalenzkalssen:Business & Anwendungsfälle abdecken aus Systemdesign getetet => evtl. Äquivalenzklassen + Repräsentation Abbilden???
+Äquivalenzkalssen:Business \& Anwendungsfälle abdecken aus Systemdesign getetet => evtl. Äquivalenzklassen + Repräsentation Abbilden???
 Testfälle auch? 
-
-
 \newpage
 \section{CI - Oskar}
  
