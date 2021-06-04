@@ -1,15 +1,18 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using NotImplementedException = System.NotImplementedException;
 
 namespace Test.System.Pom
 {
     public class ManageProductPage : SecuredPage
     {
         private readonly ProductTable _table;
-        private IWebDriver _driver;
+        private readonly IWebDriver _driver;
+        private IWebElement CreateButton => _driver.FindElement(By.Id("add-product"));
 
         public ManageProductPage(IWebDriver driver, string root) : base(driver, root, "/manage-products")
         {
@@ -27,6 +30,40 @@ namespace Test.System.Pom
                 _table.Entries.Count() < countBefore
             );
         }
+
+        public ProductManageDialog OpenCreateDialog()
+        {
+            CreateButton.Click();
+            return new ProductManageDialog(_driver);
+        }
+    }
+
+    public class ProductManageDialog
+    {
+        private readonly IWebElement _dialog;
+        private IWebElement NameInput => _dialog.FindElement(By.Id("product-name"));
+        private IWebElement SaveButton => _dialog.FindElement(By.Id("save-button"));
+        private IWebElement AddUriButton => _dialog.FindElement(By.Id("add-uri"));
+        private ReadOnlyCollection<IWebElement> UriInputs => _dialog.FindElements(By.CssSelector(".uri-input input"));
+
+        public ProductManageDialog(IWebDriver driver) =>
+            _dialog = driver.FindElement(By.TagName("mat-dialog-container"));
+
+        public void SetName(string name) => NameInput.SendKeys(name);
+
+        public void AddUri(string uri)
+        {
+            IWebElement lastUriInput = UriInputs.Last();
+            if (!string.IsNullOrEmpty(lastUriInput.GetAttribute("value")))
+            {
+                AddUriButton.Click();
+                lastUriInput = UriInputs.Last();
+            }
+            lastUriInput.SendKeys(uri);
+        }
+
+        public void Save() => SaveButton.Click();
+        public bool Displayed() => SaveButton.Displayed;
     }
 
     public class ProductTable

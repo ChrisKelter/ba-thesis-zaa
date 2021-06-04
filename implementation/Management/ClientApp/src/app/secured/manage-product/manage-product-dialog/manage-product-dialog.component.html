@@ -8,7 +8,7 @@
     </mat-form-field>
 
     <mat-form-field class="form-full-width">
-      <input matInput placeholder="Name" formControlName="name" required>
+      <input matInput placeholder="Name" formControlName="name" required id="product-name">
     </mat-form-field>
     <div class="uri-input" *ngFor="let ctrl of redirectUrisFormControlArray.controls; index as i">
       <mat-form-field>
@@ -21,7 +21,7 @@
         <mat-icon>delete</mat-icon>
       </button>
     </div>
-    <button mat-button (click)="addUri()">
+    <button id="add-uri" mat-button (click)="addUri()">
       <mat-icon>add</mat-icon>
       <span>Uri hinzufügen</span>
     </button>
@@ -29,7 +29,7 @@
   <div mat-dialog-actions>
     <span class="spacer"></span>
     <button mat-button mat-dialog-close="">Abbrechen</button>
-    <button mat-flat-button color="primary" (click)="doSave()" [disabled]="!formGroup.valid || redirectUrisFormControlArrayLength <= 0">Speichern</button>
+    <button id="save-button" mat-flat-button color="primary" (click)="doSave()" [disabled]="!formGroup.valid || redirectUrisFormControlArrayLength <= 0">Speichern</button>
   </div>
 </form>
 
