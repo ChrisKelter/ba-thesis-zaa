@@ -59,8 +59,7 @@ Integrationstests sind eine Kombination aus Whitebox- und Blackboxtests, da hier
 \subsubsection{Systemtests}
 Bei den Systemtests handelt es sich um reine Blackbox-Tests, da diese sich and auf die Funktions- und Anforderungspezifikation und nicht auf die Implementierung des Systems konzentrieren. \\ \\
 System Tests prüfen das Zusammenwirken des Gesamtsystems auf Basis des Pflichtenheftes. In der Regel werden sie in der letzten Phase vor der Auslieferung bzw. vor dem Akzeptanztests durch den Kunden ausgeführt. \\ \\
-Als Testbasis können Bespielsweise ausgearbeitete Anwendungsfälle, die Systemdokumentation oder eine Benutzeranleitung verwendet werden. Die Testumgebung sollte der Produktivumgebung möglichst nahe kommen und es sollte keine Simulation von Softwareartefakten wie in Integrations- und Komponententests üblich erfolgen. Außerdem werden diese Tests üblicherweise von unabhängigen Tester*innen durchgeführt. \\ \\
-Da Systemtes das gesamte System betrachten gibt es verschiedene Arten, 
+Als Testbasis können Bespielsweise ausgearbeitete Anwendungsfälle, die Systemdokumentation oder eine Benutzeranleitung verwendet werden. Die Testumgebung sollte der Produktivumgebung möglichst nahe kommen und es sollte keine Simulation von Softwareartefakten wie in Integrations- und Komponententests üblich erfolgen. Außerdem werden diese Tests üblicherweise von unabhängigen Tester*innen durchgeführt. \\
 \subsubsection{Abnahmetest}
 Wie bei den Systemtests, erfolgt eine Testung des Gesamtsystems. Der grundlegende Unterschied zum Systemtest ist, dass diese Tests im Verantwortungsbereich des Auftraggebers liegen und in der realen Einsatzumgebung ausgeführt werden sollten.
 %
@@ -92,7 +91,18 @@ Wie in Listing xx in Zeile 327 ersichtlich wurde die Factory so erstellt erstell
 \end{center}
 mit einer \texttt{Id} eines Benutzers, der in der Testdatenbank die benötigte Administratosberechtigung besitzt gesetzt.
 \subsubsection{Systemtests}
-4 Augenprinzip gestetet
+Um zu überprüfen, dass die Anwendung den Anforderung entspricht wurde das automatisierte Testframework \texttt{Selenium} verwendet. Es wurden sowohl die funktionalitäten des \texttt{Authetifizierungs- und Authorisierungsservers} als auch die des \texttt{Managementservers} getestet. Für diese Tests wurde eine eigene \texttt{Factory} geschrieben, die dafür sorgt, dass eine \texttt{Microsoft SQL Server localdb} verwendet wird, außerdem wurden die Tests so geschrieben, dass beide \texttt{Server} automatisiert starten und die Datenbank nach der Ausführung jeder einzelnen Testmethode zurückgesetzt wird. \\ \\
+%
+\textbf{Testfälle} \\
+Die Teställe wurden aus den, bereits im Kapitel \texttt{Softwaredesign} beschriebenen, Anwendungsfälle abgeleitet. Außerdem wurden für jeden Anwendungsfall \texttt{Äquivalenzklassen} für gültige und ungültige Eingaben erstellt und entsprechend wurden Repräsentanten ausgewählt. \\
+Die Repräsentatnen von gültigen Äquivalenzklassen wurden zu Testfällen kombiniert und Repräsentanten von ungültigen Äquivalenzklassen wurden nur mit Reäpräsentatnen von anderen gültigen Äquivalenzklassen  zu Testfällen kombiniert.\\ \\
+\textbf{Authenifizierungs- und Authorisierungsserver} \\
+Was wurde den dort alles getestet?? \\ \\
+\textbf{Managementserver} \\
+Was wurden dort alles getestet??\\ \\
+\textbf{Beispiel Clients für WPF usw....}\\
+businessfällle müssen ja auch getestet werden. \\
+4 Augenprinzip gestetet \\ \\
 Äquivalenzkalssen:Business \& Anwendungsfälle abdecken aus Systemdesign getetet => evtl. Äquivalenzklassen + Repräsentation Abbilden???
 Testfälle auch? 
 \newpage
