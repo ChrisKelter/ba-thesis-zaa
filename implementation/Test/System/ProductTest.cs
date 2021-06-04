@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
 using Test.System.Pom;
@@ -47,6 +48,53 @@ namespace Test.System
             Assert.IsTrue(_manageProductPage.Entries.Any(entry => entry.ClientId.Equals(clientId)));
             _manageProductPage.Delete(clientId);
             Assert.IsFalse(_manageProductPage.Entries.Any(entry => entry.ClientId.Equals(clientId)));
+        }
+        
+        [TestCase("Valid Product Name","https://redirect.com/valid")]
+        [TestCase("Valid Product with multiple redirect uris","https://redirect.com/valid", "https://redirect.com/valid2")]
+        [TestCase("Valid Product with native redirect uri","custom.schema://redirect")]
+        public void CreateProductValidInput(string productName, params string[] redirectUris)
+        {
+            var countBefore = _manageProductPage.Entries.Count();
+            Assert.IsFalse(_manageProductPage.Entries.Any(entry => entry.Name.Equals(productName)));
+            
+            var createDialog = _manageProductPage.OpenCreateDialog();
+            createDialog.SetName(productName);
+            foreach (var uri in redirectUris)
+            {
+                createDialog.AddUri(uri);
+            }
+            createDialog.Save();
+            
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(5)).Until(_ =>
+                _manageProductPage.Entries.Count() > countBefore
+            );
+            Assert.IsTrue(_manageProductPage.Entries.Any(entry => entry.Name.Equals(productName)));
+        }   
+        
+        [TestCase("Product without Uri")]
+        [TestCase("Product without empty uri", "https://valid.uri.com", "")]
+        [TestCase("", "https://empty.name/")]
+        [TestCase("Product with insecure redirect uri", "http://example.com/")]
+        public void CreateProductInvalidInput(string productName, params string[] redirectUris)
+        {
+            var countBefore = _manageProductPage.Entries.Count();
+            Assert.IsFalse(_manageProductPage.Entries.Any(entry => entry.Name.Equals(productName)));
+            
+            var createDialog = _manageProductPage.OpenCreateDialog();
+            createDialog.SetName(productName);
+            foreach (var uri in redirectUris)
+            {
+                createDialog.AddUri(uri);
+            }
+            createDialog.Save();
+
+            Assert.Throws<WebDriverTimeoutException>(() => new WebDriverWait(_driver, TimeSpan.FromSeconds(5))
+                .Until(_ => _manageProductPage.Entries.Count() > countBefore)
+            );
+            
+            Assert.IsTrue(createDialog.Displayed());
+            Assert.AreEqual(countBefore, _manageProductPage.Entries.Count());
         }
     }
 }

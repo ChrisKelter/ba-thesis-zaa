@@ -107,6 +107,11 @@ namespace Management.Controllers
             if (request.Name.Replace(" ", "").Length == 0)
             {
                 return BadRequest("New Product should have a name");
+            }  
+            
+            if (request.RedirectUris.Any(uri => string.IsNullOrEmpty(uri) || uri.Contains("http://")))
+            {
+                return BadRequest("Invalid Redirect Uri");
             }
             
             var currentUser = await _userManager.LoadCurrentUser(User);
@@ -145,6 +150,11 @@ namespace Management.Controllers
 
             var currentUser = await _userManager.LoadCurrentUser(User);
             if (currentUser is null) return BadRequest(new IdentityError{Code = "Current User", Description = "Unable to load current user"});
+            
+            if (request.RedirectUris.Any(uri => string.IsNullOrEmpty(uri) || uri.Contains("http://")))
+            {
+                return BadRequest("Invalid Redirect Uri");
+            }
 
             dbProduct.DisplayName = request.Name;
             dbProduct.RedirectUriStrings = request.RedirectUris;

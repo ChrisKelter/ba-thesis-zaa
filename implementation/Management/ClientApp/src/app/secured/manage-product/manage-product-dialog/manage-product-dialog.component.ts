@@ -63,9 +63,10 @@ export class ManageProductDialogComponent implements OnInit {
 
   public addUri(value?: string): void {
     // Source reg: https://www.itsolutionstuff.com/post/angular-validation-for-url-exampleexample.html
-    const reg = '(https?://)?([\\da-z.-]+)\\.([a-z.]{2,6})[/\\w .-]*/?';
+    const uri = '([A-Za-z0-9\\.\\-]://)?([\\da-z.-]+)\\.([a-z.]{2,6})[/\\w .-]*/?';
+    const notHTTP = '^(?!http:\\/\\/).*$';
     const formControl = new FormControl(value);
-    formControl.setValidators(Validators.compose([Validators.required, Validators.pattern(reg)]));
+    formControl.setValidators(Validators.compose([Validators.required, Validators.pattern(uri), Validators.pattern(notHTTP)]));
     this.redirectUrisFormControlArray.push(formControl);
   }
 
