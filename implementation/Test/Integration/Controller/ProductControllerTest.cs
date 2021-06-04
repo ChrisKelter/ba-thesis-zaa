@@ -13,8 +13,12 @@ using Management.Data.Manager;
 using Management.Data.Model;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Newtonsoft.Json;
 using NUnit.Framework;
+using Assert = NUnit.Framework.Assert;
+using CollectionAssert = NUnit.Framework.CollectionAssert;
+using StringAssert = NUnit.Framework.StringAssert;
 
 namespace Test.Integration.Controller
 {
@@ -211,7 +215,7 @@ namespace Test.Integration.Controller
             using var client = factory.CreateClientWithTestAuth();
             ProductManager productManager = scope.ServiceProvider.GetRequiredService<ProductManager>();
             var productId = "product-test-id";
-            var uriToAdd = "http://example.com/login";
+            var uriToAdd = "https://example.com/login";
             Product loaded = (await productManager.Load(productId))!;
             Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
             Assert.AreEqual("testProduct", loaded.DisplayName, $"The name of the loaded product is wrong");
@@ -238,7 +242,30 @@ namespace Test.Integration.Controller
             CollectionAssert.AreEquivalent(loaded.RedirectUriStrings, product.RedirectUris,
                 $"The redirect uris of the product {productId} from the database should be equal to the product from the request result");
         }
+        
+        [TestCase("")]
+        [TestCase("http://new.example.com/redirect")]
+        public async Task AddInvalidRedirectUriToProduct(string uriToAdd)
+        {
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var scope = factory.Services.CreateScope();
+            using var client = factory.CreateClientWithTestAuth();
+            ProductManager productManager = scope.ServiceProvider.GetRequiredService<ProductManager>();
+            var productId = "product-test-id";
+            Product loaded = (await productManager.Load(productId))!;
+            Assert.NotNull(loaded, $"The loaded product with id {productId} should not be null");
+            Assert.AreEqual("testProduct", loaded.DisplayName, $"The name of the loaded product is wrong");
+            loaded.RedirectUriStrings = loaded.RedirectUriStrings.Add(uriToAdd);
 
+            var productJson = new StringContent(
+                JsonConvert.SerializeObject(new ProductDTO(loaded)),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PutAsync($"/api/product/{productId}", productJson);
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+        
         [Test]
         public async Task RemoveRedirectUriFromProduct()
         {
@@ -279,8 +306,8 @@ namespace Test.Integration.Controller
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var client = factory.CreateClientWithTestAuth();
             var redirectUris = ImmutableList.Create<string>(
-                "http://new.example.com/login",
-                "https://new.example.com/login"
+                "https://new.example.com/login",
+                "https://new.example.com/login2"
             );
             Product product = new()
             {
@@ -308,6 +335,29 @@ namespace Test.Integration.Controller
             Assert.AreEqual(2, productResponse.RedirectUris.Count);
             CollectionAssert.AreEquivalent(product.RedirectUriStrings, productResponse.RedirectUris);
         }
+        
+        [TestCase("")]
+        [TestCase("http://new.example.com/redirect")]
+        public async Task CreateProductInsecureRedirect(string uris)
+        {
+            using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
+            using var client = factory.CreateClientWithTestAuth();
+            var redirectUris = ImmutableList.Create(uris);
+            Product product = new()
+            {
+                DisplayName = "New product name",
+                RedirectUriStrings = redirectUris
+            };
+
+
+            var productJson = new StringContent(
+                JsonConvert.SerializeObject(new ProductDTO(product)),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PostAsync($"/api/product", productJson);
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+        }
 
         [Test]
         public async Task CreateProductWithEmptyName()
@@ -315,7 +365,7 @@ namespace Test.Integration.Controller
             using var factory = CustomWebApplicationFactory<Startup>.CreateFactoryWithAdmin();
             using var client = factory.CreateClientWithTestAuth();
             var redirectUris = ImmutableList.Create<string>(
-                "http://new.example.com/login",
+                "https://new.example.com/login",
                 "https://new.example.com/login"
             );
             Product product = new()
