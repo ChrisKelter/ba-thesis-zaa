@@ -34,7 +34,7 @@
             this.id_token = new System.Windows.Forms.TextBox();
             this.idTokenLabel = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
-            this.acccess_token = new System.Windows.Forms.TextBox();
+            this.access_token = new System.Windows.Forms.TextBox();
             this.SuspendLayout();
             // 
             // formLoginButton
@@ -101,16 +101,16 @@
             // 
             // acccess_token
             // 
-            this.acccess_token.BackColor = System.Drawing.SystemColors.Info;
-            this.acccess_token.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.acccess_token.Location = new System.Drawing.Point(27, 507);
-            this.acccess_token.Margin = new System.Windows.Forms.Padding(5);
-            this.acccess_token.Multiline = true;
-            this.acccess_token.Name = "acccess_token";
-            this.acccess_token.ReadOnly = true;
-            this.acccess_token.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.acccess_token.Size = new System.Drawing.Size(1678, 274);
-            this.acccess_token.TabIndex = 5;
+            this.access_token.BackColor = System.Drawing.SystemColors.Info;
+            this.access_token.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.access_token.Location = new System.Drawing.Point(27, 507);
+            this.access_token.Margin = new System.Windows.Forms.Padding(5);
+            this.access_token.Multiline = true;
+            this.access_token.Name = "access_token";
+            this.access_token.ReadOnly = true;
+            this.access_token.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.access_token.Size = new System.Drawing.Size(1678, 274);
+            this.access_token.TabIndex = 5;
             // 
             // Form1
             // 
@@ -118,7 +118,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1732, 1123);
             this.Controls.Add(this.label1);
-            this.Controls.Add(this.acccess_token);
+            this.Controls.Add(this.access_token);
             this.Controls.Add(this.idTokenLabel);
             this.Controls.Add(this.formLoginButton);
             this.Controls.Add(this.winAuthLoginButton);
@@ -144,6 +144,6 @@
 
         private System.Windows.Forms.Label idTokenLabel;
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.TextBox acccess_token;
+        private System.Windows.Forms.TextBox access_token;
     }
 }

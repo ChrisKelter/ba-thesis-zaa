@@ -36,7 +36,7 @@ namespace WinFormsClient
 
             catch(SecurityException ex)
             {
-                ClearTokens();
+                DisplayFailedLogin();
             }
 
             finally
@@ -57,7 +57,7 @@ namespace WinFormsClient
 
             catch(SecurityException ex)
             {
-                ClearTokens();
+                DisplayFailedLogin();
             }
 
             finally
@@ -71,14 +71,14 @@ namespace WinFormsClient
             var accessToken = await _authClient.GetAccessToken();
             var identityToken = await _authClient.GetIdentityToken();
             await Console.Out.WriteLineAsync($"access token is {accessToken}");
-            acccess_token.Text = $@"{accessToken}";
+            access_token.Text = $@"{accessToken}";
             id_token.Text = $@"{identityToken}";
         }
 
-        private void ClearTokens()
+        private void DisplayFailedLogin()
         {
-            acccess_token.Text = null;
-            id_token.Text = null;
+            access_token.Text = @"login failed";
+            id_token.Text = @"login failed";
         }
 
         private void textBox1_TextChanged(object sender, EventArgs e)

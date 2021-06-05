@@ -50,7 +50,7 @@ namespace WpfClient
             catch (SecurityException exception)
             {
                 await Console.Out.WriteLineAsync(exception.Message);
-                ClearTokens();
+                DisplayLoginFailed();
             }
             finally
             {
@@ -70,7 +70,7 @@ namespace WpfClient
             catch (SecurityException exception)
             {
                 await Console.Out.WriteLineAsync(exception.Message);
-                ClearTokens();
+                DisplayLoginFailed();
 
             }
             finally
@@ -88,10 +88,10 @@ namespace WpfClient
             this.idToken.Text = $@"{identityToken}";
         }
 
-        private void ClearTokens()
+        private void DisplayLoginFailed()
         {
-            accessToken.Text = $@"";
-            idToken.Text = $@"";
+            accessToken.Text = $@"login failed";
+            idToken.Text = $@"login failed";
         }
         
         

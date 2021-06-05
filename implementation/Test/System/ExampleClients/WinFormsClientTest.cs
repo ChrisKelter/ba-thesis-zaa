@@ -1,7 +1,4 @@
 ﻿using System;
-using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
-using System.Security.Claims;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -13,68 +10,6 @@ namespace Test.System.ExampleClients
         public WinFormsClientTest() : base("WinFormsClient")
         {
             
-        }
-
-        private void AssertTokensAfterSuccessLogin()
-        {
-            var accessTokenEdit = _driver.FindElementByAccessibilityId("acccess_token");
-            var idTokenEdit = _driver.FindElementByAccessibilityId("id_token");
-            
-            Assert.NotNull(accessTokenEdit);
-            Assert.NotNull(idTokenEdit);
-            
-            Assert.IsFalse(string.IsNullOrEmpty(accessTokenEdit.Text));
-            Assert.IsFalse(string.IsNullOrEmpty(idTokenEdit.Text));
-            
-            var parsedIdToken = (JwtSecurityToken) new JwtSecurityTokenHandler().ReadToken(idTokenEdit.Text);
-            
-            var claimsList = parsedIdToken.Claims.Cast<Claim>().ToList();
-            var nickNameClaim = claimsList.FirstOrDefault(c => c.Type == "nickname");
-            var givenNameClaim = claimsList.FirstOrDefault(c => c.Type == "given_name");
-            var familyNameClaim =claimsList.FirstOrDefault(c => c.Type == "family_name"); 
-            
-            Assert.NotNull(nickNameClaim);
-            Assert.NotNull(givenNameClaim);
-            Assert.NotNull(familyNameClaim);
-            
-            StringAssert.AreEqualIgnoringCase("admin", nickNameClaim?.Value);
-            StringAssert.AreEqualIgnoringCase("Admin", givenNameClaim?.Value);
-            StringAssert.AreEqualIgnoringCase("Istrator", familyNameClaim?.Value);
-        }
-
-        private void AssertTokensAfterFailedLogin()
-        {
-            var accessTokenEdit = _driver.FindElementByAccessibilityId("acccess_token");
-            var idTokenEdit = _driver.FindElementByAccessibilityId("id_token");
-            
-            Assert.NotNull(accessTokenEdit);
-            Assert.NotNull(idTokenEdit);
-            
-            Assert.IsTrue(string.IsNullOrEmpty(accessTokenEdit.Text));
-            Assert.IsTrue(string.IsNullOrEmpty(idTokenEdit.Text));
-        }
-
-        private void SuccessFormLoginFlow()
-        {
-            new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.WindowHandles.Count > 1);
-            var webViewWindow = _driver.WindowHandles[0];
-            _driver.SwitchTo().Window(webViewWindow);
-            new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.FindElements(By.XPath("//*[@AutomationId=\"login\"]")).Count > 0);
-
-            var usernameInputs = _driver.FindElementByAccessibilityId("username");
-            var passwordInputs = _driver.FindElementByAccessibilityId("password");
-            var loginButtons = _driver.FindElementByAccessibilityId("login");
-            
-            Assert.NotNull(usernameInputs);
-            Assert.NotNull(passwordInputs);
-            Assert.NotNull(loginButtons);
-
-            usernameInputs.SendKeys("admin");
-            passwordInputs.SendKeys("Passwd1!");
-            loginButtons.Click();
-            
-            new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.WindowHandles.Count == 1);
-            _driver.SwitchTo().Window(_driver.WindowHandles[0]);
         }
 
         /// <summary>
@@ -90,7 +25,7 @@ namespace Test.System.ExampleClients
 
             SuccessFormLoginFlow();
             
-            AssertTokensAfterSuccessLogin();
+            AssertTokensAfterSuccessLogin("access_token", "id_token");
         }
 
         /// <summary>
@@ -106,7 +41,7 @@ namespace Test.System.ExampleClients
 
             new WebDriverWait(_driver, TimeSpan.FromSeconds(15)).Until(driver => formLoginButton.Enabled);
 
-            AssertTokensAfterSuccessLogin();
+            AssertTokensAfterSuccessLogin("access_token", "id_token");
         }
 
         /// <summary>
@@ -124,7 +59,7 @@ namespace Test.System.ExampleClients
             // wait until form for login will display because no user is not logged in
             SuccessFormLoginFlow();
 
-            AssertTokensAfterSuccessLogin();
+            AssertTokensAfterSuccessLogin("access_token", "id_token");
         }
 
         /// <summary>
@@ -158,12 +93,13 @@ namespace Test.System.ExampleClients
             
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.FindElements(By.XPath("//*[@ClassName=\"View\"]/Document[@Name=\"ZAA Login\"]/Group/Text[@Name=\"invalid credentials\"]")).Count > 0);
 
+            // close webview
             _driver.FindElementByAccessibilityId("WebAuthentication").SendKeys(Keys.Alt + Keys.F4);
 
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.WindowHandles.Count == 1);
             _driver.SwitchTo().Window(_driver.WindowHandles[0]);
             
-            AssertTokensAfterFailedLogin();
+            AssertTokensAfterFailedLogin("access_token", "id_token");
         }
     }
 }

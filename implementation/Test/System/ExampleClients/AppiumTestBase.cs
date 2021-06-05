@@ -1,14 +1,17 @@
 ﻿using System;
+using System.IdentityModel.Tokens.Jwt;
 using System.IO;
+using System.Linq;
+using System.Security.Claims;
 using System.Text;
-using Auth.Manager;
 using Management;
 using Management.Data;
-using Management.Data.Manager;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Appium;
 using OpenQA.Selenium.Appium.Windows;
+using OpenQA.Selenium.Support.UI;
 
 namespace Test.System.ExampleClients
 {
@@ -16,8 +19,6 @@ namespace Test.System.ExampleClients
     {
         protected WindowsDriver<WindowsElement> _driver = null!;
         private ZaaDbContext _zaaDbContext = null!;
-        private SeleniumWebApplicationFactory<Startup>? _managementFactory;
-        private IServiceScope? _managementScope;
         private SeleniumWebApplicationFactory<Auth.Startup>? _authFactory;
         private IServiceScope? _authScope;
         private string _app;
@@ -44,7 +45,7 @@ namespace Test.System.ExampleClients
         public void TearDown()
         {
             _zaaDbContext.Database.EnsureDeleted();
-            _driver.Dispose();
+            _driver.Close();
             _driver = null!; 
         }
         
@@ -53,7 +54,7 @@ namespace Test.System.ExampleClients
         public void OneTimeSetUp()
         {
             SetupFactoriesAndManagers();
-            _zaaDbContext.Database.EnsureDeleted();
+            //_zaaDbContext.Database.EnsureDeleted();
         }
 
         [OneTimeTearDown]
@@ -64,24 +65,14 @@ namespace Test.System.ExampleClients
         
         private void SetupFactoriesAndManagers()
         {
-            // Management
-            _managementFactory = new SeleniumWebApplicationFactory<Startup>();
-            _managementScope = _managementFactory.Services.CreateScope();
-            _zaaDbContext = _managementScope.ServiceProvider.GetRequiredService<ZaaDbContext>();
-
             // Auth
             _authFactory = new SeleniumWebApplicationFactory<Auth.Startup>();
             _authScope = _authFactory.Services.CreateScope();
+            _zaaDbContext = _authScope.ServiceProvider.GetRequiredService<ZaaDbContext>();
         }
 
         private void DisposeFactories()
         {
-            // Management
-            _managementScope?.Dispose();
-            _managementScope = null;
-            _managementFactory?.Dispose();
-            _managementFactory = null;
-
             // Auth
             _authScope?.Dispose();
             _authScope = null;
@@ -113,6 +104,11 @@ namespace Test.System.ExampleClients
             }
         }
         
+        /// <summary>
+        /// Determines the absolute path to the executable that will be tested
+        /// </summary>
+        /// <returns>Absolute path to the executable</returns>
+        /// <exception cref="FileNotFoundException">exebutable not found</exception>
         private string AppPath()
         {
             string[] relativeAppPath = _app == "wpfClient" ? wpfRelativePath : winFormsRelativePath;
@@ -141,6 +137,101 @@ namespace Test.System.ExampleClients
             }
 
             throw new FileNotFoundException("failed to step backward to get absolute path to executable");
+        }
+
+        /// <summary>
+        /// Waits until the textarea identitify by <paramref name="id"/> has a content. Timeout: 20s
+        /// </summary>
+        /// <param name="id">If hte textare to check</param>
+        private void WaitUntilTextareaIsNotEmpty(string id)
+        {
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver =>
+            {
+                var token = driver.FindElement(By.XPath($"//*[@AutomationId=\"{id}\"]")).Text;
+                return !string.IsNullOrEmpty(token);
+            });
+        }
+        
+        /// <summary>
+        /// Checks if the tokens which are stored in the textareas identified by <paramref name="accessTokenId"/> and <paramref name="idTokenId"/>
+        /// are valid
+        /// </summary>
+        /// <param name="accessTokenId">id of textarea</param>
+        /// <param name="idTokenId">id of textarea</param>
+        protected void AssertTokensAfterSuccessLogin(string accessTokenId, string idTokenId)
+        {
+            WaitUntilTextareaIsNotEmpty(accessTokenId);
+            var accessTokenEdit = _driver.FindElementByAccessibilityId(accessTokenId);
+            var idTokenEdit = _driver.FindElementByAccessibilityId(idTokenId);
+            
+            Assert.NotNull(accessTokenEdit);
+            Assert.NotNull(idTokenEdit);
+            
+            Assert.IsFalse(string.IsNullOrEmpty(accessTokenEdit.Text));
+            Assert.IsFalse(string.IsNullOrEmpty(idTokenEdit.Text));
+            
+            var parsedIdToken = (JwtSecurityToken) new JwtSecurityTokenHandler().ReadToken(idTokenEdit.Text);
+            
+            var claimsList = parsedIdToken.Claims.Cast<Claim>().ToList();
+            var nickNameClaim = claimsList.FirstOrDefault(c => c.Type == "nickname");
+            var givenNameClaim = claimsList.FirstOrDefault(c => c.Type == "given_name");
+            var familyNameClaim =claimsList.FirstOrDefault(c => c.Type == "family_name"); 
+            
+            Assert.NotNull(nickNameClaim);
+            Assert.NotNull(givenNameClaim);
+            Assert.NotNull(familyNameClaim);
+            
+            StringAssert.AreEqualIgnoringCase("admin", nickNameClaim?.Value);
+            StringAssert.AreEqualIgnoringCase("Admin", givenNameClaim?.Value);
+            StringAssert.AreEqualIgnoringCase("Istrator", familyNameClaim?.Value);
+        }
+        
+        /// <summary>
+        /// Checks the content of the textareas <paramref name="accessTokenId"/> and <paramref name="idTokenId"/>
+        /// contain the content to determine that login has failed.
+        /// </summary>
+        /// <param name="accessTokenId">id of textarea</param>
+        /// <param name="idTokenId">id of textarea</param>
+        protected void AssertTokensAfterFailedLogin(string accessTokenId, string idTokenId)
+        {
+            WaitUntilTextareaIsNotEmpty(accessTokenId);
+            var accessTokenEdit = _driver.FindElementByAccessibilityId(accessTokenId);
+            var idTokenEdit = _driver.FindElementByAccessibilityId(idTokenId);
+            
+            Assert.NotNull(accessTokenEdit);
+            Assert.NotNull(idTokenEdit);
+            
+            Assert.IsFalse(string.IsNullOrEmpty(accessTokenEdit.Text));
+            Assert.IsFalse(string.IsNullOrEmpty(idTokenEdit.Text));
+            
+            StringAssert.AreEqualIgnoringCase("login failed", accessTokenEdit.Text);
+            StringAssert.AreEqualIgnoringCase("login failed", idTokenEdit.Text);
+        }
+        
+        /// <summary>
+        /// Actions which has to be done to successfully login when the webview2 with the login form is displayed
+        /// </summary>
+        protected void SuccessFormLoginFlow()
+        {
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.WindowHandles.Count > 1);
+            var webViewWindow = _driver.WindowHandles[0];
+            _driver.SwitchTo().Window(webViewWindow);
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.FindElements(By.XPath("//*[@AutomationId=\"login\"]")).Count > 0);
+
+            var usernameInputs = _driver.FindElementByAccessibilityId("username");
+            var passwordInputs = _driver.FindElementByAccessibilityId("password");
+            var loginButtons = _driver.FindElementByAccessibilityId("login");
+            
+            Assert.NotNull(usernameInputs);
+            Assert.NotNull(passwordInputs);
+            Assert.NotNull(loginButtons);
+
+            usernameInputs.SendKeys("admin");
+            passwordInputs.SendKeys("Passwd1!");
+            loginButtons.Click();
+            
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.WindowHandles.Count == 1);
+            _driver.SwitchTo().Window(_driver.WindowHandles[0]);
         }
     }
 }
