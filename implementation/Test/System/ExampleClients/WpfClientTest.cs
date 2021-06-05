@@ -181,7 +181,7 @@ namespace Test.System.ExampleClients
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver =>
             {
                 var token = driver.FindElement(By.XPath("//*[@AutomationId=\"accessToken\"]")).Text;
-                return !astring.IsNullOrEmpty(token);
+                return !string.IsNullOrEmpty(token);
             });
         }
     }
