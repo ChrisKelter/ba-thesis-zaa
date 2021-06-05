@@ -49,7 +49,11 @@ namespace Test.System.Pom
         public ProductManageDialog(IWebDriver driver) =>
             _dialog = driver.FindElement(By.TagName("mat-dialog-container"));
 
-        public void SetName(string name) => NameInput.SendKeys(name);
+        public void SetName(string name)
+        {
+            NameInput.Clear();
+            NameInput.SendKeys(name);
+        }
 
         public void AddUri(string uri)
         {
@@ -63,7 +67,8 @@ namespace Test.System.Pom
         }
 
         public void Save() => SaveButton.Click();
-        public bool Displayed() => SaveButton.Displayed;
+        public bool Displayed => SaveButton.Displayed;
+        public bool SaveEnabled => SaveButton.Enabled;
     }
 
     public class ProductTable

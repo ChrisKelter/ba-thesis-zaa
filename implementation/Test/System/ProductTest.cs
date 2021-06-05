@@ -72,8 +72,7 @@ namespace Test.System
             Assert.IsTrue(_manageProductPage.Entries.Any(entry => entry.Name.Equals(productName)));
         }   
         
-        [TestCase("Product without Uri")]
-        [TestCase("Product without empty uri", "https://valid.uri.com", "")]
+        [TestCase("Product with empty uri", "https://valid.uri.com", " ")]
         [TestCase("", "https://empty.name/")]
         [TestCase("Product with insecure redirect uri", "http://example.com/")]
         public void CreateProductInvalidInput(string productName, params string[] redirectUris)
@@ -87,14 +86,24 @@ namespace Test.System
             {
                 createDialog.AddUri(uri);
             }
-            createDialog.Save();
-
-            Assert.Throws<WebDriverTimeoutException>(() => new WebDriverWait(_driver, TimeSpan.FromSeconds(5))
-                .Until(_ => _manageProductPage.Entries.Count() > countBefore)
-            );
             
-            Assert.IsTrue(createDialog.Displayed());
+            Assert.IsFalse(createDialog.SaveEnabled);
+            Assert.IsTrue(createDialog.Displayed);
             Assert.AreEqual(countBefore, _manageProductPage.Entries.Count());
         }
+
+        [TestCase("Updated name", null, null)]
+        public void UpdateProductValidInput(string? newName, string addUri, int? removeUri)
+        {
+            var countBefore = _manageProductPage.Entries.Count();
+            Assert.IsFalse(_manageProductPage.Entries.Any(entry => entry.Name.Equals(newName)));
+
+            var createDialog = _manageProductPage.OpenCreateDialog();
+            if (newName != null) createDialog.SetName(newName);
+            
+            createDialog.Save();
+        }
+        public void UpdateProductInvalidInput(){}
+        public void AssignUserToProduct(){}
     }
 }
