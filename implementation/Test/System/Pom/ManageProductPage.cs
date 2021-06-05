@@ -23,11 +23,7 @@ namespace Test.System.Pom
 
         public void Delete(string clientId)
         {
-            var countBefore = _table.Entries.Count();
             _table.Entries.First(entry => entry.ClientId == clientId).Delete();
-            new WebDriverWait(_driver, Timeout).Until(_ =>
-                _table.Entries.Count() < countBefore
-            );
         }
 
         public ProductManageDialog OpenCreateDialog()
@@ -35,6 +31,8 @@ namespace Test.System.Pom
             CreateButton.Click();
             return new ProductManageDialog(_driver);
         }
+
+       
     }
 
     public class ProductManageDialog

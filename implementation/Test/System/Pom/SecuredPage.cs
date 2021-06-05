@@ -1,4 +1,6 @@
+using System;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 
 namespace Test.System.Pom
 {
@@ -43,8 +45,8 @@ namespace Test.System.Pom
             ToggleMenu();
             _driver.FindElement(By.Id("menu-item-users")).Click();
         }
-        
-        
+
+
         public void Logout()
         {
             ToggleMenu();
@@ -52,6 +54,7 @@ namespace Test.System.Pom
         }
 
         public bool SnackBarDisplayed => SnackBar?.Displayed ?? false;
-        
+
+        public void WaitForSnackBar() => new WebDriverWait(_driver, Timeout).Until(_ => SnackBarDisplayed);
     }
 }

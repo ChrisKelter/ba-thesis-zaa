@@ -14,20 +14,20 @@ namespace Test.System
         public override void SetupTest()
         {
             base.SetupTest();
-            LoginAsAdmin();
-            SecuredPage securedPage = new(_driver, _managementRoot);
+            var securedPage = FormLogin("admin", "Passwd1!");
             securedPage.OpenProducts();
             _manageProductPage = new ManageProductPage(_driver, _managementRoot);
         }
 
-        private void LoginAsAdmin()
+        private SecuredPage FormLogin(string username, string password)
         {
             _driver.Navigate().GoToUrl(_managementRoot);
             ManageLoginPage manageLoginPage = new(_driver, _managementRoot);
             manageLoginPage.ToggleWindowsAuth();
             manageLoginPage.StartLogin();
             FormAuthPage formAuthPage = new(_driver, _authRoot);
-            formAuthPage.Login("admin", "Passwd1!");
+            formAuthPage.Login(username, password);
+            return new SecuredPage(_driver, _managementRoot);
         }
 
         [Test]
@@ -46,6 +46,7 @@ namespace Test.System
         {
             Assert.IsTrue(_manageProductPage.Entries.Any(entry => entry.ClientId.Equals(clientId)));
             _manageProductPage.Delete(clientId);
+            _manageProductPage.WaitForSnackBar();
             Assert.IsFalse(_manageProductPage.Entries.Any(entry => entry.ClientId.Equals(clientId)));
         }
 
@@ -67,7 +68,7 @@ namespace Test.System
 
             createDialog.Save();
 
-            new WebDriverWait(_driver, TimeSpan.FromSeconds(5)).Until(_ => _manageProductPage.SnackBarDisplayed);
+            _manageProductPage.WaitForSnackBar();
             Assert.AreEqual(countBefore + 1, _manageProductPage.Entries.Count());
             new WebDriverWait(_driver, TimeSpan.FromSeconds(5)).Until(_ =>
                 _manageProductPage.Entries.Count() > countBefore
@@ -112,7 +113,7 @@ namespace Test.System
             if (addUri != null) dialog.AddUri(addUri);
             dialog.Save();
 
-            new WebDriverWait(_driver, TimeSpan.FromSeconds(5)).Until(_ => _manageProductPage.SnackBarDisplayed);
+            _manageProductPage.WaitForSnackBar();
 
             Assert.AreEqual(countBefore, _manageProductPage.Entries.Count());
             if (newName != null) Assert.IsTrue(_manageProductPage.Entries.Any(entry => entry.Name.Equals(newName)));
@@ -156,7 +157,7 @@ namespace Test.System
                 found.Assign();
             }
             dialog.Save();
-            new WebDriverWait(_driver, TimeSpan.FromSeconds(5)).Until(_ => _manageProductPage.SnackBarDisplayed);
+            _manageProductPage.WaitForSnackBar();
         }
         
         [TestCase("franz","Franz Supergau")]
@@ -173,15 +174,10 @@ namespace Test.System
             Assert.IsNotNull(found);
             found.Assign();
             dialog.Save();
-            new WebDriverWait(_driver, TimeSpan.FromSeconds(5)).Until(_ => _manageProductPage.SnackBarDisplayed);
+            _manageProductPage.WaitForSnackBar();
 
             _manageProductPage.Logout();
-            var manageLoginPage = new ManageLoginPage(_driver, _managementRoot);
-            manageLoginPage.ToggleWindowsAuth();
-            manageLoginPage.StartLogin();
-            var formAuthPage = new FormAuthPage(_driver, _authRoot);
-            formAuthPage.Login(username, "Passwd1!");
-            var securedPage = new SecuredPage(_driver, _managementRoot);
+            var securedPage = FormLogin(username, "Passwd1!");
             Assert.AreEqual(fullName, securedPage.MyName);
         }
     }
