@@ -38,7 +38,7 @@ namespace WinFormsClient.Auth
         public async Task WindowsAuthLogin(CancellationToken ct = default)
         {
             var scope = _client.Options.Scope + " windows_auth";
-            var loginRequest = new LoginRequest {BrowserDisplayMode = DisplayMode.Hidden};
+            var loginRequest = new LoginRequest {BrowserDisplayMode = DisplayMode.Visible};
             await Login(scope, loginRequest, ct);
         }
 
