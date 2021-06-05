@@ -5,15 +5,22 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WpfClient"
         mc:Ignorable="d"
+        ShowActivated="True"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" MinHeight="64"/>
             <RowDefinition Height="*" MinHeight="64"/>
+            <RowDefinition Height="*" MinHeight="30"/>
+            <RowDefinition Height="8*"/>
+            <RowDefinition Height="*" MinHeight="30"/>
             <RowDefinition Height="8*"/>
             </Grid.RowDefinitions>
         <Button Name="FormLoginButton" Click="FormLoginButtonClick" Grid.Row="0">Form Login</Button>
         <Button Name="WinAuthLoginButton" Click="WinAuthButtonClick" Grid.Row="1">Windows Auth Login</Button>
-        <TextBox IsReadOnly="True" Name="TextBox" Grid.Row="2" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto">abc</TextBox>
+        <Label Name="AccessTokenLabel" Content="Access Token" Grid.Row="2" />
+        <TextBox IsReadOnly="True" Name="accessToken" Grid.Row="3" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"></TextBox>
+        <Label Name="IdTokenLabel" Content="Identity Token" Grid.Row="4" />
+        <TextBox IsReadOnly="True" Name="idToken" Grid.Row="5" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"></TextBox>
     </Grid>
 </Window>

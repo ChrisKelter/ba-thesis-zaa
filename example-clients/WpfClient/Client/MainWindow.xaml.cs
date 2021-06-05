@@ -32,7 +32,7 @@ namespace WpfClient
                 Authority = "https://localhost:44320",
                 ClientId = "native",
                 RedirectUri = "native.app://login",
-                Scope = "openid offline_access",
+                Scope = "openid offline_access profile",
                 Browser = new AuthBrowser()
             });
             InitializeComponent();
@@ -50,7 +50,7 @@ namespace WpfClient
             catch (SecurityException exception)
             {
                 await Console.Out.WriteLineAsync(exception.Message);
-                TextBox.Text = exception.Message;
+                ClearTokens();
             }
             finally
             {
@@ -70,7 +70,8 @@ namespace WpfClient
             catch (SecurityException exception)
             {
                 await Console.Out.WriteLineAsync(exception.Message);
-                TextBox.Text = exception.Message;
+                ClearTokens();
+
             }
             finally
             {
@@ -82,13 +83,15 @@ namespace WpfClient
         {
             var accessToken = await _authClient.GetAccessToken();
             var identityToken = await _authClient.GetIdentityToken();
-            await Console.Out.WriteLineAsync($"access token is {accessToken}");
-            TextBox.Text = $@"
-Access Token:
-{accessToken}
 
-Identity Token:
-{identityToken}";
+            this.accessToken.Text = $@"{accessToken}";
+            this.idToken.Text = $@"{identityToken}";
+        }
+
+        private void ClearTokens()
+        {
+            accessToken.Text = $@"";
+            idToken.Text = $@"";
         }
         
         
