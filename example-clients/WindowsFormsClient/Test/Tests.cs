@@ -105,6 +105,11 @@ namespace Test
             _driver.SwitchTo().Window(_driver.WindowHandles[0]);
         }
 
+        /// <summary>
+        /// The admin user will be authenticated with using form based authentication.
+        /// it will be checked if he id token contains information about the admin user and
+        /// if the access token has native as audience.
+        /// </summary>
         [Test]
         public void SuccessFormLogin()
         {
@@ -116,6 +121,11 @@ namespace Test
             AssertTokensAfterSuccessLogin();
         }
 
+        /// <summary>
+        /// Starts the windows authentication and authenticates the admin.
+        /// Checks if the id token contains information about the admin user and if
+        /// the access token has native as audience.
+        /// </summary>
         [Test]
         public void SuccessWindowsAuth()
         {
@@ -127,6 +137,12 @@ namespace Test
             AssertTokensAfterSuccessLogin();
         }
 
+        /// <summary>
+        /// Thrives the windows authentication but no user with the required windows identity exists and so
+        /// the form based authentication will be displayed.
+        /// The admin will be authenticated and it will be checked if he id token contains
+        /// information about the admin user and if the access token has native as audience.
+        /// </summary>
         [Test]
         public void FailedWindowsAuthAndContinueWithFormAuth()
         {
@@ -139,6 +155,11 @@ namespace Test
             AssertTokensAfterSuccessLogin();
         }
 
+        /// <summary>
+        /// Starts the form based authentication and uses wrong credentials. After getting an
+        /// failed login message the webview with the authentication form will be closes and the authentication
+        /// has been canceled. 
+        /// </summary>
         [Test]
         public void CloseWebViewBeforeSuccessFullyLoggedIn()
         {
@@ -176,6 +197,11 @@ namespace Test
             AssertTokensAfterFailedLogin();
         }
         
+        /// <summary>
+        /// Determines the absolute path to the executable that should be tested with Appium
+        /// </summary>
+        /// <returns>Absolute path</returns>
+        /// <exception cref="FileNotFoundException">If the path could not be obtained or the executable does not exist</exception>
         private static string AppPath()
         {
             var currentDir = AppContext.BaseDirectory;
@@ -194,11 +220,14 @@ namespace Test
                     stringBuilder.Append(Path.DirectorySeparatorChar);
                     stringBuilder.Append(pathPart);
                 }
+
+                if (File.Exists(stringBuilder.ToString()))
+                    return stringBuilder.ToString();
                 
-                return stringBuilder.ToString();
+                throw new FileNotFoundException("executable does not exist");
             }
 
-            throw new FileNotFoundException("could not find App directory");
+            throw new FileNotFoundException("failed to step backward to get absolute path to executable");
         }
     }
 }
