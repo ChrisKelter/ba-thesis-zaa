@@ -42,6 +42,7 @@ namespace Test
 
         private void AssertTokensAfterSuccessLogin()
         {
+            WaitUntilTextareaIsNotEmpty("accessToken");
             var accessTokenEdit = _driver.FindElementByAccessibilityId("accessToken");
             var idTokenEdit = _driver.FindElementByAccessibilityId("idToken");
             
@@ -51,10 +52,8 @@ namespace Test
             Assert.IsFalse(string.IsNullOrEmpty(accessTokenEdit.Text));
             Assert.IsFalse(string.IsNullOrEmpty(idTokenEdit.Text));
             
-            var parsedAccessToken = (JwtSecurityToken) new JwtSecurityTokenHandler().ReadToken(accessTokenEdit.Text);
             var parsedIdToken = (JwtSecurityToken) new JwtSecurityTokenHandler().ReadToken(idTokenEdit.Text);
             
-            CollectionAssert.Contains(parsedAccessToken.Audiences.ToList(), "native");
             var claimsList = parsedIdToken.Claims.Cast<Claim>().ToList();
             var nickNameClaim = claimsList.FirstOrDefault(c => c.Type == "nickname");
             var givenNameClaim = claimsList.FirstOrDefault(c => c.Type == "given_name");
@@ -71,14 +70,18 @@ namespace Test
 
         private void AssertTokensAfterFailedLogin()
         {
+            WaitUntilTextareaIsNotEmpty("accessToken");
             var accessTokenEdit = _driver.FindElementByAccessibilityId("accessToken");
             var idTokenEdit = _driver.FindElementByAccessibilityId("idToken");
             
             Assert.NotNull(accessTokenEdit);
             Assert.NotNull(idTokenEdit);
             
-            Assert.IsTrue(string.IsNullOrEmpty(accessTokenEdit.Text));
-            Assert.IsTrue(string.IsNullOrEmpty(idTokenEdit.Text));
+            Assert.IsFalse(string.IsNullOrEmpty(accessTokenEdit.Text));
+            Assert.IsFalse(string.IsNullOrEmpty(idTokenEdit.Text));
+            
+            StringAssert.AreEqualIgnoringCase("login failed", accessTokenEdit.Text);
+            StringAssert.AreEqualIgnoringCase("login failed", idTokenEdit.Text);
         }
 
         private void SuccessFormLoginFlow()
@@ -187,11 +190,10 @@ namespace Test
             
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.FindElements(By.XPath("//*[@ClassName=\"View\"]/Document[@Name=\"ZAA Login\"]/Group/Text[@Name=\"invalid credentials\"]")).Count > 0);
 
-            var closeWebViewButton = _driver.FindElementsByXPath(this.closeWebViewXPath).FirstOrDefault();
-            Assert.NotNull(closeWebViewButton);
-            
-            closeWebViewButton.Click();
+            // close webview2 with form login
+            _driver.FindElementByAccessibilityId("WebAuthentication").SendKeys(Keys.Alt + Keys.F4);
 
+            // wait until one window (main window) is remaining
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.WindowHandles.Count == 1);
             _driver.SwitchTo().Window(_driver.WindowHandles[0]);
             
@@ -229,6 +231,15 @@ namespace Test
             }
 
             throw new FileNotFoundException("failed to step backward to get absolute path to executable");
+        }
+        
+        private void WaitUntilTextareaIsNotEmpty(string id)
+        {
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver =>
+            {
+                var token = driver.FindElement(By.XPath($"//*[@AutomationId=\"{id}\"]")).Text;
+                return !string.IsNullOrEmpty(token);
+            });
         }
     }
 }
