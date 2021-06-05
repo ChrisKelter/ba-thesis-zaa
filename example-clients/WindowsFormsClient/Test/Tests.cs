@@ -1,7 +1,9 @@
 ﻿using System;
 using System.IdentityModel.Tokens.Jwt;
+using System.IO;
 using System.Linq;
 using System.Security.Claims;
+using System.Text;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Appium;
@@ -15,10 +17,7 @@ namespace Test
     public class Tests
     {
         private WindowsDriver<WindowsElement> _driver;
-        
-        private readonly string appLocation =
-            "C:/Users/chris/Documents/Studium/zaa/example-clients/WindowsFormsClient/WinFormsClient/bin/Debug/net5.0-windows/WinFormsClient.exe";
-
+        private static readonly string[] relativeAppPath = new[] {"WinFormsClient", "bin", "Debug", "net5.0-windows", "WinFormsClient.exe"};
 
         private readonly string closeWebViewXPath =
             "//*[@AutomationId=\"WebAuthentication\"][@Name=\"Logging In\"]/TitleBar[@AutomationId=\"TitleBar\"]/Button[@Name=\"Schließen\"]";
@@ -28,10 +27,10 @@ namespace Test
         public void Setup()
         {
             var appiumOptions = new AppiumOptions();
-            appiumOptions.AddAdditionalCapability("app", appLocation);
+            appiumOptions.AddAdditionalCapability("app", AppPath());
             appiumOptions.AddAdditionalCapability("deviceName", "WindowsPC");
             appiumOptions.AddAdditionalCapability("platformName", "Windows");
-            _driver = new WindowsDriver<WindowsElement>(new Uri("http://127.0.0.1:4723/wd/hub"), (AppiumOptions)appiumOptions);
+            _driver = new WindowsDriver<WindowsElement>(new Uri("http://127.0.0.1:4723/wd/hub"), appiumOptions);
             _driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(5);
         }
 
@@ -175,6 +174,31 @@ namespace Test
             _driver.SwitchTo().Window(_driver.WindowHandles[0]);
             
             AssertTokensAfterFailedLogin();
+        }
+        
+        private static string AppPath()
+        {
+            var currentDir = AppContext.BaseDirectory;
+            var parentDir = Directory.GetParent(currentDir);
+            while (parentDir != null && parentDir.Exists && parentDir.Name.ToLower() != "windowsformsclient")
+            {
+                parentDir = parentDir.Parent;
+            }
+
+            if (parentDir != null && parentDir.Name.ToLower() == "windowsformsclient")
+            {
+                StringBuilder stringBuilder = new StringBuilder();
+                stringBuilder.Append(parentDir.FullName);
+                foreach (var pathPart in relativeAppPath)
+                {
+                    stringBuilder.Append(Path.DirectorySeparatorChar);
+                    stringBuilder.Append(pathPart);
+                }
+                
+                return stringBuilder.ToString();
+            }
+
+            throw new FileNotFoundException("could not find App directory");
         }
     }
 }
