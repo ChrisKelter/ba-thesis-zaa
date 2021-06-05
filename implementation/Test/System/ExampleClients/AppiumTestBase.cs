@@ -54,7 +54,7 @@ namespace Test.System.ExampleClients
         public void OneTimeSetUp()
         {
             SetupFactoriesAndManagers();
-            //_zaaDbContext.Database.EnsureDeleted();
+            _zaaDbContext.Database.EnsureDeleted();
         }
 
         [OneTimeTearDown]
