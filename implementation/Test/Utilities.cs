@@ -158,7 +158,7 @@ namespace Test
             {
                 DisplayName = "testProduct2",
                 Id = Guid.NewGuid().ToString(),
-                RedirectUriStrings = ImmutableList.Create("https://example2.com/login","http://example2.com/login"),
+                RedirectUriStrings = ImmutableList.Create("https://example2.com/login","https://example2.com/login2"),
                 Users = new HashSet<User> {uAdmin, uSusi},
                 ClientId = "test-product-2-client-id",
                 CreateObjectUser = uAdmin,

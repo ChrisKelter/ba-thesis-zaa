@@ -2,7 +2,7 @@
 
 <mat-form-field class="form-full-width">
   <mat-label>Suche</mat-label>
-  <input matInput (keyup)="applyFilter($event)" placeholder="Benutzer" [(ngModel)]="filterValue">
+  <input matInput (keyup)="applyFilter($event)" placeholder="Benutzer" [(ngModel)]="filterValue" id="search">
   <button mat-button *ngIf="filterValue" matSuffix mat-icon-button aria-label="Clear" (click)="clearFilter()">
     <mat-icon>close</mat-icon>
   </button>
@@ -48,7 +48,7 @@
 </div>
 <div mat-dialog-actions>
   <span class="spacer"></span>
-  <button mat-button mat-dialog-close="">Abbrechen</button>
-  <button mat-flat-button color="primary" (click)="doSave()">Speichern</button>
+  <button id="abort-button" mat-button mat-dialog-close="">Abbrechen</button>
+  <button id="save-button" mat-flat-button color="primary" (click)="doSave()">Speichern</button>
 </div>
 
