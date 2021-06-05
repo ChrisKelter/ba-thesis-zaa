@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using static Test.System.SeleniumTestBase;
 
 namespace Test.System.Pom
 {
@@ -83,7 +84,7 @@ namespace Test.System.Pom
             _driver = driver;
             try
             {
-                new WebDriverWait(driver, TimeSpan.FromSeconds(5)).Until(_ => Entries.Count() > 0);
+                new WebDriverWait(driver, DefaultTimeOut).Until(_ => Entries.Any());
             }
             catch (WebDriverTimeoutException) { }
         }
@@ -138,8 +139,11 @@ namespace Test.System.Pom
 
     public class AssignUserDialog
     {
-        public AssignUserDialog(IWebDriver driver) =>
+        public AssignUserDialog(IWebDriver driver)
+        {
             _dialog = driver.FindElement(By.TagName("mat-dialog-container"));
+            new WebDriverWait(driver, DefaultTimeOut).Until(_ => Entries.Any());
+        }
 
         private readonly IWebElement _dialog;
         IWebElement TotalCheckBox => _dialog.FindElement(By.CssSelector("thead mat-checkbox"));

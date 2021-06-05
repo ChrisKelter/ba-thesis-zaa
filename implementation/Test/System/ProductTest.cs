@@ -34,7 +34,7 @@ namespace Test.System
         public void ViewProducts()
         {
             Assert.AreEqual(3, _manageProductPage.Entries.Count());
-            Assert.IsTrue(_manageProductPage.Entries.Any(entry => entry.Name.Equals("Product and user Management")));
+            Assert.IsTrue(_manageProductPage.Entries.Any(entry => entry.Name.Equals("Product and User Management")));
             Assert.IsTrue(_manageProductPage.Entries.Any(entry => entry.Name.Equals("testProduct")));
             Assert.IsTrue(_manageProductPage.Entries.Any(entry => entry.Name.Equals("testProduct2")));
         }
@@ -70,7 +70,7 @@ namespace Test.System
 
             _manageProductPage.WaitForSnackBar();
             Assert.AreEqual(countBefore + 1, _manageProductPage.Entries.Count());
-            new WebDriverWait(_driver, TimeSpan.FromSeconds(5)).Until(_ =>
+            new WebDriverWait(_driver, DefaultTimeOut).Until(_ =>
                 _manageProductPage.Entries.Count() > countBefore
             );
             Assert.IsTrue(_manageProductPage.Entries.Any(entry => entry.Name.Equals(productName)));
@@ -168,7 +168,6 @@ namespace Test.System
             var entries = _manageProductPage.Entries;
             var dialog = entries.First(entry => entry.ClientId.Equals(clientId)).OpenAssignDialog();
             
-        
             dialog.Search(username);
             var found = dialog.Entries.First( entry =>entry.UserName == username );
             Assert.IsNotNull(found);

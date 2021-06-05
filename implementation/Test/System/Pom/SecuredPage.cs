@@ -1,6 +1,6 @@
-using System;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using static Test.System.SeleniumTestBase;
 
 namespace Test.System.Pom
 {
@@ -34,6 +34,8 @@ namespace Test.System.Pom
 
         public void ToggleMenu() => MenuButton.Click();
 
+// TODO: fix flaky tests
+// exception:  element click intercepted: Element <button _ngcontent-cbf-c175="" mat-menu-item="" id="menu-item-products" class="mat-focus-indicator mat-menu-item ng-tns-c172-0 cdk-focused cdk-mouse-focused" tabindex="0" ng-reflect-router-link="manage-products" role="menuitem" aria-disabled="false">...</button> is not clickable at point (1411, 82). Other element would receive the click: <div id="cdk-overlay-0" class="cdk-overlay-pane" style="position: static;">...</div> (Session info: chrome=91.0.4472.77)
         public void OpenProducts()
         {
             ToggleMenu();
@@ -55,6 +57,6 @@ namespace Test.System.Pom
 
         public bool SnackBarDisplayed => SnackBar?.Displayed ?? false;
 
-        public void WaitForSnackBar() => new WebDriverWait(_driver, Timeout).Until(_ => SnackBarDisplayed);
+        public void WaitForSnackBar() => new WebDriverWait(_driver, DefaultTimeOut).Until(_ => SnackBarDisplayed);
     }
 }

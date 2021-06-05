@@ -177,16 +177,11 @@ namespace Test.System
         }
         
         [TestCase("a b", "a", "a", "a@b.c", "")] // space in username
-        [TestCase("abü", "a", "a", "a@b.c", "")] // umlaut in username
         [TestCase("", "a", "a", "a@b.c", "")] // empty username
         [TestCase("a", "", "a", "a@b.c", "")] // empty firstname
         [TestCase("a", "a", "", "a@b.c", "")] // empty lastname
         [TestCase("a", "a", "a", "", "")] // empty email
         [TestCase("a", "a", "a", "x@", "")] // invalid email
-        [TestCase("a", "a", "a", "a@b.c", "1aB!")] // short password
-        [TestCase("a", "a", "a", "a@b.c", "aB1111111")] // no special char in pw
-        [TestCase("a", "a", "a", "a@b.c", "a!11111111")] // no big char in pw
-        [TestCase("a", "a", "a", "a@b.c", "B!11111111")] // no small char in pw
         public void UpdateUserInvalid(string username, string firstname, string lastname, string email, string password)
         {
             var countBefore = _manageUserPage.Entries.Count();
@@ -206,32 +201,46 @@ namespace Test.System
             Assert.AreEqual(countBefore, _manageUserPage.Entries.Count());
             Assert.IsFalse(_manageUserPage.Entries.Any(entry => entry.UserName.Equals(username)));
         }
-        /*
+
+        
+        // TODO FIX feedback when password wasn't changed?
+        [TestCase("1aB!")] // short password
+        [TestCase("aB1111111")] // no special char in pw
+        [TestCase("a!11111111")] // no big char in pw
+        [TestCase("B!11111111")] // no small char in pw
+        public void ChangePasswordInvalid(string password)
+        {
+            var countBefore = _manageUserPage.Entries.Count();
+
+            var editDialog = _manageUserPage.OpenEditDialog("admin");
+            
+            editDialog.Password = password;
+            editDialog.Save();
+            
+            Assert.IsFalse(editDialog.SaveEnabled);
+
+            Assert.AreEqual(countBefore, _manageUserPage.Entries.Count());
+        }
+        
 
         [TestCase("franz","Franz Supergau")]
         [TestCase("susi","Susi Kaufgern")]
-        public void AssignUserToManagementAndLogin(string username, string fullName)
+        public void AssignManagementToUserAndLogin(string username, string fullName)
         {
-            const string clientId = "management";
+            const string clientName = "Product and User Management";
             var entries = _manageUserPage.Entries;
-            var dialog = entries.First(entry => entry.ClientId.Equals(clientId)).OpenAssignDialog();
+            var dialog = entries.First(entry => entry.UserName.Equals(username)).OpenAssignDialog();
             
-        
-            dialog.Search(username);
-            var found = dialog.Entries.First( entry =>entry.UserName == username );
+            dialog.Search(clientName);
+            var found = dialog.Entries.First( entry =>entry.Name == clientName );
             Assert.IsNotNull(found);
             found.Assign();
             dialog.Save();
-            new WebDriverWait(_driver, TimeSpan.FromSeconds(5)).Until(_ => _manageUserPage.SnackBarDisplayed);
+            _manageUserPage.WaitForSnackBar();
 
             _manageUserPage.Logout();
-            var manageLoginPage = new ManageLoginPage(_driver, _managementRoot);
-            manageLoginPage.ToggleWindowsAuth();
-            manageLoginPage.StartLogin();
-            var formAuthPage = new FormAuthPage(_driver, _authRoot);
-            formAuthPage.Login(username, "Passwd1!");
-            var securedPage = new SecuredPage(_driver, _managementRoot);
+            var securedPage = FormLogin(username, "Passwd1!");
             Assert.AreEqual(fullName, securedPage.MyName);
-        }*/
+        }
     }
 }

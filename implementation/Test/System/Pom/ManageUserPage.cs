@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using static Test.System.SeleniumTestBase;
 
 namespace Test.System.Pom
 {
@@ -102,7 +103,7 @@ namespace Test.System.Pom
             _driver = driver;
             try
             {
-                new WebDriverWait(driver, TimeSpan.FromSeconds(5)).Until(_ => Entries.Count() > 0);
+                new WebDriverWait(driver, DefaultTimeOut).Until(_ => Entries.Any());
             }
             catch (WebDriverTimeoutException) { }
         }
@@ -162,6 +163,7 @@ namespace Test.System.Pom
         public AssignProductDialog(IWebDriver driver)
         {
             _dialog = driver.FindElement(By.TagName("mat-dialog-container"));
+            new WebDriverWait(driver, DefaultTimeOut).Until(_ => Entries.Any());
         }
 
         IWebElement TotalCheckBox => _dialog.FindElement(By.CssSelector("thead mat-checkbox"));
@@ -185,8 +187,7 @@ namespace Test.System.Pom
 
             private readonly IWebElement _row;
             private IWebElement CheckBox => _row.FindElement(By.TagName("mat-checkbox"));
-            public string ProductId => _row.FindElements(By.CssSelector("td"))[1].Text;
-            public string Name => _row.FindElements(By.CssSelector("td"))[2].Text;
+            public string Name => _row.FindElements(By.CssSelector("td"))[1].Text;
 
             private bool IsAssigned => CheckBox.FindElement(By.TagName("input")).GetProperty("checked")
                 .Equals("true", StringComparison.InvariantCultureIgnoreCase);

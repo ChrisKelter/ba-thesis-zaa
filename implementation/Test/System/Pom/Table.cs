@@ -1,8 +1,8 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using static Test.System.SeleniumTestBase;
 
 namespace Test.System.Pom
 {
@@ -15,7 +15,7 @@ namespace Test.System.Pom
             _driver = driver;
             try
             {
-                new WebDriverWait(driver, TimeSpan.FromSeconds(5)).Until(_ => Entries.Count() > 0);
+                new WebDriverWait(driver, DefaultTimeOut).Until(_ => Entries.Any());
             }
             catch (WebDriverTimeoutException) { }
             
