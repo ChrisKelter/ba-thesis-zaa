@@ -32,7 +32,7 @@ namespace WpfClient
                 Authority = "https://localhost:44320",
                 ClientId = "native",
                 RedirectUri = "native.app://login",
-                Scope = "openid offline_access",
+                Scope = "openid offline_access profile",
                 Browser = new AuthBrowser()
             });
             InitializeComponent();

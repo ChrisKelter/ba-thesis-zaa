@@ -42,8 +42,8 @@ namespace Test
 
         private void AssertTokensAfterSuccessLogin()
         {
-            var accessTokenEdit = _driver.FindElementByAccessibilityId("acccess_token");
-            var idTokenEdit = _driver.FindElementByAccessibilityId("id_token");
+            var accessTokenEdit = _driver.FindElementByAccessibilityId("accessToken");
+            var idTokenEdit = _driver.FindElementByAccessibilityId("idToken");
             
             Assert.NotNull(accessTokenEdit);
             Assert.NotNull(idTokenEdit);
@@ -71,8 +71,8 @@ namespace Test
 
         private void AssertTokensAfterFailedLogin()
         {
-            var accessTokenEdit = _driver.FindElementByAccessibilityId("acccess_token");
-            var idTokenEdit = _driver.FindElementByAccessibilityId("id_token");
+            var accessTokenEdit = _driver.FindElementByAccessibilityId("accessToken");
+            var idTokenEdit = _driver.FindElementByAccessibilityId("idToken");
             
             Assert.NotNull(accessTokenEdit);
             Assert.NotNull(idTokenEdit);
@@ -112,7 +112,9 @@ namespace Test
         [Test]
         public void SuccessFormLogin()
         {
-            var formLoginButton = _driver.FindElementByAccessibilityId("formLoginButton");
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver =>
+                driver.FindElements(By.XPath("//*[@AutomationId=\"FormLoginButton\"]")).Count > 0);
+            var formLoginButton = _driver.FindElementByAccessibilityId("FormLoginButton");
             formLoginButton.Click();
 
             SuccessFormLoginFlow();
@@ -128,7 +130,7 @@ namespace Test
         [Test]
         public void SuccessWindowsAuth()
         {
-            var formLoginButton = _driver.FindElementByAccessibilityId("winAuthLoginButton");
+            var formLoginButton = _driver.FindElementByAccessibilityId("WinAuthLoginButton");
             formLoginButton.Click();
 
             new WebDriverWait(_driver, TimeSpan.FromSeconds(15)).Until(driver => formLoginButton.Enabled);
@@ -145,7 +147,7 @@ namespace Test
         [Test]
         public void FailedWindowsAuthAndContinueWithFormAuth()
         {
-            var formLoginButton = _driver.FindElementByAccessibilityId("winAuthLoginButton");
+            var formLoginButton = _driver.FindElementByAccessibilityId("WinAuthLoginButton");
             formLoginButton.Click();
 
             // wait until form for login will display because no user is not logged in
@@ -162,7 +164,7 @@ namespace Test
         [Test]
         public void CloseWebViewBeforeSuccessFullyLoggedIn()
         {
-            var formLoginButton = _driver.FindElementByAccessibilityId("formLoginButton");
+            var formLoginButton = _driver.FindElementByAccessibilityId("FormLoginButton");
             formLoginButton.Click();
 
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.WindowHandles.Count > 1);
@@ -205,12 +207,12 @@ namespace Test
         {
             var currentDir = AppContext.BaseDirectory;
             var parentDir = Directory.GetParent(currentDir);
-            while (parentDir != null && parentDir.Exists && parentDir.Name.ToLower() != "windowsformsclient")
+            while (parentDir != null && parentDir.Exists && parentDir.Name.ToLower() != "wpfclient")
             {
                 parentDir = parentDir.Parent;
             }
 
-            if (parentDir != null && parentDir.Name.ToLower() == "windowsformsclient")
+            if (parentDir != null && parentDir.Name.ToLower() == "wpfclient")
             {
                 StringBuilder stringBuilder = new StringBuilder();
                 stringBuilder.Append(parentDir.FullName);
