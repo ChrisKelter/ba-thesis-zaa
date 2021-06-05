@@ -10,9 +10,6 @@ namespace Test.System.ExampleClients
 {
     public class WinFormsClientTest : AppiumTestBase
     {
-        private readonly string closeWebViewXPath =
-            "//*[@AutomationId=\"WebAuthentication\"][@Name=\"Logging In\"]/TitleBar[@AutomationId=\"TitleBar\"]/Button[@Name=\"Schließen\"]";
-        
         public WinFormsClientTest() : base("WinFormsClient")
         {
             
@@ -29,10 +26,8 @@ namespace Test.System.ExampleClients
             Assert.IsFalse(string.IsNullOrEmpty(accessTokenEdit.Text));
             Assert.IsFalse(string.IsNullOrEmpty(idTokenEdit.Text));
             
-            var parsedAccessToken = (JwtSecurityToken) new JwtSecurityTokenHandler().ReadToken(accessTokenEdit.Text);
             var parsedIdToken = (JwtSecurityToken) new JwtSecurityTokenHandler().ReadToken(idTokenEdit.Text);
             
-            CollectionAssert.Contains(parsedAccessToken.Audiences.ToList(), "native");
             var claimsList = parsedIdToken.Claims.Cast<Claim>().ToList();
             var nickNameClaim = claimsList.FirstOrDefault(c => c.Type == "nickname");
             var givenNameClaim = claimsList.FirstOrDefault(c => c.Type == "given_name");
@@ -163,10 +158,7 @@ namespace Test.System.ExampleClients
             
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.FindElements(By.XPath("//*[@ClassName=\"View\"]/Document[@Name=\"ZAA Login\"]/Group/Text[@Name=\"invalid credentials\"]")).Count > 0);
 
-            var closeWebViewButton = _driver.FindElementsByXPath(this.closeWebViewXPath).FirstOrDefault();
-            Assert.NotNull(closeWebViewButton);
-            
-            closeWebViewButton?.Click();
+            _driver.FindElementByAccessibilityId("WebAuthentication").SendKeys(Keys.Alt + Keys.F4);
 
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.WindowHandles.Count == 1);
             _driver.SwitchTo().Window(_driver.WindowHandles[0]);
