@@ -1,6 +1,15 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {User} from '../../../data/model/user';
-import {FormArray, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ValidationErrors,
+  ValidatorFn,
+  Validators
+} from '@angular/forms';
 import {UserService} from '../../../data/service/user.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
@@ -61,12 +70,22 @@ export class ManageProductDialogComponent implements OnInit {
     return this.redirectUrisFormControlArray.controls[index] as FormControl;
   }
 
+  redirectUriValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+    const value: string = control.value;
+    if (value.startsWith('http://')) {
+      return {url: 'Insecure http not allowed'};
+    } else if (!value.includes('://')) {
+      return {url: 'Invalid schema'};
+    } else if (value.trim().length < 1){
+      return {url: 'required'};
+    }else {
+      return null;
+    }
+  }
+
   public addUri(value?: string): void {
-    // Source reg: https://www.itsolutionstuff.com/post/angular-validation-for-url-exampleexample.html
-    const uri = '([A-Za-z0-9\\.\\-]://)?([\\da-z.-]+)\\.([a-z.]{2,6})[/\\w .-]*/?';
-    const notHTTP = '^(?!http:\\/\\/).*$';
     const formControl = new FormControl(value);
-    formControl.setValidators(Validators.compose([Validators.required, Validators.pattern(uri), Validators.pattern(notHTTP)]));
+    formControl.setValidators(Validators.compose([Validators.required, this.redirectUriValidator]));
     this.redirectUrisFormControlArray.push(formControl);
   }
 
