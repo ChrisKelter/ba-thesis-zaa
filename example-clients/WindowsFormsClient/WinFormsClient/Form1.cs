@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Security;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using IdentityModel.OidcClient;
@@ -17,7 +18,7 @@ namespace WinFormsClient
                 Authority = "https://localhost:44320",
                 ClientId = "native",
                 RedirectUri = "native.app://login",
-                Scope = "openid offline_access",
+                Scope = "openid offline_access profile",
                 Browser = new AuthBrowser()
             });
             InitializeComponent();
@@ -32,6 +33,12 @@ namespace WinFormsClient
                 await _authClient.FormLogin();
                 await DisplayTokens();
             }
+
+            catch(SecurityException ex)
+            {
+                ClearTokens();
+            }
+
             finally
             {
                 formLoginButton.Enabled = true;
@@ -47,6 +54,12 @@ namespace WinFormsClient
                 await _authClient.WindowsAuthLogin();
                 await DisplayTokens();
             }
+
+            catch(SecurityException ex)
+            {
+                ClearTokens();
+            }
+
             finally
             {
                 winAuthLoginButton.Enabled = true;
@@ -58,12 +71,19 @@ namespace WinFormsClient
             var accessToken = await _authClient.GetAccessToken();
             var identityToken = await _authClient.GetIdentityToken();
             await Console.Out.WriteLineAsync($"access token is {accessToken}");
-            textBox1.Text = $@"
-Access Token:
-{accessToken}
+            acccess_token.Text = $@"{accessToken}";
+            id_token.Text = $@"{identityToken}";
+        }
 
-Identity Token:
-{identityToken}";
+        private void ClearTokens()
+        {
+            acccess_token.Text = null;
+            id_token.Text = null;
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }
