@@ -13,8 +13,12 @@ using OpenQA.Selenium.Support.UI;
 
 namespace Test
 {
+    /// <summary>
+    /// Contains the Appium System tests using the example WindowsForms Client to verify the correctness 
+    /// the different types of authentication of the ZAA using WindowsForms Clients.
+    /// </summary>
     [TestFixture]
-    public class Tests
+    public class WinFormsTests
     {
         private WindowsDriver<WindowsElement> _driver;
         private static readonly string[] relativeAppPath = new[] {"WinFormsClient", "bin", "Debug", "net5.0-windows", "WinFormsClient.exe"};
