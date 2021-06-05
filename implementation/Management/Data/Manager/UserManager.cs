@@ -144,7 +144,7 @@ namespace Management.Data.Manager
             user.UpdateObjectDateTime = DateTime.Now;
             if (password is not null)
             {
-                var pwResult = await UpdatePasswordHash(user, password, false);
+                var pwResult = await UpdatePasswordHash(user, password, true);
                 if (!pwResult.Succeeded)
                 {
                     return null;

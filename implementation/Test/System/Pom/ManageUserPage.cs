@@ -29,6 +29,12 @@ namespace Test.System.Pom
             CreateButton.Click();
             return new UserManageDialog(_driver);
         }
+
+        public UserManageDialog OpenEditDialog(string username)
+        {
+            var found = Entries.First(entry => entry.UserName == username);
+            return found.OpenEditDialog();
+        }
     }
 
     public class UserManageDialog
