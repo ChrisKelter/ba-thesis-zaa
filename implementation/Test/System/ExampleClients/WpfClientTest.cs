@@ -175,5 +175,14 @@ namespace Test.System.ExampleClients
             
             AssertTokensAfterFailedLogin();
         }
+
+        private void WaitUntilTokensAreInsertedIntoTextForms()
+        {
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver =>
+            {
+                var token = driver.FindElement(By.XPath("//*[@AutomationId=\"accessToken\"]")).Text;
+                return !astring.IsNullOrEmpty(token);
+            });
+        }
     }
 }
