@@ -23,9 +23,6 @@ namespace Test
         private WindowsDriver<WindowsElement> _driver;
         private static readonly string[] relativeAppPath = new[] {"WinFormsClient", "bin", "Debug", "net5.0-windows", "WinFormsClient.exe"};
 
-        private readonly string closeWebViewXPath =
-            "//*[@AutomationId=\"WebAuthentication\"][@Name=\"Logging In\"]/TitleBar[@AutomationId=\"TitleBar\"]/Button[@Name=\"Schließen\"]";
-        
         
         [SetUp]
         public void Setup()
@@ -189,11 +186,14 @@ namespace Test
             loginButtons.Click();
             
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.FindElements(By.XPath("//*[@ClassName=\"View\"]/Document[@Name=\"ZAA Login\"]/Group/Text[@Name=\"invalid credentials\"]")).Count > 0);
-
-            var closeWebViewButton = _driver.FindElementsByXPath(this.closeWebViewXPath).FirstOrDefault();
-            Assert.NotNull(closeWebViewButton);
             
-            closeWebViewButton.Click();
+            _driver.FindElementByAccessibilityId("WebAuthentication").SendKeys(Keys.Alt + Keys.F4);
+            
+// _driver.Close();
+// var closeWebViewButton = _driver.FindElementsByXPath(this.closeWebViewXPath).FirstOrDefault();
+            // Assert.NotNull(closeWebViewButton);
+            
+            // closeWebViewButton.Click();
 
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.WindowHandles.Count == 1);
             _driver.SwitchTo().Window(_driver.WindowHandles[0]);
