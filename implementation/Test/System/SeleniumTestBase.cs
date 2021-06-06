@@ -1,20 +1,22 @@
 ﻿using System;
-using Auth.Manager;
 using Management;
 using Management.Data;
 using Management.Data.Manager;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NUnit.Framework;
-using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
-using OpenQA.Selenium.Firefox;
 using OpenQA.Selenium.Remote;
 
 namespace Test.System
 {
     public abstract class SeleniumTestBase
     {
+        bool _incognito;
+        public SeleniumTestBase(bool incognito = false)
+        {
+            _incognito = incognito;
+        }
+        
         // Management
         private SeleniumWebApplicationFactory<Startup>? _managementFactory;
         private IServiceScope? _managementScope;
@@ -79,6 +81,11 @@ namespace Test.System
 
             // _driver = new FirefoxDriver(new FirefoxOptions {AcceptInsecureCertificates = true});
             var chromeOptions = new ChromeOptions();
+            
+            // use incognito mode (for ex. without sending windows indentity)
+            if (_incognito)
+                chromeOptions.AddArgument("--incognito");
+            
             _driver = new ChromeDriver(chromeOptions);
         }
 

@@ -54,6 +54,8 @@ namespace Test.System.ExampleClients
         [Test]
         public void FailedWindowsAuthAndContinueWithFormAuth()
         {
+            RemoveWindowsIdentityOfAdmin();
+            
             var formLoginButton = _driver.FindElementByAccessibilityId("WinAuthLoginButton");
             formLoginButton.Click();
 

@@ -4,9 +4,17 @@ using Test.System.Pom;
 
 namespace Test.System
 {
+    /// <summary>
+    /// Simple Login Test using Form based and windows authentication.
+    /// </summary>
     public class LoginTest : SeleniumTestBase
     {
-        
+        /// <summary>
+        /// Form based authentication that should be successful.
+        /// </summary>
+        /// <param name="username">of user to authenticate</param>
+        /// <param name="password">of user to authenticate</param>
+        /// <param name="fullName">of user to authenticate</param>
         [TestCase("susi", "Passwd1!", "Susi Kaufgern")]
         [TestCase("admin", "Passwd1!", "Admin Istrator")]
         public void SuccessfulFormLogin(string username, string password, string fullName)
@@ -30,6 +38,10 @@ namespace Test.System
             Assert.AreEqual(fullName, securedPage.MyName);
         }
         
+        /// <summary>
+        /// Windows authentication that should be successful using the windows identity of the current logged in
+        /// windows user.
+        /// </summary>
         [Test]
         public void SuccessfulWindowsAuthLogin()
         {

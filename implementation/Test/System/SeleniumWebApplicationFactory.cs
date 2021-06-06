@@ -1,25 +1,23 @@
 ﻿using System;
-using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using System.Net.Http;
-using IntelliTect.AspNetCore.TestHost.WindowsAuth;
 using Management;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.Authentication.Negotiate;
 
 namespace Test.System
 {
+    /// <summary>
+    /// Creates instance of the server given in <typeparamref name="TStartup"/> startup file.
+    /// With this instance Selenium can interact with.
+    /// </summary>
+    /// <typeparam name="TStartup">Type of the Startup.cs of which the TestServer should be created.</typeparam>
     public class SeleniumWebApplicationFactory<TStartup> : WebApplicationFactory<TStartup> where TStartup : class
     {
         public string? RootUri { get; set; } //Save this use by tests
-
-        Process? _process;
+        
         IWebHost? _host;
 
         public SeleniumWebApplicationFactory()
@@ -38,6 +36,11 @@ namespace Test.System
             }
         }
 
+        /// <summary>
+        /// Creates the TestServer Selenium can interact with
+        /// </summary>
+        /// <param name="builder">WebHostBuilder to create and set properties/services of the TestServer</param>
+        /// <returns></returns>
         protected override TestServer CreateServer(IWebHostBuilder builder)
         {
             if (typeof(TStartup) == typeof(Startup))
@@ -48,19 +51,6 @@ namespace Test.System
             else
             {
                 builder.UseUrls("https://localhost:44320");
-                /*builder.ConfigureTestServices(services =>
-                {
-                    /*
-                    services.AddWindowsAuthenticationForTesting();
-
-                    // ONLY IF AuthenticationMiddleware (UseAuthentication) isn't normally part of your pipeline:
-                    services.AddScoped<IStartupFilter, AddAuthenticationStartupFilter>();
-                    */
-                    /*services.AddAuthentication(NegotiateDefaults.AuthenticationScheme)
-                        .AddNegotiate();
-                    services.AddCors(o =>
-                        o.AddPolicy("any", builder => { builder.AllowAnyOrigin().WithMethods(HttpMethod.Options.Method,HttpMethod.Get.Method).AllowAnyHeader(); }));
-                });*/
             }
 
             _host = builder.Build();
@@ -71,20 +61,27 @@ namespace Test.System
         }
 
 
+        /// <summary>
+        /// Creates the WebHostBuilder to create the TestServer
+        /// </summary>
+        /// <returns>WebHostBuilder</returns>
         protected override IWebHostBuilder CreateWebHostBuilder()
         {
             var builder = WebHost.CreateDefaultBuilder(Array.Empty<string>());
             builder.UseEnvironment("Selenium");
-            builder.UseIISIntegration();
             builder.UseStartup<TStartup>();
             return builder;
         }
 
-        /*
+        
+        /// <summary>
+        /// Method to add or remove properties of the TestServer.
+        /// </summary>
+        /// <param name="builder">WebHostBuilder to set or remove properties/services of the TestServer</param>
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Selenium");
-            /*builder.ConfigureTestServices(services =>
+            builder.ConfigureTestServices(services =>
             {
                 // fixed quarz loggin error
                 var quarz = services.SingleOrDefault(d =>
@@ -93,62 +90,8 @@ namespace Test.System
                 {
                     services.Remove(quarz);
                 }
-                
-                // remove the existing context configuration
-                var descriptor = services.SingleOrDefault(d =>
-                    d.ServiceType == typeof(DbContextOptions<ZaaDbContext>));
-                if (descriptor is not null)
-                    services.Remove(descriptor);
-
-                // database context
-                services.AddDbContext<ZaaDbContext>(
-                    options =>
-                    {
-                        const string connectionString = "Server=(localdb)\\mssqllocaldb;Database=selenium;Trusted_Connection=True;MultipleActiveResultSets=true";
-                        options.UseSqlServer(connectionString);
-                        options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
-                    });
-
-                // INSERT TEST DATA
-                /*using var sp = services.BuildServiceProvider();
-                using var scope = sp.CreateScope();
-                var scopedServices = scope.ServiceProvider;
-                using var db = scopedServices.GetRequiredService<ZaaDbContext>();
-
-                var logger = scopedServices.GetRequiredService<ILogger<CustomWebApplicationFactory<TStartup>>>();
-                if (typeof(TStartup) == typeof(Management.Startup))
-                {
-                    //db.Database.EnsureDeleted();
-                    db.Database.EnsureCreated();
-                    try
-                    {
-                        Utilities.InitializeDbForTests(db);
-                    }
-                    catch (Exception ex)
-                    {
-                        logger.LogError(ex, "An error occurred seeding the " +
-                                            "database with test messages. Error: {Message}", ex.Message);
-                    }
-                }
-
-                else
-                {
-                    logger.LogInformation("The Auth service is does not init the data");
-                }
-        });
-
+            });
             base.ConfigureWebHost(builder);
-        }
-*/
-        [ExcludeFromCodeCoverage]
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
-            if (disposing)
-            {
-                _host?.Dispose();
-                _process?.CloseMainWindow(); //Be sure to stop Selenium Standalone
-            }
         }
     }
 }

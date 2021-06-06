@@ -5,10 +5,16 @@ using System.Text;
 
 namespace Test.System
 {
+    /// <summary>
+    /// The <c>IISExpressServer</c> class can start and stop the AuthServer with IIS express.
+    /// </summary>
     public class IISExpressServer
     {
         private Process? _serverProcess;
 
+        /// <summary>
+        /// Starts the Auth server in IIS express
+        /// </summary>
         public void Start()
         {
             var authPath = AbsoluteAuthProjectPath();
@@ -24,13 +30,13 @@ namespace Test.System
                 Arguments = $"/config:\"{applicationHostConfig}\" /site:\"Auth\" /apppool:\"Auth AppPool\"",
                 FileName = "C:/Program Files/IIS Express/iisexpress.exe"
             };
-            //startInfo.EnvironmentVariables.Add("ANCM_LAUNCHER_PATH", "C:\\Users\\chris\\Documents\\Studium\\zaa\\implementation\\Auth\\bin\\Debug\\net5.0\\Auth.exe");
             startInfo.EnvironmentVariables.Add("ANCM_LAUNCHER_PATH", acmLauncherPath);
-            startInfo.EnvironmentVariables.Add("ASPNETCORE_ENVIRONMENT", "Selenium");
-
             _serverProcess = Process.Start(startInfo);
         }
 
+        /// <summary>
+        /// Stops the AuthServer IIS express
+        /// </summary>
         public void Stop()
         {
             if (_serverProcess is null)
@@ -40,6 +46,11 @@ namespace Test.System
             _serverProcess.Dispose();
         }
         
+        /// <summary>
+        /// Determines the absolute path to the project path
+        /// </summary>
+        /// <returns>The absolute path to the project</returns>
+        /// <exception cref="DirectoryNotFoundException"></exception>
         private static string AbsoluteAuthProjectPath()
         {
             var currentDir = AppContext.BaseDirectory;
@@ -57,10 +68,10 @@ namespace Test.System
                 if (Directory.Exists(stringBuilder.ToString()))
                     return stringBuilder.ToString();
                 
-                throw new FileNotFoundException("executable does not exist");
+                throw new DirectoryNotFoundException("directory does not exist");
             }
 
-            throw new FileNotFoundException("failed to step backward to get absolute path to executable");
+            throw new DirectoryNotFoundException("failed to step backward to get absolute path to directory");
         }
         
     }
