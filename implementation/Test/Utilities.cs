@@ -54,7 +54,7 @@ namespace Test
             // Insert 3 Product Test data
             var managementProduct = dbContext.Add(new Product
             {
-                DisplayName = "Product and user Management",
+                DisplayName = "Product and User Management",
                 Id = "management",
                 RedirectUriStrings = ImmutableList.Create("https://management.example.com/login"),
                 Users = new HashSet<User> {uAdmin},
@@ -134,7 +134,7 @@ namespace Test
             // Insert 3 Product Test data
             var managementProduct = dbContext.Add(new Product
             {
-                DisplayName = "Product and user Management",
+                DisplayName = "Product and User Management",
                 Id = Guid.NewGuid().ToString(),
                 RedirectUriStrings = ImmutableList.Create("https://localhost:44346/login"),
                 Users = new HashSet<User> {uAdmin, uSusi},

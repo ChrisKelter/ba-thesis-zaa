@@ -62,66 +62,22 @@ namespace Test.System
             return builder;
         }
 
-        /*
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder.UseEnvironment("Selenium");
-            /*builder.ConfigureTestServices(services =>
+            builder.ConfigureTestServices(services =>
             {
-                // fixed quarz loggin error
+                // fixed quarz logging error
                 var quarz = services.SingleOrDefault(d =>
                     d.ServiceType.Namespace != null && d.ServiceType.Namespace.Contains("Quartz.Simpl"));
                 if (quarz is not null)
                 {
                     services.Remove(quarz);
                 }
-                
-                // remove the existing context configuration
-                var descriptor = services.SingleOrDefault(d =>
-                    d.ServiceType == typeof(DbContextOptions<ZaaDbContext>));
-                if (descriptor is not null)
-                    services.Remove(descriptor);
-
-                // database context
-                services.AddDbContext<ZaaDbContext>(
-                    options =>
-                    {
-                        const string connectionString = "Server=(localdb)\\mssqllocaldb;Database=selenium;Trusted_Connection=True;MultipleActiveResultSets=true";
-                        options.UseSqlServer(connectionString);
-                        options.UseOpenIddict<Product, Authorization, Scope, Token, string>();
-                    });
-
-                // INSERT TEST DATA
-                /*using var sp = services.BuildServiceProvider();
-                using var scope = sp.CreateScope();
-                var scopedServices = scope.ServiceProvider;
-                using var db = scopedServices.GetRequiredService<ZaaDbContext>();
-
-                var logger = scopedServices.GetRequiredService<ILogger<CustomWebApplicationFactory<TStartup>>>();
-                if (typeof(TStartup) == typeof(Management.Startup))
-                {
-                    //db.Database.EnsureDeleted();
-                    db.Database.EnsureCreated();
-                    try
-                    {
-                        Utilities.InitializeDbForTests(db);
-                    }
-                    catch (Exception ex)
-                    {
-                        logger.LogError(ex, "An error occurred seeding the " +
-                                            "database with test messages. Error: {Message}", ex.Message);
-                    }
-                }
-
-                else
-                {
-                    logger.LogInformation("The Auth service is does not init the data");
-                }
-        });
-
+            });
             base.ConfigureWebHost(builder);
         }
-*/
+
         [ExcludeFromCodeCoverage]
         protected override void Dispose(bool disposing)
         {

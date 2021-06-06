@@ -4,28 +4,28 @@
 <form [formGroup]="formGroup">
   <div mat-dialog-content>
     <mat-form-field class="form-full-width">
-      <input matInput placeholder="Benutzername" formControlName="username" required>
+      <input matInput placeholder="Benutzername" formControlName="username" required id="username">
     </mat-form-field>
     <mat-form-field class="form-full-width">
-      <input matInput placeholder="Vorname" formControlName="firstName" required>
+      <input matInput placeholder="Vorname" formControlName="firstName" required id="firstName">
     </mat-form-field>
     <mat-form-field class="form-full-width">
-      <input matInput placeholder="Nachname" formControlName="lastName" required>
+      <input matInput placeholder="Nachname" formControlName="lastName" required id="lastName">
     </mat-form-field>
     <mat-form-field class="form-full-width">
-      <input matInput placeholder="Email" formControlName="email" [errorStateMatcher]="errorMatcher" required>
+      <input matInput placeholder="Email" formControlName="email" [errorStateMatcher]="errorMatcher" required id="email">
       <mat-error *ngIf="formGroup.get('email')?.hasError('email') && !formGroup.get('email')?.hasError('required')">
         Geben Sie eine gültige Email-Adresse ein.
       </mat-error>
     </mat-form-field>
     <mat-form-field class="form-full-width">
-      <input matInput type="password" placeholder="Kennwort" [required]="dialogData.isNew" formControlName="password">
+      <input matInput type="password" placeholder="Kennwort" [required]="dialogData.isNew" formControlName="password" id="password">
     </mat-form-field>
   </div>
   <div mat-dialog-actions>
     <span class="spacer"></span>
-    <button mat-button mat-dialog-close="">Abbrechen</button>
-    <button mat-flat-button color="primary" (click)="doSave()" [disabled]="!formGroup.valid">Speichern</button>
+    <button mat-button mat-dialog-close="" id="abort-button">Abbrechen</button>
+    <button mat-flat-button color="primary" (click)="doSave()" [disabled]="!formGroup.valid" id="save-button">Speichern</button>
   </div>
 </form>
 

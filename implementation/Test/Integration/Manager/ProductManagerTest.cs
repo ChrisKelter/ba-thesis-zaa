@@ -57,7 +57,7 @@ namespace Test.Integration.Manager
             Assert.NotNull(managementProduct);
             StringAssert.AreEqualIgnoringCase("management", managementProduct.Id);
             StringAssert.AreEqualIgnoringCase("management-client-id", managementProduct.ClientId);
-            StringAssert.AreEqualIgnoringCase("Product and user Management", managementProduct.DisplayName);
+            StringAssert.AreEqualIgnoringCase("Product and User Management", managementProduct.DisplayName);
             Assert.AreEqual(1, managementProduct.RedirectUriStrings.Count);
             CollectionAssert.Contains(managementProduct.RedirectUriStrings, "https://management.example.com/login");
             Assert.AreEqual(1, managementProduct.Users.Count);
@@ -336,7 +336,7 @@ namespace Test.Integration.Manager
             var pagingDto = new PagingRequestDTO {PageSize = 1};
             var productPageOne = await _productManager.LoadPaged(pagingDto);
             Assert.AreEqual(1, productPageOne.Count);
-            StringAssert.AreEqualIgnoringCase("Product and user Management", productPageOne.First().DisplayName);
+            StringAssert.AreEqualIgnoringCase("Product and User Management", productPageOne.First().DisplayName);
 
             pagingDto.PageNumber = 2;
             var productPageTwo = await _productManager.LoadPaged(pagingDto);
@@ -371,7 +371,7 @@ namespace Test.Integration.Manager
             var products = (await _productManager.LoadPaged(pagingDto))!;
             Assert.NotNull(products);
             Assert.AreEqual(1, products.Count);
-            StringAssert.AreEqualIgnoringCase("Product and user Management", products.First().DisplayName);
+            StringAssert.AreEqualIgnoringCase("Product and User Management", products.First().DisplayName);
         }
 
         [Test]
@@ -421,7 +421,7 @@ namespace Test.Integration.Manager
             Assert.NotNull(product3);
             
             StringAssert.AreEqualIgnoringCase("management", product1.Id);
-            StringAssert.AreEqualIgnoringCase("Product and user Management", product1.DisplayName);
+            StringAssert.AreEqualIgnoringCase("Product and User Management", product1.DisplayName);
             StringAssert.AreEqualIgnoringCase("product-test-id", product2.Id);
             StringAssert.AreEqualIgnoringCase("testProduct", product2.DisplayName);
             StringAssert.AreEqualIgnoringCase("product-test-2-id", product3.Id);
@@ -454,7 +454,7 @@ namespace Test.Integration.Manager
             StringAssert.AreEqualIgnoringCase("product-test-id", product2.Id);
             StringAssert.AreEqualIgnoringCase("testProduct", product2.DisplayName);
             StringAssert.AreEqualIgnoringCase("management", product3.Id);
-            StringAssert.AreEqualIgnoringCase("Product and user Management", product3.DisplayName);
+            StringAssert.AreEqualIgnoringCase("Product and User Management", product3.DisplayName);
         }
 
         [Test]
