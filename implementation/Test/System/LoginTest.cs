@@ -29,5 +29,19 @@ namespace Test.System
 
             Assert.AreEqual(fullName, securedPage.MyName);
         }
+        
+        [Test]
+        public void SuccessfulWindowsAuthLogin()
+        {
+            _driver.Navigate().GoToUrl(_managementRoot);
+            ManageLoginPage manageLoginPage = new(_driver, _managementRoot);
+            Assert.IsTrue(manageLoginPage.AllDisplayed());
+            
+            manageLoginPage.StartLogin();
+
+            SecuredPage securedPage = new(_driver, _managementRoot);
+
+            Assert.AreEqual("Admin Istrator", securedPage.MyName);
+        }
     }
 }

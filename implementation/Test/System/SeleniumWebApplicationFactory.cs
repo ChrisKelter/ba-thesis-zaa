@@ -2,12 +2,16 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Net.Http;
+using IntelliTect.AspNetCore.TestHost.WindowsAuth;
 using Management;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authentication.Negotiate;
 
 namespace Test.System
 {
@@ -44,6 +48,19 @@ namespace Test.System
             else
             {
                 builder.UseUrls("https://localhost:44320");
+                /*builder.ConfigureTestServices(services =>
+                {
+                    /*
+                    services.AddWindowsAuthenticationForTesting();
+
+                    // ONLY IF AuthenticationMiddleware (UseAuthentication) isn't normally part of your pipeline:
+                    services.AddScoped<IStartupFilter, AddAuthenticationStartupFilter>();
+                    */
+                    /*services.AddAuthentication(NegotiateDefaults.AuthenticationScheme)
+                        .AddNegotiate();
+                    services.AddCors(o =>
+                        o.AddPolicy("any", builder => { builder.AllowAnyOrigin().WithMethods(HttpMethod.Options.Method,HttpMethod.Get.Method).AllowAnyHeader(); }));
+                });*/
             }
 
             _host = builder.Build();
@@ -58,6 +75,7 @@ namespace Test.System
         {
             var builder = WebHost.CreateDefaultBuilder(Array.Empty<string>());
             builder.UseEnvironment("Selenium");
+            builder.UseIISIntegration();
             builder.UseStartup<TStartup>();
             return builder;
         }

@@ -2,10 +2,12 @@ using System;
 using System.IO;
 using System.Net.Http;
 using Auth.Manager;
+using IntelliTect.AspNetCore.TestHost.WindowsAuth;
 using Management.Data;
 using Management.Data.Manager;
 using Management.Data.Model;
 using Management.Data.Repository;
+using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Server.IISIntegration;
@@ -102,7 +104,7 @@ namespace Auth
                         .EnableAuthorizationEndpointPassthrough()
                         .EnableStatusCodePagesIntegration();
                 });
-
+            
             services.AddAuthentication(IISDefaults.AuthenticationScheme);
 
             services.AddCors(o =>
