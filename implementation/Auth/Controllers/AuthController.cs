@@ -108,7 +108,7 @@ namespace Auth.Controllers
                     new LoginViewModel(request, productError.Product, productError.Message)),
 
                 UnauthorizedError unauthorizedError => View("Login",
-                    new LoginViewModel(request, unauthorizedError.Product, "invalid credentials")),
+                    new LoginViewModel(request, unauthorizedError.Product, "not authorized for product")),
 
                 Success success => SignIn(success.Principal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme),
 

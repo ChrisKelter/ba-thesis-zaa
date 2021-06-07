@@ -1,14 +1,10 @@
 ﻿using System;
-using Auth.Manager;
 using Management;
 using Management.Data;
 using Management.Data.Manager;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NUnit.Framework;
-using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
-using OpenQA.Selenium.Firefox;
 using OpenQA.Selenium.Remote;
 
 namespace Test.System
@@ -19,17 +15,16 @@ namespace Test.System
         // Management
         private SeleniumWebApplicationFactory<Startup>? _managementFactory;
         private IServiceScope? _managementScope;
-        private ProductManager _productManager = null!;
-        private UserManager _userManager = null!;
+        protected ProductManager _productManager = null!;
+        protected UserManager _userManager = null!;
         private ZaaDbContext _zaaDbContext = null!;
 
-        // Auth
-        private SeleniumWebApplicationFactory<Auth.Startup>? _authFactory;
-        private IServiceScope? _authScope;
-        private AuthManager _authManager = null!;
+
+        //
         protected RemoteWebDriver _driver = null!;
-        protected string _managementRoot = null!;
-        protected string _authRoot = null!;
+        protected string _managementRoot = "https://localhost:44346";
+        protected string _authRoot = "https://localhost:44320";
+        private IISExpressServer _iisExpressServer = new ();
 
         private void SetupFactoriesAndManagers()
         {
@@ -39,13 +34,6 @@ namespace Test.System
             _productManager = _managementScope.ServiceProvider.GetRequiredService<ProductManager>();
             _userManager = _managementScope.ServiceProvider.GetRequiredService<UserManager>();
             _zaaDbContext = _managementScope.ServiceProvider.GetRequiredService<ZaaDbContext>();
-            _managementRoot = _managementFactory!.RootUri!;
-
-            // Auth
-            _authFactory = new SeleniumWebApplicationFactory<Auth.Startup>();
-            _authScope = _authFactory.Services.CreateScope();
-            _authManager = _authScope.ServiceProvider.GetRequiredService<AuthManager>();
-            _authRoot = _authFactory!.RootUri!;
         }
 
         private void DisposeFactories()
@@ -55,17 +43,12 @@ namespace Test.System
             _managementScope = null;
             _managementFactory?.Dispose();
             _managementFactory = null;
-
-            // Auth
-            _authScope?.Dispose();
-            _authScope = null;
-            _authFactory?.Dispose();
-            _authFactory = null;
         }
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
+            _iisExpressServer.Start();
             SetupFactoriesAndManagers();
             _zaaDbContext.Database.EnsureDeleted();
         }
@@ -73,6 +56,7 @@ namespace Test.System
         [OneTimeTearDown]
         public void OneTimeTearDown()
         {
+            _iisExpressServer.Stop();
             DisposeFactories();
         }
 

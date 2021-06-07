@@ -102,7 +102,7 @@ namespace Auth
                         .EnableAuthorizationEndpointPassthrough()
                         .EnableStatusCodePagesIntegration();
                 });
-
+            
             services.AddAuthentication(IISDefaults.AuthenticationScheme);
 
             services.AddCors(o =>

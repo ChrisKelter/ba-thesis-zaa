@@ -4,8 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Security.Claims;
 using System.Text;
+using System.Threading.Tasks;
 using Management;
 using Management.Data;
+using Management.Data.Manager;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using OpenQA.Selenium;
@@ -19,9 +21,10 @@ namespace Test.System.ExampleClients
     {
         protected WindowsDriver<WindowsElement> _driver = null!;
         private ZaaDbContext _zaaDbContext = null!;
-        private SeleniumWebApplicationFactory<Auth.Startup>? _authFactory;
-        private IServiceScope? _authScope;
+        private SeleniumWebApplicationFactory<Startup>? _managementFactory;
+        private IServiceScope? _managementScope;
         private string _app;
+        private IISExpressServer _iisExpressServer = new();
 
         private static readonly string[] wpfRelativePath =
             {"example-clients", "WpfClient", "Client", "bin", "Debug", "net5.0-windows", "WpfClient.exe"};
@@ -45,7 +48,7 @@ namespace Test.System.ExampleClients
         public void TearDown()
         {
             _zaaDbContext.Database.EnsureDeleted();
-            _driver.Close();
+            _driver.Quit();
             _driver = null!; 
         }
         
@@ -53,6 +56,7 @@ namespace Test.System.ExampleClients
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
+            _iisExpressServer.Start();
             SetupFactoriesAndManagers();
             _zaaDbContext.Database.EnsureDeleted();
         }
@@ -60,24 +64,25 @@ namespace Test.System.ExampleClients
         [OneTimeTearDown]
         public void OneTimeTearDown()
         {
+            _iisExpressServer.Stop();
             DisposeFactories();
         }
         
         private void SetupFactoriesAndManagers()
         {
             // Auth
-            _authFactory = new SeleniumWebApplicationFactory<Auth.Startup>();
-            _authScope = _authFactory.Services.CreateScope();
-            _zaaDbContext = _authScope.ServiceProvider.GetRequiredService<ZaaDbContext>();
+            _managementFactory = new SeleniumWebApplicationFactory<Startup>();
+            _managementScope = _managementFactory.Services.CreateScope();
+            _zaaDbContext = _managementScope.ServiceProvider.GetRequiredService<ZaaDbContext>();
         }
 
         private void DisposeFactories()
         {
             // Auth
-            _authScope?.Dispose();
-            _authScope = null;
-            _authFactory?.Dispose();
-            _authFactory = null;
+            _managementScope?.Dispose();
+            _managementScope = null;
+            _managementFactory?.Dispose();
+            _managementFactory = null;
         }
 
         private void SetupAppium()
@@ -232,6 +237,17 @@ namespace Test.System.ExampleClients
             
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver => driver.WindowHandles.Count == 1);
             _driver.SwitchTo().Window(_driver.WindowHandles[0]);
+        }
+
+        /// <summary>
+        /// Clears the windowsIdentity property of the admin user
+        /// </summary>
+        protected async Task RemoveWindowsIdentityOfAdmin()
+        {
+            var userManager = _managementScope!.ServiceProvider.GetRequiredService<UserManager>();
+            var admin = (await userManager.Load("admin"))!;
+            admin.WindowsIdentity = "";
+            await userManager.Save(admin);
         }
     }
 }
