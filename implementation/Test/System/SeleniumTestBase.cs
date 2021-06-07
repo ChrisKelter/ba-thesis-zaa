@@ -11,17 +11,11 @@ namespace Test.System
 {
     public abstract class SeleniumTestBase
     {
-        bool _incognito;
-        public SeleniumTestBase(bool incognito = false)
-        {
-            _incognito = incognito;
-        }
-        
         // Management
         private SeleniumWebApplicationFactory<Startup>? _managementFactory;
         private IServiceScope? _managementScope;
-        private ProductManager _productManager = null!;
-        private UserManager _userManager = null!;
+        protected ProductManager _productManager = null!;
+        protected UserManager _userManager = null!;
         private ZaaDbContext _zaaDbContext = null!;
 
 
@@ -81,11 +75,6 @@ namespace Test.System
 
             // _driver = new FirefoxDriver(new FirefoxOptions {AcceptInsecureCertificates = true});
             var chromeOptions = new ChromeOptions();
-            
-            // use incognito mode (for ex. without sending windows indentity)
-            if (_incognito)
-                chromeOptions.AddArgument("--incognito");
-            
             _driver = new ChromeDriver(chromeOptions);
         }
 
