@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -51,8 +52,10 @@ namespace Test.System.ExampleClients
         /// information about the admin user and if the access token has native as audience.
         /// </summary>
         [Test]
-        public void FailedWindowsAuthAndContinueWithFormAuth()
+        public async Task FailedWindowsAuthAndContinueWithFormAuth()
         {
+            await RemoveWindowsIdentityOfAdmin();
+            
             var formLoginButton = _driver.FindElementByAccessibilityId("winAuthLoginButton");
             formLoginButton.Click();
 

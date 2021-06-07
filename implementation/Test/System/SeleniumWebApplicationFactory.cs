@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Management;
@@ -11,11 +10,14 @@ using Microsoft.AspNetCore.TestHost;
 
 namespace Test.System
 {
+    /// <summary>
+    /// Creates instance of the server given in <typeparamref name="TStartup"/> startup file.
+    /// With this instance Selenium can interact with.
+    /// </summary>
+    /// <typeparam name="TStartup">Type of the Startup.cs of which the TestServer should be created.</typeparam>
     public class SeleniumWebApplicationFactory<TStartup> : WebApplicationFactory<TStartup> where TStartup : class
     {
         public string? RootUri { get; set; } //Save this use by tests
-
-        Process? _process;
         IWebHost? _host;
 
         public SeleniumWebApplicationFactory()
@@ -34,6 +36,11 @@ namespace Test.System
             }
         }
 
+        /// <summary>
+        /// Creates the TestServer Selenium can interact with
+        /// </summary>
+        /// <param name="builder">WebHostBuilder to create and set properties/services of the TestServer</param>
+        /// <returns></returns>
         protected override TestServer CreateServer(IWebHostBuilder builder)
         {
             if (typeof(TStartup) == typeof(Startup))
@@ -54,6 +61,10 @@ namespace Test.System
         }
 
 
+        /// <summary>
+        /// Creates the WebHostBuilder to create the TestServer
+        /// </summary>
+        /// <returns>WebHostBuilder</returns>
         protected override IWebHostBuilder CreateWebHostBuilder()
         {
             var builder = WebHost.CreateDefaultBuilder(Array.Empty<string>());
@@ -62,12 +73,17 @@ namespace Test.System
             return builder;
         }
 
-
+        
+        /// <summary>
+        /// Method to add or remove properties of the TestServer.
+        /// </summary>
+        /// <param name="builder">WebHostBuilder to set or remove properties/services of the TestServer</param>
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            builder.UseEnvironment("Selenium");
             builder.ConfigureTestServices(services =>
             {
-                // fixed quarz logging error
+                // fixed quarz loggin error
                 var quarz = services.SingleOrDefault(d =>
                     d.ServiceType.Namespace != null && d.ServiceType.Namespace.Contains("Quartz.Simpl"));
                 if (quarz is not null)
@@ -77,7 +93,7 @@ namespace Test.System
             });
             base.ConfigureWebHost(builder);
         }
-
+        
         [ExcludeFromCodeCoverage]
         protected override void Dispose(bool disposing)
         {
@@ -85,8 +101,8 @@ namespace Test.System
             if (disposing)
             {
                 _host?.Dispose();
-                _process?.CloseMainWindow(); //Be sure to stop Selenium Standalone
             }
         }
+
     }
 }

@@ -188,7 +188,7 @@ namespace Test.Integration.Controller
             Assert.AreEqual(HttpStatusCode.OK, authResponse.StatusCode);
             var responseString = await authResponse.Content.ReadAsStringAsync();
 
-            Assert.IsTrue(responseString.Contains("invalid credentials"));
+            Assert.IsTrue(responseString.Contains("not authorized for product"));
         }
 
 
