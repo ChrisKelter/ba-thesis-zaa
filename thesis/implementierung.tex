@@ -217,7 +217,8 @@ Um die Windows-Authentifizierung in ASP.NET zu aktivieren wird in der Methode \t
 \\\verb+services.AddAuthentication(IISDefaults.AuthenticationScheme);+\\
 Zusätzlich muss in den \texttt{iisSettings} der \texttt{launchSettings.json} Datei der Eintrag
 \\\verb+"windowsAuthentication": true+ hinzugefügt werden. Da in diesem Projekt die Windows-Authentifizierung neben der Form-Authentifizierung funktionieren sollte, muss auch die \texttt{anonymousAuthentication} aktiviert bleiben. Da standardmäßig die anonyme Authentifizierung verwendet wird muss in der Controller Methode, bei der Windows Authentifizierung gewünscht ist diese Explizit mit der Annotation \texttt{[Authorize]} aktiviert werden.
-
+\subsection{Kommunikationsarchitektur}
+TODO OSKAR, produkt verifiziert tokens - kommunikation zwischen servern
 \subsection{Umsetzung}
 Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect benötigten Methoden manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein open source Framework zu verwenden.
 
