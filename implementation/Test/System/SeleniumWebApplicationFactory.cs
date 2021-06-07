@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Management;
 using Microsoft.AspNetCore;
@@ -17,7 +18,6 @@ namespace Test.System
     public class SeleniumWebApplicationFactory<TStartup> : WebApplicationFactory<TStartup> where TStartup : class
     {
         public string? RootUri { get; set; } //Save this use by tests
-        
         IWebHost? _host;
 
         public SeleniumWebApplicationFactory()
@@ -93,5 +93,16 @@ namespace Test.System
             });
             base.ConfigureWebHost(builder);
         }
+        
+        [ExcludeFromCodeCoverage]
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing)
+            {
+                _host?.Dispose();
+            }
+        }
+
     }
 }

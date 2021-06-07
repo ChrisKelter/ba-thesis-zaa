@@ -48,7 +48,7 @@ namespace Test.System.ExampleClients
         public void TearDown()
         {
             _zaaDbContext.Database.EnsureDeleted();
-            _driver.Close();
+            _driver.Quit();
             _driver = null!; 
         }
         

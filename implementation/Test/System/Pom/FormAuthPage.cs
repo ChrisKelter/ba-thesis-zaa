@@ -33,7 +33,7 @@ namespace Test.System.Pom
 
         public bool MessageDisplayed(string message)
         {
-            new WebDriverWait(_driver, Timeout).Until(executor =>
+            new WebDriverWait(_driver, SeleniumTestBase.DefaultTimeOut).Until(executor =>
                 ((IJavaScriptExecutor) executor)
                 .ExecuteScript("return document.readyState")
                 .Equals("complete"));
@@ -43,7 +43,7 @@ namespace Test.System.Pom
 
         public bool MessageNotDisplayed()
         {
-            new WebDriverWait(_driver, Timeout).Until(executor =>
+            new WebDriverWait(_driver, SeleniumTestBase.DefaultTimeOut).Until(executor =>
                 ((IJavaScriptExecutor) executor)
                 .ExecuteScript("return document.readyState")
                 .Equals("complete"));
