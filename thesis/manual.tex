@@ -1,8 +1,8 @@
-\chapter{Benutzeranleitung - Christopher \& Oskar}
+\chapter{Benutzeranleitung}
 
 \section{Systemanforderungen}
 \subsection{Server}
-Die beiden Server benötigen eine gemeinsame Datenbank. Diese muss vom Entity Framework Core 5.0 unterstützt werden. Eine Liste der unterstützten Datenbank Anbindungen befindet sich auf \url{https://docs.microsoft.com/en-us/ef/core/providers}.
+Die beiden Server benötigen eine gemeinsame Datenbank. Diese muss vom Entity Framework Core 5.0 unterstützt werden. Eine Liste der unterstützten Datenbank Anbindungen befindet sich auf \url{https://docs.microsoft.com/en-us/ef/core/providers}. Um Windows Auth untersützen zu können muss der Authentifizierungsserver mit Microsoft Internet Information Services (IIS) gehostet werden. Zum Verwenden des automatisierten Nutzerimport wird ein Active Directory Server benötigt.
 
 \subsection{Managementclient}
 Um den User- und Produktmanager zu verwenden wird ein Browser mit aktiviertem Javascript benötigt, der Angular unterstützt. Dazu zählen die neuesten Versionen von Chrome, Firefox, Edge und Safari.
@@ -19,23 +19,23 @@ Für den Authentifizierungsserver müssen folgende Einstellungen vorgenommen wer
     \item Datenbankverbindung:
      Diese wird über den \texttt{DefaultConnection} Parameter im \texttt{ConnectionStrings} Objekt angegeben.
      \item Zertifikate:
-     Zum Signieren und verschlüsseln der Tokens werden Zertifikate aus dem Zertifikatstore geladen. Dazu müssen die Thumbprints dieser Zertifikate in den Parametern \texttt{EncryptionCertThumbprint} und \texttt{SigningCertThumbprint} des \texttt{AuthOptions} Objekts angegeben werden. 
+     Zum Signieren und verschlüsseln der Tokens werden Zertifikate aus dem Zertifikatstore des  Nutzers geladen, der den Server ausführt. Dazu müssen die Thumbprints dieser Zertifikate in den Parametern \texttt{EncryptionCertThumbprint} und \texttt{SigningCertThumbprint} des \texttt{AuthOptions} Objekts angegeben werden. 
 \end{itemize}
-
 Die Lebenszeiten der Tokens können über die Parameter \texttt{AccessTokenLifetimeMinutes} und \texttt{RefreshTokenLifetimeHours} überschrieben werden. Die Voreinstellung liegt hier bei jeweils 5 Minuten bzw. 5 Stunden.
 Zusätzlich können die von ASP.NET zur Verfügung gestellten Konfigurationen wie etwa LogLevel konfiguriert werden.
 
-\includeCodeSnippet{implementation/Auth/appsettings.json}{json}{Authentifizierungsserver Konfiguration - appsettings.json}{2-9}
+
+\includeCodeSnippet{implementation/Auth/appsettings.json}{json}{Authentifizierungsserver Konfiguration - appsettings.json}{5-10}
 
 \subsection{Managementserver}
 Der Managementserver muss, wie alle Produkte, konfiguriert werden um den Authentifizierungsserver verwenden zu können. Dazu benötigt es die \texttt{ClientId} unter der das Produkt registriert ist. Die URL unter der der Authentifizierungsserver erreichbar ist wird mit dem \texttt{Authority} Attribut angegeben. Um den Authentifizierungstoken zu lesen wird noch das Verschlüsselungszertifikat mit dem \texttt{EncryptionCertThumbprint} Parameter angegeben
 \\
-Wie auch der Authentifizierungsserver benötigt der Managementserver Zugriff auf die Datenbank.\\
-Um die Active Directory Synchronisierung zu verwenden müssen für diesen im \texttt{ActiveDirectory} Objekt die Parametern \texttt{Name} und \texttt{Container} festgelegt werden. Das Intervall der Synchronisierung wird im \texttt{ActiveDirectorySyncJob} Parameter mit der Cronjob-Syntax bestimmt.
+Wie auch der Authentifizierungsserver benötigt der Managementserver Zugriff auf die Datenbank. Diese wird auch hier über den \texttt{ConectionString} festgelegt.\\
+Um die Active Directory Synchronisierung zu verwenden müssen für diesen im Objekt \texttt{ActiveDirectory} die Parametern \texttt{Name} und \texttt{Container} festgelegt werden. Das Intervall der Synchronisierung wird im \texttt{ActiveDirectorySyncJob} Parameter mit der Cronjob-Syntax bestimmt.
 \\
 Die in \texttt{ProjectDetails} festgelegten Werte werden für Swagger benötigt.
 
-\includeCodeSnippet{implementation/Management/appsettings.json}{json}{Managementserver Konfiguration - appsettings.json}{9-23}
+\includeCodeSnippet{implementation/Management/appsettings.json}{json}{Managementserver Konfiguration - appsettings.json}{12-26}
 
 \subsection{Managementclient}
 Der Managementclient benötigt die Urls unter denen der Managementserver, der Authentifizierungsserver und der Frontendclient erreichbar sind. Zusätzlich muss die \texttt{clientId} und der benötigte \texttt{scope} konfiguriert werden. Der \texttt{windows\_auth} Scope wird automatisch je nach Nutzerpräferenz angefügt. Der \texttt{storageType} gibt an unter welchem Key gespeichert wird ob die Anmeldung nach Schließen des Browsers bestehen bleiben sollte.
@@ -52,10 +52,41 @@ Der Authentifizierungsserver hat einige Schnittstellen, die für die Authentifiz
     
     \item \texttt{GET/POST} -- \texttt{/connect/authorize}\\
     An diese Schnittstelle muss der Authorization Request Laut OpenId Connect Standard gesendet werden. Der Scope \texttt{windows\_auth} gibt hier an, ob Windows Authentification verwendet werden soll.
+    Parameter:
+        \begin{itemize}
+        \item \texttt{response\_type} muss der Wert \texttt{code} sein.
+        \item \texttt{code\_challenge\_method} Muss der Wert \texttt{S256} sein.
+        \item \texttt{client\_id} Die Client Id des Produktes.
+        \item \texttt{redirect\_uri} Eine konfigurierte Redirect Url des Produktes.
+        \item \texttt{scope} Mit Leerzeichen getrennte Strings.
+        \begin{itemize}
+            \item \texttt{openid} Benöigt
+            \item \texttt{windows\_auth} Es wird zunächst die Windows Authentifizierung versucht.
+            \item \texttt{offline} Ein Refresh Token wird erzeugt, mit dem nach Ablauf neue Tokens angefordert werden können.
+            \item \texttt{email} Die Email Adress des Nutzers kommt in den Identity Token.
+            \item \texttt{profile} Die Nutzerinformationen Vorname, Nachname und Username kommen in den Identity Token.
+        \end{itemize}
+        \item \texttt{code\_challenge} Muss zuvor über mit dem \texttt{code\_verifier}, einem vom Client zufällig generierten String, berechnet werden mit\\ \texttt{BASE64URL-ENCODE(SHA256(ASCII(code\_verifier)))}
+        \item \texttt{state} Vom Client zufällig generierten String, der nach Authentifizierung zurückgegeben wird und überprüft werden muss als Schutz gegen CSRF Attacken.
+        \item \texttt{nonce} Vom Client zufällig generierten String, der im ID Token eingebettet wird zum Schutz gegen Replay Attacken.
+        \end{itemize}
     \item \texttt{POST} -- \texttt{/connect/token}\\
     Der Token Endpoint hat zwei Aufgaben. Nach Erhalt des \texttt{code} wird dieser hier gegen die Tokens eingelöst werden. Nach Ablauf des Access Token können mit dem Refresh Token neue Tokens angefordert werden.
-    \item \texttt{GET} -- \texttt{/connect/userinfo}\\
-    Die Userinfo Schnittstelle gibt den Identity Token Zurück. 
-    
+\\    Beim Einlösen benötigte Parameter:
+    \begin{itemize}
+        \item \texttt{grant\_type}: \texttt{authorization\_code}
+        \item \texttt{code}: Der Erhaltene Code vom Authorize Request
+        \item \texttt{redirect\_uri}: Die selbe wie beim Authorize Request
+        \item \texttt{code\_verifier}: Der Wert, der für die Berechnung der \texttt{coede\_challenge} verwendet wurde.
+        \item \texttt{client\_id}: Die selbe wie beim Authorize Request
+    \end{itemize}
+   Beim Refresh benötigte Parameter:
+    \begin{itemize}
+        \item \texttt{grant\_type}: \texttt{refresh\_token}
+        \item \texttt{scope}: Wie beim Authorize Request.
+        \item \texttt{refresh\_token}: Der Einlösen erhaltene Refresh Token.
+        \item \texttt{client\_id}: Die selbe wie beim Authorize Request
+    \end{itemize}    
 \end{itemize}
+ Die API-Dokumentation für den Management Server wird bei starten im Developement Modus von Swashbuckle generiert. Eine Swagger UI ist unter \texttt{/swagger/index.html} verfügbar. Unter \texttt{/swagger/v1/swagger.json} kann eine Beschreibung nach der OpenAPI Specification V3 abgerufen werden.
 \section{Funktionsanleitung}
