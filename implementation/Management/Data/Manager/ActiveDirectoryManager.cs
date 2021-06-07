@@ -20,6 +20,7 @@ namespace Management.Data.Manager
         private readonly ContextType _contextType;
         private readonly string _userName;
         private readonly string _password;
+        
         /// <summary>
         /// Creates the ActiveDirectoryManager and sets the properties from the values of the <c>appsettings.json</c>
         /// </summary>

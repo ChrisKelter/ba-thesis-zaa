@@ -264,7 +264,7 @@ namespace Test.Integration.Manager
             var susi = (await _userManager.Load("susi"))!;
             Assert.NotNull(susi);
 
-            string password = "test1234!";
+            string password = "Test1234!";
             var updated = (await _userManager.Save(susi, password))!;
             await _userManager.Reload(updated);
 

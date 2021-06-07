@@ -45,7 +45,7 @@ node-build:
     - "cd implementation/Management/ClientApp"
     - "npm set cache .npm"
   script: 
-    - "npm audit --audit-level=high"
+    - "npm audit --production"
     - "npm ci"
     - "npm run lint"
     - "npm run build"
