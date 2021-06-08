@@ -4,6 +4,32 @@
 \includegraphics[width=1\linewidth]{sw-architektur}
 \caption{\label{img:sw-architektur} Software Architektur}
 \end{figure}
+In Abbildung \ref{img:sw-architektur} ist die Software Archiektur des gesamten Systems dargestellt und beinhaltet die wichtigsten Komponenten. In der untersten Schicht befindet sich die Datenbank. Die Models \texttt{User} und \texttt{Product} werden in der Datenbank als Enitäten abgespeichert. Der Abfrage der Datenbank erfolgt mithilfe der \texttt{User} und \texttt{Product} Repositories. \\ \\
+\subsubsection{Authentifizierungs- und Authorisierungsservice}
+\begin{itemize}
+\item \texttt{AuthManager} \\
+TODO Oskar
+\item \texttt{AuthController} \\
+TODO Oskar
+\end{itemize}
+\subsubsection{Managementservice Backend}
+\begin{itemize}
+\item \textit{ActiveDirectoryManager} und \textit{ProductController} \\
+Ist für die interaktion mit dem \texttt{Active Directory} zum Importieren und Aktualisieren von \texttt{Bneutzern} verantwortlich.
+\item \textit{UserManager} und \textit{ProductManager} \\
+Ist für alle Operationen die einen \texttt{Benutzer} bzw. ein \texttt{Produkt} betreffen verantwortlich.
+\item \textit{UserController} und \textit{ProductController} \\
+Bearbeitet alle authentifizierten \texttt{REST API} Anfrangen die einen Benutzer bzw. ein Produkt betreffen.
+\end{itemize}
+\subsubsection{Managmentservice Frontend}
+\begin{itemize}
+\item \textit{Anmeldung} \\
+Die Anmeldeseite des \texttt{Managmentservice Frontend} wird mit der \texttt{Login} Komponente dargestellt und mithilfe des  \texttt{AuthServices} erfolgt über den \texttt{AuthController} des \texttt{Authentifizierungs- und Authorisierungsservices} die Anmeldung der Benutzer.
+\item \textit{Benutzerverwaltung} \\
+Die Anicht zur Benutzerverwaltung wird im \texttt{UserManagement} Komponente beschrieben und der \texttt{UserService} bietet die Schnittstelle zur Kommunikation mit dem \texttt{UserController} des \texttt{Managmentservice Backend}.
+\item \textit{Produktverwaltung} \\
+Die Produktverwaltungsseite wird durch die \texttt{ProductManagment} Komponente dargestellt und mithilfe des \texttt{ProductServices} wird die Schnittstelle zur Kommunikation mit dem \texttt{ProductController} des \texttt{Managmentservice Bachend} beschrieben.
+\end{itemize}
 \section{Technologien}
 \subsection{.NET 5}
 .NET ist eine kostenlose Entwicklungsplatform zum Entwicklen von verschiedenen Arten an Apps, unter anderem: Web-Apps, Web-APIs, Dektopanwendungen, Mobile Apps, uvm. \\
@@ -168,9 +194,8 @@ Der OpenID Connect Standard bietet zwei Möglichkeiten, die Benutzerdaten an sei
 Die einfachste Art, ist über die Anmeldung, da einfach dem \texttt{Scope}-Parameter ein entsprechende Werte hinzugefügt werden müssen, damit die gewünschten Benutzerdaten als Claims im ID Token an die Relying Party gesendet werden. \\ \\
 Alternativ kann mithilfe des Benutzerinfo-Endpunkts des OpenID Providers und dem OAuth 2.0 Access Tokenes dem an bei der Anmeldung erhalten hat die Benutzerdaten abfragen. Dabei ist eine Anfrage mit HTTP Post oder HTTP Get möglich. \\ \\
 OpenID Connect definiert folgende Standard Werte für den Scope-Parameter um bestimmte Benutzerdaten zu erhalten. \\
-\newpage
 %
-\begin{table}[h]
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.5}
 \begin{tabular}{ p{3cm}  p{10cm} }
 \hline
@@ -181,6 +206,7 @@ address & formatted, street\_address, locality, region, postal\_code, country \\
 phone & phone\_number, phone\_number\_verified \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
+\caption{OpenID Connect Claims der Standard Scope-Werte}
 \end{table}
 Alternativ können mithile des \texttt{Claims}-Paramter selbst definierte Claims oder einzelne Claims über den Benutzerinfo-Endpunkt abefragt werden.
 
