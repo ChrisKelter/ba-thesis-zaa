@@ -13,29 +13,29 @@ TypeScript Webframework
 \end{itemize}
 Außerdem soll die Anwendung einen Mechanismus zur Verfügung stellen, der dafür sorgt, dass die Benutzerdaten zwischen dem zentralen Authentifizierungs- und Autorisierungsservice und den einzlenen Produkten \texttt{synchron} sind.
 \section{Anwendungsfälle}
-Anhand der Anforderungen wurde das System entsprechend in Abbildung. \ref{img:system_parts} dargestellt in zwei Teile aufgeteilt.
-\begin{figure}[ht]
+Anhand der Anforderungen wurde das System entsprechend in Abbildung. \ref{img:system_parts} dargestellt in zwei Teile aufgeteilt. \\
+\begin{figure}[h!]
     \centering
-    \includegraphics[width=.7\linewidth]{design_aufteilung}
+    \includegraphics[width=.8\linewidth]{systemdesign_parts}
     \caption{Softwaredesign: Systemteile\label{img:system_parts}}
 \end{figure}
-\subsection{Authentifizeirungs und Authoriserungsserver}
-Der Authentifizeirungs und Authoriserungsserver bietet wie in den Anwendungsfällen in Abbildung \ref{img:use-case-auth} dargestellt, die Funktionalität, dass sich Nutzer anmelden können um auf Produkte zugriff zu haben.
-\begin{figure}[ht]
+\subsection{Authentifizierungs- und Authorisierungsservice}
+Der Authentifizierungs- und Authorisierungsservice bietet wie in den Anwendungsfällen in Abbildung \ref{img:use-case-auth} dargestellt, die Funktionalität, dass sich Nutzer anmelden können um auf Produkte zugriff zu haben.
+\begin{figure}[h!]
     \centering
     \includegraphics[width=.8\linewidth]{use-case-auth}
-    \caption{Softwaredesign: Anwendungsfälle des Authentifizierungs- und Authoriserungsservers} \label{img:use-case-auth}
+    \caption{Softwaredesign: Anwendungsfälle des Authentifizierungs- und Authoriserungsservices} \label{img:use-case-auth}
 \end{figure}
 \subsubsection{Akteure}
 \begin{itemize}
     \item \texttt{Nutzer} Ein registrierter Benutzer.
-    \item \texttt{Produktserver} Der Server des Produktes, das der \texttt{Benutzer} verwenden möchte.
+    \item \texttt{Produktserver} Der Server des Produktes, das der \texttt{Nutzer} verwenden möchte.
 \end{itemize}
 \subsubsection{Spezifikation}
-In der Spezifikation werden die Hauptszenarien bezüglich des \texttt{ Authentifizierungs- und Authoriserungsservers} näher erläutert. \\
-
-\begin{table}[ht]
-\renewcommand{\arraystretch}{1.3}
+In der Spezifikation werden die Hauptszenarien bezüglich des \texttt{ Authentifizierungs- und Authoriserungsservices} näher erläutert.
+%
+\begin{table}[H]
+\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Mittels Formular für Produkt anmelden} \\ \hline
@@ -51,9 +51,11 @@ Alternativszenarien & \begin{itemize}
 \end{itemize}\\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
+\caption{\label{tab:usecase-spec-formAuth}Anwendungsfall Spezifikation: Mittels Formular für Produkt anmelden}
 \end{table}
-\begin{table}[ht]
-    \renewcommand{\arraystretch}{1.3}
+%
+\begin{table}[H]
+    \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{ p{3cm}  p{11cm} }
         \hline
         \textbf{Name} & \textbf{Mittels Windows Authentifizierung anmelden} \\ \hline
@@ -71,9 +73,11 @@ Alternativszenarien & \begin{itemize}
         \end{itemize}\\ \hline
     \end{tabular}
     \renewcommand{\arraystretch}{1} 
-\end{table}
-\begin{table}[ht]
-\renewcommand{\arraystretch}{1.3}
+    \caption{\label{tab:usecase-spec-winAuth}Anwendungsfall Spezifikation: Mittels Windows Authentifizierung anmelden}
+\end{table} 
+%
+\begin{table}[H]
+\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
     \hline
     \textbf{Name} & \textbf{Eigene Informationen einsehen} \\ \hline
@@ -89,9 +93,11 @@ Alternativszenarien & \begin{itemize}
     \end{itemize}\\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
+\caption{\label{tab:usecase-spec-winAuth}Anwendungsfall Spezifikation: Eigene Informationen einsehen}
 \end{table}
-\begin{table}[ht]
-    \renewcommand{\arraystretch}{1.3}
+%
+\begin{table}[H]
+    \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{ p{3cm}  p{11cm} }
         \hline
         \textbf{Name} & \textbf{Authentifizierung und Autorisierung für verschiedene Produktserver verwenden} \\ \hline
@@ -108,9 +114,11 @@ Alternativszenarien & \begin{itemize}
         \end{itemize}\\ \hline
     \end{tabular}
     \renewcommand{\arraystretch}{1} 
+    \caption{\label{tab:usecase-spec-ownInfo}Anwendungsfall Spezifikation: Eigene Informationen einsehen}
 \end{table}
-\begin{table}[ht]
-\renewcommand{\arraystretch}{1.3}
+%
+\begin{table}[H]
+\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
     \hline
     \textbf{Name} & \textbf{Authentifizierung und Autorisierung automatisch verlängern} \\ \hline
@@ -127,9 +135,11 @@ Alternativszenarien & \begin{itemize}
     \end{itemize}\\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
+\caption{\label{tab:usecase-spec-extendTokenLifetime}Anwendungsfall Spezifikation: Authentifizierung und Autorisierung automatisch verlängern}
 \end{table}
-\begin{table}[ht]
-    \renewcommand{\arraystretch}{1.3}
+%
+\begin{table}[H]
+    \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{ p{3cm}  p{11cm} }
         \hline
         \textbf{Name} & \textbf{Authentifizierung und Autorisierung von Benutzer validieren} \\ \hline
@@ -146,9 +156,11 @@ Alternativszenarien & \begin{itemize}
         \end{itemize}\\ \hline
     \end{tabular}
     \renewcommand{\arraystretch}{1} 
+    \caption{\label{tab:usecase-spec-validateUserToken}Anwendungsfall Spezifikation: Authentifizierung und Autorisierung von Benutzer validieren}
 \end{table}
-\begin{table}[ht]
-    \renewcommand{\arraystretch}{1.3}
+%
+\begin{table}[H]
+    \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{ p{3cm}  p{11cm} }
         \hline
         \textbf{Name} & \textbf{Authentifizierung und Autorisierung von Benutzer weiterleiten} \\ \hline
@@ -164,35 +176,75 @@ Alternativszenarien & \begin{itemize}
         \end{itemize}\\ \hline
     \end{tabular}
     \renewcommand{\arraystretch}{1} 
+    \caption{\label{tab:usecase-spec-authForward}Anwendungsfall Spezifikation: Authentifizierung und Autorisierung von Benutzer weiterleiten}
 \end{table}
-
-
 \newpage
-\newpage
-\subsection{Managmentserver}
-Der Managementserver biete wie in den Anwendungsfällen in Abbildung \ref{img:usecases_management} dargestellt, die funktionalität, die Benutzer und Produkte zu verwalten.
-\begin{figure}[ht]
+%
+\subsection{Managementservice}
+Der \texttt{Managementservice} bietet wie in den Anwendungsfällen in Abbildung \ref{img:usecases_management} dargestellt, die funktionalität, die Benutzer und Produkte zu verwalten.
+\begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{use_case_management}
-    \caption{Softwaredesign: Anwendugnsfälle des Managementservers \label{img:usecases_management}}
+    \includegraphics[width=1\linewidth]{use-case-management}
+    \caption{Softwaredesign: Anwendugnsfälle des Managementservicees \label{img:usecases_management}}
 \end{figure}
 \subsubsection{Akteure}
 \begin{itemize}
-\item \texttt{Administrator}: Benutzer der Zugriff auf die Webanwendung hat, um die Benutzer und Produkte, zu verwalten.
-\item \texttt{Scheduler}: Überprüft in regelmäßigen Abständen, ob im Active Directory neue Benutzer angelegt wurden oder vorhandene Benutzer geändert wurden.
+\item \texttt{Managementnutzer}: Benutzer der die Berechtigung hat, Benutzer und Produkte zu verwalten.
+\item \texttt{Scheduler}: Überprüft in regelmäßigen Abständen, ob im Active Directory neue Benutzer angelegt oder vorhandene Benutzer geändert wurden.
 \end{itemize}
 \subsubsection{Spezifikation}
-In der Spezifikation werden die Hauptszenarien bezüglich der \texttt{Benutzerverwaltung}, der \texttt{Produktverwaltung} und der Schnittstelle zum \texttt{Active Directory} näher erläutert. \\ \\
-\textbf{Spezifikation der Anwenndungsfälle bezüglich der Benutzerverwaltung} \\
-\begin{table}[h]
+In der Spezifikation werden die Hauptszenarien bezüglich der \texttt{An- und Abmeldung}, \\\texttt{Benutzerverwaltung}, der \texttt{Produktverwaltung} und der Schnittstelle zum \texttt{Active Directory} näher erläutert.
+\newpage
+%
+% An- und Abmeldung
+%
+\textbf{Spezifikation: An- und Abmeldung} \\
+\begin{table}[H]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Anmeldung} \\ \hline
+Kurzbeschreibung & Anmeldung eines Benutzers am Managementservices. \\ 
+Akteure & Managementnutzer \\
+Vorbedingungen & Managementnutzer befindet sich auf der Anmeldungsseite des Managmentserves und ist noch nicht angemeldet. \\
+Auslösendes Ereignis & Der Benutzer initiert den Anmeldungsvorgang  \\ 
+Ergebnis & Der Benutzer wird erfolgreich angemeldet und befindet sich auf der Administrationsseite des Managementservices. \\
+Hauptszenario & 1. Überprüfen ob \texttt{Angemeldet bleiben} gesetzt wurde. 2. Überprüfen ob Anmeldung mithilfe der \texttt{Windows Authentifizierung} erfolgen soll. 3. Benutzerauthentifizierung über den \texttt{Authentifizierungs- und Authorisierungservice} 4. Weiterleitung auf die Administrationsseite des Managmenentservices. \\
+Alternativszenarien & Benutzerauthentifizierung über den \texttt{Authentifizierungs- und Authorisierungservice} fehlgeschlagen.\\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\caption{\label{tab:usecase-spec-manLogin}Anwendungsfall Spezifikation: Anmeldung am Managementservice}
+\end{table}
+%
+\begin{table}[H]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ p{3cm}  p{11cm} }
+\hline
+\textbf{Name} & \textbf{Abmeldung} \\ \hline
+Kurzbeschreibung & Benutzer meldet sich am Managementservice ab. \\ 
+Akteure & Managementnutzer \\
+Vorbedingungen & Managementnutzer befindet sich auf der Anmeldungsseite des Managmentserves und ist noch nicht angemeldet. \\
+Auslösendes Ereignis & Der Managementnutzer initiert den Anmeldungsvorgang  \\ 
+Ergebnis & Der Benutzer wird erfolgreich abgemeldet und befindet sich auf der Anmeldungsseite des Managementservices. \\
+Hauptszenario & Benutzer wird abgemeldet und auf die Anmeldungsseite weitergeleitet. \\ \hline
+\end{tabular}
+\renewcommand{\arraystretch}{1} 
+\caption{\label{tab:usecase-spec-manLogout}Anwendungsfall Spezifikation: Abmeldung am Managementservice}
+\end{table}
+\newpage
+%
+% Benutzerverwaltung
+%
+\textbf{Spezifikation: Benutzerverwaltung} \\
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Benutzer erstellen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen neuen Benutzer zu erstellen. \\ 
-Akteure & Administrator \\
-Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
-Auslösendes Ereignis & Der Administrator initiert einen Erstellvorgang  \\ 
+Akteure & Managementnutzer \\
+Vorbedingungen & Benutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Managementnutzer initiert einen Erstellvorgang  \\ 
 Ergebnis & Neuer Benutzer wird persitent abgespeichert \\
 Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Überprüfen ob ein Benutzer mit dem angegeben Benutzernamen bereits existiert. 3. Neuer Benutzer wird persitent abgespeichert. 4. Hinweis anzeigen, dass neuer Benutzer erstellt wurde. \\
 Alternativszenarien & \begin{itemize} \itemsep0em
@@ -201,17 +253,18 @@ Alternativszenarien & \begin{itemize} \itemsep0em
 \end{itemize}  \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\end{table} \\
+\caption{\label{tab:usecase-spec-manUserCreate}Anwendungsfall Spezifikation: Benutzer erstellen}
+\end{table}
 %
-\begin{table}[h]
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Benutzer bearbeiten} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen vorhandenen Benutzer zu bearbeiten. \\ 
-Akteure & Administrator \\
-Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
-Auslösendes Ereignis & Der Administrator initiert einen Bearbeitungsvorgang  \\ 
+Akteure & Managementnutzer \\
+Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Managementnutzer initiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Die Attribute des Benutzers werden geändert. \\
 Hauptsenzario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Überprüfen ob ein neues Kennwort für den Benutzer gesetzt wurde. 3. Benutzer mit den geänderten Attributen speichern. 4. Hinweins anzeigen, dass er Benutzer erfolgreich gespeichert wurde. \\
 Alternativszenarien & \begin{itemize} \itemsep0em
@@ -220,17 +273,18 @@ Alternativszenarien & \begin{itemize} \itemsep0em
 \end{itemize}  \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\end{table} \\
+\caption{\label{tab:usecase-spec-manEditUser}Anwendungsfall Spezifikation: Benutzer bearbeiten}
+\end{table}
 %
-\begin{table}[h]
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Benutzer löschen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen vorhandenen Benutzer zu löschen. \\ 
-Akteure & Administator \\
-Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
-Auslösendes Ereignis & Der Administrator initiert einen Bearbeitungsvorgang  \\ 
+Akteure & Managementnutzer \\
+Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Managementnutzer initiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Der Benutzer wird vollständig vom System entfernt. \\
 Hauptszenario & 1. Überprüfen ob der Benutzer wiklich gelöscht werden soll. 2. Benutzer vollständig entfernenn. 3. Hinweis anzeigen, dass der Benutzer erfolgreich gelöscht wurde. \\
 Alternativszenarien & \begin{itemize} \itemsep0em
@@ -238,35 +292,38 @@ Alternativszenarien & \begin{itemize} \itemsep0em
 \end{itemize}  \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\end{table} \\
+\caption{\label{tab:usecase-spec-manRemoveUser}Anwendungsfall Spezifikation: Benutzer löschen}
+\end{table}
 %
-\begin{table}[h]
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Produkte zuweisen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einem Benutzer ausgewählte Produkte zugewiesen werden.   \\ 
-Akteure & Administrator \\
-Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Benutzermanagment} Seite der Webanwendung \\
-Auslösendes Ereignis & Der Administrator initiert einen Produktzuweisungsvorgang  \\ 
+Akteure & Managementnutzer \\
+Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagment} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Managementnutzer initiert einen Produktzuweisungsvorgang  \\ 
 Ergebnis & Dem Benutzer werden die gewählten Produkte zugewiesen. \\
 Hauptszenario & 1. Die Produkte werden aus einer filterbaren Liste ausgewählt. 2. Die ausgewählten Produkte werden dem Benutzer zugeordnet. 3. Hinweis anzeigen, dass die Produkte dem Benutzer erfolgreich zugeordnet wurden.\\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\end{table} \\ \\
+\caption{\label{tab:usecase-spec-manAssignProducts}Anwendungsfall Spezifikation: Produkte zuweisen}
+\end{table}
+\newpage
 % 
 % Produkt Management
 %
-\textbf{Spezifikation der Anwenndungsfälle bezüglich der Produktverwaltung} \\
-\begin{table}[h]
+\textbf{Spezifikation: Produktverwaltung} \\
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Produkt erstellen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein neues Produkt zu erstellen. \\ 
-Akteure & Administator \\
-Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
-Auslösendes Ereignis & Der Administrator initiert einen Erstellvorgang  \\ 
+Akteure & Managementnutzer \\
+Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Managementnutzer initiert einen Erstellvorgang  \\ 
 Ergebnis & Neues Produkt wird persitent abgespeichert \\
 Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Neues Produkt persitent abspeichern. 3. Hinweis anzeigen, dass neues Produkt erstellt wurde. \\
 Alternativszenarien & \begin{itemize} \itemsep0em
@@ -274,17 +331,18 @@ Alternativszenarien & \begin{itemize} \itemsep0em
 \end{itemize}  \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\end{table} \\
+\caption{\label{tab:usecase-spec-manProductCreate}Anwendungsfall Spezifikation: Produkt erstellen}
+\end{table}
 %
-\begin{table}[h]
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Produkt bearbeiten} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein vorhandenes Produkt zu bearbeiten. \\ 
-Akteure & Administrator \\
-Vorbedingungen & Administrator ist am Managementserver angemeldet und befinet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
-Auslösendes Ereignis & Der Administrator initiert einen Bearbeitungsvorgang  \\ 
+Akteure & Managementnutzer \\
+Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befinet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Managementnutzer initiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Die Attribute des Prodkutes werden geändert. \\
 Hauptsenzario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Produkt mit den geänderten Attributen speichern. 4. Hinweis anzeigen, dass das Produkt erfolgreich gespeichert wurde. \\
 Alternativszenarien & \begin{itemize} \itemsep0em
@@ -292,17 +350,18 @@ Alternativszenarien & \begin{itemize} \itemsep0em
 \end{itemize}  \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\end{table} \\
+\caption{\label{tab:usecase-spec-manProductEdit}Anwendungsfall Spezifikation: Produkt bearbeiten}
+\end{table}
 %
-\begin{table}[h]
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Produkt löschen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein vorhandenes Produkt zu löschen. \\ 
-Akteure & Administrator \\
-Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
-Auslösendes Ereignis & Der Administrator initiert einen Bearbeitungsvorgang  \\ 
+Akteure & Managementnutzer \\
+Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Managementnutzer initiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Das Produkt wird vollständig vom System entfernt. \\
 Hauptszenario & 1. Überprüfen ob das Produkt wiklich gelöscht werden soll. 2. Produkt vollständig entfernenn. 3. Hinweis anzeigen, dass das Produkt erfolgreich gelöscht wurde. \\
 Alternativszenarien & \begin{itemize} \itemsep0em
@@ -310,27 +369,30 @@ Alternativszenarien & \begin{itemize} \itemsep0em
 \end{itemize}  \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\end{table} \\
+\caption{\label{tab:usecase-spec-manProductRemove}Anwendungsfall Spezifikation: Produkt löschen}
+\end{table}
 %
-\begin{table}[h]
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Benutzer zuweisen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einem Produkt ausgewählte Benutzer zugewiesen werden.   \\ 
 Akteure & Administator \\
-Vorbedingungen & Administrator ist am Managementserver angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
-Auslösendes Ereignis & Der Administrator initiert einen Benutzerzuweisungsvorgang  \\ 
+Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Managementnutzer initiert einen Benutzerzuweisungsvorgang  \\ 
 Ergebnis & Dem Prodkt werden die gewählten Benutzer zugewiesen. \\
 Hauptszenario & 1. Die Benutzer werden aus einer filterbaren Liste ausgewählt. 2. Die ausgewählten Benutzer werden dem Produkt zugeordnet. 3. Hinweis anzeigen, dass die Benutzer dem Produkt erfolgreich zugeordnet wurden.\\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\end{table} \\
+\caption{\label{tab:usecase-spec-manAssignUsers}Anwendungsfall Spezifikation: Benuzter zuweisen}
+\end{table}
+\newpage
 % 
 % Active Directory Import
 %
-\textbf{Spezifikation der Anwenndungsfälle bezüglich dem Active Directory} \\
-\begin{table}[h]
+\textbf{Spezifikation: Active Directory} \\
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
@@ -348,9 +410,10 @@ Alternativszenarien & \begin{itemize} \itemsep0em
 \end{itemize}  \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\end{table} \\
+\caption{\label{tab:usecase-spec-manADImport}Anwendungsfall Spezifikation: Active Directory - Neue Benutzer importieren}
+\end{table}
 %
-\begin{table}[h]
+\begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
@@ -367,4 +430,5 @@ Alternativszenarien & \begin{itemize} \itemsep0em
 \end{itemize}  \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\end{table} \\
+\caption{\label{tab:usecase-spec-manADUpdate}Anwendungsfall Spezifikation: Active Directory - Benutzer aktualisieren}
+\end{table}
