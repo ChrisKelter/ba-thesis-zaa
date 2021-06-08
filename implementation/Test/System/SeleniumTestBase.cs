@@ -11,7 +11,7 @@ namespace Test.System
 {
     public abstract class SeleniumTestBase
     {
-        public static TimeSpan DefaultTimeOut = TimeSpan.FromSeconds(2);
+        public static TimeSpan DefaultTimeOut = TimeSpan.FromSeconds(16);
         // Management
         private SeleniumWebApplicationFactory<Startup>? _managementFactory;
         private IServiceScope? _managementScope;

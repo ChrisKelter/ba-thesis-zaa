@@ -26,4 +26,9 @@ echo "certificates installed"
 file=../Test/appsettings.json
 sed -i "s/\"EncryptionCertThumbprint\": \".*\"/\"EncryptionCertThumbprint\": \"$encthumb\"/g" $file
 sed -i "s/\"SigningCertThumbprint\": \".*\"/\"SigningCertThumbprint\": \"$signthumb\"/g" $file
+file=../Auth/appsettings.json
+sed -i "s/\"EncryptionCertThumbprint\": \".*\"/\"EncryptionCertThumbprint\": \"$encthumb\"/g" $file
+sed -i "s/\"SigningCertThumbprint\": \".*\"/\"SigningCertThumbprint\": \"$signthumb\"/g" $file
+file=../Management/appsettings.json
+sed -i "s/\"EncryptionCertThumbprint\": \".*\"/\"EncryptionCertThumbprint\": \"$encthumb\"/g" $file
 echo "appsettings.json updated"
