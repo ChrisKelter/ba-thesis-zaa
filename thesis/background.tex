@@ -3,31 +3,6 @@
 Die Firma InfPro IT Solutions GmbH bietet zurzeit 3 Hauptprodukte an. Dies sind jeweils Managementsysteme für Dokumente \textit{dotiga}, Transport \textit{translogica} und Lager \textit{wahouga}. Jedes dieser Systeme hat ein eigenes Backend und einige verschiedene Clientapplikationen. Die einzelnen Backend Server haben ihre eigene Benutzerdatenbank inklusive individueller Autorisierung, Authentifizierung und Nutzerverwaltung. Diese Produkte werden jedoch nicht nur einzeln bei Endkunden eingesetzt, sondern auch als Kombinationspaket mit Clients die auf Backends verschiedener Produkte zugreifen können.
 
 Aus diesem Grund ist eine Zentralisierung der Autorisierung, Authentifizierung und Benutzerverwaltung eine naheliegende Idee mit einigen Vorteilen. Der Verwaltungsaufwand wird reduziert, da Benutzer nur mehr an einer Zentralen Stelle verwaltet werden und anschließend für jedes berechtigte Produkt zur Verfügung stehen. Auch die Nutzung verschiedener Produkte mit einem einzelnen Client wird vereinfacht.
-\section{Technologien}
-\subsection{.NET 5}
-.NET ist eine kostenlose Entwicklungsplatform zum Entwicklen von verschiedenen Arten an Apps, unter anderem: Web-Apps, Web-APIs, Dektopanwendungen, Mobile Apps, uvm. \\
-Die Platform ist Open Source und verwendet MIT und Apache2 Lizenzen. Außerdem ist .NET 5 Platformübergreifen, daher können Anwendungen für die gänigsten Betriebssyteme entwickelt werden. Windows, Linux und macOS werden von den Desktop-Betriebssystemen unterstützt und sowohl Anroid als auch iOS werden von den Mobilen-Betribssytemen unterstützt. \\
-Anwendungen können in C\#, F\# und Visual Basic geschrieben werden, allerdings werden gewissen Erweiterungen nur für eine Auswahl der genannten Sprachen zur Verfügung gestellt.
-\subsection{NuGet}
-NuGet ist ein für .NET konzipierter Softwarepaket-Manager. Dieser Manager ermöglicht das einfache Einbinden von Softwarepaketen in .NET-Projekten. Entwickelter Code kann als Paket auf \texttt{nuget.org} oder einem privaten Host veröffentlich werden, diese Pakte können dann von anderen Entwickler*innen wiederum verwendet werden.
-\subsection{ASP.NET Core}
-ASP.NET Core erweitert die .NET Platform und ermöglicht das Erstellen von Web-Anwendungen. Es ist das "Basisframework für die Verarbeitung von Webanfragen in C\#". Die Erweiterung bietet unter anerem eine Bilbiothek zum Erstellen von REST-APIs und Autheifizerungs und Authorisierungsmechanismen.
-\subsection{Entity Framework Core}
-Das Entity Framework Core, kurz EF Core ist die Platformübergreifende Version des Entitiy Frameworks. Das Framework ist für die Objektrelationale Abbildung (egl. Object-Relational Mapping, ORM) zuständing und ermöglicht definierte Objekte einer objektorientierten Programmiersprache in eine Datenbank abzulegen. Der Vorteil bei der Verwendung eines ORM ist, dass man sich nicht mehr um die zugrunde liegende Datenbank mit ihren Tabellen und Spalten  in denen die persistenten Daten gespeicher werden, kümmern muss. EF Core unterstützt eine vielzahl von Datenbanken, wie zum Beispiel Microsoft SQL Server, SQL Lite, In Memory, MariaDB, MySQL und viele weitere.
-\subsection{Swagger}
-Swagger bietet drei Open-Source Werkzeuge zum Entwerfen, Erstellen und Dokumentieren von REST-APIs mithilfe der OpenAPI Spezifikation. "Die OpenAPI-Spezifikation (OAS) definiert eine sprachunabhängige Standardschnittstelle zu RESTful-APIs, über die sowohl Menschen als auch Computer die Funktionen des Dienstes ohne Zugriff auf Quellcode, Dokumentation oder durch Überprüfung des Netzwerkverkehrs erkennen und verstehen können" https://swagger.io/specification 
-\begin{itemize}
-\item \textbf{Swagger Editor} zum Entwerfen der API nach der OpenAPI Spezifikation
-\item \textbf{Swagger Codegen} erstellt automatisch Server Stubs und Client SDKs.
-\item \textbf{Swagger UI} ist das Dokumentationswerkzeug und erstellt automatisch anhand der OpenAPI Spezifikation eine Dokumentation der REST-API und eine Benutzeroberfläche, die es ermöglicht mit der API zu interagieren. Diese Benutzeroberfläche erleichtert die Erstellung und Testung des Backends.
-\end{itemize}
-\subsection{Angular}
-Angular ist ein auf Typescript basierendes Open Source Webanwendungsframework zum Erstellen von Single-Page Anwendugnen, welches von Google entwickelt wird. Angular ist ein komponentenbasiertes Framework, bei dem die View von der Logik getrennt ist. Eine Angular Anwendung kann so entwickelt werden, dass sie aus mehreren kleinen testbaren Teilen besteht und dadurch testbarer, wartbarer und erweiterbarer ist. Das Framework er möglicht Cross-Plattform Software zu entwicklen, da Webanwendungen nur einen Browser benötigen um ausgeführt werden zu können. Daher eignet sich das Framework zur Entwicklung von Web, Mobile und Desktopanwendungen. \\
-Mithilfe der Angular CLI können Angular Anwendung leicht erstellt werden. Die CLI bietet einfache Befehle mit der die Unit-Test ausgeführt werden oder die Anwendung kompiliert und im gewünschten Ordner abgelegt wird. Außerdem ermöglicht die CLI die Anwendung mithilfe eines Entwicklungsserver zu erstellen, welche bei einer Dateiänderung automatisch die Änderungen übernimmt.
-\subsubsection{NPM}
-NPM ist ein Paket-Manager für JavaScript. MIthilfe dieses Paket-Managers kann z.B. die Angular CLI oder andere Komponenten des Angular Frameworks bezogen werden.
-\subsubsection{Material}
-MIt \texttt{Angular Material} stellt das Angular Entwicklerteam UI-Komponenten, wie z.B. Buttons, Eingabefelder, Tabellen uvm,  zur Verfügung, die den Google Material Design Richtlinen entsprechen. Alle zur Verfügung gestellten Komponenten sind voll Einsatzbereit, einfach zu verwenden und umfangreich getestet. Außerdem exisitert eine ausführliche Dokumentation begzüglich Verwendung und Erweiterung der Komponenten.
 \section{Related Work - Christopher}
 \begin{itemize}
 \item Okta https://www.okta.com/ (OpenID Connect, SAML => SSO)but not On premise
