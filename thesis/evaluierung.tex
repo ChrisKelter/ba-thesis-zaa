@@ -3,20 +3,59 @@ Welche Arten von Leistungsanalyse gibt es, was kann gemssen werden, welche Arten
 
 Verfügbarkeit, Antwortzeit, usw..
 
-
-
 \section{Metriken von Leistungstests}
 Verfügarkeit, Wntwortzeit, usw. (Anderen Titel wählen, mir fällt gerade nichts passendes ein)
 
 \section{Arten von Leistungstests}
 Load/Stress tests, evtl. andere Tests????
 
-
-\section{Implementation}
-Was wird analyisert: nur Authentifizierungsserver und da nur der Login, arguentieren, warumm!!!
 \subsubsection{Verwendete Technologien}
-Visual Studio 2019 Load und Webperformance Test tool.
+k6
+\subsubsection{Testszenario}
+Der gemessene Prozess spiegelt den Loginvorgang nach starten eines Produktes wieder und besteht aus folgenden Schritten:
+\begin{enumerate}
+\item Abfrage der OpenId Konfiguration.
+\item Anfrage des Loginformulars.
+\item Senden des Loginformulars mit Benutzername und Passwort.
+\item Empfangen des \texttt{code} Parameters.
+\item Anfrage der Tokens im Austausch gegen den \texttt{code}.
+\end{enumerate}
 
-\subsubsection{Formularbasierte Anmeldung}
-\subsubsection{Windowsauthentifizierung}
-\subsubsection{Windowsauthentifizierung + Formularbasierte Anmeldung}
+Um festzustellen, dass der Prozess erfolgreich abläuft wird überprüft, ob die drei Tokens für Acess, Refresh und Identity in der Antwort von Schritt 5 enthalten sind.
+
+Dieser Prozess wird auf zwei Arten gemessen. Zum einen wird die Performance bei wachsender Zahl gleichzeitiger einmaliger Loginanfragen gemessen. Dieses Szenario spiegelt überspitzt den realistischen Auftretenden Fall wieder, wenn sich zu beginn der Schicht alle Mitarbeiter zur selben Zeit anmelden. Weiters wird das Verhalten bei konstanter Last über einen längeren Zeitraum betrachtet. Dieser Extremfall testet lediglich die Grenzen aus, wird im Normalbetrieb jedoch so nicht auftreten. Dabei interessant ist die Gesamtdauer des Anmeldeprozesses als auch die Antwortzeit für einzelne Anfragen.
+
+Die Performance des Managementservices wird hier nicht evaluiert, da im erwarteten Einsatzfall das bearbeiten von Benutzern und Produkten eine selten ausgeführte Aktion ist, die auch nur von einer Minderheit der Mitarbeiter Benutzern ausgeführt werden kann. In den Systemtests ist ersichtlich geworden, dass hier der Limitierende Faktor die Eingabegeschwindigkeit des Nutzers und nicht das System ist.
+
+\subsection{Testumgebung}
+Die Performancetests wurden lediglich auf einem Dell XPS 9560 Laptop mit einem 2.8GHz 4-Kern Prozessor (i7-7700HQ) und 8GB Arbeitsspeicher ausgeführt und spiegeln somit nicht die finale Einsatzumgebung wieder. Die Ergebnisse können daher nur als untere Schranke betrachtet werden. Zudem lässt sich auf die allgemeine Skalierbarkeit schließen.
+
+\subsection{Implementierung}
+Die Tests werden mit dem PowerShell Skript in \ref{lst:implementation/Test/k6/performance-test.ps1} dabei werden beide Szenarien mit 1 bis 501 gleichzeitigen Anfragen gestartet. Das Szenario und die Anzahl der parallelen Anfragen werden mit dem Umgebungsvariablen Parameter \texttt{-e} an K6 übergeben. Nach der Ausführung werden die Ergebnisse in einer CSV Datei pro Szenario Kombiniert.
+\includeCode{implementation/Test/k6/performance-test.ps1}{PowerShell}{Performance Test Script}
+
+Das eigentliche von k6 ausgeführte Skript beinhaltet die Konfiguration für die Ausführung und den Code, um das Testszenario abzubilden und die Überprüfung ob der Loginvorgang erfolgreich ist.
+
+\subsection{Ergebnisse}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=.8\linewidth]{perf-bt}
+    \caption{Performancetest: Gesamtdauer des Loginvorganges (95. Perzentil) bei einmaligem Parallelen Zugriff\label{img:perf-bt}}
+\end{figure}
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=.8\linewidth]{perf-bw}
+    \caption{Performancetest: Wartezeit auf Serverantwort (95. Perzentil) bei einmaligem Parallelen Zugriff\label{img:perf-bw}}
+\end{figure} 
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=.8\linewidth]{perf-ct}
+    \caption{Performancetest: Gesamtdauer des Loginvorganges (95. Perzentil) bei 3 Minuten dauerhaft Parallelen Zugriff\label{img:perf-ct}}
+\end{figure}
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=.8\linewidth]{perf-cw}
+    \caption{Performancetest: Wartezeit auf Serverantwort (95. Perzentil) bei 3 Minuten dauerhaft Parallelen Zugriff\label{img:perf-cw}}
+\end{figure}
+

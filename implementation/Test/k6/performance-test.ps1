@@ -1,12 +1,17 @@
-# first start the auth server in production mode
-
-$file="results.csv"
-"par,min,max,avg,med,p90,p95" | Add-Content $file
-for ($n = 0; $n -le 9; $n++){
-    $par=$([math]::pow(2,$n))
-    k6 run script.js --env PAR=$par
-    "$par," | Add-Content -NoNewline $file
-    Get-Content "$par.csv" | Add-Content $file
-    del "$par.csv"
+function Test-Performance
+{
+    param([string]$scenario)
+    $file = "$scenario.csv"
+    $header = "par,iterations," + "total,min,max,avg,med,p90,p95," + "wait,min,max,avg,med,p90,p95"
+    $header | Add-Content $file
+    for ($n = 1; $n -le 502; $n = $n + 50){
+        $par = $n
+        k6 run script.js -e PAR=$par -e SCENARIO=$scenario
+        "$par," | Add-Content -NoNewline $file
+        Get-Content "$par.csv" | Add-Content $file
+        del "$par.csv"
+    }
 }
 
+Test-Performance -scenario "cont"
+Test-Performance -scenario "burst"

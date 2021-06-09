@@ -6,13 +6,24 @@ import {check} from 'k6';
 
 export let options = {
     scenarios: {
-        example_scenario: {
+        burst: {
             executor: 'per-vu-iterations',
             vus: __ENV.PAR,
-            iterations: 4
+            iterations: 1
+        },
+        cont: {
+            executor: 'constant-vus',
+            vus: __ENV.PAR,
+            duration: '180s'
         },
     },
     summaryTimeUnit: 'ms'
+}
+
+if (__ENV.SCENARIO === 'cont') {
+    delete options.scenarios.burst;
+} else {
+    delete options.scenarios.cont
 }
 
 export default function () {
@@ -81,13 +92,18 @@ function base64URLEncode(str) {
 
 export function handleSummary(data) {
     let failedChecks = data.root_group.checks.filter(c => c.fails > 0).map(c => `${c.name} ${c.fails} / ${c.passes + c.fails} failed`);
-    let outfile = __ENV.PAR+'.csv';
+    let outfile = __ENV.PAR + '.csv';
+    let fullFile = `${__ENV.SCENARIO}-${__ENV.PAR}.json`;
     let duration = data.metrics.iteration_duration.values
-    let csvLine = [duration.min, duration.max, duration.avg, duration.med,duration['p(90)'], duration['p(95)']].join(',');
+    let wait = data.metrics.http_req_waiting.values
+    let iterations = data.metrics.iterations.values.count
+    let csvLine = [iterations, ' ', duration.min, duration.max, duration.avg, duration.med, duration['p(90)'], duration['p(95)'],
+        ' ', wait.min, wait.max, wait.avg, wait.med, wait['p(90)'], wait['p(95)']].join(',');
     let output = {
         'stdout': failedChecks.length === 0 ? "all checks passed\n" : "some checks failed\n",
         'stderr': failedChecks.join("\n"),
     };
+    output[fullFile] = JSON.stringify(data);
     output[outfile] = csvLine;
     return output
 }
