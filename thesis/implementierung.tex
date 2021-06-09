@@ -234,7 +234,7 @@ Aus diesen Betrachtungen ergibt sich die in Abbildung \ref{img:communication} ve
     \includegraphics{communication}
     \caption{Vereinfachte Darstellung der Kommunikationsarchitektur\label{img:communication}}
 \end{figure}
-
+Grundsätzlich setzt das verwendete Protokoll OpenID connect voraus, dass die Kommunikation zwischen den einzelnen Teilnehmern nicht von dritten im Klartext mitgelesen werden kann. Daher ist es unumgänglich, dass die Kommunikation verschlüsselt ist. Da es sich um Webserver handelt geschieht die Verschlüsselung mit \texttt{HTTPS}.
 \subsection{Umsetzung}
 Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect benötigten Methoden manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein open source Framework zu verwenden.
 
