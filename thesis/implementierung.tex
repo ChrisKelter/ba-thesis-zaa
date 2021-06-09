@@ -317,6 +317,9 @@ Damit nicht unnötige Benutzer- oder Produktdaten übertragen werden, erfolgt da
 \subsubsection{Active Directory}
 Die Verbindung zum \texttt{Active Directory} wird über das Lightweight Directory Access Protocol (kurz LDAP) hergestellt. Damit die Abfrage der Benutzerdaten aus dem \texttt{Active Directory} in regelmäßigen Abständen erfolgen kann, wird das \texttt{Quartz Scheduling Framework for .NET} verwendet.
 Bei jeder Abfrage werden jeweils alle Benutzer vom \texttt{Active Directory} abgefragt, die sich seit der letzten Abfrage geändert haben bzw. die neu hinzugefügt wurden und anschließend im \texttt{Managmentservice} akutalisiert bzw. neu erstellt.
+\subsubsection{Dokumentation und Schnittstellentests}
+Jede Code wurde mit speziellen XML Kommentaren dokumentiert. Mit der Bibliothek \texttt{Swashbuckle.AspNetCore.Swagger} wird die \texttt{SwaggerUI} vom ASP.NET Core Webserver automatisch erstellt und bereitgestellt. \\
+Die SwaggerUI gibt die Beschreibung aus den XML Kommentaren zu jedem REST PI Endpunkt aus und biete die Möglichkeit die API mit beliebigen Eingabeparametern zu testen.
 \subsection{Frontend}
 \subsubsection{Authentifizierung}
 Da der \texttt{Authentifizierungs- und Authorisierungsservice}  den kompletten \texttt{OpenID Connect} Standard implementiert hat, wurden für die \texttt{Anmeldung} folgenden Bibliotheken verwenden:
