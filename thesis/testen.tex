@@ -1,26 +1,27 @@
 \chapter{Qualitätssicherung}
 \section{Verwendete Technologien}
 \subsection{NUnit}
-NUnit ist ein Framework mit dem Unit-Tests auf allen .NET Programmiersprache ausgeführt werden können und wurde ursprünglich von JUnit importiert.  Seit Version 3 ist NUnit MIT lizenziert und läuft auf einer Vielzahl an .NET Plattformen.
+NUnit ist ein Framework mit dem Unit-Tests auf allen .NET Programmiersprache ausgeführt werden können und wurde ursprünglich von JUnit importiert.  Seit Version 3 ist NUnit MIT lizenziert und läuft auf einer verschiedenen .NET Plattformen. \cite{nunit}
 \subsection{Selenium}
-\texttt{Selenium WebDriver} ist ein Tool zur Automatisierung von Intraktionen mit Webbrowsern und unterstützt die automatisierte Steuerung der  gängisten Desktopbrowser, wie z.B. Chrome oder Firefox. \\
+\texttt{Selenium} ist ein Tool zur Automatisierung von Intraktionen mit Webbrowsern und unterstützt die automatisierte Steuerung der  gängisten Desktopbrowser, wie z.B. Chrome oder Firefox. \\
 Einer der häufigsten Anwendungsfälle ist die Entwicklung von automatisierten und wiederhohlbaren Integrations- und Systemtests für Webanwendungen. \\
 Mit Selenium wird der Benutzer simuliert, der die Benutzeroberfläche steuert und  anschließend werden die Ergebnisse der durchgeführten Aktionen überprüft, ob sie den Erwartungen entsprechen. \cite{8821891} \\ \\
 Selenium kann von den meisten Testframeworks verwendet werden, dazu gehört auch das NUnit Framework.
 \subsection{Appium}
-Was ist Appium? Wofür wird es verwendet usw.
+Appium ist eine opensource und plattformübergreifendes  Werzeung um autoamtisierte Tests von Windows, Android und iOS Anwendungen zu erstellen. Mit Appium lassen sich ausschließlich grafische Benutzeroberflächen automatisiert testen. Für die Tests ist der \texttt{Appium Server} notwendig, der die Instruktionen aus dem Testscript an die grafische Oberfläche der Anwendung weitergibt. \cite{appium} \\
+Das Werkzeug kann wie \texttt{Selenium} von den meisten Testframeworks verwendet werden.
 \subsection{Gitlab}
-Gitlab ist eine DevOps\footnote{DevOps ist ein Kofferwort und setzt sich aus \textit{Development} und \textit{IT Operations} zusammen und beschreibt vereinfacht die Zusammenarbeit zwischen Softareentwicklung und den IT-Betrieb des Systems. \cite{devops-wikipedia}}-Platform und beinhaltet unter anderem folgende Funktionalitäten \cite{gitlab}:
+Gitlab ist eine DevOps\footnote{Das Wort DevOps setzt sich aus \textit{Development} und \textit{Operations} zusammen und beschreibt vereinfacht die Zusammenarbeit zwischen Softareentwicklung und den Betrieb des Systems. \cite{7458761}}-Platform und beinhaltet unter anderem folgende Funktionalitäten \cite{gitlab}:
 \begin{itemize}
 \item \texttt{Quellcodemanagement} \\
 GitLab beinhaltet das dezentrale Versionskontrollsystem GIT und ermöglicht, dass mehrere Entwickler*innen gleichzeitig an der Codebasis arbeiten. Außerdem erhöht es die Nachvollziehbarkeit, da ermittelt werden kann, wann und wie sich ein Fehler ins System geschlichen hat. Zusätzlich kann bei auftreten eines Fehlers auf einen alten Fehlerfreien Zustand gewechselt werden. \cite{gitlab}
 \item \texttt{Kontinuierliche Integration und Bereitstellung (CI/CD)} \\
-Mithilfe der kontunuerlichen Integration, lassen sich bestimmte Qualitätsmaßnahmen durchsetzen, wie z.B das regelmäßige Testen, erstellen und validieren von codeänderungen. Dadurch werden früh Fehler erkannt und können schnell behoben werden.\cite{gitlab-ce}
+Mithilfe der kontunuerlichen Integration, lassen sich bestimmte Qualitätsmaßnahmen durchsetzen, wie z.B das regelmäßige Testen, erstellen und validieren von codeänderungen. Mithilfe von \texttt{kontinuierlicher Integration} werden früh Fehler erkannt und können schnell behoben werden.\cite{gitlab-ce}
 \item \texttt{Agiles Projektmanagement} \\
-Es ist möglich Meilensteine und sogenannte \texttt{Issues} zu erstellen. Diese Issues lassen sich als Kanban-Board darstellen. \cite{gitlab}
+Das agile Projektmanagment wird unter anderem dadurch unterstützt, dass es möglich Meilensteine und sogenannte \texttt{Issues} zu erstellen. Diese Issues lassen sich auf der Plattform als Kanban-Board darstellen. \cite{gitlab}
 \end{itemize}
 \section{Tests}
-"Das Testen der Software ist eine der häufigsten Methoden zur Sicherung der Qualität komplexer Compuersoftwaresyteme." \cite{testing} Durch das regelmäßige und frühzeitige Schreiben von Softwaretests können Fehler zeitig gefunden und behoben werden. Neben dem ermitteln von Fehlern kann mithilfe des Testens überpüft werden, ob das System die angegeben Anforderungen erfüllt. https://www.brightsolutions.de/blog/software-testing/ Beim Softwaretesten unterscheidet man Grundlegend zwischen funktionalen Tests, bei denen überprüft wird ob das System den Spezifikationen enspricht und den nicht funktionalen Tests die unter anderem die Leistung, Sicherheit und die Benutzerfreundlichkeit überprüfen.
+Das TEst ist eine Methode zur Sicherung der Qualität von Softwaresystemen. Durch das regelmäßige und frühzeitige Schreiben und ausführen von Softwaretests können Fehler zeitig gefunden und behoben werden. Neben dem ermitteln von Fehlern kann mithilfe des Testens überpüft werden, ob das System die angegeben Anforderungen erfüllt. Beim Softwaretesten unterscheidet man Grundlegend zwischen funktionalen Tests, bei denen überprüft wird ob das System den Spezifikationen enspricht und den nicht funktionalen Tests die unter anderem die Leistung, Sicherheit und die Benutzerfreundlichkeit überprüfen. \cite{BARESI200689}
 \subsection{Prüfmethoden}
 Softwaretests lassen sich je nach heranggehensweise bei der Erstellung der Testfälle Klassifizieren:
 \begin{itemize}
@@ -47,44 +48,82 @@ In der Prüfebene erfolgt eine Unterscheindung nach Entwicklungsphase, in welche
 \end{figure}
 Bei V-Modell wie in Abbildung \ref{img:v_model}handelt es sich um ein Vorgehensmodel zur Entwicklung von Softwaresystemen und ist ähnlich organisiert wie das Wasserfallmodell. Die Entwicklungsphasen werden durch Teststufen erweitert, dabei wird jeder einzelnen Entwicklungsphase eine Testphase gegenübergestellt.
 \subsubsection{Komponententests}
-Bei den Komponententests handelt es sich um die vorher beschriebenen \texttt{Whitebox Tests}. Mit ihrer Hilfe werden atomare Programmeinheiten, sogenannte Units getestet. Ein Unit können z.B. Klassen, Bibliotheken oder Module sein. Das Ziel ist es, die Korrekheit der einzlenen Komponenten unabhängig von anderen Komponenten zu überprüfen. Damit alle Funktionaltiäten isoleiert, d.h. ohne interaktion mit anderen Module getest werden können müssen alle extern genötigten Komponenten simuliert werden. Zur Simulierung werden unter anderem Fakes, Stubs oder Mocks verwendet. \\ \\
-Komponententests sollten  während des gesamten Entwicklungsprozesses erstellen und regelmäßig auszuführen. Dadurch können Fehler schnell erkannt und behoben werden. Auch nachdem die Komponenten fertig Entwickelt wurden, sollten die Tests in regelmäßigen Abständen ausgeführt werden, da sie die Komponenten zum Beispiel nach einer Erweiterung oder nach dem Refaktoring auf Korrektheit überprüfen können. \\ \\
+Bei den Komponententests handelt es sich um die vorher beschriebenen \texttt{Whitebox Tests}. Mit ihrer Hilfe werden atomare Programmeinheiten, sogenannte Units getestet. Ein Unit können z.B. Klassen, Bibliotheken oder Module sein. Das Ziel ist es, die Korrekheit der einzlenen Komponenten unabhängig von anderen Komponenten zu überprüfen. Damit alle Funktionaltiäten isoleiert, d.h. ohne interaktion mit anderen Module getest werden können müssen alle extern benötigten Komponenten simuliert werden. Zur Simulierung werden unter anderem Fakes, Stubs oder Mocks verwendet. \\ \\
+Komponententests sollten  während des gesamten Entwicklungsprozesses erstellen und regelmäßig auszuführen. Dadurch können Fehler schnell erkannt und behoben werden. Auch nachdem die Komponenten fertig entwickelt wurden, sollten die Tests in regelmäßigen Abständen ausgeführt werden, da sie die Komponenten, zum Beispiel nach einer Erweiterung oder nach dem Refaktoring, auf Korrektheit überprüfen können. \\ \\
 %
 Zum Erstellen von automatisierten Tests, existieren eine vielzahl an Testframeworks für die gängisten Programmiersprache, wie zum Beispiel NUnit oder JUnit. Außerdem existieren Integrationen mit den gängigsten Entwicklungsumgebungen. \cite{6982627}
 \subsubsection{Integrationstests}
 Integrationstests sind eine Kombination aus \texttt{Whitebox}- und \texttt{Blackboxtests}, da hier die integration seperat getesteter Komponenten zusammengesetzt werden und überprüft werden soll, ob diese die zusammensetzung wieder ein lauffähiges System ergibt. \cite{131377}
 \subsubsection{Systemtests}
-Bei den Systemtests handelt es sich um reine \texttt{Blackboxtests}, da diese sich auf die Funktions- und Anforderungspezifikation und nicht auf die Implementierung des Systems konzentrieren. System Tests prüfen das Zusammenwirken des Gesamtsystems auf Basis des Pflichtenheftes bzw. auf Basis der vorgegeben Anforderungen. In der Regel sind sie wie in Abbildung \ref{img:v_model} werdne sie in der letzten Phase vor dem Akzeptanztests durch den Kunden ausgeführt. \\ \\
+Bei den Systemtests handelt es sich um reine \texttt{Blackboxtests}, da diese sich auf die Funktions- und Anforderungspezifikation und nicht auf die Implementierung des Systems konzentrieren. System Tests prüfen das Zusammenwirken des Gesamtsystems auf Basis des Pflichtenheftes bzw. auf Basis der vorgegeben Anforderungen. In der Regel werden sie wie in Abbildung \ref{img:v_model} dargestellt in der letzten Phase vor dem Akzeptanztests durch den Kunden ausgeführt. \\ \\
 Die Testfälle können Beispielsweise aus den Anwendungsfällen, der Systemdokumentation oder der Benutzeranleitung abgeleiget werden, da . Die Testumgebung sollte der Produktivumgebung möglichst nahe kommen und es sollte und es sollten keine Komponenten des Systems Simuliert werden.
 \subsubsection{Abnahmetest}
 Wie bei den Systemtests, erfolgt eine Testung des Gesamtsystems. Der grundlegende Unterschied zum Systemtest ist, dass diese Tests im Verantwortungsbereich des Auftraggebers liegen und in der realen Einsatzumgebung ausgeführt werden sollten. \cite{BARESI200689}
 %
 \subsection{Komponententests}
-Wie bereits unter \texttt{Verwendete Technologien} erwähnt wurde zum Testen der Komponenten das Testframework NUnit verwendet. \\
-Alle Komponententests befindet sich im Projekt \texttt{Test} im Ordner \texttt{Manager}. Dort wurden alle Funktionalitäten der einzelnen \texttt{Manager}-Klassen getestet. Insgesamt wurden 59s Komponententests geschrieben. Bei diesen Tests wurde der kontrollflussorientierte Ansatz gewählt, was bedeutet, dass die Testfällen aus den internen Berechnungspfaden ermittelt wurden. Als Überdeckungskriterium wurde die Zweigüberdeckung gewählt. Bei dieser Überdeckung werden die Testfälle so erstellt, bei einer If-Bedingung alle Alternativen durchlaufen werden. \\ \\
+Zum Testen wurde das \texttt{NUnit} Testframework verwendet und alle Methoden der Managerklassen, \texttt{AuthManager}, \texttt{UserManager} und \texttt{ProductManager} getestet.
 %
-\textbf{Simulierung von Datenbankzugriffen} \\
-Obwohl wie bereits vorher beschrieben bei Komponententests isolierte Komponenten getestet werden und mithilfe von z.B. Mock-Objekten referenzierte Artefakte simuliert werden, wurde die entscheidung getroffen, dass alle Datenbankabfragen nicht simuliert werden, da es in diesem Fall wichtiger schien, das verhalten der Datenbank richtig abzubilden. Für die Komponententests wurde daher eine 
-In-Memory Datenkank verwendet. Damit diese Datenbank für die Tests verwendet werden kann  die \texttt{Startup.cs},  in der die Datenbankverbindung für das System definiert wird überschrieben und für jede Testmethode zurückgesetzt, damit jeder Testfall, den selben Ausgangspunkt erhält. \\
- \includeCodeSnippet{implementation/Test/Integration/Manager/UserManagerTest.cs}{c}{UserManagerTest Setup Methode}{22-29}
-In Listing xx ist die Setupmethode gegeben, die vor jeder Testmethode aufgerufen wird. Dort wird mithilfe einer einer speziellen \texttt{Factory} einen neue Instanz der \texttt{Startup.cs} erstellt, die die \texttt{In-Memory Datenbank} für die Tests mit den Testdaten erstellt. \\
+\subsubsection{Testumgebung}
+Obwohl, wie bereits vorher beschrieben, bei Komponententests isolierte Komponenten getestet werden und benötigte externe Komponenten simuliert werden sollten, wurde die Entscheidung getroffen, dass alle Datenbankabfragen nicht simuliert werden, da es in diesem Fall wichtiger schien, das verhalten der Datenbank richtig abzubilden. Für die Komponententests wird daher eine 
+In-Memory Datenkank verwendet. Damit diese Datenbank für die Tests verwendet werden kann, muss  die \texttt{Startup.cs},  in der die Datenbankverbindung für das System definiert wird überschrieben. Damit jede Testmethode den selben Ausgangspunkt erhält, wird die Datenbank vor jedem Test zurückgesetzt. \\
+ \includeCodeSnippet{implementation/Test/Integration/Manager/UserManagerTest.cs}{c}{\label{lst:userManagerTestSetup}UserManagerTest Setup Methode}{27-32}
+In Listing \ref{lst:userManagerTestSetup} ist die Setupmethode gegeben, die vor jeder Testmethode aufgerufen wird. Dort wird mithilfe einer speziellen \textit{Factory} neue Instanz der \texttt{Startup.cs} erstellt, die die \texttt{In-Memory Datenbank}, für die Tests mit den Testdaten, erstellt. \\
 Dank dieser Factory kann auf das Dependency Injection des .NET Frameworks zugeriffen, was den Zugriff zur Testenden Klasse mit dem dazugehörigen Datenbankzugriff ermöglicht. 
-  \includeCodeSnippet{implementation/Test/Integration/Manager/UserManagerTest.cs}{c}{UserManagerTest Tear Methode}{30-38}
-Damit es zu keinem Speicherleck kommt, wird nach dem Abschluss jeder Testmethode die Teardown Methode aus Listing xx aufgerufen, die dafür sorgt, dass die Factory und alle dazugeöhrigen Objekte entsorgt werden.\\ \\
+  \includeCodeSnippet{implementation/Test/Integration/Manager/UserManagerTest.cs}{c}{\label{lst:userManagerTestTearDown}UserManagerTest TearDown Methode}{34-42}
+Damit es zu keinem Speicherleck kommt, wird nach dem Abschluss jeder Testmethode die Teardown Methode aus Listing  \ref{lst:userManagerTestTearDown} aufgerufen, die dafür sorgt, dass alle benötigten Daten und Komponenten für den Test wieder freigegeben werden.
 %
-\texttt{Active Directory} \\
-Der \texttt{ActiveDirectoryManager}, der die Methoden für den Import der Benutzerdaten aus einem konfigurierten Active Directory zur Verfügung stellt, konnte leider nicht automatisiert getestet werden, da kein frei zugängliches Mockframework existiert, dass das Mocken von statischen Klassen ermöglicht, da die Abfragen an das Active Directory über eine Statische Klasse die vom .NET-Framework zur Verfügung gestellt wird, verwendet wird.
+\subsubsection{Testfällle}
+Bei diesen Tests wurde der kontrollflussorientierte Ansatz gewählt, was bedeutet, dass die Testfällen aus den internen Berechnungspfaden ermittelt wurden. Als Überdeckungskriterium wurde die Zweigüberdeckung gewählt. Bei dieser Überdeckung werden die Testfälle so erstellt, dass bei einer \textit{If-Bedingung} alle Alternativen durchlaufen werden.
+%
+\subsubsection{Active Directory}
+Der \texttt{ActiveDirectoryManager}, der die Methoden für den Import der Benutzerdaten aus einem konfigurierten Active Directory zur Verfügung stellt, konnte leider nicht automatisiert getestet werden, da kein frei zugängliches Mockframework existiert, dass das Mocken von statischen Klassen ermöglicht, da die Abfragen an das Active Directory über eine statische Klasse die vom .NET-Framework zur Verfügung gestellt wird, verwendet wird.
+\subsubsection{Ergebnisse}
+Insgesammt wurden 59 Komponententest geschrieben. Alle Tests wurde erfolgreich ausgeführt. In Tabelle \ref{tab:komponententestsResults} sind die Instruktions- und Zweigabdeckung der getesteten Klassen abgebildet.
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5} 
+\begin{tabular}{l c c}
+\hline
+\textbf{Klasse} & \textbf{Instruktion} & \textbf{Zweig} \\
+AuthManager & 68\% & ? \\
+UserManager & 94\% & ? \\
+ProductManager & 100\% & ? \\
+\hline
+\end{tabular}
+\caption{\label{tab:komponententestsResults}Instruktions- und Zweigabdeckung der Komponententests}
+\renewcommand{\arraystretch}{1} 
+\end{table}
+%
+% Integrationstests
+%
 \subsection{Integrationstests}
-Die Erstellten Integrationstests sind wie die Komponententests im Projektordner \texttt{Test} im Unterordner \texttt{Controller} zu finden. Bei diesen Tests wurden alle REST API Schnittstellen getestet. Insgesamt wurden 65 Tests erstellt. Von diesen Tests betreffen ca. 60\% den Managmentservice des Systems und 40\% den Authentifizierungs- und Authorisierungsservice. Wie bei den Komponententest wurde auf eine Zweigabdeckung geachtet, allerdings wurden Laufzeitfehler, die eine Fehlermeldung zurückgeben, wenn zum Beispiel das abspeichern der Daten in die Datenbank fehlschlägt nicht geprüft. \\ \\
-Wie für die Komponententests wurde auch bei den Integrationstest dieselbe \texttt{Factory} verwendet um die \texttt{In-Memory Testdatenbank} mit den dazugehörigen Testdaten zu erhalten. Zusätzlich wurde wurde mit dieser Factory für jeden Test ein \texttt{HTTP-Client} erstellt, der die verschiedenen HTTP Anfragen erstellt und entsprechenden Antworten empfängt. Die Antworten werden automatisiert mit dem Testframework NUnit ausgewertet.\\ \\
-\textbf{Authorisierung} \\
-Da der Managmentservice nur von Benutzern verwendet werden kann, die eine ensprechende Berechtigung besitzten, muss für die Tests die Authentfizierung simuliert werden. Dafür wurde mithilfe der \texttt{Factory}, die bereits die Datenbankverbindung überschreibt auch der Authentifizierungshandler überschrieben.
-\includeCodeSnippet{implementation/Test/Integration/Controller/UserControllerTest.cs}{c}{RemoveUser}{324-336}
-Wie in Listing xx in Zeile 327 ersichtlich wurde die Factory so erstellt erstellt, dass der dazugehörige erstellte HTTP-Client, bei der die HTTP Anfragen an den Server als Benutzer gesendet werden, der die Berechtigung besitzt im Managementservice Änderungen vorzunehmen. Dafür wurde im Authentifizerungshandler das Attribut \\
+Bei diesen Tests wurden alle REST-Schnittstellen getestet. Durch das Testen der REST-Schnittstellen wurde interaktion der einzelnen Manager miteinander und mit der Datenbank getestet. Die Testmethoden senden HTTP Anfragen an die Controllerschnittstellen und erhalten entsprechende Antworten, die automatisiert vom verwendeten \texttt{NUnit} Testframework ausgewertet werden.
+\subsubsection{Testumgebung}
+Für die Tests wird werden beide Services mit einem Testserver gestartet, der für die Test wie bei den Komponententests eine In-Memory Datenbank verwendet. Dieser Testserver stellt außerdem einen HTTP-Client zur Verfügung, mit denen in den einzlenen Test HTTP Anfragen gesendet werden können.\\ \\
+Da der Managementservice nur von Benutzer verwendet werden kann, die eine Berechung haben, muss für die Tests die Authentfizierung simuliert werden, dafür wird der \texttt{AuthenticationHandler} in der \texttt{Startup.cs} des Managmentservices so überschrieben, sodass das Attribut \\
 \begin{center}
 \texttt{OpenIddictConstants.Claims.Subject}
 \end{center}
-mit einer \texttt{Id} eines Benutzers, der in der Testdatenbank die benötigte Administratosberechtigung besitzt gesetzt.
+mit einer \texttt{Id} eines Benutzers, der in der Testdatenbank die benötigte Administratosberechtigung besitzt, gesetzt wird. Wie in Listing \ref{lst:removeUser} dargestellt, kann der HTTP-Client so erstellt werden, dass dieser nur mehr Authetnifzierte Anfragen an die Schnittstelle sendet.
+\includeCodeSnippet{implementation/Test/Integration/Controller/UserControllerTest.cs}{c}{\label{lst:removeUser}RemoveUser Test}{324-336}
+Auf diese Weise konnte auch die Windows Authentifizierung getestet werden.
+\subsubsection{Testfälle}
+Wie bei den Komponententest wurde auf eine Zweigabdeckung geachtet, allerdings wurden Laufzeitfehler, die eine Fehlermeldung zurückgeben, wenn zum Beispiel das abspeichern der Daten in die Datenbank fehlschlägt nicht geprüft.
+\subsubsection{Ergebnisse}
+Insgesammt wurden 69 Integrationtests geschrieben. Alle Tests wurde erfolgreich ausgeführt. In Tabelle \ref{tab:integrationtestsResults} sind die Instruktions- und Zweigabdeckung der zwei Services sind in der Tabelle zusammengefasst dargestellt:
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5} 
+\begin{tabular}{l c c}
+\hline
+\textbf{Klasse} & \textbf{Instruktion} & \textbf{Zweig} \\
+Authentifizierungs- und Authorisierungservice & 86\% & 75\% \\
+Managementservice & 86\% & 64.30\% \\
+\hline
+\end{tabular}
+\caption{\label{tab:integrationtestsResults}Instruktions- und Zweigabdeckung der Systemtests}
+\renewcommand{\arraystretch}{1} 
+\end{table}
 \subsection{Systemtests}
 Um zu überprüfen, dass die Anwendung den Anforderung entspricht wurde das automatisierte Testframework \texttt{Selenium} verwendet. Es wurden sowohl die funktionalitäten des \texttt{Authetifizierungs- und Authorisierungsservers} als auch die des \texttt{Managementservers} getestet. Für diese Tests wurde eine eigene \texttt{Factory} geschrieben, die dafür sorgt, dass eine \texttt{Microsoft SQL Server localdb} verwendet wird, außerdem wurden die Tests so geschrieben, dass beide \texttt{Server} automatisiert starten und die Datenbank nach der Ausführung jeder einzelnen Testmethode zurückgesetzt wird. \\ \\
 %
