@@ -4,18 +4,18 @@
 \includegraphics[width=1\linewidth]{sw-architektur}
 \caption{\label{img:sw-architektur} Software Architektur}
 \end{figure}
-In Abbildung \ref{img:sw-architektur} ist die Software Archiektur des gesamten Systems dargestellt und beinhaltet die wichtigsten Komponenten. In der untersten Schicht befindet sich die Datenbank. Die Models \texttt{User} und \texttt{Product} werden in der Datenbank als Enitäten abgespeichert. Der Abfrage der Datenbank erfolgt mithilfe der \texttt{User} und \texttt{Product} Repositories. \\ \\
+In Abbildung \ref{img:sw-architektur} ist die Software Archiektur des gesamten Systems dargestellt und beinhaltet die wichtigsten Komponenten. In der untersten Schicht befindet sich die Datenbank. Die Models \texttt{User} und \texttt{Product} werden in der Datenbank als Entitäten abgespeichert. Der Abfrage der Datenbank erfolgt mithilfe der \texttt{User} und \texttt{Product} Repositories. \\ \\
 \subsubsection{Authentifizierungs- und Authorisierungsservice}
 \begin{itemize}
 \item \texttt{AuthManager} \\
-TODO Oskar
+Ist für die Überprüfung der Anmeldedaten und Produktzugehöhrigkeit sowie das Erstellen der Tokens verantwortlich.
 \item \texttt{AuthController} \\
-TODO Oskar
+Nimmt OpenId Connect Authorize Anfragen entgegen, ruft den \texttt{AuthManager} auf und gibt entsprechende Antworten an den Client zurück.
 \end{itemize}
 \subsubsection{Managementservice Backend}
 \begin{itemize}
 \item \textit{ActiveDirectoryManager} und \textit{ProductController} \\
-Ist für die interaktion mit dem \texttt{Active Directory} zum Importieren und Aktualisieren von \texttt{Bneutzern} verantwortlich.
+Ist für die interaktion mit dem \texttt{Active Directory} zum Importieren und Aktualisieren von \texttt{Benutzern} verantwortlich.
 \item \textit{UserManager} und \textit{ProductManager} \\
 Ist für alle Operationen die einen \texttt{Benutzer} bzw. ein \texttt{Produkt} betreffen verantwortlich.
 \item \textit{UserController} und \textit{ProductController} \\
@@ -52,7 +52,7 @@ Swagger bietet drei Open-Source Werkzeuge zum Entwerfen, Erstellen und Dokumenti
 \end{itemize}
 \subsection{Angular}
 Angular ist ein auf Typescript basierendes Open Source Webanwendungsframework zum Erstellen von Single-Page Anwendugnen, welches von Google entwickelt wird. \\
-Das Framework ist komponentenbasiert, bei dem die \texttt{Anicht} von der \texttt{Logik} getrennt ist. Mit Angular können Anwendungen so erstellt werden, dass sie aus mehreren kleinen teilen besthen und dadurch testbarer, wartbarer und erweiterbarer sind. \\
+Das Framework ist komponentenbasiert, bei dem die \texttt{Ansicht} von der \texttt{Logik} getrennt ist. Mit Angular können Anwendungen so erstellt werden, dass sie aus mehreren kleinen teilen besthen und dadurch testbarer, wartbarer und erweiterbarer sind. \\
 Da nur ein Browser zur Ausführung benötigt wird, ist es möglich \texttt{Cross-Plattform} Software zu entwickeln. Daher eignet sich das Framework gut zur Entwicklung von Web-, Mobil- und Desktop-Anwendungen. \\
 Seit Version 2 können Angular Anwendungen mit der \texttt{Angular CLI} erstellt werden. Die CLI\footnote{CLI steht für \textit{command line interface} und ermöglicht die Interaktion eines Programms über die Kommandozeile} bietet Befehle um Beispielsweise folgendes an:
 \begin{itemize}
