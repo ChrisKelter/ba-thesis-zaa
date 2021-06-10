@@ -111,7 +111,7 @@ export class ManageProductDialogComponent implements OnInit {
       this.snackBar.open('Neues Produkt erfolgreich angelegt', '', this.snackBarConfig);
       this.dialogRef.close(true);
     }, error => {
-      this.snackBar.open('Fehler', '', this.snackBarConfig);
+      this.snackBar.open('Fehler: Speichern fehlgeschlagen', '', this.snackBarConfig);
     });
   }
 
@@ -120,7 +120,7 @@ export class ManageProductDialogComponent implements OnInit {
       this.snackBar.open('Produkt erfolgreich aktualisiert', '', this.snackBarConfig);
       this.dialogRef.close(true);
     }, error => {
-      this.snackBar.open('Fehler', '', this.snackBarConfig);
+      this.snackBar.open('Fehler: Speichern fehlgeschlagen', '', this.snackBarConfig);
     });
   }
 }

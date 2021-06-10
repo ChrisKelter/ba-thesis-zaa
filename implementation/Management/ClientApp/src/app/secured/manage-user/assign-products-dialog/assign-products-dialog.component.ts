@@ -72,7 +72,7 @@ export class AssignProductsDialogComponent implements OnInit {
       this.snackBar.open('Produkte erfolgreich zugewiesen.', '', this.snackBarConfig);
       this.dialogRef.close(true);
     }, error => {
-      this.snackBar.open('Fehler: ' + error);
+      this.snackBar.open('Fehler: Speichern fehlgeschlagen');
     });
   }
 
