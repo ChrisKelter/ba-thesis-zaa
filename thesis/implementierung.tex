@@ -217,12 +217,12 @@ address & formatted, street\_address, locality, region, postal\_code, country \\
 phone & phone\_number, phone\_number\_verified \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\caption{\label{tab:openconnect-std-claims}OpenID Connect Claims der Standard Scope-Werte}
+\caption{\label{tab:openconnect-std-claims}OpenID Connect Claims der Standard Scope-Werte \cite{openIdConnect}}
 \end{table}
 Alternativ können mithile des \texttt{Claims}-Paramter selbst definierte Claims oder einzelne Claims über den Benutzerinfo-Endpunkt abefragt werden.
 
 \subsubsection{JSON Web Tokens}
-Mit JSON Web Tokens, kurz JWT, können Daten sicher zwischen zwei oder meheren Parteien gesendet werden. JWTs können auch verschlüsselt werden, aber der Fokus bei diesen Tokens liegt in der signierung, die Gewährleistet, dass die Tokens nicht durch eine fremde Partei gefälscht wurden. \\ \\
+Mit JSON Web Tokens, kurz JWT, können Daten sicher zwischen zwei oder meheren Parteien gesendet werden. JWTs können auch verschlüsselt werden, aber der Fokus bei diesen Tokens liegt in der signierung, die Gewährleistet, dass die Tokens nicht durch eine fremde Partei gefälscht wurden.\cite{rfc7519} \\ \\
 %
 Ein JWT besteht aus 3 Teilen, dem \textit{Header}, \textit{Payload} und der \textit{Signatur}. Diese Teile werden durch eine Punkt getrennt und in vereinfacht folgendermaßen dargestellt:
 \begin{center}
@@ -255,26 +255,26 @@ Der zweite Teil des Tokens enthält die sogenannten Claims, von denen zwischen 3
 \end{lstlisting}
 Wie beim Header muss auch das JSON Ojbket des Payloads \texttt{Base64URL} kodiert werden.
 \item \texttt{Signatur} \\
-Der letzte Teil des Tokens ist die Signatur. Um die Signatur zu erhalten, werden die kodierten Header und Payload Daten zusammen mit einem Geheimschlüssel mithilfe des im Header angegebenen Algorithmuses signiert. \\
-Annstelle des Geheimschlüssels kann auch ein Verfahren mit Privatem und Öffentlichem Schlüssel verwendet werden. \\ \\
-Mit der Signatur wird sichergestellt, dass die Daten während er Übertragung nicht manipuliert wurden und bei der Verwendung des Verfahrens mit Privatem und Öffentlichen Schüssel kann zusätzlich noch Überprüft werden, ob der JWT vom ensprechenden Absender stammt.\\ \\
-Die Signatur eines Tokens könnte wie folgt bestimmt werden:
-\begin{lstlisting}
-HMACSHA256(
-  base64UrlEncode(header) + "." +
-  base64UrlEncode(payload),
-  secret)
+Der letzte Teil des Tokens ist die Signatur, dabei handelt sich dbei um eine sogenannte \texttt{JSON Web Signature} (kurz JWS) . Um die Signatur zu erhalten, werden die kodierten Header und Payload Teile zusammen mit einem Geheimschlüssel mithilfe des im Header angegebenen Algorithmuses signiert. \\
+Annstelle des Geheimschlüssels kann auch ein Verfahren mit privatem und öffentlichem Schlüssel verwendet werden. \cite{rfc7515} \\ \\
+Mit der Signatur wird sichergestellt, dass die Daten während er Übertragung nicht manipuliert wurden und bei der Verwendung des Verfahrens mit privatem und öffentlichen Schüssel kann zusätzlich noch Überprüft werden, ob der JWT vom ensprechenden Absender stammt.\\ \\
+\begin{lstlisting}[caption={\label{cap:jwt-signatur} Beispiel einer JWT Signatur}]
+var header_payload = base64UrlEncode(header) + "." + base64UrlEncode(payload);
+var secret = "JWS secret";
+var signatur = HMACSHA256(header_payload, secret);
 \end{lstlisting}
 \end{itemize}
 %
-Diese 3 Teile ergeben zusammen einen kompakten Token, der sich gut mit HTTP übertragen lässt. Üblicherweise wird der Token im Header einer HTTP Anfrage im \texttt{Authorization} Feld nach dem \texttt{Bearer} Schema angegeben. Durch das verwenden von JWT wird ein Zustandsloser Authetifizierungsmechanismus ermöglicht. \\ \\
+Diese 3 Teile ergeben zusammen einen kompakten Token, der sich mit HTTP Anfragen übertragen lässt. Üblicherweise wird der Token im Header einer HTTP Anfrage im \texttt{Authorization} Feld nach dem \texttt{Bearer} Schema angegeben. Durch das verwenden von JWT wird ein zustandsloser Authetifizierungsmechanismus ermöglicht. \\ \\
 Einerseits erfordert die Verwendung von \texttt{OpenID Connect}, den Einsatz von JWT, andererseits Sprechen noch weitere Argumente für die Verwendung dieser Token:
 \begin{itemize}
-\item Da JWT JSON verwendet, werden die DAten in einer weniger ausführlicheren Form Dargestellt, als bei XML, das z.B. SAML verwendet. Daher ist die Kordierung von JWTs viel kleiner und kompakter im Vergleich zu SAML. Daher müssen weniger Daten übertragen werden.
-\item Der große Nachteil von Single Web Tokens (SWT) ist, das sie mithilfe des HMAC-Algorithmues durch einen gemeinsamen Geheimschlüssel symmetrisch siginiert werden. JWT ermöglicht, wie bereits Erklärt ein Signaturverfahren mithilfe eins Öffentliche- und Privaten Schlüsels.
-\item Außerdem werden für die meisten Programmiersprachen JSON-Parser zur Verfügung gestellt, mit dennen es möglich ist, dass die JSON Objekte direkt zugeordnet werden können. Dies macht die Verwendung von JWT einfacher, als Mechanismen, die XML verwenden, da es keine natürliche Zuordnung von XML-Dokumenten zu Objekten gibt.
+\item Im Vergleich zu \texttt{SAML} ist \texttt{JWT} viel einfacher aufgebaut. SAML verwendet \textit{XML} und \textit{XML Digital Signature}\footnote{XML Digital Signature nach RFC3275} und beitet daher auch mehr Sicherheitsoptionen. Auf der anderen Seite ist die kodierung von \texttt{JWTs} viel kleiner und kompakter im Vergleich zu \texttt{SAML}.  \cite{rfc7519} Zusätzlich werden für die gängisten Programmiersprachen JSON-Parser zur Verfügung gestellt wodurch JWTs einfacher gelesen werden können. Für XML Dokumente gibt es keine genersiche Zurodung zu Objekten.
+\item Im Vergleich zu \texttt{Single Weg Tokens} (kurz SWT), die nur mit durch einen gemeinsen Gehemischlüssel symmetrisch mit \textit{SHA 256 HMAC} signiert werden, unterstützen \texttt{JWT}s eine Signatur mithilfe eines öffentlichen und privaten Schlüssels. \cite{swt}
 \end{itemize}
-
+Alle Tokens die vom \texttt{Authentifizierungs- und Authorisierungservice} ausgestellt werden, verwenden für die Signatur das Verfahren mit öffentlichen und privaten Schlüssel, damit alle Produktserver überprüfen können, dass der Token vom \texttt{Authentifizierungs- und Authorisierungservice} ausgestellt wurde.
+%
+% Windows Authentifizierung
+%
 \subsection{Windows Authentifizierung}
 Die Windows Authentifizierung nutzt das Kerberos Protokoll, welches in RFC4120 definiert ist \cite{RFC4120}. Dabei erhält ein Windows-Client nach erfolgreicher Anmeldung in der Domäne vom Kerberos-Server ein Ticket. Wenn sich dieser Windows-Client zu einem Webserver verbindet und in der Antwort mit Statuscode 401 einen \texttt{WWW-Authenticate} Header mit dem Wert \texttt{Negotiate} erhält wird der Kerberos Ablauf gestartet. Der Client lässt sich vom Kerberos-Server ein spezifisches Ticket für diesen Webserver ausstellen. Diese Anfrage wird mit dem zuvor erhaltenen Ticket authentifiziert. Nach Erhalt des spezifischen Tickets kann dieses im \texttt{Authorization} Header an den Webserver übermittelt werden. Um sicherzustellen, dass dieses Spezifische Ticket vom Kerberos-Server ausgestellt ist verschlüsselt dieser das Ticket mit einem Passwort, das lediglich dem Webserver und dem Kerberos-Server bekannt ist.
 \\
