@@ -34,28 +34,18 @@ Die Performancetests wurden lediglich auf einem Dell XPS 9560 Laptop mit einem 2
 Die Tests werden mit dem PowerShell Skript in \ref{lst:implementation/Test/k6/performance-test.ps1} dabei werden beide Szenarien mit 1 bis 501 gleichzeitigen Anfragen gestartet. Das Szenario und die Anzahl der parallelen Anfragen werden mit dem Umgebungsvariablen Parameter \texttt{-e} an K6 übergeben. Nach der Ausführung werden die Ergebnisse in einer CSV Datei pro Szenario Kombiniert.
 \includeCode{implementation/Test/k6/performance-test.ps1}{PowerShell}{Performance Test Script}
 
-Das eigentliche von k6 ausgeführte Skript beinhaltet die Konfiguration für die Ausführung und den Code, um das Testszenario abzubilden und die Überprüfung ob der Loginvorgang erfolgreich ist.
+Das von k6 ausgeführte Skript beinhaltet die Konfiguration für die Ausführung und den Code, um das Testszenario abzubilden und die Überprüfung ob der Loginvorgang erfolgreich ist.
 
 \subsection{Ergebnisse}
 
+Wie an Abbildung \ref{img:perf-total} zu sehen ist, steigt die Gesamtdauer des Vorganges linear mit wachsender Anzahl paralleler Anfragen. Die Rate mit der die benötigte Zeit steigt liegt zwischen 816 und 699 Millisekunden pro weiteren 50 Anfragen. Bei dauerhafter Belastung ist keine Verschlechterung über den Gesamtablauf hin beobachtbar. Das System ist also diesbezüglich sehr robust. Lediglich die Wartezeit auf einzelne Anfragen ist bei Dauerbelastung um bis zu 20\% langsamer als bei einmaliger Kurzbelastung wie in Abbildung \ref{img:perf-wait}. Da sich diese Wartezeit jedoch in der gesamtdauer des Ablaufes nicht wiederspiegelt, stellt dies kein Problem dar.
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=.8\linewidth]{perf-bt}
-    \caption{Performancetest: Gesamtdauer des Loginvorganges (95. Perzentil) bei einmaligem Parallelen Zugriff\label{img:perf-bt}}
+    \includegraphics[width=1\linewidth]{perf-total}
+    \caption{Performancetest: Gesamtdauer des Loginvorganges (95. Perzentil)\label{img:perf-total}}
 \end{figure}
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=.8\linewidth]{perf-bw}
-    \caption{Performancetest: Wartezeit auf Serverantwort (95. Perzentil) bei einmaligem Parallelen Zugriff\label{img:perf-bw}}
+    \includegraphics[width=1\linewidth]{perf-wait}
+    \caption{Performancetest: Wartezeit auf Serverantwort (95. Perzentil)\label{img:perf-wait}}
 \end{figure} 
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=.8\linewidth]{perf-ct}
-    \caption{Performancetest: Gesamtdauer des Loginvorganges (95. Perzentil) bei 3 Minuten dauerhaft Parallelen Zugriff\label{img:perf-ct}}
-\end{figure}
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=.8\linewidth]{perf-cw}
-    \caption{Performancetest: Wartezeit auf Serverantwort (95. Perzentil) bei 3 Minuten dauerhaft Parallelen Zugriff\label{img:perf-cw}}
-\end{figure}
-
