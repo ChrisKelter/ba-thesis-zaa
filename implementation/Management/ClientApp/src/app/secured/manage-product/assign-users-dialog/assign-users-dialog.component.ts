@@ -67,7 +67,7 @@ export class AssignUsersDialogComponent implements OnInit {
       this.snackBar.open('Benutzer erfolgreich zugewiesen.', '', this.snackBarConfig);
       this.dialogRef.close(true);
     }, error => {
-      this.snackBar.open('Fehler: ' + error);
+      this.snackBar.open('Fehler: Speichern fehlgeschlagen');
     });
   }
 

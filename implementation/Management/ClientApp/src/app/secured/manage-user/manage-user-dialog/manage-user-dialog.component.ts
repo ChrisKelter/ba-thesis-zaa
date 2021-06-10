@@ -67,7 +67,7 @@ export class ManageUserDialogComponent implements OnInit {
       this.snackBar.open('Benutzer wurde erfolgreich hinzugefügt', '', this.snackBarConfig);
       this.dialogRef.close(true);
     }, error => {
-      this.snackBar.open('Fehler: ' + error.error.description, '', this.snackBarConfig);
+      this.snackBar.open('Fehler: Speichern fehlgeschlagen', '', this.snackBarConfig);
       this.formGroup.reset();
       this.formGroup.enable();
     });
@@ -78,7 +78,7 @@ export class ManageUserDialogComponent implements OnInit {
       this.snackBar.open('Benutzer wurde erfolgreich geändert', '', this.snackBarConfig);
       this.dialogRef.close(true);
     }, error => {
-      this.snackBar.open('Fehler: ' + error.error.description, '', this.snackBarConfig);
+      this.snackBar.open('Fehler: Speichern fehlgeschlagen', '', this.snackBarConfig);
       if (this.dialogData.user !== undefined) {
         this.formGroup.patchValue(this.dialogData.user);
       }

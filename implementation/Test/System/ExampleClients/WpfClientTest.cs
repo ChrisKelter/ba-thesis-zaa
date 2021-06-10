@@ -19,6 +19,7 @@ namespace Test.System.ExampleClients
         [Test]
         public void SuccessFormLogin()
         {
+            _driver.Manage().Window.Maximize();
             new WebDriverWait(_driver, TimeSpan.FromSeconds(20)).Until(driver =>
                 driver.FindElements(By.XPath("//*[@AutomationId=\"FormLoginButton\"]")).Count > 0);
             var formLoginButton = _driver.FindElementByAccessibilityId("FormLoginButton");
@@ -37,6 +38,7 @@ namespace Test.System.ExampleClients
         [Test]
         public void SuccessWindowsAuth()
         {
+            _driver.Manage().Window.Maximize();
             var formLoginButton = _driver.FindElementByAccessibilityId("WinAuthLoginButton");
             formLoginButton.Click();
 
@@ -55,6 +57,7 @@ namespace Test.System.ExampleClients
         public void FailedWindowsAuthAndContinueWithFormAuth()
         {
             RemoveWindowsIdentityOfAdmin();
+            _driver.Manage().Window.Maximize();
             
             var formLoginButton = _driver.FindElementByAccessibilityId("WinAuthLoginButton");
             formLoginButton.Click();
@@ -73,6 +76,7 @@ namespace Test.System.ExampleClients
         [Test]
         public void CloseWebViewBeforeSuccessFullyLoggedIn()
         {
+            _driver.Manage().Window.Maximize();
             var formLoginButton = _driver.FindElementByAccessibilityId("FormLoginButton");
             formLoginButton.Click();
 
