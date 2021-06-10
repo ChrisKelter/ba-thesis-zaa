@@ -68,7 +68,11 @@
   	stringstyle=\color{eclipseStrings}
 }
 
-
+\lstdefinelanguage{PowerShell}{
+    morekeywords={function,param,string,for,Add-Content,Get-Content,k6,del},
+    sensitive=false,
+    morestring=[b]{"},
+}
 
 \lstdefinelanguage{typescript}{
     basicstyle=\ttfamily\footnotesize,
