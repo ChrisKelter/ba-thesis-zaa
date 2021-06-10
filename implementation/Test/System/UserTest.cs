@@ -217,7 +217,7 @@ namespace Test.System
             editDialog.Password = password;
             editDialog.Save();
             
-            Assert.IsFalse(editDialog.SaveEnabled);
+            _manageUserPage.WaitForSnackBarText("Fehler");
 
             Assert.AreEqual(countBefore, _manageUserPage.Entries.Count());
         }

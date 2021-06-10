@@ -1,6 +1,6 @@
 % !TEX root = ./thesis.tex
-\chapter{Ausblick - Oskar}
+\chapter{Zusammenfassung und Ausblick}
 \label{chap:conclusion}
+Ein System zur Zentralen Authentifizierung und Autorisierung von Benutzern für verschiedene Produkte wurde konzeptioniert, implementiert und validiert. Das Gesamtsystem erfüllt alle erforderlichen Anforderungen. Durch die ausführlichen automatisierten Tests des Systems auf Unit-, Integrations- und Systemebene konnte sichergestellt werden, dass die implementierten Funktionalitäten korrekt ablaufen. 
 
-Ausblick Weutere Features - Role Based Access Control
-
+Es gibt bereits Ideen für Anwendungsfälle um die der zentrale Authentifizierungs- und Autorisierungsserver erweitert werden kann. Aktuell ist die Autorisierung auf gesamte Produkte beschränkt, das heißt ein Benutzer kann entweder alle oder keine Funktionen eines gewissen Produktes verwenden. Dies kann auf eine rollenbasierte Autorisierung ausgeweitet werden. Wenn bei der Verknüpfung zwischen Produkten und Benutzern zusätzlich noch Rollen mitdefiniert sind, kann der \texttt{scope} des Accesstoken um diese erweitert werden. Dadurch wäre es möglich Berechtigungen in Gruppen und einzelne Rollen zu unterteilen um die Berechtigungen einzelner Benutzer für Produkte detaillierter bestimmen zu können.

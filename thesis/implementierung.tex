@@ -284,7 +284,23 @@ Um die Windows-Authentifizierung in ASP.NET zu aktivieren wird in der Methode \t
 Zusätzlich muss in den \texttt{iisSettings} der \texttt{launchSettings.json} Datei der Eintrag
 \\\verb+"windowsAuthentication": true+ hinzugefügt werden. Da in diesem Projekt die Windows-Authentifizierung neben der Form-Authentifizierung funktionieren sollte, muss auch die \texttt{anonymousAuthentication} aktiviert bleiben. Da standardmäßig die anonyme Authentifizierung verwendet wird muss in der Controller Methode, bei der Windows Authentifizierung gewünscht ist diese Explizit mit der Annotation \texttt{[Authorize]} aktiviert werden.
 \subsection{Kommunikationsarchitektur}
-TODO OSKAR, produkt verifiziert tokens - kommunikation zwischen servern
+Für ein funktionierendes Gesamtsystem bedarf es gewisser Kommunikation zwischen den einzelnen Produkten und dem Authentifizierungs- und Autorisierungsserver. Die Management Komponente funktioniert in dieser Betrachtung wie ein beliebiges Produkt. 
+Zur Kommunikation gibt es hier verschiedene Ansätze.
+\begin{itemize}
+    \item [A] Client kommuniziert ausschließlich mit seinem Produktserver. Dieser nimmt die Anmeldedaten des Client entgegen und leitet sie an den Authserver weiter. Der Authserver bestätigt die Anmeldedaten und antwortet dem Produktserver ob der Benutzer autorisiert ist.
+    \item [B] Client kommuniziert mit Produkt und Authserver. Beim Authserver wird die Anmeldung durchgeführt. Nach erfolgereicher Anmeldung erhält der Client eine Bestätigung. Bei einer Anfrage an den Produktserver wird auch diese Bestätigung übermittelt.
+\end{itemize}
+Bei Fall A besteht der Nachteil, dass für jedes Produkt eine Loginmaske und die Weiterleitung der Anmeldedaten implementiert werden muss. Zudem wird für die Unterstützung von Windows Authentifizierung vorausgesetzt, dass die einzelnen Produktserver in der Lage sind diese durchzuführen. Bei Option B ist die Implementierung des Logins gänzlich auf den Authserver beschränkt. Aus diesem Grund wird die Option B gewählt.
+Hierbei muss gewährleistet sein, dass die Bestätigung gültig ist. Um dies zu bestätigen gibt es wieder verschieden Ansätze. Zum einen kann der Produktserver diese an den Authserver senden um sie zu validieren. Zum anderen kann diese Bestätigung signiert sein. Dazu wird die Bestätigung asymmetrisch Verschlüsselt. Der Private Schlüssel für diesen Vorgang sollte lediglich dem Authserver zur Verfügung stehen. Der Öffentliche hingegen muss für alle Produkte verfügbar sein um die Signatur überprüfen zu können. Da bei diesem zweiten Ansatz lediglich einmalig der Öffentliche Schlüssel ausgetauscht werden muss, anstatt dass jede Anfrage bestätigt wird verursacht dieser eine weitaus geringeren Netzwerkverkehr und damit einhergehende Latenzen.
+
+Aus diesen Betrachtungen ergibt sich die in Abbildung \ref{img:communication} vereinfacht dargestellte Kommunikationsarchitektur.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics{communication}
+    \caption{Vereinfachte Darstellung der Kommunikationsarchitektur\label{img:communication}}
+\end{figure}
+Grundsätzlich setzt das verwendete Protokoll OpenID connect voraus, dass die Kommunikation zwischen den einzelnen Teilnehmern nicht von dritten im Klartext mitgelesen werden kann. Daher ist es unumgänglich, dass die Kommunikation verschlüsselt ist. Da es sich um Webserver handelt geschieht die Verschlüsselung mit \texttt{HTTPS}.
 \subsection{Umsetzung}
 Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect benötigten Methoden manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein open source Framework zu verwenden.
 
@@ -300,11 +316,11 @@ Da IdentityServer4 seit Oktober 2020 für den Produktiven Einsatz ein Kosteninte
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=.8\linewidth]{auth-flow}
+    \includegraphics[width=.\linewidth]{auth-flow}
     \caption{Authentifizierungsablauf\label{img:auth-flow}}
 \end{figure}
 
-Um die Unterstützung von Form-Auth als auch Windows-Auth zu ermöglichen muss dem Server mitgeteilt werden welche Variante genutzt werden sollte. Dies geschieht über den OpenId Parameter \texttt{scope}. Der Ablauf ist  in (Abb. \ref{img:auth-flow}) veranschaulicht. Falls die Liste an Scopes \texttt{windows\_auth} enthält wird zunächst auf den Windows-Auth Enpoint weitergeleitet. Falls diese Authentifizierung fehlschlägt oder der \texttt{windows\_auth} Scope nicht enthalten ist, wird an den Form-Auth Enpoint verwiesen an dem ein Loginformular mit Benutzername und Passwort zurückgegeben wird.
+Um die Unterstützung von Form-Auth als auch Windows-Auth zu ermöglichen muss dem Server mitgeteilt werden welche Variante genutzt werden sollte. Dies geschieht über den OpenId Parameter \texttt{scope}. Der Ablauf ist  in Abbildung \ref{img:auth-flow} veranschaulicht. Falls die Liste an Scopes \texttt{windows\_auth} enthält wird zunächst auf den Windows-Auth Enpoint weitergeleitet. Falls diese Authentifizierung fehlschlägt oder der \texttt{windows\_auth} Scope nicht enthalten ist, wird an den Form-Auth Enpoint verwiesen an dem ein Loginformular mit Benutzername und Passwort zurückgegeben wird.
 
 Nach erfolgreicher Authentifizierung wird der PKCE Ablauf fortgesetzt indem der Token vorbereitet und mit dem \texttt{code} verknüpft wird. 
 %
