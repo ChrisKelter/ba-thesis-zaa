@@ -31,7 +31,7 @@ Zusätzlich können die von ASP.NET zur Verfügung gestellten Konfigurationen wi
 Der Managementserver muss, wie alle Produkte, konfiguriert werden um den Authentifizierungsserver verwenden zu können. Dazu benötigt es die \texttt{ClientId} unter der das Produkt registriert ist. Die URL unter der der Authentifizierungsserver erreichbar ist wird mit dem \texttt{Authority} Attribut angegeben. Um den Authentifizierungstoken zu lesen wird noch das Verschlüsselungszertifikat mit dem \texttt{EncryptionCertThumbprint} Parameter angegeben
 \\
 Wie auch der Authentifizierungsserver benötigt der Managementserver Zugriff auf die Datenbank. Diese wird auch hier über den \texttt{ConectionString} festgelegt.\\
-Um die Active Directory Synchronisierung zu verwenden müssen für diesen im Objekt \texttt{ActiveDirectory} die Parametern \texttt{Name} und \texttt{Container} festgelegt werden. Das Intervall der Synchronisierung wird im \texttt{ActiveDirectorySyncJob} Parameter mit der Cronjob-Syntax bestimmt.
+Um die Active Directory Synchronisierung zu verwenden müssen für diesen im Objekt \texttt{ActiveDirectory} die Parameter \texttt{Container}, \texttt{Name} und \texttt{ContextType} gesetzt werden. Wie die Paramter gesetzt werden müssen ist auf \url{https://docs.microsoft.com/en-us/dotnet/api/system.directoryservices.accountmanagement.principalcontext} zu entnehmen. Die Parameter \texttt{Username} und \texttt{Password} sind optional. Das Intervall der Synchronisierung wird im \texttt{ActiveDirectorySyncJob} Parameter mit der Cronjob-Syntax bestimmt.
 \\
 Die in \texttt{ProjectDetails} festgelegten Werte werden für Swagger benötigt.
 
@@ -89,4 +89,92 @@ Der Authentifizierungsserver hat einige Schnittstellen, die für die Authentifiz
     \end{itemize}    
 \end{itemize}
  Die API-Dokumentation für den Management Server wird bei starten im Developement Modus von Swashbuckle generiert. Eine Swagger UI ist unter \texttt{/swagger/index.html} verfügbar. Unter \texttt{/swagger/v1/swagger.json} kann eine Beschreibung nach der OpenAPI Specification V3 abgerufen werden.
-\section{Funktionsanleitung}
+\section{Funktionsanleitung des Managementservices}
+\subsection{Anmeldung}
+Für den Zugriff auf den Managmentservice wo Benutzer und Produkte angelegt werden können, ist eine Anmeldung erfoderlich.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{funktionsanleitung/management-anmelden}
+\caption{\label{img:man-login}Funktionsanleitung: Anmeldung}
+\end{figure}
+In Abbildung \ref{img:man-login} ist das Anmeldefenster abgebildet, wo folgendes ausgewählt werden kann:
+\begin{itemize}
+\item \texttt{Angemeldet bleiben}, wenn der Benutzer auch nach dem schließen des Browserfenster am Service angemeldet bleiben soll.
+\item \texttt{Windows Auth}, wenn die Anmeldung am \textit{Authentifizierungs- und Autorisierungsservice} über die Windowsauthentifizierung erfolgen soll. Sollte die Windowsauthentifizierung fehlschlagen, wird auf die formlarbasierte Anmeldung umgeleitet.
+\end{itemize}
+%
+\subsection{Navigation}
+Nach erfolgreicher Anmeldung wird auf die Produktverwaltungsseite (siehe Abbildung \ref{img:man-produkt}) weitergeleitet.
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\linewidth]{funktionsanleitung/management-produkte}
+\caption{\label{img:man-produkt}Funktionsanleitung: Produkteverwaltung}
+\end{figure}
+Durch klicken auf den Namen am rechten oberen Rand wird ein Menü geöffnet, wo zwischen \textit{Benutzer-} und \textit{Produktverwaltung} gewechselt werden kann und die \textit{Abmeldung} vom Service zur Verfügung gestellt wird. 
+%
+\subsection{Produktverwaltung}
+Auf der Produktverwaltungsseite (siehe Abbildung \ref{img:man-produkt}) werden die einzelnen Produkte seitenweise dargestellt. Zu jedem Produkt werden folgende Möglichkeiten geboten:
+\begin{itemize}
+\item Über das \textit{Benutzersymbol} können die Benutzer die dem Produkt zugewiesen wurden geändert werden.
+\item Über das \textit{Stiftsymbol} können die Produktdaten geändert werden.
+\item Über das \textit{Papierkorbsymbol} kann das Produkt gelöscht werden.
+\end{itemize}
+\subsubsection{Neues Produkt anlegen}
+Über den Button \texttt{Neues Produkt} auf der Produktverwaltungsseite (siehe Abbildung \ref{img:man-produkt}  rechts oben) können neue Produkte, über ein Dialogfenster ensprechend Abbildung \ref{img:man-produkt-neu}, erstellt werden.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{funktionsanleitung/management-produkte-neu}
+\caption{\label{img:man-produkt-neu} Funktionsanleitung: Neues Produkt anelgen}
+\end{figure}
+Für ein neues Produkt müssen ein \texttt{Name} und die entsprechenden \texttt{Redirecit Uris} angegeben werden. Die \texttt{Client ID} wird durch das System automatisch erstellt und kann über die Produktverwaltungsseite (Abbildung \ref{img:man-produkt}) abgefragt werden.
+\subsubsection{Produkt bearbeiten}
+Über das \textit{Produkt bearbeiten} Dialogfenster (Abbildung \ref{img:man-produkt-bearbeiten}) können für das jeweilige Produkt der \texttt{Name} und die \texttt{Redirect Uris} geändert werden.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{funktionsanleitung/management-produkte-bearbeiten}
+\caption{\label{img:man-produkt-bearbeiten}Funktionsanleitung: Produkt bearbeiten}
+\end{figure}
+\subsubsection{Benutzer einem Produkt zuweisen}
+Über das \textit{Benutzer zuordnen} Dialogfenster (Abbildung \ref{img:man-produkt-zuordnung}) können Benutzer dem Produkt zugeordnet oder entfernt werden.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{funktionsanleitung/management-produkte-zuordnung}
+\caption{\label{img:man-produkt-zuordnung}Funktionsanleitung: Benutzer Produkte zuordnen}
+\end{figure}
+%
+\subsection{Produktverwaltung}
+Auf der Benutzerverwaltungsseite (siehe Abbildung \ref{img:man-benutzer}) werden die einzelnen Benutzer seitenweise dargestellt.
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\linewidth]{funktionsanleitung/management-benutzer}
+\caption{\label{img:man-benutzer}Funktionsanleitung: Benutzerverwaltung}
+\end{figure}
+Zu jedem Benutzer werden folgende Möglichkeiten geboten:
+\begin{itemize}
+\item Über das \textit{Verbindungssymbol} können die Produkte die dem Benutzer zugewiesen wurden geändert werden.
+\item Über das \textit{Stiftsymbol} können die Benutzerdaten des Benutzers geändert werden.
+\item Über das \textit{Papierkorbsymbol} kann der Benutzer gelöscht werden.
+\end{itemize}
+\subsubsection{Neuen Benutzer anlegen}
+Über den Button \texttt{Neuer Benutzer} auf der Benutzerverwaltungsseite (siehe Abbildung \ref{img:man-benutzer}  rechts oben) können neue Benutzer über ein Dialogfenster ensprechend Abbildung \ref{img:man-benutzer-neu} erstellt werden.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{funktionsanleitung/management-benutzer-neu}
+\caption{\label{img:man-benutzer-neu}Funktionsanleitung: Neuen Benutzer anelgen}
+\end{figure}
+Für einen neuen Benutze müssen alle Felder ausgefüllt werden. Der Benutzer erhält durch das System eine \texttt{ID}, durch die der Benutzer eindeutig identifiziert wird, daher kann der Benutzername im nachhinein auch geändert werden.
+\subsubsection{Benutzer bearbeiten}
+Über das \textit{Benutzer bearbeiten} Dialogfenster (Abbildung \ref{img:man-benutzer-bearbeiten}) können die einzelnen Attribute des Benutzer geändert werden.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{funktionsanleitung/management-benutzer-bearbeiten}
+\caption{\label{img:man-benutzer-bearbeiten}Funktionsanleitung: Benutzer bearbeiten}
+\end{figure}
+Um das Kennwort eines Bentzers zu ändern, muss das neue Kennwort im Feld \texttt{Kennwort} eingegeben werden. Sollte das Feld leer bleiben, bleibt das Kennwort unverändert.
+\subsubsection{Produkte einem Benutzer zuweisen}
+Über das \textit{Produkt zuordnen} Dialogfenster (Abbildung \ref{img:man-benutzer-zuordnung}) können Produkte dem Benutzer zugeordnet oder entfernt werden.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{funktionsanleitung/management-benutzer-zuordnung}
+\caption{\label{img:man-benutzer-zuordnung}Funktionsanleitung: Produkte Benutzer zuordnen}
+\end{figure}
