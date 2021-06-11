@@ -143,32 +143,19 @@ Insgesamt wurden \textbf{129} automatisierte Systemtests geschrieben, von denen 
 %
 % CI
 %
-\section{CI - Oskar}
+\section{Continuous Integration}
+Zur frühzeitigen Erkennung eventueller Fehler beim Verändern des Codes wird Continuous Integration (CI) verwendet. Dabei wird beim Pushen neuer Änderungen in das Repository automatisch validiert, dass diese kein unerwünschtes Verhalten verursachen. Diese Validierung erfolgt in  zwei Schritten. Zunächst werden die einzelnen Teile Kompiliert. Falls dies erfolgreich möglich ist, werden anschließend alle Tests auf Unit und Integrationsebene ausgeführt. Damit diese Validierung auch beachtet wird ist das Projekt entsprechend konfiguriert. Des Hauptbranch \texttt{master} erlaubt kein manuelles hinzufügen von Änderungen. Diese müssen zuerst in einem Separaten Branch erstellt werden und können anschließend mit einem sogenannten Merge Request in den \texttt{master} übernommen werden. Dieser Merge Request kann nur beendet werden, falls alle Validierungen erfolgreich sind.\\
+Damit die Ergebnisse der CI-Pipeline bereits in der Übersicht ersichtlich werden diese über drei Badges angezeigt. Der \texttt{status} Badge gibt das Ergebnis der zuletzt am \texttt{master} ausgeführten Pipeline aus. Mit dem \texttt{coverage} Badge wird die Zeilenabdeckung bei Ausführung der Integrations- und Unittests in Prozent ausgegeben. Der \texttt{thesis} Badge bietet einen Download Link zu der zuletzt kompilierten Bachelorarbeit an.\\
+
+Um diese Validierung ausführen zu können benötigt es eine angemessene Umgebung in der alle Abhängigkeiten installiert sind. Das Kompilieren und Ausführen der Tests benötigt .NET 5 für die Server, NodeJS für das Angular Management Frontend und OpenSSL um Zertifikate zu erstellen. Um diese in der CI-Umgebung bereitzustellen wird ein Docker Image verwendet auf dem diese installiert sind.
  
+ \includeCodeSnippet{docker/Dockerfile}{docker}{Dockerfile}{5-9}
  
- 
- Um das Projekt zu entwickeln wird die GitLab Instanz der LFU verwendet. 
- 
- Die Meilensteine werden mit Fälligkeitsdatum eingetragen und in kleinere Issues unterteilt. 
- Diese Issues werden dann je nach Aufgabengebiet verteilt.
- 
- Zur frühzeitigen Erkennung eventueller Fehler beim Verändern des Codes wird Continuous Integration (CI) verwendet. 
- Die Konfiguration dafür erfolgt in GitLab über die \texttt{.gitlab-ci.yml} Datei.
- 
- Das Kompilieren und Ausführen der Tests benötigt .NET 5, NodeJS und OpenSSL.
- Um diese in der CI-Umgebung bereitzustellen wird ein Docker Image verwendet auf dem diese installiert sind.
- 
- \includeCodeSnippet{docker/Dockerfile}{docker}{Dockerfile}{5-11}
- 
- Dieses baut auf dem offiziellen .NET sdk 5.0 Docker Image auf und installiert über die in Alpine Linux integrierte Paketverwaltung apk die benötigten Abhängigkeiten.
- Um dieses Dockerfile in der Gitlab-CI Umgebung nutzen zu können muss es lokal gebaut und anschließend in die Gitlab Container-Registry des Projektes gepusht werden.
- Dies könnte auch automatisiert über einen weiteren CI-Job geschehen, durch die Konfiguration der Firewall sind jedoch die apk Resourcen nicht erreichbar.
- 
- Für das Kompilieren der Latex These wird das Docker Image \texttt{blang/latex} verwendet. 
- Auf diesem sind die benötigten Voraussetzungen vorinstalliert um die Arbeit mit \texttt{latexmk} zu kompilieren.
- \\
- 
- Die CI-Konfiguration besteht aus zwei sogenannten Stages:
+Das Image baut auf dem offiziellen .NET sdk 5.0 Docker Image auf und installiert über die in Alpine Linux integrierte Paketverwaltung apk die benötigten Abhängigkeiten. Damit dieses Dockerfile in der Gitlab-CI Umgebung genutzt werden kann muss es lokal gebaut und anschließend in die Gitlab Container-Registry des Projektes gepusht werden. Dies könnte auch automatisiert über einen weiteren CI-Job geschehen, durch die Konfiguration der Firewall der Gitlab Instanz der Universität Innsbruck sind jedoch die apk Resourcen nicht erreichbar.
+
+Das Kompilieren der These selbst benötigt diese Abhängigkeiten nicht, sondern lediglich eine Latexinstallation. Dazu wird das Docker Image \texttt{blang/latex} verwendet.  Dieses beinhaltet eine vollständige TexLive Instanz. Auf diesem sind die benötigten Voraussetzungen vorinstalliert um die Bachelorarbeit mit \texttt{latexmk} zu kompilieren.\\
+
+Die Konfiguration für CI erfolgt in GitLab über die \texttt{.gitlab-ci.yml} Datei und besteht aus zwei sogenannten Stages:
  \begin{itemize}
      \item[build] Kompiliervorgang
      
@@ -179,15 +166,18 @@ Insgesamt wurden \textbf{129} automatisierte Systemtests geschrieben, von denen 
  \end{itemize}
  
  Um die benötigte Zeit des Kompiliervorganges des Frontends deutlich zu verkürzen werden die npm Module im Cache zwischengespeichert.
- So müssen nicht bei jedem Vorgang alle Abhängigkeiten aufs neue Heruntergeladen werden.
+ So müssen nicht bei jedem Vorgang alle Abhängigkeiten erneut heruntergeladen werden.
  
- \includeCodeSnippet{.gitlab-ci.yml}{gitlab-ci}{NPM Cache Konfiguration -- .gitlab-ci.yml}{42-46}
+ \includeCodeSnippet{.gitlab-ci.yml}{gitlab-ci}{Job für Kompiliervorgang des Managementfrontends -- \texttt{.gitlab-ci.yml}}{42-59}
  
- Die jeweiligen Jobs werden nur ausgeführt, falls Änderungen in den zugehörige Dateien vorgenommen wurden.
- Dies geschieht über den \texttt{only:changes} Parameter.
- \includeCodeSnippet{.gitlab-ci.yml}{gitlab-ci}{only:changes -- gitlab-ci.yml}{23-29}
+Um das Ausführen der Pipeline weiter zu beschleunigen werden die jeweiligen Jobs nur ausgeführt, falls Änderungen in den zugehörige Dateien vorgenommen wurden.
+Dies geschieht über den \texttt{only:changes} Parameter wie in Codeausschnitt \ref{lst:.gitlab-ci.yml} am Beispiel des Kompilierjobs des Frontends zu sehen ist.
  
- Um die Testabdeckung auszugeben werden die tests mit dem Befehl \texttt{dotnet test /p:CollectCoverage=true} ausgeführt. Zum Parsen der Ausgabe kommt folgender Reg~Ex Ausdruck zum Einsatz: \verb#\| Total[^|]*\|[^|]*\s+([\d\.]+)#\\
- Dieser ermittelt die gesamte Zeilenabdeckung des Auth und Management Codes.
+ Um die Testabdeckung auszugeben werden die Tests mit dem Befehl \texttt{dotnet test /p:CollectCoverage=true} ausgeführt. Zum Parsen der Ausgabe kommt folgender Reg~Ex Ausdruck zum Einsatz: \verb#\| Total[^|]*\|[^|]*\s+([\d\.]+)#. Dieser ermittelt die gesamte Zeilenabdeckung des Auth und Management Codes.
 \\
-Für den Angular Teil des Management Servers wird neben dem Kompiliervorgang noch der Angular Code Linter ausgeführt, der auf einige Codeprobleme aufmerksam macht.
+
+Für den Angular Teil des Management Servers wird neben dem Kompiliervorgang noch \texttt{audit} und \texttt{lint} ausgeführt.
+\begin{itemize}
+\item [\texttt{audit}] Überprüft alle Pakete und deren Abhängigkeiten auf bekannte Sicherheitsprobleme. Falls Problematische Pakete eingebunden sind schlägt der Job fehl und diese Abhängigkeiten müssen entweder aktualisiert oder durch Alternativen ersetzt werden.
+\item [\texttt{lint}] Führt eine statische Analyse des gesamten Quellcodes aus um auf eventuelle Fehler und Inkonsistenzen aufmerksam zu machen. Auch hier schlägt der Job fehl und die Fehler müssen ausgebessert werden bevor der Merge Request als gültig wahrgenommen wird.
+\end{itemize}
