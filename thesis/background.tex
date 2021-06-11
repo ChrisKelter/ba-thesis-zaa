@@ -1,8 +1,20 @@
 \chapter{Hintergrund und Related Work}
-\section{Authentifizierungsserver - Oskar}
-Die Firma InfPro IT Solutions GmbH bietet zurzeit 3 Hauptprodukte an. Dies sind jeweils Managementsysteme für Dokumente \textit{dotiga}, Transport \textit{translogica} und Lager \textit{wahouga}. Jedes dieser Systeme hat ein eigenes Backend und einige verschiedene Clientapplikationen. Die einzelnen Backend Server haben ihre eigene Benutzerdatenbank inklusive individueller Autorisierung, Authentifizierung und Nutzerverwaltung. Diese Produkte werden jedoch nicht nur einzeln bei Endkunden eingesetzt, sondern auch als Kombinationspaket mit Clients die auf Backends verschiedener Produkte zugreifen können.
-
-Aus diesem Grund ist eine Zentralisierung der Autorisierung, Authentifizierung und Benutzerverwaltung eine naheliegende Idee mit einigen Vorteilen. Der Verwaltungsaufwand wird reduziert, da Benutzer nur mehr an einer Zentralen Stelle verwaltet werden und anschließend für jedes berechtigte Produkt zur Verfügung stehen. Auch die Nutzung verschiedener Produkte mit einem einzelnen Client wird vereinfacht.
+\section{Single Sign On}
+Das Verschieben der Verantwortlichkeit von Authentifizierung, Autorisierung und Benutzerverwaltung auf ein zentrales System wird auch Single Sign ON genannt. SSO bietet die Vorteile, dass der Aufwand sowohl in der Entwicklung als auch im Betrieb sinkt. Da Benutzer sich nur über einen Mechanismus anmelden können steht bei jedem Produkt die selbe bekannte Benutzeroberfläche zur Verfügung. Durch das zentrale verwalten der Benutzerdaten kann es zu keinen Inkonsistenzen zwischen den einzelnen Produkten kommen und Änderungen müssen nur in einem System vorgenommen werden, anstatt in jedem einzelnen. 
+Radha und Hitha Reddy \cite{SSO} unterscheiden in ihrer Survey Single Sign on Methoden nach vier Kategorien.\begin{itemize}
+    \item Einsatzort\\
+    Beim Einsatzort wird unterschieden in reine Verwendung im Internen Netzwerk, übergreifende Nutzung mit internen Netzwerken weiterer Unternehmen oder \linebreak Verfügbarkeit im gesamten Internet.\\
+    Bei dieser Arbeit ist ein System gewünscht um SSO für Betriebsinterne Anwendungen zu ermöglichen. Aus diesem Grund wird eine Lösung für Interne Netzwerke gesucht. Der zugriff aus Fremdnetzen kann somit beispielsweise über die Firewall deaktiviert werden. 
+    \item Art der Architektur\\
+    Bei der Architektur wird zwischen simpel und komplex unterschieden. Simpel bedeutet in diesem Kontext, dass eine einzige Instanz die Autorität besitzt Benutzerdaten zur Verfügung zu stellen. Dahingegen ist es bei komplexen Architekturen möglich mehrere solcher Instanzen zu verwenden.\\
+    Da in diesem Firmennetzwerk kein bedarf für weitere Authentifizierungsinstanzen besteht, kann hier eine simple Architektur verwendet werden.
+    \item Zugangsdaten der Nutzer
+    Die Unterscheidung von Zugangsdaten mit denen sich Benutzer gegenüber den individuellen Services Autorisieren können besteht darin ob für jedes System, das mit SSO verwendbar sein sollte, die gleiche Art der Autorisierung möglich ist, oder ob diese jeweils unterschiedliche Zugangsdaten benötigen.\\
+    Die Firmeninternen Programme werden alle selbst entwickelt. Deshalb ist es möglich und ratsam einen einzigen Mechanismus für alle Produkte zu verwenden. Dies reduziert die Komplexität und somit auch Fehleranfälligkeit erheblich.
+    \item Art der Zugangsdaten
+    Bei Einheitlichen Zugangsdaten kann nun noch unterschieden werden ob Tokens oder Schlüsselpaare verwendet werden. Tokens werden nach erfolgreicher Authentifizierung an den Client ausgestellt. Dieser sendet den Token bei Anfragen an Produkte mit. Die Anwendungen müssen anschließend diese Tokens überprüfen um sicherzugehen ob ein Benutzer Autorisiert ist. Bei einer Verwendung von Schlüsselpaaren erhält der Client einen öffentlichen und privaten Schlüssel. Mit dem privaten werden Anfragen Verschlüsselt. Die Produkte müssen mit dem Öffentlichen Schlüssel des Benutzers überprüfen ob dessen Ursprung legitim ist. \\
+    Ein Großteil der eingesetzten Produkte besitzt Webclients. Deshalb bieten sich Tokenbasierte Zugangsdaten an. Diese können im \texttt{Authorization} Header jeder Anfrage an Server der verschiedenen Produkte übergeben werden.
+\end{itemize}
 \section{Related Work - Christopher}
 \begin{itemize}
 \item Okta https://www.okta.com/ (OpenID Connect, SAML => SSO)but not On premise
