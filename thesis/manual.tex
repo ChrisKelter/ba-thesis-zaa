@@ -2,12 +2,12 @@
 
 \section{Systemanforderungen}
 \subsection{Server}
-Die beiden Server benötigen eine gemeinsame Datenbank. Diese muss vom Entity Framework Core 5.0 unterstützt werden. Eine Liste der unterstützten Datenbank Anbindungen befindet sich auf \url{https://docs.microsoft.com/en-us/ef/core/providers}. Um Windows Auth untersützen zu können muss der Authentifizierungsserver mit Microsoft Internet Information Services (IIS) gehostet werden. Zum Verwenden des automatisierten Nutzerimport wird ein Active Directory Server benötigt.
+Die beiden Server benötigen eine gemeinsame Datenbank. Diese muss vom Entity Framework Core 5.0 unterstützt werden. Eine Liste der unterstützten Datenbank Anbindungen befindet sich auf \url{https://docs.microsoft.com/en-us/ef/core/providers}. Um Windows Auth unterstützen zu können muss der Authentifizierungsserver mit Microsoft Internet Information Services (IIS) gehostet werden. Zum Verwenden des automatisierten Nutzerimport wird ein Active Directory Server benötigt.
 
 \subsection{Managementclient}
 Um den User- und Produktmanager zu verwenden wird ein Browser mit aktiviertem Javascript benötigt, der Angular unterstützt. Dazu zählen die neuesten Versionen von Chrome, Firefox, Edge und Safari.
 \subsection{Windows Forms Client}
-Um einen Windows Forms Client verwenden zu können ist es nötig einen Webbrowser einzubinden. Dazu wird in der Beispielimplementierung \texttt{WebView2} verwendet. WebView2 ist unter Windows 10, Windows 8.1 und Windows 7 unterstützt und benötigt die Installation der \texttt{Microsoft Edge WebView2 Runtime}. Die Installationsdatei dazu ist unter \url{https://developer.microsoft.com/en-us/microsoft-edge/webview2} verfügbbar. 	
+Um einen Windows Forms Client verwenden zu können ist es nötig einen Webbrowser einzubinden. Dazu wird in der Beispielimplementierung \texttt{WebView2} verwendet. WebView2 ist unter Windows 10, Windows 8.1 und Windows 7 unterstützt und benötigt die Installation der \texttt{Microsoft Edge WebView2 Runtime}. Die Installationsdatei dazu ist unter \url{https://developer.microsoft.com/en-us/microsoft-edge/webview2} verfügbar. 	
 \section{Konfiguration}
 
 Die Konfiguration erfolgt für die Server über die jeweilige \texttt{appsettings.json} Datei und für das Management-Frontend über die \texttt{environment.prod.ts}
@@ -91,7 +91,7 @@ Der Authentifizierungsserver hat einige Schnittstellen, die für die Authentifiz
  Die API-Dokumentation für den Management Server wird bei starten im Developement Modus von Swashbuckle generiert. Eine Swagger UI ist unter \texttt{/swagger/index.html} verfügbar. Unter \texttt{/swagger/v1/swagger.json} kann eine Beschreibung nach der OpenAPI Specification V3 abgerufen werden.
 \section{Funktionsanleitung des Managementservices}
 \subsection{Anmeldung}
-Für den Zugriff auf den Managmentservice wo Benutzer und Produkte angelegt werden können, ist eine Anmeldung erfoderlich.
+Für den Zugriff auf den Managementservice wo Benutzer und Produkte angelegt werden können, ist eine Anmeldung erforderlich.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.7\linewidth]{funktionsanleitung/management-anmelden}
@@ -100,7 +100,7 @@ Für den Zugriff auf den Managmentservice wo Benutzer und Produkte angelegt werd
 In Abbildung \ref{img:man-login} ist das Anmeldefenster abgebildet, wo folgendes ausgewählt werden kann:
 \begin{itemize}
 \item \texttt{Angemeldet bleiben}, wenn der Benutzer auch nach dem schließen des Browserfenster am Service angemeldet bleiben soll.
-\item \texttt{Windows Auth}, wenn die Anmeldung am \textit{Authentifizierungs- und Autorisierungsservice} über die Windowsauthentifizierung erfolgen soll. Sollte die Windowsauthentifizierung fehlschlagen, wird auf die formlarbasierte Anmeldung umgeleitet.
+\item \texttt{Windows Auth}, wenn die Anmeldung am \textit{Authentifizierungs- und Autorisierungsservice} über die Windowsauthentifizierung erfolgen soll. Sollte die Windowsauthentifizierung fehlschlagen, wird auf die formularbasierte Anmeldung umgeleitet.
 \end{itemize}
 %
 \subsection{Navigation}
@@ -108,7 +108,7 @@ Nach erfolgreicher Anmeldung wird auf die Produktverwaltungsseite (siehe Abbildu
 \begin{figure}[H]
 \centering
 \includegraphics[width=1\linewidth]{funktionsanleitung/management-produkte}
-\caption{\label{img:man-produkt}Funktionsanleitung: Produkteverwaltung}
+\caption{\label{img:man-produkt}Funktionsanleitung: Produktverwaltung}
 \end{figure}
 Durch klicken auf den Namen am rechten oberen Rand wird ein Menü geöffnet, wo zwischen \textit{Benutzer-} und \textit{Produktverwaltung} gewechselt werden kann und die \textit{Abmeldung} vom Service zur Verfügung gestellt wird. 
 %
@@ -120,13 +120,13 @@ Auf der Produktverwaltungsseite (siehe Abbildung \ref{img:man-produkt}) werden d
 \item Über das \textit{Papierkorbsymbol} kann das Produkt gelöscht werden.
 \end{itemize}
 \subsubsection{Neues Produkt anlegen}
-Über den Button \texttt{Neues Produkt} auf der Produktverwaltungsseite (siehe Abbildung \ref{img:man-produkt}  rechts oben) können neue Produkte, über ein Dialogfenster ensprechend Abbildung \ref{img:man-produkt-neu}, erstellt werden.
+Über den Button \texttt{Neues Produkt} auf der Produktverwaltungsseite (siehe Abbildung \ref{img:man-produkt}  rechts oben) können neue Produkte, über ein Dialogfenster entsprechend Abbildung \ref{img:man-produkt-neu}, erstellt werden.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.5\linewidth]{funktionsanleitung/management-produkte-neu}
-\caption{\label{img:man-produkt-neu} Funktionsanleitung: Neues Produkt anelgen}
+\caption{\label{img:man-produkt-neu} Funktionsanleitung: Neues Produkt anlegen}
 \end{figure}
-Für ein neues Produkt müssen ein \texttt{Name} und die entsprechenden \texttt{Redirecit Uris} angegeben werden. Die \texttt{Client ID} wird durch das System automatisch erstellt und kann über die Produktverwaltungsseite (Abbildung \ref{img:man-produkt}) abgefragt werden.
+Für ein neues Produkt müssen ein \texttt{Name} und die entsprechenden \texttt{Redirect Uris} angegeben werden. Die \texttt{Client ID} wird durch das System automatisch erstellt und kann über die Produktverwaltungsseite (Abbildung \ref{img:man-produkt}) abgefragt werden.
 \subsubsection{Produkt bearbeiten}
 Über das \textit{Produkt bearbeiten} Dialogfenster (Abbildung \ref{img:man-produkt-bearbeiten}) können für das jeweilige Produkt der \texttt{Name} und die \texttt{Redirect Uris} geändert werden.
 \begin{figure}[H]
@@ -156,13 +156,13 @@ Zu jedem Benutzer werden folgende Möglichkeiten geboten:
 \item Über das \textit{Papierkorbsymbol} kann der Benutzer gelöscht werden.
 \end{itemize}
 \subsubsection{Neuen Benutzer anlegen}
-Über den Button \texttt{Neuer Benutzer} auf der Benutzerverwaltungsseite (siehe Abbildung \ref{img:man-benutzer}  rechts oben) können neue Benutzer über ein Dialogfenster ensprechend Abbildung \ref{img:man-benutzer-neu} erstellt werden.
+Über den Button \texttt{Neuer Benutzer} auf der Benutzerverwaltungsseite (siehe Abbildung \ref{img:man-benutzer}  rechts oben) können neue Benutzer über ein Dialogfenster entsprechend Abbildung \ref{img:man-benutzer-neu} erstellt werden.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.5\linewidth]{funktionsanleitung/management-benutzer-neu}
-\caption{\label{img:man-benutzer-neu}Funktionsanleitung: Neuen Benutzer anelgen}
+\caption{\label{img:man-benutzer-neu}Funktionsanleitung: Neuen Benutzer anlegen}
 \end{figure}
-Für einen neuen Benutze müssen alle Felder ausgefüllt werden. Der Benutzer erhält durch das System eine \texttt{ID}, durch die der Benutzer eindeutig identifiziert wird, daher kann der Benutzername im nachhinein auch geändert werden.
+Für einen neuen Benutzer müssen alle Felder ausgefüllt werden. Der Benutzer erhält durch das System eine \texttt{ID}, durch die der Benutzer eindeutig identifiziert wird, daher kann der Benutzername im Nachhinein auch geändert werden.
 \subsubsection{Benutzer bearbeiten}
 Über das \textit{Benutzer bearbeiten} Dialogfenster (Abbildung \ref{img:man-benutzer-bearbeiten}) können die einzelnen Attribute des Benutzer geändert werden.
 \begin{figure}[H]
@@ -170,7 +170,7 @@ Für einen neuen Benutze müssen alle Felder ausgefüllt werden. Der Benutzer er
 \includegraphics[width=0.5\linewidth]{funktionsanleitung/management-benutzer-bearbeiten}
 \caption{\label{img:man-benutzer-bearbeiten}Funktionsanleitung: Benutzer bearbeiten}
 \end{figure}
-Um das Kennwort eines Bentzers zu ändern, muss das neue Kennwort im Feld \texttt{Kennwort} eingegeben werden. Sollte das Feld leer bleiben, bleibt das Kennwort unverändert.
+Um das Kennwort eines Benutzers zu ändern, muss das neue Kennwort im Feld \texttt{Kennwort} eingegeben werden. Sollte das Feld leer bleiben, bleibt das Kennwort unverändert.
 \subsubsection{Produkte einem Benutzer zuweisen}
 Über das \textit{Produkt zuordnen} Dialogfenster (Abbildung \ref{img:man-benutzer-zuordnung}) können Produkte dem Benutzer zugeordnet oder entfernt werden.
 \begin{figure}[H]

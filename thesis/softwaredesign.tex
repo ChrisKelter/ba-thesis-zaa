@@ -1,8 +1,8 @@
 \chapter{Softwaredesign}
 \section{Anforderungen}
-Der zentrale Authentifizierungs- und Autorisierungsservice soll Benutzer anhand einer klassichen \texttt{formularbasierten Authentifizierung} mit Benutzername und Kennwort als auch mithilfe der \texttt{Windows Authentifizierung} authentifizieren. Die Autorisierung soll Anhand eines \texttt{Tokens}, der nach erfolgreicher Authentifizierung erstellt wird erfolgen. Dieser Token soll möglichst kompakt gehalten werden und die Produkte enthalten, die dem authentifzierten Benutzer vorab zugewiesen wurden. \\
-Für die Verwaltung der Benutzer- und Produktdaten und die zuordnung zwischen Benutzer und Produkten soll über eine Webanwendung ermöglicht werden und die Daten sollen auf einem \texttt{Microsoft SQL Server} persitent abgespeichert werden. Außerdem soll der Service, die Funktionaliät bieten, Benutzer aus einem \texttt{Active Directory} zu importieren bzw. die Benutzerdaten zu aktualisieren.  \\ \\
-Der Authentifizuierungs- und Autorisierungsmechanismus sollte über folgende Technologien möglich sein:
+Der zentrale Authentifizierungs- und Autorisierungsservice soll Benutzer anhand einer klassischen \texttt{formularbasierten Authentifizierung} mit Benutzername und Kennwort als auch mithilfe der \texttt{Windows Authentifizierung} authentifizieren. Die Autorisierung soll Anhand eines \texttt{Tokens}, der nach erfolgreicher Authentifizierung erstellt wird erfolgen. Dieser Token soll möglichst kompakt gehalten werden und die Produkte enthalten, die dem authentifizierten Benutzer vorab zugewiesen wurden. \\
+Für die Verwaltung der Benutzer- und Produktdaten und die Zuordnung zwischen Benutzer und Produkten soll über eine Webanwendung ermöglicht werden und die Daten sollen auf einem \texttt{Microsoft SQL Server} persistent abgespeichert werden. Außerdem soll der Service, die Funktionalität bieten, Benutzer aus einem \texttt{Active Directory} zu importieren bzw. die Benutzerdaten zu aktualisieren.  \\ \\
+Der Authentifizierungs- und Autorisierungsmechanismus sollte über folgende Technologien möglich sein:
 \begin{itemize}
 \item \textbf{Windows Presentation Foundation (WPF)} und \textbf{Windows Forms}\\
 Grafik-Frameworks des .NET Frameworks.
@@ -11,7 +11,7 @@ JavaScript Webframework
 \item \textbf{Angular}\\
 TypeScript Webframework
 \end{itemize}
-Außerdem soll die Anwendung einen Mechanismus zur Verfügung stellen, der dafür sorgt, dass die Benutzerdaten zwischen dem zentralen Authentifizierungs- und Autorisierungsservice und den einzlenen Produkten \texttt{synchron} sind.
+Außerdem soll die Anwendung einen Mechanismus zur Verfügung stellen, der dafür sorgt, dass die Benutzerdaten zwischen dem zentralen Authentifizierungs- und Autorisierungsservice und den einzelnen Produkten \texttt{synchron} sind.
 \section{Anwendungsfälle}
 Anhand der Anforderungen wurde das System entsprechend in Abbildung. \ref{img:system_parts} dargestellt in zwei Teile aufgeteilt. \\
 \begin{figure}[h!]
@@ -19,12 +19,12 @@ Anhand der Anforderungen wurde das System entsprechend in Abbildung. \ref{img:sy
     \includegraphics[width=.8\linewidth]{systemdesign_parts}
     \caption{Softwaredesign: Systemteile\label{img:system_parts}}
 \end{figure}
-\subsection{Authentifizierungs- und Authorisierungsservice}
-Der Authentifizierungs- und Authorisierungsservice bietet wie in den Anwendungsfällen in Abbildung \ref{img:use-case-auth} dargestellt, die Funktionalität, dass sich Nutzer anmelden können um auf Produkte zugriff zu haben.
+\subsection{Authentifizierungs- und Autorisierungsservice}
+Der Authentifizierungs- und Autorisierungsservice bietet wie in den Anwendungsfällen in Abbildung \ref{img:use-case-auth} dargestellt, die Funktionalität, dass sich Nutzer anmelden können um auf Produkte zugriff zu haben.
 \begin{figure}[h!]
     \centering
     \includegraphics[width=.8\linewidth]{use-case-auth}
-    \caption{Softwaredesign: Anwendungsfälle des Authentifizierungs- und Authoriserungsservices} \label{img:use-case-auth}
+    \caption{Softwaredesign: Anwendungsfälle des Authentifizierungs- und Autorisierungsservice s} \label{img:use-case-auth}
 \end{figure}
 \subsubsection{Akteure}
 \begin{itemize}
@@ -32,7 +32,7 @@ Der Authentifizierungs- und Authorisierungsservice bietet wie in den Anwendungsf
     \item \texttt{Produktserver} Der Server des Produktes, das der \texttt{Nutzer} verwenden möchte.
 \end{itemize}
 \subsubsection{Spezifikation}
-In der Spezifikation werden die Hauptszenarien bezüglich des \texttt{ Authentifizierungs- und Authoriserungsservices} näher erläutert.
+In der Spezifikation werden die Hauptszenarien bezüglich des \texttt{ Authentifizierungs- und Autorisierungsservices} näher erläutert.
 %
 \begin{table}[H]
 \renewcommand{\arraystretch}{1.2}
@@ -85,7 +85,7 @@ Alternativszenarien &
     Kurzbeschreibung & Ein angemeldeter Benutzer sollte in der Lage sein im Client eines Produktes angezeigt zu bekommen.\\
     Akteure & Benutzer \\
     Vorbedingungen & Der Benutzer ist angemeldet\\
-    Auslösendes Ereignis & Der Benutzer öffnet in einem Podukt eine Ansicht in der Benutzerdaten angezeigt werden.\\ 
+    Auslösendes Ereignis & Der Benutzer öffnet in einem Produkt eine Ansicht in der Benutzerdaten angezeigt werden.\\ 
     Ergebnis & Der Benutzer sieht seine Nutzerdaten. \\
     Hauptszenario & 1. Die Nutzerdaten werden aus dem Identity Token ausgelesen.\newline
     2. Die Nutzerdaten werden dem Benutzer angezeigt.\\
@@ -157,11 +157,11 @@ Alternativszenarien &
 \newpage
 %
 \subsection{Managementservice}
-Der \texttt{Managementservice} bietet wie in den Anwendungsfällen in Abbildung \ref{img:usecases_management} dargestellt, die funktionalität, die Benutzer und Produkte zu verwalten.
+Der \texttt{Managementservice} bietet wie in den Anwendungsfällen in Abbildung \ref{img:usecases_management} dargestellt, die Funktionalität, die Benutzer und Produkte zu verwalten.
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{use-case-management}
-    \caption{Softwaredesign: Anwendugnsfälle des Managementservicees \label{img:usecases_management}}
+    \caption{Softwaredesign: Anwendungsfälle des Managementservices \label{img:usecases_management}}
 \end{figure}
 \subsubsection{Akteure}
 \begin{itemize}
@@ -182,11 +182,11 @@ In der Spezifikation werden die Hauptszenarien bezüglich der \texttt{An- und Ab
 \textbf{Name} & \textbf{Anmeldung} \\ \hline
 Kurzbeschreibung & Anmeldung eines Benutzers am Managementservices. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer befindet sich auf der Anmeldungsseite des Managmentserves und ist noch nicht angemeldet. \\
-Auslösendes Ereignis & Der Benutzer initiert den Anmeldungsvorgang  \\ 
+Vorbedingungen & Managementnutzer befindet sich auf der Anmeldeseite des Managementservers und ist noch nicht angemeldet. \\
+Auslösendes Ereignis & Der Benutzer initiiert den Anmeldevorgang  \\ 
 Ergebnis & Der Benutzer wird erfolgreich angemeldet und befindet sich auf der Administrationsseite des Managementservices. \\
-Hauptszenario & 1. Überprüfen ob \texttt{Angemeldet bleiben} gesetzt wurde. 2. Überprüfen ob Anmeldung mithilfe der \texttt{Windows Authentifizierung} erfolgen soll. 3. Benutzerauthentifizierung über den \texttt{Authentifizierungs- und Authorisierungservice} 4. Weiterleitung auf die Administrationsseite des Managmenentservices. \\
-Alternativszenarien & Benutzerauthentifizierung über den \texttt{Authentifizierungs- und Authorisierungservice} fehlgeschlagen.\\ \hline
+Hauptszenario & 1. Überprüfen ob \texttt{Angemeldet bleiben} gesetzt wurde. 2. Überprüfen ob Anmeldung mithilfe der \texttt{Windows Authentifizierung} erfolgen soll. 3. Benutzerauthentifizierung über den \texttt{Authentifizierungs- und Autorisierungsservice} 4. Weiterleitung auf die Administrationsseite des Managementservices. \\
+Alternativszenarien & Benutzerauthentifizierung über den \texttt{Authentifizierungs- und Autorisierungsservice} fehlgeschlagen.\\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
 \caption{\label{tab:usecase-spec-manLogin}Anwendungsfall Spezifikation: Anmeldung am Managementservice}
@@ -199,9 +199,9 @@ Alternativszenarien & Benutzerauthentifizierung über den \texttt{Authentifizier
 \textbf{Name} & \textbf{Abmeldung} \\ \hline
 Kurzbeschreibung & Benutzer meldet sich am Managementservice ab. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer befindet sich auf der Anmeldungsseite des Managmentserves und ist noch nicht angemeldet. \\
-Auslösendes Ereignis & Der Managementnutzer initiert den Anmeldungsvorgang  \\ 
-Ergebnis & Der Benutzer wird erfolgreich abgemeldet und befindet sich auf der Anmeldungsseite des Managementservices. \\
+Vorbedingungen & Managementnutzer befindet sich auf der Anmeldeseite des Managementservers und ist noch nicht angemeldet. \\
+Auslösendes Ereignis & Der Managementnutzer initiiert den Anmeldevorgang  \\ 
+Ergebnis & Der Benutzer wird erfolgreich abgemeldet und befindet sich auf der Anmeldeseite des Managementservices. \\
 Hauptszenario & Benutzer wird abgemeldet und auf die Anmeldungsseite weitergeleitet. \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
@@ -244,7 +244,7 @@ Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang
 Ergebnis & Die Attribute des Benutzers werden geändert. \\
 Hauptsenzario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Überprüfen ob ein neues Kennwort für den Benutzer gesetzt wurde. 3. Benutzer mit den geänderten Attributen speichern. 4. Hinweis anzeigen, dass er Benutzer erfolgreich gespeichert wurde. \\
 Alternativszenarien &
-  $\bullet$ Mindestens ein erfoderliches Attribute wurde nicht gesetzt.\newline
+  $\bullet$ Mindestens ein erforderliches Attribute wurde nicht gesetzt.\newline
   $\bullet$ Benutzer mit angegeben Benutzernamen existiert bereits.
 \\ \hline
 \end{tabular}
@@ -277,7 +277,7 @@ Alternativszenarien &
 \textbf{Name} & \textbf{Produkte zuweisen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einem Benutzer ausgewählte Produkte zugewiesen werden.   \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagment} Seite der Webanwendung \\
+Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Produktzuweisungsvorgang  \\ 
 Ergebnis & Dem Benutzer werden die gewählten Produkte zugewiesen. \\
 Hauptszenario & 1. Die Produkte werden aus einer filterbaren Liste ausgewählt. 2. Die ausgewählten Produkte werden dem Benutzer zugeordnet. 3. Hinweis anzeigen, dass die Produkte dem Benutzer erfolgreich zugeordnet wurden.\\ \hline
@@ -378,7 +378,7 @@ Akteure & Scheduler \\
 Vorbedingungen & Verbindung zum Active Directory hergestellt. \\
 Auslösendes Ereignis & Scheduler initiiert einen Importvorgang. \\ 
 Ergebnis & Liste an Benutzern wird persistent abgespeichert. \\
-Hauptszenario & 1. Liste an Benutzern ermitteln, die Importiert werden sollen. 2. Für jeden Benutzer überprüfen ob das Attribut WindowsIdentiy gesetzt ist. 2. Für jeden Benutzer Überprüfen ob ein Benutzer mit dem gegebenen Benutzername bereits existiert 3. Für jeden Benutzer überprüfen, ob ein Benutzer mit der gegeben WindowsIdentiy bereits existiert 4. Benutzer werden gespeichert \\
+Hauptszenario & 1. Liste an Benutzern ermitteln, die Importiert werden sollen. 2. Für jeden Benutzer überprüfen ob das Attribut WindowsIdentity gesetzt ist. 2. Für jeden Benutzer Überprüfen ob ein Benutzer mit dem gegebenen Benutzername bereits existiert 3. Für jeden Benutzer überprüfen, ob ein Benutzer mit der gegeben WindowsIdentity bereits existiert 4. Benutzer werden gespeichert \\
 Alternativszenarien &
   $\bullet$ WindowsIdentity Attribute wurde nicht gesetzt\newline
   $\bullet$ Benutzer  mit Benutzername existiert bereits\newline
@@ -399,7 +399,7 @@ Akteure & Scheduler \\
 Vorbedingungen & Verbindung zum Active Directory hergestellt. \\
 Auslösendes Ereignis & Scheduler initiiert einen Aktualisierungsvorgang. \\ 
 Ergebnis & Liste an Benutzern wird aktualisiert abgespeichert. \\
-Hauptszenario & 1. Liste an Benutzern ermitteln, die aktualisiert werden sollen. 2. Für jeden Benutzer überprüfen ob das Attribut WindowsIdentiy des Benutzers aus dem Active Directrory äquivalent zum bereits abgespeicherten Benutzer ist. 3. Für jeden Benutzer Überprüfen ob die Benutzerdaten aus dem Active Directory aktueller sind, als die Benutzerdaten des abgespeicherten Benutzers. 4. Benutzer werden gespeichert \\
+Hauptszenario & 1. Liste an Benutzern ermitteln, die aktualisiert werden sollen. 2. Für jeden Benutzer überprüfen ob das Attribut WindowsIdentity des Benutzers aus dem Active Directory äquivalent zum bereits abgespeicherten Benutzer ist. 3. Für jeden Benutzer Überprüfen ob die Benutzerdaten aus dem Active Directory aktueller sind, als die Benutzerdaten des abgespeicherten Benutzers. 4. Benutzer werden gespeichert \\
 Alternativszenarien & 
   $\bullet$ WindowsIdentity Attribute aus Active Directory stimmt mit abgespeicherten Benutzer nicht überein.\newline
   $\bullet$  Benutzerdaten des abgespeicherten Benutzers sind aktueller als Benutzerdaten aus dem Active Directory
