@@ -290,11 +290,11 @@ Zusätzlich muss in den \texttt{iisSettings} der \texttt{launchSettings.json} Da
 Für ein funktionierendes Gesamtsystem bedarf es gewisser Kommunikation zwischen den einzelnen Produkten und dem Authentifizierungs- und Autorisierungsserver. Die Management Komponente funktioniert in dieser Betrachtung wie ein beliebiges Produkt. 
 Zur Kommunikation gibt es hier verschiedene Ansätze.
 \begin{itemize}
-    \item [A] Client kommuniziert ausschließlich mit seinem Produktserver. Dieser nimmt die Anmeldedaten des Client entgegen und leitet sie an den Authserver weiter. Der Authserver bestätigt die Anmeldedaten und antwortet dem Produktserver ob der Benutzer autorisiert ist.
-    \item [B] Client kommuniziert mit Produkt und Authserver. Beim Authserver wird die Anmeldung durchgeführt. Nach erfolgereicher Anmeldung erhält der Client eine Bestätigung. Bei einer Anfrage an den Produktserver wird auch diese Bestätigung übermittelt.
+    \item [A] Client kommuniziert ausschließlich mit seinem Produktserver. Dieser nimmt die Anmeldedaten des Clients entgegen und leitet sie an den Authserver weiter. Der Authserver bestätigt die Anmeldedaten und antwortet dem Produktserver ob der Benutzer autorisiert ist.
+    \item [B] Client kommuniziert mit Produkt- und Authentifizierungsserver. Beim Authentifizierungsserver wird die Anmeldung durchgeführt. Nach erfolgreicher Anmeldung erhält der Client eine Bestätigung. Bei einer Anfrage an den Produktserver wird auch diese Bestätigung übermittelt.
 \end{itemize}
-Bei Fall A besteht der Nachteil, dass für jedes Produkt eine Loginmaske und die Weiterleitung der Anmeldedaten implementiert werden muss. Zudem wird für die Unterstützung von Windows Authentifizierung vorausgesetzt, dass die einzelnen Produktserver in der Lage sind diese durchzuführen. Bei Option B ist die Implementierung des Logins gänzlich auf den Authserver beschränkt. Aus diesem Grund wird die Option B gewählt.
-Hierbei muss gewährleistet sein, dass die Bestätigung gültig ist. Um dies zu bestätigen gibt es wieder verschieden Ansätze. Zum einen kann der Produktserver diese an den Authserver senden um sie zu validieren. Zum anderen kann diese Bestätigung signiert sein. Dazu wird die Bestätigung asymmetrisch Verschlüsselt. Der Private Schlüssel für diesen Vorgang sollte lediglich dem Authserver zur Verfügung stehen. Der Öffentliche hingegen muss für alle Produkte verfügbar sein um die Signatur überprüfen zu können. Da bei diesem zweiten Ansatz lediglich einmalig der Öffentliche Schlüssel ausgetauscht werden muss, anstatt dass jede Anfrage bestätigt wird verursacht dieser eine weitaus geringeren Netzwerkverkehr und damit einhergehende Latenzen.
+Bei Fall A besteht der Nachteil, dass für jedes Produkt eine Anmeldemaske und die Weiterleitung der Anmeldedaten implementiert werden muss. Zudem wird für die Unterstützung der Windows Authentifizierung vorausgesetzt, dass die einzelnen Produktserver in der Lage sind diese durchzuführen. Bei Option B ist die Implementierung der Anmeldung gänzlich auf den Authentifizierungsserver beschränkt. Aus diesem Grund wird die Option B gewählt.
+Hierbei muss gewährleistet sein, dass die Bestätigung gültig ist. Um dies zu bestätigen gibt es wieder verschieden Ansätze. Zum einen kann der Produktserver diese an den Authentifizierungsserver senden um sie zu validieren. Zum anderen kann diese Bestätigung signiert sein. Dazu wird die Bestätigung asymmetrisch verschlüsselt. Der private Schlüssel für diesen Vorgang sollte lediglich dem Authentifizierungsserver zur Verfügung stehen. Der Öffentliche hingegen muss für alle Produkte verfügbar sein, um die Signatur überprüfen zu können. Da bei diesem zweiten Ansatz lediglich einmalig der öffentliche Schlüssel ausgetauscht werden muss, anstatt dass jede Anfrage bestätigt wird verursacht dieser eine weitaus geringeren Netzwerkverkehr und damit einhergehende Latenzen.
 
 Aus diesen Betrachtungen ergibt sich die in Abbildung \ref{img:communication} vereinfacht dargestellte Kommunikationsarchitektur.
 
@@ -303,18 +303,18 @@ Aus diesen Betrachtungen ergibt sich die in Abbildung \ref{img:communication} ve
     \includegraphics{communication}
     \caption{Vereinfachte Darstellung der Kommunikationsarchitektur\label{img:communication}}
 \end{figure}
-Grundsätzlich setzt das verwendete Protokoll OpenID connect voraus, dass die Kommunikation zwischen den einzelnen Teilnehmern nicht von dritten im Klartext mitgelesen werden kann. Daher ist es unumgänglich, dass die Kommunikation verschlüsselt ist. Da es sich um Webserver handelt geschieht die Verschlüsselung mit \texttt{HTTPS}.
+Grundsätzlich setzt das verwendete Protokoll OpenID Connect voraus, dass die Kommunikation zwischen den einzelnen Teilnehmern nicht von dritten im Klartext mitgelesen werden kann. Daher ist es unumgänglich, dass die Kommunikation verschlüsselt ist. Da es sich um Webserver handelt geschieht die Verschlüsselung mit \texttt{HTTPS}.
 \subsection{Umsetzung}
-Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect benötigten Methoden manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein open source Framework zu verwenden.
+Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect benötigten Methoden manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein Open Source Framework zu verwenden.
 
-Hier gibt es mehrere mit ASP.NET CORE kompatible:
+Hier gibt es mehrere mit ASP.NET Core kompatible:
 \begin{itemize}
     \item IdentityServer4 \cite{IdentityServer4}
     \item SimpleIdServer \cite{SimpleIdServer}
     \item OpenIddict \cite{OpenIddict}
 \end{itemize}
 
-Da IdentityServer4 seit Oktober 2020 für den Produktiven Einsatz ein Kostenintensives Bezahlmodell verwendet ist dieses Framework keine Option für uns. OpenIddict hat im Vergleich zu SimpleIdServer eine weitaus ausführlichere Dokumentation und auf GitHub ca. 30 mal mehr Sterne. Aus diesen Gründen wurde OpennIddict als Framework gewählt.
+Da IdentityServer4 seit Oktober 2020 für den produktiven Einsatz ein kostenintensives Bezahlmodell verwendet ist dieses Framework keine Option für uns. OpenIddict hat im Vergleich zu SimpleIdServer eine weitaus ausführlichere Dokumentation und auf GitHub ca. 30 mal mehr Sterne. Aus diesen Gründen wurde OpennIddict als Framework gewählt.
 \\
 
 \begin{figure}[H]
@@ -323,7 +323,7 @@ Da IdentityServer4 seit Oktober 2020 für den Produktiven Einsatz ein Kosteninte
     \caption{Authentifizierungsablauf\label{img:auth-flow}}
 \end{figure}
 
-Um die Unterstützung von Form-Auth als auch Windows-Auth zu ermöglichen muss dem Server mitgeteilt werden welche Variante genutzt werden sollte. Dies geschieht über den OpenId Parameter \texttt{scope}. Der Ablauf ist  in Abbildung \ref{img:auth-flow} veranschaulicht. Falls die Liste an Scopes \texttt{windows\_auth} enthält wird zunächst auf den Windows-Auth Enpoint weitergeleitet. Falls diese Authentifizierung fehlschlägt oder der \texttt{windows\_auth} Scope nicht enthalten ist, wird an den Form-Auth Enpoint verwiesen an dem ein Loginformular mit Benutzername und Passwort zurückgegeben wird.
+Um die Unterstützung von der formularbasierten Authentifizierung  als auch Windows Authentifizierung zu ermöglichen muss dem Server mitgeteilt werden welche Variante genutzt werden sollte. Dies geschieht über den OpenId Parameter \texttt{scope}. Der Ablauf ist in Abbildung \ref{img:auth-flow} veranschaulicht. Falls die Liste an Scopes \texttt{windows\_auth} enthält wird zunächst auf den Windows Authentifizierungs-Endpunkt weitergeleitet. Falls diese Authentifizierung fehlschlägt oder der \texttt{windows\_auth} Scope nicht enthalten ist, wird an den formularbasierten Authentifizierungs-Endpunkt verwiesen an dem ein Anmeldeformular mit Benutzername und Passwort zurückgegeben wird.
 
 Nach erfolgreicher Authentifizierung wird der PKCE Ablauf fortgesetzt indem der Token vorbereitet und mit dem \texttt{code} verknüpft wird. 
 %
@@ -332,23 +332,23 @@ Nach erfolgreicher Authentifizierung wird der PKCE Ablauf fortgesetzt indem der 
 \section{Managementservice}
 Der Managementservice besteht aus zwei Teilen:
 \begin{itemize}
-\item \texttt{Backend} als ASP.NET Core Webserver der eine REST-API zur Verfügung stellt um die Benutzer- und Produkte zu verwalten. Außerdem stellt der Webserver die Verbindung zum Active Directory her um Benutzer zu aktualisieren bzw. importieren.
-\item \texttt{Frontend} als Angular Webanwendung, welche die grafische Benutzeroberfläche bietet um die Benutzer und Produkte zu verwalten. Die Webanwendung spricht die REST API des ASP.NET Core Webserver an.
+\item \texttt{Backend} als ASP.NET Core Webserver der eine REST-API zur Verfügung stellt, um die Benutzer- und Produkte zu verwalten. Außerdem stellt der Webserver die Verbindung zum Active Directory her, um Benutzer zu aktualisieren bzw. importieren.
+\item \texttt{Frontend} als Angular Webanwendung welche die grafische Benutzeroberfläche bietet, um die Benutzer und Produkte zu verwalten. Die Webanwendung spricht die REST API des ASP.NET Core Webserver an.
 \end{itemize}
 \subsection{Backend}
 \subsubsection{Authentifizierung}
 Für die Anmeldung zum \texttt{Managementservice} wird der \\
  \texttt{Authentifizierungs- und Autorisierungsservice} verwendet. Der \texttt{Managementservice} wird als eigenes Produkt angelegt und alle Benutzer die das Produkt \texttt{Managementservice} zugewiesen haben, können sich am Service anmelden.
 \subsubsection{REST API}
-Die REST API bietet die Schnittstelle an, um Anfragen an den Webserver zu stellen. Dabei wurde auf eine ressourcenschonende Anfragebearbeitung, insbesondere bei der Abfrage aller Produkte und Benutzer, gesetzt, da diese seitenweise abgefragt werden können. \\ \\
+Die REST API bietet die Schnittstelle an, um Anfragen an den Webserver zu stellen. Dabei wurde auf eine ressourcenschonende Anfragebearbeitung, insbesondere bei der Abfrage aller Produkte und Benutzer gesetzt, da diese seitenweise abgefragt werden können. \\ \\
 %
 Damit nicht unnötige Benutzer- oder Produktdaten übertragen werden, erfolgt das Senden und Empfangen der Daten mittels \texttt{Data Transfer Objects}, die nur alle erforderlichen Attribute der Objekte zur Verwaltung enthalten.
 \subsubsection{Active Directory}
 Die Verbindung zum \texttt{Active Directory} wird über das Lightweight Directory Access Protocol (kurz LDAP) hergestellt. Damit die Abfrage der Benutzerdaten aus dem \texttt{Active Directory} in regelmäßigen Abständen erfolgen kann, wird das \texttt{Quartz Scheduling Framework for .NET} verwendet.
-Bei jeder Abfrage werden jeweils alle Benutzer vom \texttt{Active Directory} abgefragt, die sich seit der letzten Abfrage geändert haben bzw. die neu hinzugefügt wurden und anschließend im \texttt{Managmentservice} aktualisiert bzw. neu erstellt.
+Bei jeder Abfrage werden jeweils alle Benutzer vom \texttt{Active Directory} abgefragt die sich seit der letzten Abfrage geändert haben bzw. die neu hinzugefügt wurden und anschließend im \texttt{Managmentservice} aktualisiert bzw. neu erstellt.
 \subsubsection{Dokumentation und Schnittstellentests}
-Jede Code wurde mit speziellen XML Kommentaren dokumentiert. Mit der Bibliothek \texttt{Swashbuckle.AspNetCore.Swagger} wird die \texttt{SwaggerUI} vom ASP.NET Core Webserver automatisch erstellt und bereitgestellt. \\
-Die SwaggerUI gibt die Beschreibung aus den XML Kommentaren zu jedem REST PI Endpunkt aus und biete die Möglichkeit die API mit beliebigen Eingabeparametern zu testen.
+Jede Methode wurde mit speziellen XML Kommentaren dokumentiert. Mit der Bibliothek \texttt{Swashbuckle.AspNetCore.Swagger} wird die \texttt{SwaggerUI} vom ASP.NET Core Webserver automatisch erstellt und bereitgestellt. \\
+Die SwaggerUI gibt die Beschreibung aus den XML Kommentaren zu jedem REST API Endpunkt aus und biete die Möglichkeit die API mit beliebigen Eingabeparametern zu testen.
 \subsection{Frontend}
 \subsubsection{Authentifizierung}
 Da der \texttt{Authentifizierungs- und Authorisierungsservice}  den kompletten \texttt{OpenID Connect} Standard implementiert hat, wurden für die \texttt{Anmeldung} folgenden Bibliotheken verwenden:
@@ -356,12 +356,12 @@ Da der \texttt{Authentifizierungs- und Authorisierungsservice}  den kompletten \
 \item \texttt{angular-oauth2-oidc} \\
 Mithilfe der Bibliothek wird die Konfigurationen des \\ \texttt{Authentifizierungs- und Autorisierungsservice} automatisch geladen. Außerdem wird die An- und Abmeldung sowie das Aktualisieren des \texttt{Accesstokens} durch das Aufrufen der bereitgestellten Methoden ermöglicht.
 \item \texttt{ngx-auth} \\
-Diese Bibliothek biete einen \texttt{AuthGuard} an der vom \texttt{Angular Routing Module} verwendet werden kann, damit bestimmte Seiten nur authentifizierten Benutzer dargestellt werden. Zur Verwendung dieser Bibliothek musste die zur verfügung gestellte Schnittstelle erstellt werden. IM \texttt{AuthenticationService} wurde diese Schnittstelle implementiert und bietet daher unter anderem folgend Funktionalitäten an:
+Diese Bibliothek biete einen \texttt{AuthGuard} an der vom \texttt{Angular Routing Module} verwendet werden kann, damit bestimmte Seiten nur authentifizierten Benutzer dargestellt werden. Zur Verwendung dieser Bibliothek musste die zur Verfügung gestellte Schnittstelle erstellt werden. Im \texttt{AuthenticationService} wurde diese Schnittstelle implementiert und bietet daher unter anderem folgend Funktionalitäten an:
 \begin{itemize}
 \item Die Benutzerdaten des authentifizierten Benutzers anhand des \texttt{ID Tokens}
 \item Ermittlung ob der Benutzer \texttt{authentifiziert} ist
-\item Ermittlung der \texttt{Access-} und \texttt{Refreshtokens}.
-\item Ermittlung, wenn die Aktualisierung des \texttt{Accesstokens} stattfinden soll.
+\item Ermittlung des \texttt{Access-} und \texttt{Refreshtokens}.
+\item Ermittlung, wann die Aktualisierung des \texttt{Accesstokens} stattfinden soll.
 \item An- und Abmeldung eines Benutzers
 \end{itemize}
 \end{itemize}
