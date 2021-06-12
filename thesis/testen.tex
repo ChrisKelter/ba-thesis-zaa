@@ -3,38 +3,38 @@
 \subsection{NUnit}
 NUnit ist ein Framework mit dem Unit-Tests auf allen .NET Programmiersprache ausgeführt werden können und wurde ursprünglich von JUnit importiert.  Seit Version 3 ist NUnit MIT lizenziert und läuft auf einer verschiedenen .NET Plattformen. \cite{nunit}
 \subsection{Selenium}
-\texttt{Selenium} ist ein Tool zur Automatisierung von Intraktionen mit Webbrowsern und unterstützt die automatisierte Steuerung der  gängisten Desktopbrowser, wie z.B. Chrome oder Firefox. \\
-Einer der häufigsten Anwendungsfälle ist die Entwicklung von automatisierten und wiederhohlbaren Integrations- und Systemtests für Webanwendungen. \\
+\texttt{Selenium} ist ein Tool zur Automatisierung von Interaktionen mit Webbrowsern und unterstützt die automatisierte Steuerung der  gängigsten Desktopbrowser, wie z.B. Chrome oder Firefox. \\
+Einer der häufigsten Anwendungsfälle ist die Entwicklung von automatisierten und wiederholbaren Integrations- und Systemtests für Webanwendungen. \\
 Mit Selenium wird der Benutzer simuliert, der die Benutzeroberfläche steuert und  anschließend werden die Ergebnisse der durchgeführten Aktionen überprüft, ob sie den Erwartungen entsprechen. \cite{8821891} \\ \\
 Selenium kann von den meisten Testframeworks verwendet werden, dazu gehört auch das NUnit Framework.
 \subsection{Appium}
-Appium ist eine opensource und plattformübergreifendes  Werzeung um autoamtisierte Tests von Windows, Android und iOS Anwendungen zu erstellen. Mit Appium lassen sich ausschließlich grafische Benutzeroberflächen automatisiert testen. Für die Tests ist der \texttt{Appium Server} notwendig, der die Instruktionen aus dem Testscript an die grafische Oberfläche der Anwendung weitergibt. \cite{appium} \\
+Appium ist eine opensource und plattformübergreifendes  Werkzeug um automatisierte Tests von Windows, Android und iOS Anwendungen zu erstellen. Mit Appium lassen sich ausschließlich grafische Benutzeroberflächen automatisiert testen. Für die Tests ist der \texttt{Appium Server} notwendig, der die Instruktionen aus dem Testscript an die grafische Oberfläche der Anwendung weitergibt. \cite{appium} \\
 Das Werkzeug kann wie \texttt{Selenium} von den meisten Testframeworks verwendet werden.
 \subsection{Gitlab}
-Gitlab ist eine DevOps\footnote{Das Wort DevOps setzt sich aus \textit{Development} und \textit{Operations} zusammen und beschreibt vereinfacht die Zusammenarbeit zwischen Softareentwicklung und den Betrieb des Systems. \cite{7458761}}-Platform und beinhaltet unter anderem folgende Funktionalitäten \cite{gitlab}:
+Gitlab ist eine DevOps\footnote{Das Wort DevOps setzt sich aus \textit{Development} und \textit{Operations} zusammen und beschreibt vereinfacht die Zusammenarbeit zwischen Softwareentwicklung und den Betrieb des Systems. \cite{7458761}}-Plattform und beinhaltet unter anderem folgende Funktionalitäten \cite{gitlab}:
 \begin{itemize}
 \item \texttt{Quellcodemanagement} \\
 GitLab beinhaltet das dezentrale Versionskontrollsystem GIT und ermöglicht, dass mehrere Entwickler*innen gleichzeitig an der Codebasis arbeiten. Außerdem erhöht es die Nachvollziehbarkeit, da ermittelt werden kann, wann und wie sich ein Fehler ins System geschlichen hat. Zusätzlich kann bei auftreten eines Fehlers auf einen alten Fehlerfreien Zustand gewechselt werden. \cite{gitlab}
 \item \texttt{Kontinuierliche Integration und Bereitstellung (CI/CD)} \\
-Mithilfe der kontunuerlichen Integration, lassen sich bestimmte Qualitätsmaßnahmen durchsetzen, wie z.B das regelmäßige Testen, erstellen und validieren von codeänderungen. Mithilfe von \texttt{kontinuierlicher Integration} werden früh Fehler erkannt und können schnell behoben werden.\cite{gitlab-ce}
+Mithilfe der kontinuierlichen Integration, lassen sich bestimmte Qualitätsmaßnahmen durchsetzen, wie z.B das regelmäßige Testen, erstellen und validieren von Codeänderungen. Mithilfe von \texttt{kontinuierlicher Integration} werden früh Fehler erkannt und können schnell behoben werden.\cite{gitlab-ce}
 \item \texttt{Agiles Projektmanagement} \\
-Das agile Projektmanagment wird unter anderem dadurch unterstützt, indem es möglich ist Meilensteine und sogenannte \texttt{Issues} zu erstellen. Diese Issues lassen sich auf der Plattform als Kanban-Board darstellen. \cite{gitlab}
+Das agile Projektmanagement wird unter anderem dadurch unterstützt, indem es möglich ist Meilensteine und sogenannte \texttt{Issues} zu erstellen. Diese Issues lassen sich auf der Plattform als Kanban-Board darstellen. \cite{gitlab}
 \end{itemize}
 \section{Tests}
-Das Test ist eine Methode zur Sicherung der Qualität von Softwaresystemen. Durch das regelmäßige und frühzeitige Schreiben und Ausführen von Softwaretests können Fehler zeitig gefunden und behoben werden. Neben dem Ermitteln von Fehlern kann mithilfe des Testens überpüft werden, ob das System die angegeben Anforderungen erfüllt. Beim Softwaretesten unterscheidet man Grundlegend zwischen funktionalen Tests, bei denen überprüft wird ob das System den Spezifikationen enspricht und den nicht funktionalen Tests die unter anderem die Leistung, Sicherheit und die Benutzerfreundlichkeit überprüfen. \cite{BARESI200689}
+Das Test ist eine Methode zur Sicherung der Qualität von Softwaresystemen. Durch das regelmäßige und frühzeitige Schreiben und Ausführen von Softwaretests können Fehler zeitig gefunden und behoben werden. Neben dem Ermitteln von Fehlern kann mithilfe des Testens überprüft werden, ob das System die angegeben Anforderungen erfüllt. Beim Softwaretesten unterscheidet man Grundlegend zwischen funktionalen Tests, bei denen überprüft wird ob das System den Spezifikationen entspricht und den nicht funktionalen Tests die unter anderem die Leistung, Sicherheit und die Benutzerfreundlichkeit überprüfen. \cite{BARESI200689}
 \subsection{Prüfmethoden}
-Softwaretests lassen sich je nach heranggehensweise bei der Erstellung der Testfälle Klassifizieren:
+Softwaretests lassen sich je nach Herangehensweise bei der Erstellung der Testfälle Klassifizieren:
 \begin{itemize}
 \item Blackbox Tests
 \item Whitebox Tests
 \end{itemize}
-Eine kombination aus \texttt{Black-} und \texttt{Whitebox} Tests ist ebenfalls möglich.
+Eine Kombination aus \texttt{Black-} und \texttt{Whitebox} Tests ist ebenfalls möglich.
 \subsubsection{Backbox Tests}
-Bei diser Art von Tests wird der Quellcode des Programms nicht betrachtet, da die Tests basierend der Anforderungsspezifikation erfolgen. Mithilfe dieser Tests kann eine Validierung der Gesamtfunktionalität des System erfolgen. \cite{blackandwhite}
+Bei dieser Art von Tests wird der Quellcode des Programms nicht betrachtet, da die Tests basierend der Anforderungsspezifikation erfolgen. Mithilfe dieser Tests kann eine Validierung der Gesamtfunktionalität des System erfolgen. \cite{blackandwhite}
 \subsubsection{Whitebox Tests}
-Bei den Whitebox Tests werden die Testfälle vom Quellcode abgeleitet. Dabei erfolgt hautsächlich eine Konzentration auf den Kontroll- oder Datenfluss des Programms. Oft wird das Ziel verfolgt gewissen Abdeckungskriterien, wie z.B.eine Pfad- oder Zweigabdeckung zu erfüllen. \cite{blackandwhite}
+Bei den Whitebox Tests werden die Testfälle vom Quellcode abgeleitet. Dabei erfolgt hauptsächlich eine Konzentration auf den Kontroll- oder Datenfluss des Programms. Oft wird das Ziel verfolgt gewissen Abweisungskriterien, wie z.B.eine Pfad- oder Zweigabdeckung zu erfüllen. \cite{blackandwhite}
 \subsection{Prüfebenen}
-In der Prüfebene erfolgt eine Unterscheindung nach Entwicklungsphase, in welcher der Test ansetzt. Je nach Entwicklungsphase gibt es folgende Arten von Tests:
+In der Prüfebene erfolgt eine Unterscheidung nach Entwicklungsphase, in welcher der Test ansetzt. Je nach Entwicklungsphase gibt es folgende Arten von Tests:
 \begin{itemize}
 \item Komponententest
 \item Integrationstest
@@ -46,17 +46,17 @@ In der Prüfebene erfolgt eine Unterscheindung nach Entwicklungsphase, in welche
     \includegraphics[width=.8\linewidth]{v-model}
     \caption{Qualitätssicherung: V Model\label{img:v_model}}
 \end{figure}
-Bei V-Modell wie in Abbildung \ref{img:v_model} handelt es sich um ein Vorgehensmodel zur Entwicklung von Softwaresystemen und ist ähnlich organisiert wie das Wasserfallmodell. Die Entwicklungsphasen werden durch Teststufen erweitert, dabei wird jeder einzelnen Entwicklungsphase eine Testphase gegenübergestellt.
+Bei V-Modell wie in Abbildung \ref{img:v_model} handelt es sich um ein Vorgehensmodell zur Entwicklung von Softwaresystemen und ist ähnlich organisiert wie das Wasserfallmodell. Die Entwicklungsphasen werden durch Teststufen erweitert, dabei wird jeder einzelnen Entwicklungsphase eine Testphase gegenübergestellt.
 \subsubsection{Komponententests}
-Bei den Komponententests handelt es sich um die vorher beschriebenen \texttt{Whitebox Tests}. Mit ihrer Hilfe werden atomare Programmeinheiten, sogenannte Units getestet. Ein Unit können z.B. Klassen, Bibliotheken oder Module sein. Das Ziel ist es, die Korrekheit der einzlenen Komponenten unabhängig von anderen Komponenten zu überprüfen. Damit alle Funktionaltiäten isoleiert, d.h. ohne interaktion mit anderen Module getest werden können müssen alle extern benötigten Komponenten simuliert werden. Zur Simulierung werden unter anderem Fakes, Stubs oder Mocks verwendet. \\ \\
+Bei den Komponententests handelt es sich um die vorher beschriebenen \texttt{Whitebox Tests}. Mit ihrer Hilfe werden atomare Programmeinheiten, sogenannte Units getestet. Ein Unit können z.B. Klassen, Bibliotheken oder Module sein. Das Ziel ist es, die Korrektheit der einzelnen Komponenten unabhängig von anderen Komponenten zu überprüfen. Damit alle Funktionalitäten isoliert, d.h. ohne Interaktion mit anderen Module getestet werden können müssen alle extern benötigten Komponenten simuliert werden. Zur Simulation werden unter anderem Fakes, Stubs oder Mocks verwendet. \\ \\
 Komponententests sollten  während des gesamten Entwicklungsprozesses erstellen und regelmäßig auszuführen. Dadurch können Fehler schnell erkannt und behoben werden. Auch nachdem die Komponenten fertig entwickelt wurden, sollten die Tests in regelmäßigen Abständen ausgeführt werden, da sie die Komponenten, zum Beispiel nach einer Erweiterung oder nach dem Refaktoring, auf Korrektheit überprüfen können. \\ \\
 %
-Zum Erstellen von automatisierten Tests, existieren eine vielzahl an Testframeworks für die gängisten Programmiersprache, wie zum Beispiel NUnit oder JUnit. Außerdem existieren Integrationen mit den gängigsten Entwicklungsumgebungen. \cite{6982627}
+Zum Erstellen von automatisierten Tests, existieren eine Vielzahl an Testframeworks für die gängigsten Programmiersprache, wie zum Beispiel NUnit oder JUnit. Außerdem existieren Integrationen mit den gängigsten Entwicklungsumgebungen. \cite{6982627}
 \subsubsection{Integrationstests}
-Integrationstests sind eine Kombination aus \texttt{Whitebox}- und \texttt{Blackboxtests}, da hier die integration seperat getesteter Komponenten zusammengesetzt werden und überprüft werden soll, ob diese die zusammensetzung wieder ein lauffähiges System ergibt. \cite{131377}
+Integrationstests sind eine Kombination aus \texttt{Whitebox}- und \texttt{Blackboxtests}, da hier die Integration separat getesteter Komponenten zusammengesetzt werden und überprüft werden soll, ob diese die Zusammensetzung wieder ein lauffähiges System ergibt. \cite{131377}
 \subsubsection{Systemtests}
-Bei den Systemtests handelt es sich um reine \texttt{Blackboxtests}, da diese sich auf die Funktions- und Anforderungspezifikation und nicht auf die Implementierung des Systems konzentrieren. System Tests prüfen das Zusammenwirken des Gesamtsystems auf Basis des Pflichtenheftes bzw. auf Basis der vorgegeben Anforderungen. In der Regel werden sie wie in Abbildung \ref{img:v_model} dargestellt in der letzten Phase vor dem Akzeptanztests durch den Kunden ausgeführt. \\ \\
-Die Testfälle können Beispielsweise aus den Anwendungsfällen, der Systemdokumentation oder der Benutzeranleitung abgeleiget werden. Die Testumgebung sollte der Produktivumgebung möglichst nahe kommen und es sollten keine Komponenten des Systems simuliert werden.
+Bei den Systemtests handelt es sich um reine \texttt{Blackboxtests}, da diese sich auf die Funktions- und Anforderungsspezifikation und nicht auf die Implementierung des Systems konzentrieren. System Tests prüfen das Zusammenwirken des Gesamtsystems auf Basis des Pflichtenheftes bzw. auf Basis der vorgegeben Anforderungen. In der Regel werden sie wie in Abbildung \ref{img:v_model} dargestellt in der letzten Phase vor dem Akzeptanztests durch den Kunden ausgeführt. \\ \\
+Die Testfälle können Beispielsweise aus den Anwendungsfällen, der Systemdokumentation oder der Benutzeranleitung abgeleitet werden. Die Testumgebung sollte der Produktivumgebung möglichst nahe kommen und es sollten keine Komponenten des Systems simuliert werden.
 \subsubsection{Abnahmetest}
 Wie bei den Systemtests, erfolgt eine Testung des Gesamtsystems. Der grundlegende Unterschied zum Systemtest ist, dass diese Tests im Verantwortungsbereich des Auftraggebers liegen und in der realen Einsatzumgebung ausgeführt werden sollten. \cite{BARESI200689}
 %
@@ -66,9 +66,9 @@ Zum Testen wurde das \texttt{NUnit} Testframework verwendet und alle Methoden de
 %
 \subsubsection{Testumgebung}
 Obwohl, wie bereits vorher beschrieben, bei Komponententests isolierte Komponenten getestet werden und benötigte externe Komponenten simuliert werden sollten, wurde die Entscheidung getroffen, dass alle Datenbankabfragen nicht simuliert werden, da es in diesem Fall wichtiger schien, das verhalten der Datenbank richtig abzubilden. Für die Komponententests wird daher eine 
-In-Memory Datenkank verwendet. Damit diese Datenbank für die Tests verwendet werden kann, muss  die \texttt{Startup.cs},  in der die Datenbankverbindung für das System definiert wird überschrieben. Damit jede Testmethode den selben Ausgangspunkt erhält, wird die Datenbank vor jedem Test zurückgesetzt. \\
+In-Memory Datenbank verwendet. Damit diese Datenbank für die Tests verwendet werden kann, muss  die \texttt{Startup.cs},  in der die Datenbankverbindung für das System definiert wird überschrieben. Damit jede Testmethode den selben Ausgangspunkt erhält, wird die Datenbank vor jedem Test zurückgesetzt. \\
  \includeCodeSnippet{implementation/Test/Integration/Manager/UserManagerTest.cs}{c}{\label{lst:userManagerTestSetup}UserManagerTest Setup Methode}{27-32}
-In Listing \ref{lst:userManagerTestSetup} ist die Setupmethode gegeben, die vor jeder Testmethode aufgerufen wird. Dort wird mithilfe einer speziellen \textit{Factory} eine neue Instanz der \texttt{Startup.cs} erstellt, die die \texttt{In-Memory Datenbank} mit den Testedaten, für die Tests erstellt. 
+In Listing \ref{lst:userManagerTestSetup} ist die Setupmethode gegeben, die vor jeder Testmethode aufgerufen wird. Dort wird mithilfe einer speziellen \textit{Factory} eine neue Instanz der \texttt{Startup.cs} erstellt, die die \texttt{In-Memory Datenbank} mit den Testdaten, für die Tests erstellt. 
   \includeCodeSnippet{implementation/Test/Integration/Manager/UserManagerTest.cs}{c}{\label{lst:userManagerTestTearDown}UserManagerTest TearDown Methode}{34-42}
 Damit es zu keinem Speicherleck kommt, wird nach dem Abschluss jeder Testmethode die Teardown Methode aus Listing  \ref{lst:userManagerTestTearDown} aufgerufen, die dafür sorgt, dass alle benötigten Daten und Komponenten für den Test wieder freigegeben werden.
 %
@@ -78,7 +78,7 @@ Bei diesen Tests wurde der kontrollflussorientierte Ansatz gewählt, was bedeute
 \subsubsection{Active Directory}
 Der \texttt{ActiveDirectoryManager}, der die Methoden für den Import der Benutzerdaten aus einem konfigurierten Active Directory zur Verfügung stellt, konnte leider nicht automatisiert getestet werden, da kein frei zugängliches Mockframework existiert, dass das Mocken von statischen Klassen ermöglicht, da die Abfragen an das Active Directory über eine statische Klasse die vom .NET-Framework zur Verfügung gestellt wird, verwendet wird.
 \subsubsection{Ergebnisse}
-Insgesammt wurden 59 Komponententest geschrieben. Alle Tests wurde erfolgreich ausgeführt. In Tabelle \ref{tab:komponententestsResults} sind die Instruktions- und Zweigabdeckung der getesteten Klassen abgebildet.
+Insgesamt wurden 59 Komponententest geschrieben. Alle Tests wurde erfolgreich ausgeführt. In Tabelle \ref{tab:komponententestsResults} sind die Instruktions- und Zweigabdeckung der getesteten Klassen abgebildet.
 \begin{table}[H]
 \centering
 \renewcommand{\arraystretch}{1.5} 
@@ -97,20 +97,20 @@ ProductManager & 100\% & ? \\
 % Integrationstests
 %
 \subsection{Integrationstests}
-Bei diesen Tests wurden alle REST-Schnittstellen getestet. Durch das Testen der REST-Schnittstellen wurde interaktion der einzelnen Manager miteinander und mit der Datenbank getestet. Die Testmethoden senden HTTP Anfragen an die Controllerschnittstellen und erhalten entsprechende Antworten, die automatisiert vom verwendeten \texttt{NUnit} Testframework ausgewertet werden.
+Bei diesen Tests wurden alle REST-Schnittstellen getestet. Durch das Testen der REST-Schnittstellen wurde Interaktion der einzelnen Manager miteinander und mit der Datenbank getestet. Die Testmethoden senden HTTP Anfragen an die Controllerschnittstellen und erhalten entsprechende Antworten, die automatisiert vom verwendeten \texttt{NUnit} Testframework ausgewertet werden.
 \subsubsection{Testumgebung}
 Für die Tests werden beide Services mit einem Testserver gestartet, der für die Test wie bei den Komponententests eine In-Memory Datenbank verwendet. Dieser Testserver stellt außerdem einen HTTP-Client zur Verfügung, mit denen in den einzlenen Test HTTP Anfragen gesendet werden können.\\ \\
-Da der Managementservice nur von Benutzer verwendet werden kann, die eine Berechung haben, muss für die Tests die Authentfizierung simuliert werden, dafür wird der \texttt{AuthenticationHandler} in der \texttt{Startup.cs} des Managmentservices so überschrieben, sodass das Attribut \\
+Da der Managementservice nur von Benutzer verwendet werden kann, die eine Berechtigung haben, muss für die Tests die Authentifizierung simuliert werden, dafür wird der \texttt{AuthenticationHandler} in der \texttt{Startup.cs} des Managementservices so überschrieben, sodass das Attribut \\
 \begin{center}
 \texttt{OpenIddictConstants.Claims.Subject}
 \end{center}
-mit einer \texttt{Id} eines Benutzers, der in der Testdatenbank die benötigte Administratosberechtigung besitzt, gesetzt wird. Wie in Listing \ref{lst:removeUser} dargestellt, kann der HTTP-Client so erstellt werden, dass dieser nur mehr Authetnifzierte Anfragen an die Schnittstelle sendet.
+mit einer \texttt{Id} eines Benutzers, der in der Testdatenbank die benötigte Administratorberechtigung besitzt, gesetzt wird. Wie in Listing \ref{lst:removeUser} dargestellt, kann der HTTP-Client so erstellt werden, dass dieser nur mehr Authentifizierte Anfragen an die Schnittstelle sendet.
 \includeCodeSnippet{implementation/Test/Integration/Controller/UserControllerTest.cs}{c}{\label{lst:removeUser}RemoveUser Test}{324-336}
 Auf diese Weise konnte auch die Windows Authentifizierung getestet werden.
 \subsubsection{Testfälle}
 Wie bei den Komponententest wurde auf eine Zweigabdeckung geachtet, allerdings wurden Laufzeitfehler, die eine Fehlermeldung zurückgeben, wenn zum Beispiel das abspeichern der Daten in die Datenbank fehlschlägt nicht geprüft.
 \subsubsection{Ergebnisse}
-Insgesammt wurden 69 Integrationtests geschrieben. Alle Tests wurde erfolgreich ausgeführt. In Tabelle \ref{tab:integrationtestsResults} sind die Instruktion- und Zweigabdeckung der zwei Services zusammengefasst dargestellt:
+Insgesamt wurden 69 Integrationstests geschrieben. Alle Tests wurde erfolgreich ausgeführt. In Tabelle \ref{tab:integrationtestsResults} sind die Instruktion- und Zweigabdeckung der zwei Services zusammengefasst dargestellt:
 \begin{table}[H]
 \centering
 \renewcommand{\arraystretch}{1.5} 
@@ -125,26 +125,26 @@ Managementservice & 86\% & 64.30\% \\
 \renewcommand{\arraystretch}{1} 
 \end{table}
 \subsection{Systemtests}
-Um zu gewährleisten, dass die Anwendung den definierten Anforderungen enspricht wurden automatisierte Systemtests mit \texttt{Selenium}, \texttt{Appium} und \texttt{NUnit} geschrieben. Es wurden sowohl die funktionalitäten des \texttt{Authetifizierungs- und Authorisierungsservers} als auch die des \texttt{Managementservers} getestet. \\
+Um zu gewährleisten, dass die Anwendung den definierten Anforderungen entspricht wurden automatisierte Systemtests mit \texttt{Selenium}, \texttt{Appium} und \texttt{NUnit} geschrieben. Es wurden sowohl die Funktionalitäten des \texttt{Authentifizierungs- und Autorisierungsservers} als auch die des \texttt{Managementservers} getestet. \\
 Systemtest sollten optimalerweise von unabhängigen Parteien erstellt werden, daher wurden die Tests auch von der Person geschrieben, die den zugrundeliegende Service nicht entwickelt hat. 
 \subsubsection{Testumgebung}
-Für die Systemtests wurde der \texttt{Authentifizierungs- und Authorisierungservice} mit dem \texttt{IISExpress} Server gestartet, damit die Windows Authentifizierung getestet werden kann. Der Managementservice wurde, wie bereits bei den Integrationstests, mit einem Testserver gestartet. \\ \\
+Für die Systemtests wurde der \texttt{Authentifizierungs- und Autorisierungsservice} mit dem \texttt{IISExpress} Server gestartet, damit die Windows Authentifizierung getestet werden kann. Der Managementservice wurde, wie bereits bei den Integrationstests, mit einem Testserver gestartet. \\ \\
 Beide Services Verbinden sich auf die selbe Datenbank, einen \texttt{Microsoft SQL Server localdb}. Die Datenbank wird nach jedem Testfall automatisiert zurückgesetzt. \\ \\
 Das Active Directory wird als \texttt{Active Directory Lightweight Directory Service} auf Windows 10 zur Verfügung gestellt.
 \subsubsection{Testfälle}
 Die Testfälle wurden aus den Anwendungsfällen, die im Kapitel \textit{Softwaredesign} beschrieben werden, abgeleitet. Für jeden Testfall wurden 
-\texttt{Äquivalenzklassen} für gültige und ungültige Eingaben erstellt und entsprechend wurden Repräsentanten ausgewählt. Alle Repräsentanten von gültigen Äquivalneznklassen wurden zu Testfällen kombiniert und alle Repräsentanten von ungültigen Äquivalnezklassen wurden nur mit Repräsentanten von anderen gültigen Äquivalenzkalssen zu Testfällen kombiniert.
+\texttt{Äquivalenzklassen} für gültige und ungültige Eingaben erstellt und entsprechend wurden Repräsentanten ausgewählt. Alle Repräsentanten von gültigen Äquivalenzklassen wurden zu Testfällen kombiniert und alle Repräsentanten von ungültigen Äquivalenzklassen wurden nur mit Repräsentanten von anderen gültigen Äquivalenzklassen zu Testfällen kombiniert.
 \subsubsection{Active Directory}
-Die Active Directory funktionalitäten konnten leider nicht automatisiert getestet werden, da am \texttt{Active Directory Lightweight Directory Service} keine Änderungen automatisiert über die Komandozeile oder über ein Script möglich sind. Der Import von Benutzer und die Aktualisierung von Benutzerdaten wurde daher manuell getestet.
+Die Active Directory Funktionalitäten konnten leider nicht automatisiert getestet werden, da am \texttt{Active Directory Lightweight Directory Service} keine Änderungen automatisiert über die Kommandozeile oder über ein Script möglich sind. Der Import von Benutzer und die Aktualisierung von Benutzerdaten wurde daher manuell getestet.
 \subsubsection{Beispiel Clients für Windows Forms und WPF}
-Ensprechend den Anforderungen, musste gewährleistet werden, dass eine Authetnifizierung mit \texttt{Windows Forms} und \texttt{WPF} Anwendungen möglicht ist. Um dies in den Tests abdecken zu können wurden Anwendungen entwickelt, mit denen eine Authentifizierung am \texttt{Authentifizierungs- und Authroisierungservice} erfolgt.
+Entsprechend den Anforderungen, musste gewährleistet werden, dass eine Authentifizierung mit \texttt{Windows Forms} und \texttt{WPF} Anwendungen möglicht ist. Um dies in den Tests abdecken zu können wurden Anwendungen entwickelt, mit denen eine Authentifizierung am \texttt{Authentifizierungs- und Autorisierungsservice} erfolgt.
 \subsubsection{Ergebnisse}
 Insgesamt wurden \textbf{129} automatisierte Systemtests geschrieben, von denen alle erfolgreich ausgeführt werden. Aufgrund der Äquivalenzklassenabdeckung bezüglich der Eingaben, die von den simulierten Benutzern bei den Tests verwendet werden, ist davon auszugehen, dass das System alle Anforderungen und alle Anwendungsfälle, aus dem Kapitel \textit{Systemdesign}, erfüllt.
 %
 % CI
 %
-\section{Continuous Integration}
-Zur frühzeitigen Erkennung eventueller Fehler beim Verändern des Codes wird Continuous Integration (CI) verwendet. Dabei wird beim Pushen neuer Änderungen in das Repository automatisch validiert, dass diese kein unerwünschtes Verhalten verursachen. Diese Validierung erfolgt in  zwei Schritten. Zunächst werden die einzelnen Teile Kompiliert. Falls dies erfolgreich möglich ist, werden anschließend alle Tests auf Unit und Integrationsebene ausgeführt. Damit diese Validierung auch beachtet wird ist das Projekt entsprechend konfiguriert. Des Hauptbranch \texttt{master} erlaubt kein manuelles hinzufügen von Änderungen. Diese müssen zuerst in einem Separaten Branch erstellt werden und können anschließend mit einem sogenannten Merge Request in den \texttt{master} übernommen werden. Dieser Merge Request kann nur beendet werden, falls alle Validierungen erfolgreich sind.\\
+\section{Kontinuierliche Integration}
+Zur frühzeitigen Erkennung eventueller Fehler beim Verändern des Codes wird Kontinuierliche Integration (engl. Continuous Integration -- CI) verwendet. Dabei wird beim Pushen neuer Änderungen in das Repository automatisch validiert, dass diese kein unerwünschtes Verhalten verursachen. Diese Validierung erfolgt in  zwei Schritten. Zunächst werden die einzelnen Teile Kompiliert. Falls dies erfolgreich möglich ist, werden anschließend alle Tests auf Unit und Integrationsebene ausgeführt. Damit diese Validierung auch beachtet wird ist das Projekt entsprechend konfiguriert. Des Hauptbranch \texttt{master} erlaubt kein manuelles hinzufügen von Änderungen. Diese müssen zuerst in einem Separaten Branch erstellt werden und können anschließend mit einem sogenannten Merge Request in den \texttt{master} übernommen werden. Dieser Merge Request kann nur beendet werden, falls alle Validierungen erfolgreich sind.\\
 Damit die Ergebnisse der CI-Pipeline bereits in der Übersicht ersichtlich werden diese über drei Badges angezeigt. Der \texttt{status} Badge gibt das Ergebnis der zuletzt am \texttt{master} ausgeführten Pipeline aus. Mit dem \texttt{coverage} Badge wird die Zeilenabdeckung bei Ausführung der Integrations- und Unittests in Prozent ausgegeben. Der \texttt{thesis} Badge bietet einen Download Link zu der zuletzt kompilierten Bachelorarbeit an.\\
 
 Um diese Validierung ausführen zu können benötigt es eine angemessene Umgebung in der alle Abhängigkeiten installiert sind. Das Kompilieren und Ausführen der Tests benötigt .NET 5 für die Server, NodeJS für das Angular Management Frontend und OpenSSL um Zertifikate zu erstellen. Um diese in der CI-Umgebung bereitzustellen wird ein Docker Image verwendet auf dem diese installiert sind.
