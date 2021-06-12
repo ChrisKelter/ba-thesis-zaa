@@ -15,11 +15,22 @@ Radha und Hitha Reddy \cite{SSO} unterscheiden in ihrer Survey Single Sign on Me
     Bei Einheitlichen Zugangsdaten kann nun noch unterschieden werden ob Tokens oder Schlüsselpaare verwendet werden. Tokens werden nach erfolgreicher Authentifizierung an den Client ausgestellt. Dieser sendet den Token bei Anfragen an Produkte mit. Die Anwendungen müssen anschließend diese Tokens überprüfen um sicherzugehen ob ein Benutzer Autorisiert ist. Bei einer Verwendung von Schlüsselpaaren erhält der Client einen öffentlichen und privaten Schlüssel. Mit dem privaten werden Anfragen Verschlüsselt. Die Produkte müssen mit dem Öffentlichen Schlüssel des Benutzers überprüfen ob dessen Ursprung legitim ist. \\
     Ein Großteil der eingesetzten Produkte besitzt Webclients. Deshalb bieten sich Tokenbasierte Zugangsdaten an. Diese können im \texttt{Authorization} Header jeder Anfrage an Server der verschiedenen Produkte übergeben werden.
 \end{itemize}
-\section{Related Work - Christopher}
-\begin{itemize}
-\item Okta https://www.okta.com/ (OpenID Connect, SAML => SSO)but not On premise
-\item auth0 https://auth0.com/
-\item JumpCloud https://jumpcloud.com/
-\item https://fusionauth.io/
-\end{itemize}
-Viele Gefunden, aber kein Anbiete ermöglicht, dass die Anwendung selbset gehostet werden kann.
+\section{Related Work}
+Zum Thema \textit{Single Sign On} existieren bereits unzählige Implementierungen. In Tabelle \ref{tab:sso-implementations} sind einige OpenSource Implementierungen aufgezählt. \\
+\begin{table}[ht]
+\renewcommand{\arraystretch}{1.3}
+\centering
+\begin{tabular}{p{4cm} p{10cm}}
+\hline
+\textbf{Name} & \textbf{Beschreibung} \\ \hline
+Lemonldap::NG & LemonLDAP::NG basiert auf den Apache::Session Modulen und unterstützt die Protokolle OpenID Connect und SAML2. \\
+Keycloak & Ein auf Java 8 implementierter SSO Server in Java. Es werden die Protokolle OpenID Connect, OAuth 2.0, und SAML unterstützt.\\
+CAS / Central Authentication Service & Ein in Java Spring Boot entwickelter SSO Server, der OpenID, OpenID Connect, OAuth 2.0 und das eigen entwickelte Protokoll CAS sowie alle Versionen von SAML unterstützt. \\
+WSO2 Identity Server & \\
+Shibboleth Identity Service Provider & Ein in Java implementierter SSO Server, der ausschließlich das SAML Protokoll unterstützt.\\
+\hline
+\end{tabular}
+\caption{\label{tab:sso-implementations} SSO Implementationen}
+\renewcommand{\arraystretch}{1}
+\end{table} \\
+Viele dieser Implementierungen sind jedoch sehr aufwendig zu konfigurieren oder unterstützen nur eine Datenquelle. Außerdem sind sie nur schwer modifizierbar, um sie an spezielle Anforderungen anzupassen.
