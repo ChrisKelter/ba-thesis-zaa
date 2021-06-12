@@ -21,7 +21,7 @@ Mithilfe der kontinuierlichen Integration, lassen sich bestimmte Qualitätsmaßn
 Das agile Projektmanagement wird unter anderem dadurch unterstützt, indem es möglich ist Meilensteine und sogenannte \texttt{Issues} zu erstellen. Diese Issues lassen sich auf der Plattform als Kanban-Board darstellen. \cite{gitlab}
 \end{itemize}
 \section{Tests}
-Das Test ist eine Methode zur Sicherung der Qualität von Softwaresystemen. Durch das regelmäßige und frühzeitige Schreiben und Ausführen von Softwaretests können Fehler zeitig gefunden und behoben werden. Neben dem Ermitteln von Fehlern kann mithilfe des Testens überprüft werden, ob das System die angegeben Anforderungen erfüllt. Beim Softwaretesten unterscheidet man Grundlegend zwischen funktionalen Tests, bei denen überprüft wird ob das System den Spezifikationen entspricht und den nicht funktionalen Tests die unter anderem die Leistung, Sicherheit und die Benutzerfreundlichkeit überprüfen. \cite{BARESI200689}
+Das Testen ist eine Methode zur Sicherung der Qualität von Softwaresystemen. Durch das regelmäßige und frühzeitige Schreiben und Ausführen von Softwaretests können Fehler zeitig gefunden und behoben werden. Neben dem Ermitteln von Fehlern kann mithilfe des Testens überprüft werden, ob das System die angegeben Anforderungen erfüllt. Beim Softwaretesten unterscheidet man Grundlegend zwischen funktionalen Tests, bei denen überprüft wird ob das System den Spezifikationen entspricht und den nicht funktionalen Tests die unter anderem die Leistung, Sicherheit und die Benutzerfreundlichkeit überprüfen. \cite{BARESI200689}
 \subsection{Prüfmethoden}
 Softwaretests lassen sich je nach Herangehensweise bei der Erstellung der Testfälle Klassifizieren:
 \begin{itemize}
@@ -46,7 +46,7 @@ In der Prüfebene erfolgt eine Unterscheidung nach Entwicklungsphase, in welcher
     \includegraphics[width=.8\linewidth]{v-model}
     \caption{Qualitätssicherung: V Model\label{img:v_model}}
 \end{figure}
-Bei V-Modell wie in Abbildung \ref{img:v_model} handelt es sich um ein Vorgehensmodell zur Entwicklung von Softwaresystemen und ist ähnlich organisiert wie das Wasserfallmodell. Die Entwicklungsphasen werden durch Teststufen erweitert, dabei wird jeder einzelnen Entwicklungsphase eine Testphase gegenübergestellt.
+Beim V-Modell wie in Abbildung \ref{img:v_model} handelt es sich um ein Vorgehensmodell zur Entwicklung von Softwaresystemen und ist ähnlich organisiert wie das Wasserfallmodell. Die Entwicklungsphasen werden durch Teststufen erweitert, dabei wird jeder einzelnen Entwicklungsphase eine Testphase gegenübergestellt.
 \subsubsection{Komponententests}
 Bei den Komponententests handelt es sich um die vorher beschriebenen \texttt{Whitebox Tests}. Mit ihrer Hilfe werden atomare Programmeinheiten, sogenannte Units getestet. Ein Unit können z.B. Klassen, Bibliotheken oder Module sein. Das Ziel ist es, die Korrektheit der einzelnen Komponenten unabhängig von anderen Komponenten zu überprüfen. Damit alle Funktionalitäten isoliert, d.h. ohne Interaktion mit anderen Module getestet werden können müssen alle extern benötigten Komponenten simuliert werden. Zur Simulation werden unter anderem Fakes, Stubs oder Mocks verwendet. \\ \\
 Komponententests sollten  während des gesamten Entwicklungsprozesses erstellen und regelmäßig auszuführen. Dadurch können Fehler schnell erkannt und behoben werden. Auch nachdem die Komponenten fertig entwickelt wurden, sollten die Tests in regelmäßigen Abständen ausgeführt werden, da sie die Komponenten, zum Beispiel nach einer Erweiterung oder nach dem Refaktoring, auf Korrektheit überprüfen können. \\ \\
@@ -145,7 +145,6 @@ Insgesamt wurden \textbf{129} automatisierte Systemtests geschrieben, von denen 
 %
 \section{Kontinuierliche Integration}
 Zur frühzeitigen Erkennung eventueller Fehler beim Verändern des Codes wird Kontinuierliche Integration (engl. Continuous Integration -- CI) verwendet. Dabei wird beim Pushen neuer Änderungen in das Repository automatisch validiert, dass diese kein unerwünschtes Verhalten verursachen. Diese Validierung erfolgt in  zwei Schritten. Zunächst werden die einzelnen Teile Kompiliert. Falls dies erfolgreich möglich ist, werden anschließend alle Tests auf Unit und Integrationsebene ausgeführt. Damit diese Validierung auch beachtet wird ist das Projekt entsprechend konfiguriert. Des Hauptbranch \texttt{master} erlaubt kein manuelles hinzufügen von Änderungen. Diese müssen zuerst in einem Separaten Branch erstellt werden und können anschließend mit einem sogenannten Merge Request in den \texttt{master} übernommen werden. Dieser Merge Request kann nur beendet werden, falls alle Validierungen erfolgreich sind.\\
-Damit die Ergebnisse der CI-Pipeline bereits in der Übersicht ersichtlich werden diese über drei Badges angezeigt. Der \texttt{status} Badge gibt das Ergebnis der zuletzt am \texttt{master} ausgeführten Pipeline aus. Mit dem \texttt{coverage} Badge wird die Zeilenabdeckung bei Ausführung der Integrations- und Unittests in Prozent ausgegeben. Der \texttt{thesis} Badge bietet einen Download Link zu der zuletzt kompilierten Bachelorarbeit an.\\
 
 Um diese Validierung ausführen zu können benötigt es eine angemessene Umgebung in der alle Abhängigkeiten installiert sind. Das Kompilieren und Ausführen der Tests benötigt .NET 5 für die Server, NodeJS für das Angular Management Frontend und OpenSSL um Zertifikate zu erstellen. Um diese in der CI-Umgebung bereitzustellen wird ein Docker Image verwendet auf dem diese installiert sind.
  
@@ -157,11 +156,9 @@ Das Kompilieren der These selbst benötigt diese Abhängigkeiten nicht, sondern 
 
 Die Konfiguration für CI erfolgt in GitLab über die \texttt{.gitlab-ci.yml} Datei und besteht aus zwei sogenannten Stages:
  \begin{itemize}
-     \item[build] Kompiliervorgang
-     
-     Zwei jobs sind in dieser Stage. Zum Einen \texttt{build-dotnet} welcher die .NET Anwendung kompiliert und zum Anderen \texttt{latex} der die Bachelorarbeit latex Dateien zu einer PDF umwandelt und als Artefakt zum Download bereitstellt.
-     \item[test] Ausführung der Tests
-     
+     \item[build] Kompiliervorgang\\
+     Drei Jobs sind in dieser Stage. Für Implementierungscode \texttt{dotnet-build} welcher die .NET Anwendung kompiliert und \texttt{node-build} zum Kompileren des Management-Frontends. Zusätzlich existiert noch der \texttt{latex} Job, der die Bachelorarbeit latex Dateien zu einer PDF umwandelt und als Artefakt zum Download bereitstellt.
+     \item[test] Ausführung der Tests\\
      Führt die Tests des .NET Projekts aus und gibt die Anzahl der erfolgreichen, übersprungenen und fehlgeschlagenen Tests aus. Zusätzlich wird auch die Testabdeckung gemessen und Ausgegeben.
  \end{itemize}
  
@@ -171,7 +168,7 @@ Die Konfiguration für CI erfolgt in GitLab über die \texttt{.gitlab-ci.yml} Da
  \includeCodeSnippet{.gitlab-ci.yml}{gitlab-ci}{Job für Kompiliervorgang des Managementfrontends -- \texttt{.gitlab-ci.yml}}{42-59}
  
 Um das Ausführen der Pipeline weiter zu beschleunigen werden die jeweiligen Jobs nur ausgeführt, falls Änderungen in den zugehörige Dateien vorgenommen wurden.
-Dies geschieht über den \texttt{only:changes} Parameter wie in Codeausschnitt \ref{lst:.gitlab-ci.yml} am Beispiel des Kompilierjobs des Frontends zu sehen ist.
+Dies geschieht über den \texttt{only:changes} Parameter wie in Listing \ref{lst:.gitlab-ci.yml} am Beispiel des Kompilierjobs des Frontends zu sehen ist.
  
  Um die Testabdeckung auszugeben werden die Tests mit dem Befehl \texttt{dotnet test /p:CollectCoverage=true} ausgeführt. Zum Parsen der Ausgabe kommt folgender Reg~Ex Ausdruck zum Einsatz: \verb#\| Total[^|]*\|[^|]*\s+([\d\.]+)#. Dieser ermittelt die gesamte Zeilenabdeckung des Auth und Management Codes.
 \\
@@ -181,3 +178,5 @@ Für den Angular Teil des Management Servers wird neben dem Kompiliervorgang noc
 \item [\texttt{audit}] Überprüft alle Pakete und deren Abhängigkeiten auf bekannte Sicherheitsprobleme. Falls Problematische Pakete eingebunden sind schlägt der Job fehl und diese Abhängigkeiten müssen entweder aktualisiert oder durch Alternativen ersetzt werden.
 \item [\texttt{lint}] Führt eine statische Analyse des gesamten Quellcodes aus um auf eventuelle Fehler und Inkonsistenzen aufmerksam zu machen. Auch hier schlägt der Job fehl und die Fehler müssen ausgebessert werden bevor der Merge Request als gültig wahrgenommen wird.
 \end{itemize}
+
+Damit die Ergebnisse der CI-Pipeline bereits in der Übersicht ersichtlich werden diese über drei Badges angezeigt. Der \texttt{status} Badge gibt das Ergebnis der zuletzt am \texttt{master} ausgeführten Pipeline aus. Mit dem \texttt{coverage} Badge wird die Zeilenabdeckung bei Ausführung der Integrations- und Unittests in Prozent ausgegeben. Der \texttt{thesis} Badge bietet einen Download Link zu der zuletzt kompilierten Bachelorarbeit an.\\
