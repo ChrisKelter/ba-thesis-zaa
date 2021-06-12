@@ -1,7 +1,7 @@
 \chapter{Softwaredesign}
 \section{Anforderungen}
 Der zentrale Authentifizierungs- und Autorisierungsservice soll Benutzer anhand einer klassischen \texttt{formularbasierten Authentifizierung} mit Benutzername und Kennwort als auch mithilfe der \texttt{Windows Authentifizierung} authentifizieren. Die Autorisierung soll Anhand eines \texttt{Tokens}, der nach erfolgreicher Authentifizierung erstellt wird erfolgen. Dieser Token soll möglichst kompakt gehalten werden und die Produkte enthalten, die dem authentifizierten Benutzer vorab zugewiesen wurden. \\
-Für die Verwaltung der Benutzer- und Produktdaten und die Zuordnung zwischen Benutzer und Produkten soll über eine Webanwendung ermöglicht werden und die Daten sollen auf einem \texttt{Microsoft SQL Server} persistent abgespeichert werden. Außerdem soll der Service, die Funktionalität bieten, Benutzer aus einem \texttt{Active Directory} zu importieren bzw. die Benutzerdaten zu aktualisieren.  \\ \\
+Die die Verwaltung der Benutzer- und Produktdaten und die Zuordnung zwischen Benutzer und Produkten soll über eine Webanwendung ermöglicht werden und die Daten sollen auf einem \texttt{Microsoft SQL Server} persistent abgespeichert werden. Außerdem soll der Service, die Funktionalität bieten, Benutzer aus einem \texttt{Active Directory} zu importieren bzw. die Benutzerdaten zu aktualisieren.  \\ \\
 Der Authentifizierungs- und Autorisierungsmechanismus sollte über folgende Technologien möglich sein:
 \begin{itemize}
 \item \textbf{Windows Presentation Foundation (WPF)} und \textbf{Windows Forms}\\
@@ -20,7 +20,7 @@ Anhand der Anforderungen wurde das System entsprechend in Abbildung. \ref{img:sy
     \caption{Softwaredesign: Systemteile\label{img:system_parts}}
 \end{figure}
 \subsection{Authentifizierungs- und Autorisierungsservice}
-Der Authentifizierungs- und Autorisierungsservice bietet wie in den Anwendungsfällen in Abbildung \ref{img:use-case-auth} dargestellt, die Funktionalität, dass sich Nutzer anmelden können um auf Produkte Zugriff zu haben.
+Der Authentifizierungs- und Autorisierungsservice bietet, wie in den Anwendungsfällen in Abbildung \ref{img:use-case-auth} dargestellt, die Funktionalität, dass sich Nutzer anmelden können, um auf Produkte Zugriff zu haben.
 \begin{figure}[h!]
     \centering
     \includegraphics[width=.8\linewidth]{use-case-auth}
@@ -44,8 +44,8 @@ Akteure &  Benutzer \\
 Vorbedingungen & Der Benutzer ist nicht angemeldet\\
 Auslösendes Ereignis & Der Benutzer öffnet das Produkt und initiiert den Anmeldevorgang mit Formular \\ 
 Ergebnis & Der Benutzer ist angemeldet. \\
-Hauptszenario & 1. Dem Benutzer wird das Loginformular angezeigt.\newline
-2. Der Benutzer gibt seinen korrekten Nutzernamen und sein korrektes Passwort ein und schickt das Formular ab.\newline
+Hauptszenario & 1. Dem Benutzer wird das Anmeldeformular angezeigt.\newline
+2. Der Benutzer gibt seinen korrekten Nutzernamen und sein korrektes Passwort ein und sendet das Formular ab.\newline
 3. Das Anmeldeformular wird geschlossen und der Benutzer erhält einen Accesstoken, Identitytoken und Refreshtoken.\\
 Alternativszenarien &
   $\bullet$ Der Benutzer gibt Benutzername oder Passwort inkorrekt ein. $\rightarrow$ Das Anmeldeformular bleibt geöffnet und eine Fehlermeldung wird angezeigt.\newline
@@ -82,7 +82,7 @@ Alternativszenarien &
 \begin{tabular}{ p{3cm}  p{11cm} }
     \hline
     \textbf{Name} & \textbf{Eigene Informationen einsehen} \\ \hline
-    Kurzbeschreibung & Ein angemeldeter Benutzer sollte in der Lage sein im Client eines Produktes angezeigt zu bekommen.\\
+    Kurzbeschreibung & Ein angemeldeter Benutzer sollte in der Lage sein im Client eines Produktes seine Nutzerdaten angezeigt zu bekommen.\\
     Akteure & Benutzer \\
     Vorbedingungen & Der Benutzer ist angemeldet\\
     Auslösendes Ereignis & Der Benutzer öffnet in einem Produkt eine Ansicht in der Benutzerdaten angezeigt werden.\\ 
@@ -101,12 +101,12 @@ Alternativszenarien &
 \begin{tabular}{ p{3cm}  p{11cm} }
     \hline
     \textbf{Name} & \textbf{Authentifizierung und Autorisierung automatisch verlängern} \\ \hline
-    Kurzbeschreibung & Der Benutzer sollte nach Ablauf des Accesstoken angemeldet bleiben.\\
+    Kurzbeschreibung & Der Benutzer sollte nach Ablauf des Accesstokens angemeldet bleiben.\\
     Akteure & Benutzer \\
     Vorbedingungen & Der Benutzer ist in einem Client angemeldet, sein Access Token ist abgelaufen und er besitzt einen Refreshtoken. \\
     Auslösendes Ereignis & Der Client erkennt, dass der Accesstoken abgelaufen ist.\\ 
     Ergebnis & Die Funktion kann ausgeführt werden.\\
-    Hauptszenario & 1. Ein Refresh Request wird an den Authentifizierungs- und Autorisierungsserver gesendet. 2. Der Refresh Request wird validiert. 3. Neue Tokens werden ausgestellt. \\
+    Hauptszenario & 1. Eine Refresh Anfrage wird an den Authentifizierungs- und Autorisierungsserver gesendet. 2. Die Refresh Anfrage wird validiert. 3. Neue Tokens werden ausgestellt. \\
     Alternativszenarien &  
   $\bullet$ Der Benutzer ist für das Produkt nicht mehr autorisiert und erhält keine neuen Tokens.\newline
   $\bullet$ Der Refreshtoken ist abgelaufen und der Benutzer erhält keine neuen Tokens.
@@ -126,7 +126,7 @@ Alternativszenarien &
         Vorbedingungen & Der Benutzer ist in einem Client angemeldet, sein Access Token ist abgelaufen und er besitzt einen Refreshtoken. \\
         Auslösendes Ereignis & Der Client erkennt, dass der Accesstoken abgelaufen ist.\\ 
         Ergebnis & Die Funktion kann ausgeführt werden.\\
-        Hauptszenario & 1. Ein Refresh Request wird an den Authentifizierungs- und Autorisierungsserver gesendet. 2. Der Refresh Request wird validiert. 3. Neue Tokens werden ausgestellt. \\
+        Hauptszenario & 1. Eine Refresh Anfrage wird an den Authentifizierungs- und Autorisierungsserver gesendet. 2. Die Refresh Anfrage wird validiert. 3. Neue Tokens werden ausgestellt. \\
         Alternativszenarien &
       $\bullet$ Der Benutzer ist für das Produkt nicht mehr autorisiert und erhält keine neuen Tokens.\newline
       $\bullet$ Der Refreshtoken ist abgelaufen und der Benutzer erhält keine neuen Tokens.
@@ -143,10 +143,10 @@ Alternativszenarien &
         \textbf{Name} & \textbf{Authentifizierung und Autorisierung von Benutzer weiterleiten} \\ \hline
         Kurzbeschreibung & Der Produktserver A sollte in der Lage sein für einen Benutzer eine Anfrage an Produktserver B zu senden.\\
         Akteure & Benutzer, Produktserver \\
-        Vorbedingungen & Der Produktserver A erhält einen Request mit gültigem Accesstoken \\
+        Vorbedingungen & Der Produktserver A erhält eine Anfrage mit gültigem Accesstoken \\
         Auslösendes Ereignis & Der Produktserver A führt eine Anfrage an einen weiteren Produktserver B aus.\\ 
         Ergebnis & Die Anfrage kann erfolgreich beantwortet werden.\\
-        Hauptszenario & 1. Der Request an den Produktserver B wird mit dem Accesstoken gesendet 2. Produktserver B validiert diesen. 3. Der Produktserver B antwortet dem Produktserver A.\\
+        Hauptszenario & 1. Die Anfrage an den Produktserver B wird mit dem Accesstoken gesendet 2. Produktserver B validiert diesen. 3. Der Produktserver B antwortet dem Produktserver A.\\
         Alternativszenarien &
   $\bullet$ Der Benutzer ist nur für Produkt A, aber nicht für Produkt B autorisiert. 
 \\ \hline
@@ -260,7 +260,7 @@ Alternativszenarien &
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen vorhandenen Benutzer zu löschen. \\ 
 Akteure & Managementnutzer \\
 Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
-Auslösendes Ereignis & Der Managementnutzer imitiert einen Bearbeitungsvorgang  \\ 
+Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Der Benutzer wird vollständig vom System entfernt. \\
 Hauptszenario & 1. Überprüfen ob der Benutzer wirklich gelöscht werden soll. 2. Benutzer vollständig entfernen. 3. Hinweis anzeigen, dass der Benutzer erfolgreich gelöscht wurde. \\
 Alternativszenarien &
@@ -300,7 +300,7 @@ Akteure & Managementnutzer \\
 Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Erdstellvorgang  \\ 
 Ergebnis & Neues Produkt wird persistent abgespeichert \\
-Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Neues Produkt persitent abspeichern. 3. Hinweis anzeigen, dass neues Produkt erstellt wurde. \\
+Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Neues Produkt persistent abspeichern. 3. Hinweis anzeigen, dass neues Produkt erstellt wurde. \\
 Alternativszenarien &
   $\bullet$ Mindestens ein erforderliches Attribute wurde nicht gesetzt. \\ \hline
 \end{tabular}
@@ -315,7 +315,7 @@ Alternativszenarien &
 \textbf{Name} & \textbf{Produkt bearbeiten} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein vorhandenes Produkt zu bearbeiten. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befinet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Die Attribute des Produktes werden geändert. \\
 Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Produkt mit den geänderten Attributen speichern. 3. Hinweis anzeigen, dass das Produkt erfolgreich gespeichert wurde. \\

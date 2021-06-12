@@ -4,7 +4,7 @@
 \includegraphics[width=1\linewidth]{sw-architektur}
 \caption{\label{img:sw-architektur} Software Architektur}
 \end{figure}
-In Abbildung \ref{img:sw-architektur} ist die Software Archiektur des gesamten Systems dargestellt und beinhaltet die wichtigsten Komponenten. In der untersten Schicht befindet sich die Datenbank. Die Models \texttt{User} und \texttt{Product} werden in der Datenbank als Entitäten abgespeichert. Der Abfrage der Datenbank erfolgt mithilfe der \texttt{User} und \texttt{Product} Repositories. \\ \\
+In Abbildung \ref{img:sw-architektur} ist die Software Architektur des gesamten Systems dargestellt und beinhaltet die wichtigsten Komponenten. In der untersten Schicht befindet sich die Datenbank. Die Models \texttt{User} und \texttt{Product} werden in der Datenbank als Entitäten abgespeichert. Der Abfrage der Datenbank erfolgt mithilfe der \texttt{User} und \texttt{Product} Repositories. \\ \\
 \subsubsection{Authentifizierungs- und Authorisierungsservice}
 \begin{itemize}
 \item \textit{AuthManager} \\
@@ -33,27 +33,27 @@ Die Produktverwaltungsseite wird durch die \texttt{ProductManagment} Komponente 
 \section{Technologien}
 \subsection{.NET 5}
 .NET ist eine kostenlose Entwicklungsplattform zum Entwickeln von verschiedenen Arten an Anwendungen, wie Beispielsweise Webanwendungen, Desktopanwendungen, Web-APIs oder Mobile Anwendungen. \\
-Die Plattform ist Open Source und verwendet MIT und Apache2 Lizenzen. Außerdem ist .NET 5 Plattformübergreifend, somit können Anwendungen für die gängigsten Betriebssysteme entwickelt werden. Windows, Linux und macOS werden von den Desktop-Betriebssystemen unterstützt und sowohl Android als auch iOS werden von den Mobilen-Betriebssystemen unterstützt. \\
+Die Plattform ist Open Source und verwendet MIT und Apache2 Lizenzen. Außerdem ist .NET 5 plattformübergreifend, somit können Anwendungen für die gängigsten Betriebssysteme entwickelt werden. Windows, Linux und macOS werden von den Desktop-Betriebssystemen unterstützt und sowohl Android als auch iOS werden von den Mobilen-Betriebssystemen unterstützt. \\
 Anwendungen können in C\#, F\# und Visual Basic geschrieben werden, allerdings werden gewissen Erweiterungen nur für eine Auswahl der genannten Sprachen zur Verfügung gestellt. \cite{what-is-dotnet}
 \subsection{NuGet}
 NuGet ist ein für .NET konzipierter Softwarepaket-Manager. Dieser Manager ermöglicht das einfache Einbinden von Softwarepaketen in .NET-Projekten. Entwickelter Code kann als Paket auf \texttt{nuget.org} oder einem privaten Host veröffentliche werden, diese Pakte können dann von anderen Entwickler*innen wiederum verwendet werden.\cite{nuget-gallery}
 \subsection{ASP.NET Core}
 ASP.NET Core erweitert die .NET Platform und ermöglicht das Erstellen von Webanwendungen. Die Erweiterung bietet unter anderem Bibliotheken zum Erstellen von REST-APIs und Authentifizierungs- und Autorisierungsmechanismen. \cite{what-is-aspnet}
 \subsection{Entity Framework Core}
-Das Entity Framework Core, kurz EF Core ist die Plattformübergreifende Version des Entitiy Frameworks. Das Framework ist für die Objektrelationale Abbildung (egl. Object-Relational Mapping, ORM) zuständig und ermöglicht definierte Objekte einer objektorientierten Programmiersprache in eine Datenbank abzulegen.\cite{ef-core} \\
-Der Vorteil bei der Verwendung eines ORM ist, dass man sich nicht mehr um die zugrunde liegende Datenbank mit ihren Tabellen und Spalten  in denen die persistenten Daten gespeichert werden, kümmern muss. \\
+Das Entity Framework Core, kurz EF Core ist die plattformübergreifende Version des Entitiy Frameworks. Das Framework ist für die objektrelationale Abbildung (egl. Object-Relational Mapping, ORM) zuständig und ermöglicht definierte Objekte einer objektorientierten Programmiersprache in eine Datenbank abzulegen.\cite{ef-core} \\
+Der Vorteil bei der Verwendung eines ORM ist, dass man sich nicht mehr um die zugrunde liegende Datenbank mit ihren Tabellen und Spalten,  in denen die persistenten Daten gespeichert werden, kümmern muss. \\
 EF Core unterstützt eine Vielzahl von Datenbanken, wie zum Beispiel Microsoft SQL Server, SQL Lite, In Memory, MariaDB, MySQL \cite{ef-core}.
 \subsection{Swagger}
 Swagger bietet drei Open-Source Werkzeuge zum Entwerfen, Erstellen und Dokumentieren von REST-APIs mithilfe der OpenAPI Spezifikation. "Die OpenAPI-Spezifikation (OAS) definiert eine sprachunabhängige Standardschnittstelle zu RESTful-APIs, über die sowohl Menschen als auch Computer die Funktionen des Dienstes ohne Zugriff auf Quellcode, Dokumentation oder durch Überprüfung des Netzwerkverkehrs erkennen und verstehen können".\cite{swagger-spec} 
 \begin{itemize}
 \item \textbf{Swagger Editor} zum Entwerfen der API nach der OpenAPI Spezifikation \cite{swagger-editor}.
 \item \textbf{Swagger Codegen} erstellt automatisch Server Stubs und Client SDKs \cite{swagger-codegen}.
-\item \textbf{Swagger UI} ist das Dokumentationswerkzeug und erstellt automatisch anhand der OpenAPI Spezifikation eine Dokumentation der REST-API und eine Benutzeroberfläche, die es ermöglicht mit der API zu interagieren. Diese Benutzeroberfläche erleichtert die Erstellung und Testung des Backends \cite{swagger-ui}.
+\item \textbf{Swagger UI} ist das Dokumentationswerkzeug und erstellt automatisch anhand der OpenAPI Spezifikation eine Dokumentation der REST-API und eine Benutzeroberfläche die es ermöglicht mit der API zu interagieren. Diese Benutzeroberfläche erleichtert die Erstellung und Testung des Backends \cite{swagger-ui}.
 \end{itemize}
 \subsection{Angular}
 Angular ist ein auf Typescript basierendes Open Source Webanwendungsframework zum Erstellen von Single-Page Anwendungen, welches von Google entwickelt wird. \\
 Das Framework ist komponentenbasiert, bei dem die \texttt{Ansicht} von der \texttt{Logik} getrennt ist. Mit Angular können Anwendungen so erstellt werden, dass sie aus mehreren kleinen Teilen bestehen und dadurch testbarer, wartbarer und erweiterbarer sind. \\
-Da nur ein Browser zur Ausführung benötigt wird, ist es möglich \texttt{Cross-Plattform} Software zu entwickeln. Daher eignet sich das Framework gut zur Entwicklung von Web-, Mobil- und Desktop-Anwendungen. \\
+Da nur ein Browser zur Ausführung benötigt wird, ist es möglich Cross-Plattform Software zu entwickeln. Daher eignet sich das Framework gut zur Entwicklung von Web-, Mobil- und Desktop-Anwendungen. \\
 Seit Version 2 können Angular Anwendungen mit der \texttt{Angular CLI} erstellt werden. Die CLI\footnote{CLI steht für \textit{command line interface} und ermöglicht die Interaktion eines Programms über die Kommandozeile} bietet Befehle um Beispielsweise folgendes an:
 \begin{itemize}
 \item den Entwicklungsserver starten, der bei jeder Dateiänderung, diese automatisch übernimmt
@@ -65,10 +65,10 @@ Seit Version 2 können Angular Anwendungen mit der \texttt{Angular CLI} erstellt
 \subsubsection{NPM}
 NPM steht für \textit{Node Package Manager} und ist ein Paket-Manager für JavaScript \cite{9240695}. Mithilfe dieses Paket-Managers können z.B. die Angular CLI oder andere Komponenten des Angular Frameworks bezogen werden.
 \subsubsection{Material}
-Mit \texttt{Angular Material} stellt das Angular Entwicklerteam UI-Komponenten, wie z.B. Buttons, Eingabefelder, Tabellen,  zur Verfügung, die den Google Material Design Richtlinien entsprechen. Durch die Verwendung des Frameworks wird die Erstellung der grafischen Benutzeroberfläche erheblich erleichtert, da man im Grund nur mehr die HTML-Markup-Tags der Komponenten einfügen muss und evt. die dazugehörige Logik, die die Daten im richtigen Format für die Komponente zur Verfügung stellt, entwickeln muss.
+Mit \texttt{Angular Material} stellt das Angular Entwicklerteam UI-Komponenten, wie z.B. Buttons, Eingabefelder, Tabellen,  zur Verfügung, die den Google Material Design Richtlinien entsprechen. Durch die Verwendung des Frameworks wird die Erstellung der grafischen Benutzeroberfläche erheblich erleichtert, da im Grund nur mehr die HTML-Markup-Tags der Komponenten eingefügt und evtl. die dazugehörige Logik, die die Daten im richtigen Format für die Komponente zur Verfügung stellt, entwickeln werden müssen.
 \section{Authentifizierungs- und Authorisierungsservice}
 \subsection{Mechanismus}
-Open Authorization (OAuth) und Security Assertion Markup Language (SAML) sind 2 weitverbreitete standardisierte offene Protokolle für die Implementierung einer zentralen Authentifizierung.
+\texttt{Open Authorization} (OAuth) und \texttt{Security Assertion Markup Language} (SAML) sind zwei weitverbreitete standardisierte offene Protokolle für die Implementierung einer zentralen Authentifizierung.
 
 \subsubsection{SAML}
 Die Security Assertion Markup Language (SAML) ist ein von der Organization for the Advancement of Structured Information Standards (OASIS) entwickeltes Framework zur Authentifizierung \cite{SAML-TECH}.
@@ -81,11 +81,11 @@ Bei SAML wird unterschieden zwischen dem Identity Provider(IDP), der die Benutze
 \end{figure}
 
 Für verschiedene Anforderungen spezifiziert SAML unterschiedliche Abläufe.
-Zuerst wird unterschieden ob der Nutzer den Anmeldevorgang beim SP oder IDP beginnt. In diesem Fall wird hier beim SP begonnen, da sich Nutzer in den jeweiligen Produkten anmelden sollen. Die nächste Entscheidung legt fest auf wie die Nachrichten zwischen den Servern und dem Client ausgetauscht werden. Die Einfachste Variante ist hier das Redirect/POST Binding bei dem der IDP nach erfolgreicher Anmeldung die Response an den Client sendet, der sie an den SP weiterleitet. Aus diesen Entscheidungen ergibt sich als Ablauf "`SSO-SP-redir-POST"'.
+Zuerst wird unterschieden ob der Nutzer den Anmeldevorgang beim SP oder IDP beginnt. In diesem Fall wird hier beim SP begonnen, da sich Nutzer in den jeweiligen Produkten anmelden sollen. Die nächste Entscheidung legt fest wie die Nachrichten zwischen den Servern und dem Client ausgetauscht werden. Die Einfachste Variante ist hier das \texttt{Redirect/POST Binding} bei dem der IDP nach erfolgreicher Anmeldung die Antwort an den Client sendet, der sie an den SP weiterleitet. Aus diesen Entscheidungen ergibt sich als Ablauf "`SSO-SP-redir-POST"'.
 
 
 
-Dieser Ablauf (Abb. \ref{img:SSO-SP-redir-POST}) startet damit, dass bei einer nicht Authentifizierten Anfrage an den SP \textbf{(1)} dieser den Client zum IDP mit einem AuthnRequest weiterleitet \textbf{(2)}. Der IDP erhält den AuthnRequest und Antwortet mit einer Seite \textbf{(3)} auf der sich der Nutzer anmeldet \textbf{(4)}. Nach erfolgreicher Anmeldung leitet der IDP eine Signierte Antwort an den Client weiter \textbf{(5)}, der diese anschließend mit einem  Post Request an den SP schickt \textbf{(6)}. Der SP verwendet nun diese Antwort um zu bestätigen, dass der Nutzer berechtigt ist.
+Dieser Ablauf (Abb. \ref{img:SSO-SP-redir-POST}) startet damit, dass bei einer nicht Authentifizierten Anfrage an den SP \textbf{(1)} dieser den Client zum IDP mit einem AuthnRequest weiterleitet \textbf{(2)}. Der IDP erhält den AuthnRequest und Antwortet mit einer Seite \textbf{(3)} auf der sich der Nutzer anmeldet \textbf{(4)}. Nach erfolgreicher Anmeldung leitet der IDP eine signierte Antwort an den Client weiter \textbf{(5)}, der diese anschließend mit einer  Post Anfrage an den SP schickt \textbf{(6)}. Der SP verwendet nun diese Antwort, um zu bestätigen, dass der Nutzer berechtigt ist.
 
 
 \subsubsection{OAuth 2.0}
@@ -94,7 +94,7 @@ OAuth ist ein von der Internet Engineering Task Force (IETF) standardisiertes Fr
     \item \texttt{Resource Owner}: Der Endnutzer.
     \item \texttt{Resource Server}: Der Server, für den sich der \texttt{Resource Owner} mittels Token ausweisen muss.
     \item \texttt{Client}: Das Programm mit welchem der \texttt{Resource Owner} auf den \texttt{Resource Server} zugreift.
-    \item \texttt{Authorization Server}: Dieser Server stellt an nach erfolgreicher Authentifizierung dem \texttt{resource owner} einen Token aus.
+    \item \texttt{Authorization Server}: Dieser Server stellt nach erfolgreicher Authentifizierung dem \texttt{resource owner} einen Token aus.
 \end{itemize}
 
 Wie auch SAML spezifiziert OAuth verschiedene Abläufe je nach Anforderungen. 
@@ -124,11 +124,11 @@ Laut den OAuth 2.0 Security Best Current Practices \cite{I-D.ietf-oauth-security
     \caption{Proof Key for Code Exchange\label{img:PKCE}}
 \end{figure}
 
-Dieser Ablauf (Abb. \ref{img:PKCE}) startet damit, dass der \texttt{Resource Owner} einen Token benötigt um auf den \texttt{Resource Server} zugreifen zu können. Um diesen Token zu erhalten wird ein \texttt{Authorization Request} an den \texttt{Authorization Server} gesendet \textbf{(A)}. Dieser enthält folgende Parameter:
+Dieser Ablauf (Abb. \ref{img:PKCE}) startet damit, dass der \texttt{Resource Owner} einen Token benötigt, um auf den \texttt{Resource Server} zugreifen zu können. Um diesen Token zu erhalten, wird ein \texttt{Authorization Request} an den \texttt{Authorization Server} gesendet \textbf{(A)}. Dieser enthält folgende Parameter:
 \begin{itemize}
-    \item \texttt{response\_type}: Mit dem wert \texttt{code} wird spezifiziert, dass der Code Flow verwendet wird
+    \item \texttt{response\_type}: Mit dem Wert \texttt{code} wird spezifiziert, dass der Code Flow verwendet wird
     \item \texttt{client\_id}: Eine eindeutige Zeichenkette, der den am \texttt{Authorization Server} konfigurierten \texttt{Client} identifiziert.
-    \item \texttt{redirect\_uri}: An diese URI wird der \texttt{Client} nach Autorisierung weiter geleitet.
+    \item \texttt{redirect\_uri}: An diese URI wird der \texttt{Client} nach Autorisierung weitergeleitet.
     \item \texttt{scope}: Mit einer Liste von Zeichenketten wird festgelegt, welche Berechtigungen angefordert werden.
     \item \texttt{state}: Eine zufällig generierte Zeichenkette um sicherzugehen, dass die Weiterleitung von diesem \texttt{Authorization Request} kommt.
     \item \texttt{code\_challenge\_method}: Mit diesem Wert wird spezifiziert wie die \texttt{code\_challenge} berechnet wird. Hier ist der Wert \texttt{S256} vorgegeben.
@@ -149,7 +149,7 @@ Der \texttt{Client} tauscht nach überprüfen des \texttt{state} den \texttt{cod
 Der \texttt{Authorization Server} überprüft ob diese Parameter mit dem \texttt{Authorization Request} übereinstimmen. Insbesondere wird die \texttt{code\_challenge} aus dem \texttt{code\_verifier} generiert und mit der ursprünglichen verglichen. Nach erfolgreicher Überprüfung wird mit dem \texttt{Access Token} an den \texttt{Client} geantwortet \textbf{(D)}.
 \\
 
-Durch die expliziten Verwendung eines Token bei OAuth im Vergleich zu SAML bietet sich OAuth besser für dieses Projekt an. Vor allem der Anwendungsfall, dass ein einzelner Client mit verschiedenen Servern nach einmaliger Anmeldung kommuniziert lässt sich mit dem Token elegant implementieren.
+Durch die explizite Verwendung eines Token bei OAuth im Vergleich zu SAML bietet sich OAuth besser für dieses Projekt an. Vor allem der Anwendungsfall, dass ein einzelner Client mit verschiedenen Servern nach einmaliger Anmeldung kommuniziert darf, lässt sich mit dem Token elegant implementieren.
 
 \subsection{Synchronisierungskonzept}
 Neben dem Authentifizierungsmechanismus ist die Synchronisierung der Benutzerdaten ein wesentlicher Aspekt des Systems. Dabei stellten sich Anfangs folgende Fragestellungen:
@@ -159,23 +159,23 @@ Neben dem Authentifizierungsmechanismus ist die Synchronisierung der Benutzerdat
 \end{enumerate}
 Bei der näheren Betrachtung dieser Fragestellungen stellte sich schnell heraus, dass es sinnvoller ist, wenn die Benutzerdaten nur \textit{zentral} verwaltet werden. Einerseits kann dadurch viel Netzwerkverkehr gespart werden, da z.B. bei der Erstellung eines neuen Benutzers nicht extra abgefragt werden muss, ob ein Benutzer mit diesem Benutzernamen bereits existiert. Andererseits können dadurch auch Synchronisierungskonflikte vermieden werden, wenn auf mehreren Produkten zeitgleich die Benutzerdaten eines Benutzers bearbeitet werden oder eine automatisierte Aktualisierung der Benutzerdaten über das Active Directory erfolgt. \\ \\
 %
-Nachdem festgelegt wurde, dass die Benutzerverwaltung nur \textit{zentral} über die Webanwendung erfolgen soll, stellt sich die Frage \textit{zu welchem Zeitpunkt} die Synchronisierung zwischen dem Zentralen Authentifizierungs- und Autorisierungsservice und den einzelnen Produkten erfolgen soll. Dafür wurden zwei Arten in betracht gezogen:
+Nachdem festgelegt wurde, dass die Benutzerverwaltung nur \textit{zentral} über die Webanwendung erfolgen soll, stellt sich die Frage \textit{zu welchem Zeitpunkt} die Synchronisierung zwischen dem Zentralen Authentifizierungs- und Autorisierungsservice und den einzelnen Produkten erfolgen soll. Dafür wurden zwei Arten in Betracht gezogen:
 \begin{enumerate}
 \item \textit{Synchron}, bei dem jedes Produkt sofort über die Änderung informiert wird und die aktuellen Benutzerdaten übertragen bekommt. \cite{KUBLER201582}
 \item \textit{Asynchron}, bei diesem Mechanismus werden die einzelnen Produkte über keine Änderungen informiert. In diesem Fall spricht man von fauler Synchronisation. \cite{KUBLER201582}
 \end{enumerate}
-Aus den zwei Arten lassen sich folgende Szenarios ableiten, durch die die Benutzerdatensynchronisierung gewährleitet werden kann:
+Aus den zwei Arten lassen sich folgende Szenarios ableiten, durch die die Benutzerdatensynchronisierung gewährleistet werden kann:
 \begin{enumerate}
 \item Eine Option wäre die Benutzerdaten bei jeder \textit{Anmeldung} zu übergeben. Dadurch können neue Benutzer  sofort in das Produkt übernommen werden und sollten Benutzerdaten geändert worden sein, werden diese impliziert aktualisiert. Dabei würde es sich um eine \textit{asynchrone Variante} handeln.
 \item Eine weitere Möglichkeit wäre den Zentralen Authentifizierungs- und Autorisierungsservice \textit{regelmäßig abfragen}, ob sich Benutzerdaten geändert haben. Dabei würde es sich ebenfalls um eine \textit{asynchrone Variante} handeln.
 \item Die dritte Option wäre zum Beispiel eine Verbindung zwischen den Produkten und dem Zentralen Authentifizierungs- und Autorisierungsservice herzustellen und der Service übermittelt allen Produkten die Benutzerdatenänderungen bzw. gegebenenfalls die neu hinzugefügten Benutzer. In diesem Fall würde man von einer \textit{synchronen Variante} sprechen.
 \end{enumerate}
-Jedes Szenario hat seine Nachteile. In Option 1 werden bei jeder Anmeldung unnötig Daten übermittelt, wohingegen Option 2 unnötige Anfragen an den Zentralen Service sendet und in der dritten Option muss eine permanente Netzwerk-Verbindung aufgebaut werden. Außerdem muss für den Fall eines Netzwerkausfall ein spezieller Mechanismus implementiert werden, damit keine Änderungen verloren gehen. Außerdem muss für die letzten 2 Optionen zusätzlich ein Sicherheitsmechanismus eingebaut werden, damit die Daten nicht von unbefugten Parteien abgefangen bzw. abgefragt werden können. \\ \\
+Jedes Szenario hat seine Nachteile. In Option 1 werden bei jeder Anmeldung unnötig Daten übermittelt, wohingegen Option 2 unnötige Anfragen an den Zentralen Service sendet und in der dritten Option muss eine permanente Netzwerk-Verbindung aufgebaut werden. Außerdem muss für den Fall eines Netzwerkausfall ein spezieller Mechanismus implementiert werden, damit keine Änderungen verloren gehen. Außerdem muss für die letzten 2 Optionen zusätzlich ein Sicherheitsmechanismus eingebaut werden, damit die Daten nicht von unbefugten Parteien abgefangen werden können. \\ \\
 Aufgrund der überwiegenden Nachteile für die letzten zwei Optionen wurde die \textit{asynchrone Variante} mithilfe der Anmeldung gewählt.
 \subsubsection{OpenID Connect}
-Wie bereits vorher beschrieben wurde für die Authentifizierung der OAuth 2.0 Standard verwendet und zur Benutzerdatensychronisierung wurde die Option über die Anmeldung gewählt. Aufgrund dieser Entscheidungen hat sich Angeboten den \texttt{OpenID Connect} Standard zu verwenden, der den OAuth Standard erweitert. \\ \\
+Wie bereits vorher beschrieben wurde für die Authentifizierung das OAuth 2.0 Protokoll verwendet und zur Benutzerdaten synchronisierung wurde die Option über die Anmeldung gewählt. Aufgrund dieser Entscheidungen hat sich Angeboten den \texttt{OpenID Connect} Standard zu verwenden, der den OAuth Standard erweitert. \\ \\
 % OpenID Connect explanation
-OpenID Connect ist eine Identitätsschicht über dem OAuth 2.0 Protokoll. Das Protokoll gibt vor, dass dem Client nach erfolgreiche Anmeldung ein zusätzlicher Token, Namens \texttt{ID Token}, der Informationen über die Identität des Benutzer beinhaltet zurückgegeben werden kann. Außerdem muss eine weiterer Endpunkt vom Server zur Verfügung gestellt werden, der es ermöglicht die Benutzerinformationen abzufragen. Diese Endpunkt wird als \textit{Benutzerinfo-Endpunkt} bezeichnet und kann liefert nur dann Informationen, wenn die Anfrage mit einem gültigen \texttt{Accesstoken} erfolgt. \cite{openIdConnect} \\ \\
+OpenID Connect ist eine Identitätsschicht über dem OAuth 2.0 Protokoll. Das Protokoll gibt vor, dass dem Client nach erfolgreiche Anmeldung ein zusätzlicher Token, Namens \texttt{ID Token}, der Informationen über die Identität des Benutzer beinhaltet zurückgegeben werden kann. Außerdem muss eine weiterer Endpunkt vom Server zur Verfügung gestellt werden, der es ermöglicht die Benutzerinformationen abzufragen. Dieser Endpunkt wird als \textit{Benutzerinfo-Endpunkt} bezeichnet und liefert nur dann Informationen, wenn die Anfrage mit einem gültigen \texttt{Accesstoken} erfolgt. \cite{openIdConnect} \\ \\
 Durch die Verwendung von OpenID Connect im Zusammenhang mit OAuth 2.0 ändern sich folgende Bezeichnungen:
 \begin{itemize}
 \item Der Autorisierungsserver wird als \texttt{OpenID Provider (OP)} bezeichnet. \cite{openIdConnect}
@@ -183,31 +183,31 @@ Durch die Verwendung von OpenID Connect im Zusammenhang mit OAuth 2.0 ändern si
 \end{itemize}
 %
 \textbf{Authentifizierungsanfrage} \\
-Im Gegensatz zum OAuth 2.0 Standard ist folgender Parameter im OpenID Connect Standard zwingend erforderlich:
+Im Gegensatz zum OAuth 2.0 Protokoll ist folgender Parameter im OpenID Connect Protokoll zwingend erforderlich:
 \begin{itemize}
 \item \texttt{scope}\\
-Wenn dieser Parameter \textit{openid} enthält wird die Anfrage als \textit{OpenId Connect Anfrage} erkannt und nach erfolgreicher Autorisierung des Benutzer wird der \texttt{Relying Party} zuräzlich der \texttt{ID Token} übermittelt. Wenn im Parameter \textit{openid} fehlt, wird eine normale OAuth 2.0 Authentifizierungsanfrage gestartet. \cite{openIdConnect}
+Wenn dieser Parameter \textit{openid} enthält wird die Anfrage als \textit{OpenId Connect Anfrage} erkannt und nach erfolgreicher Autorisierung des Benutzer wird der \texttt{Relying Party} zusätzlich der \texttt{ID Token} übermittelt. Wenn im Parameter \textit{openid} fehlt, wird eine normale OAuth 2.0 Authentifizierungsanfrage gestartet. \cite{openIdConnect}
 \end{itemize} \vspace{.5cm}
 \textbf{ID Token} \\
 Der ID Token wird als \textit{JSON Web Token} dargestellt und muss folgende Attribute, auch \texttt{Claims} genannt, enthalten \cite{openIdConnect}:
 \begin{itemize}
-\item \texttt{iss} (engl. Issuer) gibt denOpenID Provider an.
+\item \texttt{iss} (engl. Issuer) gibt den OpenID Provider an.
 \item \texttt{sub} (engl. Subject) enthält die Benutzer-ID des authentifizierten Benutzers.
-\item \texttt{aud} (engl. Audicence) enthält die IDs der Produkte bzw. Anwendungen  für die der Token bestimmt ist. Der Claim muss auf jeden Fall die Client ID der Relying Party enthalten.
+\item \texttt{aud} (engl. Audicence) enthält die IDs der Produkte bzw. Anwendungen für die der Token bestimmt ist. Der Claim muss auf jeden Fall die Client ID der Relying Party enthalten.
 \item \texttt{exp} (egl. Expires At) gibt an wie lange der Token gültig ist.
 \item \texttt{iat} (engl. Issued At) gibt an wann der Token ausgestellt wurde.
 \end{itemize}
 Der ID Token kann noch viele weitere Claims enthalten. \\ \\
 %
 \textbf{Abfragen von Benutzerdaten} \\
-Der OpenID Connect Standard bietet zwei Möglichkeiten, die Benutzerdaten an seine Relying Parties zu übermitteln:
+Das OpenID Connect Protokoll bietet zwei Möglichkeiten, die Benutzerdaten an seine Relying Parties zu übermitteln:
 \begin{itemize}
 \item Bei der \texttt{Anmeldung}.
-\item Über den durch OAuth Access Token geschützten \texttt{Benutzerinfo-Endpunkt} 
+\item Über den geschützten \texttt{Benutzerinfo-Endpunkt} 
 \end{itemize}
-Die einfachste Art, ist über die Anmeldung, da einfach dem \texttt{Scope}-Parameter ein entsprechende Werte hinzugefügt werden müssen, damit die gewünschten Benutzerdaten als Claims im ID Token an die Relying Party gesendet werden. \cite{openIdConnect} \\ \\
-Alternativ kann mithilfe des Benutzerinfo-Endpunkts des OpenID Providers und dem OAuth 2.0 Access Tokens dem an bei der Anmeldung erhalten hat die Benutzerdaten abfragen. Dabei ist eine Anfrage mit HTTP Post oder HTTP Get möglich. \cite{openIdConnect}\\ \\
-Die Standard Werte für den Scope-Parameter um bestimmte Benutzerdaten zu erhalten sind in Tabelle \ref{tab:openconnect-std-claims} dargestellt. \\
+Die einfachste Art ist über die Anmeldung, da einfach dem \texttt{Scope}-Parameter entsprechende Werte hinzugefügt werden müssen, damit die gewünschten Benutzerdaten als Claims im ID Token an die Relying Party gesendet werden. \cite{openIdConnect} \\ \\
+Alternativ kann mithilfe des Benutzerinfo-Endpunkts des OpenID Providers und dem OAuth 2.0 Access Tokens, den man nach der Anmeldung erhalten hat, die Benutzerdaten abfragen. Dabei ist eine Anfrage mit HTTP Post oder HTTP Get möglich. \cite{openIdConnect}\\ \\
+Die Standard Werte für den Scope-Parameter, um bestimmte Benutzerdaten zu erhalten, sind in Tabelle \ref{tab:openconnect-std-claims} dargestellt. \\
 %
 \begin{table}[H]
 \renewcommand{\arraystretch}{1.5}
@@ -227,7 +227,7 @@ Alternativ können mithilfe des \texttt{Claims}-Parameter selbst definierte Clai
 \subsubsection{JSON Web Tokens}
 Mit JSON Web Tokens, kurz JWT, können Daten sicher zwischen zwei oder mehreren Parteien gesendet werden. JWTs können auch verschlüsselt werden, aber der Fokus bei diesen Tokens liegt in der Signatur, die Gewährleistet, dass die Tokens nicht durch eine fremde Partei gefälscht wurden.\cite{rfc7519} \\ \\
 %
-Ein JWT besteht aus 3 Teilen, dem \textit{Header}, \textit{Payload} und der \textit{Signatur}. Diese Teile werden durch eine Punkt getrennt und in vereinfacht folgendermaßen dargestellt:
+Ein JWT besteht aus 3 Teilen, dem \textit{Header}, \textit{Payload} und der \textit{Signatur}. Diese Teile werden durch einen Punkt getrennt und in vereinfacht folgendermaßen dargestellt:
 \begin{center}
 \texttt{xxx.yyy.zzz}
 \end{center}
@@ -245,8 +245,8 @@ Der Type gibt die Art des Tokens an. Dort wird im Fall von JSON Web Tokens \text
 \item \texttt{Payload} \\
 Der zweite Teil des Tokens enthält die sogenannten Claims, von denen zwischen 3 Arten unterschieden wird:
 \begin{enumerate}
-\item \textit{Registered Claims} sind vordefinierte Claims und werden strengstens Empfohlen zu verwenden. Zu ihnen gehören Beispielsweise \texttt{iss}, \texttt{exp}, \texttt{sub} oder \texttt{aud}. \cite{rfc7519} Die genannten Claims kommen auch im OpenID Connect Standard vor und haben dieselbe Bedeutung.
-\item \textit{Public Claims} sind für den öffentliche Verwendung gedacht sind und enthalten allgemeine Informationen wie z.B. Namen oder die Email-Adresse eines Benutzers. \cite{rfc7519}
+\item \textit{Registered Claims} sind vordefinierte Claims und werden strengstens Empfohlen zu verwenden. Zu ihnen gehören Beispielsweise \texttt{iss}, \texttt{exp}, \texttt{sub} oder \texttt{aud}. \cite{rfc7519} Die genannten Claims kommen auch im OpenID Connect Protokoll vor und haben dieselbe Bedeutung.
+\item \textit{Public Claims} sind für die öffentliche Verwendung gedacht und enthalten allgemeine Informationen wie z.B. Namen oder die Email-Adresse eines Benutzers. \cite{rfc7519}
 \item \textit{Private Claims} sind benutzerdefinierte Claims, um Anwendungsspezifische Informationen zu teilen, darunter Fallen zum Beispiel Mitarbeiter-ID oder Abteilungsname. \cite{rfc7519}
 \end{enumerate}
 \begin{lstlisting}[caption={\label{cap:jwt-payload} Beispiel eines JWT Payloads}]
@@ -260,7 +260,7 @@ Wie beim Header muss auch das JSON Objekt des Payloads \texttt{Base64URL} kodier
 \item \texttt{Signatur} \\
 Der letzte Teil des Tokens ist die Signatur, dabei handelt sich dabei um eine sogenannte \texttt{JSON Web Signature} (kurz JWS) . Um die Signatur zu erhalten, werden die kodierten Header und Payload Teile zusammen mit einem Geheimschlüssel mithilfe des im Header angegebenen Algorithmus signiert. \\
 Anstelle des Geheimschlüssels kann auch ein Verfahren mit privatem und öffentlichem Schlüssel verwendet werden. \cite{rfc7515} \\ \\
-Mit der Signatur wird sichergestellt, dass die Daten während er Übertragung nicht manipuliert wurden und bei der Verwendung des Verfahrens mit privatem und öffentlichen Schüssel kann zusätzlich noch Überprüft werden, ob der JWT vom entsprechenden Absender stammt.\\ \\
+Mit der Signatur wird sichergestellt, dass die Daten während der Übertragung nicht manipuliert wurden und bei der Verwendung des Verfahrens mit privatem und öffentlichen Schüssel kann zusätzlich noch Überprüft werden, ob der JWT vom entsprechenden Absender stammt.\\ \\
 \begin{lstlisting}[caption={\label{cap:jwt-signatur} Beispiel einer JWT Signatur}]
 var header_payload = base64UrlEncode(header) + "." + base64UrlEncode(payload);
 var secret = "JWS secret";
@@ -271,8 +271,8 @@ var signatur = HMACSHA256(header_payload, secret);
 Diese 3 Teile ergeben zusammen einen kompakten Token, der sich mit HTTP Anfragen übertragen lässt. Üblicherweise wird der Token im Header einer HTTP Anfrage im \texttt{Authorization} Feld nach dem \texttt{Bearer} Schema angegeben. Durch das verwenden von JWT wird ein zustandsloser Authentifizierungsmechanismus ermöglicht. \\ \\
 Einerseits erfordert die Verwendung von \texttt{OpenID Connect}, den Einsatz von JWT, andererseits Sprechen noch weitere Argumente für die Verwendung dieser Token:
 \begin{itemize}
-\item Im Vergleich zu \texttt{SAML} ist \texttt{JWT} viel einfacher aufgebaut. SAML verwendet \textit{XML} und \textit{XML Digital Signature}\footnote{XML Digital Signature nach RFC3275} und beitet daher auch mehr Sicherheitsoptionen. Auf der anderen Seite ist die Kodierung von \texttt{JWTs} viel kleiner und kompakter im Vergleich zu \texttt{SAML}.  \cite{rfc7519} Zusätzlich werden für die gängigsten Programmiersprachen JSON-Parser zur Verfügung gestellt wodurch JWTs einfacher gelesen werden können. Für XML Dokumente gibt es keine generische Zuordnung zu Objekten.
-\item Im Vergleich zu \texttt{Simple Web Token} (kurz SWT), die nur mit durch einen gemeinsam Geheimschlüssel symmetrisch mit \textit{SHA 256 HMAC} signiert werden, unterstützen \texttt{JWT}s eine Signatur mithilfe eines öffentlichen und privaten Schlüssels. \cite{swt}
+\item Im Vergleich zu \texttt{SAML} ist \texttt{JWT} viel einfacher aufgebaut. SAML verwendet \textit{XML} und \textit{XML Digital Signature}\footnote{XML Digital Signature nach RFC3275} und bietet daher auch mehr Sicherheitsoptionen. Auf der anderen Seite ist die Kodierung von \texttt{JWTs} viel kleiner und kompakter im Vergleich zu \texttt{SAML}.  \cite{rfc7519} Zusätzlich werden für die gängigsten Programmiersprachen JSON-Parser zur Verfügung gestellt wodurch JWTs einfacher gelesen werden können. Für XML Dokumente gibt es keine generische Zuordnung zu Objekten.
+\item Im Vergleich zu \texttt{Simple Web Token} (kurz SWTs), die nur durch einen gemeinsam Geheimschlüssel symmetrisch mit \textit{SHA 256 HMAC} signiert werden, unterstützen \texttt{JWT}s eine Signatur mithilfe eines öffentlichen und privaten Schlüssels. \cite{swt}
 \end{itemize}
 Alle Tokens die vom \texttt{Authentifizierungs- und Autorisierungsservice} ausgestellt werden, verwenden für die Signatur das Verfahren mit öffentlichen und privaten Schlüssel, damit alle Produktserver überprüfen können, dass der Token vom \texttt{Authentifizierungs- und Autorisierungsservice} ausgestellt wurde.
 %
@@ -290,11 +290,11 @@ Zusätzlich muss in den \texttt{iisSettings} der \texttt{launchSettings.json} Da
 Für ein funktionierendes Gesamtsystem bedarf es gewisser Kommunikation zwischen den einzelnen Produkten und dem Authentifizierungs- und Autorisierungsserver. Die Management Komponente funktioniert in dieser Betrachtung wie ein beliebiges Produkt. 
 Zur Kommunikation gibt es hier verschiedene Ansätze.
 \begin{itemize}
-    \item [A] Client kommuniziert ausschließlich mit seinem Produktserver. Dieser nimmt die Anmeldedaten des Client entgegen und leitet sie an den Authserver weiter. Der Authserver bestätigt die Anmeldedaten und antwortet dem Produktserver ob der Benutzer autorisiert ist.
-    \item [B] Client kommuniziert mit Produkt und Authserver. Beim Authserver wird die Anmeldung durchgeführt. Nach erfolgereicher Anmeldung erhält der Client eine Bestätigung. Bei einer Anfrage an den Produktserver wird auch diese Bestätigung übermittelt.
+    \item [A] Client kommuniziert ausschließlich mit seinem Produktserver. Dieser nimmt die Anmeldedaten des Clients entgegen und leitet sie an den Authserver weiter. Der Authserver bestätigt die Anmeldedaten und antwortet dem Produktserver ob der Benutzer autorisiert ist.
+    \item [B] Client kommuniziert mit Produkt- und Authentifizierungsserver. Beim Authentifizierungsserver wird die Anmeldung durchgeführt. Nach erfolgreicher Anmeldung erhält der Client eine Bestätigung. Bei einer Anfrage an den Produktserver wird auch diese Bestätigung übermittelt.
 \end{itemize}
-Bei Fall A besteht der Nachteil, dass für jedes Produkt eine Loginmaske und die Weiterleitung der Anmeldedaten implementiert werden muss. Zudem wird für die Unterstützung von Windows Authentifizierung vorausgesetzt, dass die einzelnen Produktserver in der Lage sind diese durchzuführen. Bei Option B ist die Implementierung des Logins gänzlich auf den Authserver beschränkt. Aus diesem Grund wird die Option B gewählt.
-Hierbei muss gewährleistet sein, dass die Bestätigung gültig ist. Um dies zu bestätigen gibt es wieder verschieden Ansätze. Zum einen kann der Produktserver diese an den Authserver senden um sie zu validieren. Zum anderen kann diese Bestätigung signiert sein. Dazu wird die Bestätigung asymmetrisch Verschlüsselt. Der Private Schlüssel für diesen Vorgang sollte lediglich dem Authserver zur Verfügung stehen. Der Öffentliche hingegen muss für alle Produkte verfügbar sein um die Signatur überprüfen zu können. Da bei diesem zweiten Ansatz lediglich einmalig der Öffentliche Schlüssel ausgetauscht werden muss, anstatt dass jede Anfrage bestätigt wird verursacht dieser eine weitaus geringeren Netzwerkverkehr und damit einhergehende Latenzen.
+Bei Fall A besteht der Nachteil, dass für jedes Produkt eine Anmeldemaske und die Weiterleitung der Anmeldedaten implementiert werden muss. Zudem wird für die Unterstützung der Windows Authentifizierung vorausgesetzt, dass die einzelnen Produktserver in der Lage sind diese durchzuführen. Bei Option B ist die Implementierung der Anmeldung gänzlich auf den Authentifizierungsserver beschränkt. Aus diesem Grund wird die Option B gewählt.
+Hierbei muss gewährleistet sein, dass die Bestätigung gültig ist. Um dies zu bestätigen gibt es wieder verschieden Ansätze. Zum einen kann der Produktserver diese an den Authentifizierungsserver senden um sie zu validieren. Zum anderen kann diese Bestätigung signiert sein. Dazu wird die Bestätigung asymmetrisch verschlüsselt. Der private Schlüssel für diesen Vorgang sollte lediglich dem Authentifizierungsserver zur Verfügung stehen. Der Öffentliche hingegen muss für alle Produkte verfügbar sein, um die Signatur überprüfen zu können. Da bei diesem zweiten Ansatz lediglich einmalig der öffentliche Schlüssel ausgetauscht werden muss, anstatt dass jede Anfrage bestätigt wird verursacht dieser eine weitaus geringeren Netzwerkverkehr und damit einhergehende Latenzen.
 
 Aus diesen Betrachtungen ergibt sich die in Abbildung \ref{img:communication} vereinfacht dargestellte Kommunikationsarchitektur.
 
@@ -303,18 +303,18 @@ Aus diesen Betrachtungen ergibt sich die in Abbildung \ref{img:communication} ve
     \includegraphics{communication}
     \caption{Vereinfachte Darstellung der Kommunikationsarchitektur\label{img:communication}}
 \end{figure}
-Grundsätzlich setzt das verwendete Protokoll OpenID connect voraus, dass die Kommunikation zwischen den einzelnen Teilnehmern nicht von dritten im Klartext mitgelesen werden kann. Daher ist es unumgänglich, dass die Kommunikation verschlüsselt ist. Da es sich um Webserver handelt geschieht die Verschlüsselung mit \texttt{HTTPS}.
+Grundsätzlich setzt das verwendete Protokoll OpenID Connect voraus, dass die Kommunikation zwischen den einzelnen Teilnehmern nicht von dritten im Klartext mitgelesen werden kann. Daher ist es unumgänglich, dass die Kommunikation verschlüsselt ist. Da es sich um Webserver handelt geschieht die Verschlüsselung mit \texttt{HTTPS}.
 \subsection{Umsetzung}
-Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect benötigten Methoden manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein open source Framework zu verwenden.
+Um den Authentifizierungsserver zu implementieren wurde anfangs entschieden, die für OpenID Connect benötigten Methoden manuell zu implementieren. Da im Laufe der Entwicklung immer mehr Funktionen und Feinheiten des Standards offensichtlich geworden sind, wurde der Entschluss gefasst ein Open Source Framework zu verwenden.
 
-Hier gibt es mehrere mit ASP.NET CORE kompatible:
+Hier gibt es mehrere mit ASP.NET Core kompatible:
 \begin{itemize}
     \item IdentityServer4 \cite{IdentityServer4}
     \item SimpleIdServer \cite{SimpleIdServer}
     \item OpenIddict \cite{OpenIddict}
 \end{itemize}
 
-Da IdentityServer4 seit Oktober 2020 für den Produktiven Einsatz ein Kostenintensives Bezahlmodell verwendet ist dieses Framework keine Option für uns. OpenIddict hat im Vergleich zu SimpleIdServer eine weitaus ausführlichere Dokumentation und auf GitHub ca. 30 mal mehr Sterne. Aus diesen Gründen wurde OpennIddict als Framework gewählt.
+Da IdentityServer4 seit Oktober 2020 für den produktiven Einsatz ein kostenintensives Bezahlmodell verwendet ist dieses Framework keine Option für uns. OpenIddict hat im Vergleich zu SimpleIdServer eine weitaus ausführlichere Dokumentation und auf GitHub ca. 30 mal mehr Sterne. Aus diesen Gründen wurde OpennIddict als Framework gewählt.
 \\
 
 \begin{figure}[H]
@@ -323,7 +323,7 @@ Da IdentityServer4 seit Oktober 2020 für den Produktiven Einsatz ein Kosteninte
     \caption{Authentifizierungsablauf\label{img:auth-flow}}
 \end{figure}
 
-Um die Unterstützung von Form-Auth als auch Windows-Auth zu ermöglichen muss dem Server mitgeteilt werden welche Variante genutzt werden sollte. Dies geschieht über den OpenId Parameter \texttt{scope}. Der Ablauf ist  in Abbildung \ref{img:auth-flow} veranschaulicht. Falls die Liste an Scopes \texttt{windows\_auth} enthält wird zunächst auf den Windows-Auth Enpoint weitergeleitet. Falls diese Authentifizierung fehlschlägt oder der \texttt{windows\_auth} Scope nicht enthalten ist, wird an den Form-Auth Enpoint verwiesen an dem ein Loginformular mit Benutzername und Passwort zurückgegeben wird.
+Um die Unterstützung von der formularbasierten Authentifizierung  als auch Windows Authentifizierung zu ermöglichen muss dem Server mitgeteilt werden welche Variante genutzt werden sollte. Dies geschieht über den OpenId Parameter \texttt{scope}. Der Ablauf ist in Abbildung \ref{img:auth-flow} veranschaulicht. Falls die Liste an Scopes \texttt{windows\_auth} enthält wird zunächst auf den Windows Authentifizierungs-Endpunkt weitergeleitet. Falls diese Authentifizierung fehlschlägt oder der \texttt{windows\_auth} Scope nicht enthalten ist, wird an den formularbasierten Authentifizierungs-Endpunkt verwiesen an dem ein Anmeldeformular mit Benutzername und Passwort zurückgegeben wird.
 
 Nach erfolgreicher Authentifizierung wird der PKCE Ablauf fortgesetzt indem der Token vorbereitet und mit dem \texttt{code} verknüpft wird. 
 %
@@ -332,23 +332,23 @@ Nach erfolgreicher Authentifizierung wird der PKCE Ablauf fortgesetzt indem der 
 \section{Managementservice}
 Der Managementservice besteht aus zwei Teilen:
 \begin{itemize}
-\item \texttt{Backend} als ASP.NET Core Webserver der eine REST-API zur Verfügung stellt um die Benutzer- und Produkte zu verwalten. Außerdem stellt der Webserver die Verbindung zum Active Directory her um Benutzer zu aktualisieren bzw. importieren.
-\item \texttt{Frontend} als Angular Webanwendung, welche die grafische Benutzeroberfläche bietet um die Benutzer und Produkte zu verwalten. Die Webanwendung spricht die REST API des ASP.NET Core Webserver an.
+\item \texttt{Backend} als ASP.NET Core Webserver der eine REST-API zur Verfügung stellt, um die Benutzer- und Produkte zu verwalten. Außerdem stellt der Webserver die Verbindung zum Active Directory her, um Benutzer zu aktualisieren bzw. importieren.
+\item \texttt{Frontend} als Angular Webanwendung welche die grafische Benutzeroberfläche bietet, um die Benutzer und Produkte zu verwalten. Die Webanwendung spricht die REST API des ASP.NET Core Webserver an.
 \end{itemize}
 \subsection{Backend}
 \subsubsection{Authentifizierung}
 Für die Anmeldung zum \texttt{Managementservice} wird der \\
  \texttt{Authentifizierungs- und Autorisierungsservice} verwendet. Der \texttt{Managementservice} wird als eigenes Produkt angelegt und alle Benutzer die das Produkt \texttt{Managementservice} zugewiesen haben, können sich am Service anmelden.
 \subsubsection{REST API}
-Die REST API bietet die Schnittstelle an, um Anfragen an den Webserver zu stellen. Dabei wurde auf eine ressourcenschonende Anfragebearbeitung, insbesondere bei der Abfrage aller Produkte und Benutzer, gesetzt, da diese seitenweise abgefragt werden können. \\ \\
+Die REST API bietet die Schnittstelle an, um Anfragen an den Webserver zu stellen. Dabei wurde auf eine ressourcenschonende Anfragebearbeitung, insbesondere bei der Abfrage aller Produkte und Benutzer gesetzt, da diese seitenweise abgefragt werden können. \\ \\
 %
 Damit nicht unnötige Benutzer- oder Produktdaten übertragen werden, erfolgt das Senden und Empfangen der Daten mittels \texttt{Data Transfer Objects}, die nur alle erforderlichen Attribute der Objekte zur Verwaltung enthalten.
 \subsubsection{Active Directory}
 Die Verbindung zum \texttt{Active Directory} wird über das Lightweight Directory Access Protocol (kurz LDAP) hergestellt. Damit die Abfrage der Benutzerdaten aus dem \texttt{Active Directory} in regelmäßigen Abständen erfolgen kann, wird das \texttt{Quartz Scheduling Framework for .NET} verwendet.
-Bei jeder Abfrage werden jeweils alle Benutzer vom \texttt{Active Directory} abgefragt, die sich seit der letzten Abfrage geändert haben bzw. die neu hinzugefügt wurden und anschließend im \texttt{Managmentservice} aktualisiert bzw. neu erstellt.
+Bei jeder Abfrage werden jeweils alle Benutzer vom \texttt{Active Directory} abgefragt die sich seit der letzten Abfrage geändert haben bzw. die neu hinzugefügt wurden und anschließend im \texttt{Managmentservice} aktualisiert bzw. neu erstellt.
 \subsubsection{Dokumentation und Schnittstellentests}
-Jede Code wurde mit speziellen XML Kommentaren dokumentiert. Mit der Bibliothek \texttt{Swashbuckle.AspNetCore.Swagger} wird die \texttt{SwaggerUI} vom ASP.NET Core Webserver automatisch erstellt und bereitgestellt. \\
-Die SwaggerUI gibt die Beschreibung aus den XML Kommentaren zu jedem REST PI Endpunkt aus und biete die Möglichkeit die API mit beliebigen Eingabeparametern zu testen.
+Jede Methode wurde mit speziellen XML Kommentaren dokumentiert. Mit der Bibliothek \texttt{Swashbuckle.AspNetCore.Swagger} wird die \texttt{SwaggerUI} vom ASP.NET Core Webserver automatisch erstellt und bereitgestellt. \\
+Die SwaggerUI gibt die Beschreibung aus den XML Kommentaren zu jedem REST API Endpunkt aus und biete die Möglichkeit die API mit beliebigen Eingabeparametern zu testen.
 \subsection{Frontend}
 \subsubsection{Authentifizierung}
 Da der \texttt{Authentifizierungs- und Authorisierungsservice}  den kompletten \texttt{OpenID Connect} Standard implementiert hat, wurden für die \texttt{Anmeldung} folgenden Bibliotheken verwenden:
@@ -356,12 +356,12 @@ Da der \texttt{Authentifizierungs- und Authorisierungsservice}  den kompletten \
 \item \texttt{angular-oauth2-oidc} \\
 Mithilfe der Bibliothek wird die Konfigurationen des \\ \texttt{Authentifizierungs- und Autorisierungsservice} automatisch geladen. Außerdem wird die An- und Abmeldung sowie das Aktualisieren des \texttt{Accesstokens} durch das Aufrufen der bereitgestellten Methoden ermöglicht.
 \item \texttt{ngx-auth} \\
-Diese Bibliothek biete einen \texttt{AuthGuard} an der vom \texttt{Angular Routing Module} verwendet werden kann, damit bestimmte Seiten nur authentifizierten Benutzer dargestellt werden. Zur Verwendung dieser Bibliothek musste die zur verfügung gestellte Schnittstelle erstellt werden. IM \texttt{AuthenticationService} wurde diese Schnittstelle implementiert und bietet daher unter anderem folgend Funktionalitäten an:
+Diese Bibliothek biete einen \texttt{AuthGuard} an der vom \texttt{Angular Routing Module} verwendet werden kann, damit bestimmte Seiten nur authentifizierten Benutzer dargestellt werden. Zur Verwendung dieser Bibliothek musste die zur Verfügung gestellte Schnittstelle erstellt werden. Im \texttt{AuthenticationService} wurde diese Schnittstelle implementiert und bietet daher unter anderem folgend Funktionalitäten an:
 \begin{itemize}
 \item Die Benutzerdaten des authentifizierten Benutzers anhand des \texttt{ID Tokens}
 \item Ermittlung ob der Benutzer \texttt{authentifiziert} ist
-\item Ermittlung der \texttt{Access-} und \texttt{Refreshtokens}.
-\item Ermittlung, wenn die Aktualisierung des \texttt{Accesstokens} stattfinden soll.
+\item Ermittlung des \texttt{Access-} und \texttt{Refreshtokens}.
+\item Ermittlung, wann die Aktualisierung des \texttt{Accesstokens} stattfinden soll.
 \item An- und Abmeldung eines Benutzers
 \end{itemize}
 \end{itemize}
