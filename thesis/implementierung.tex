@@ -7,10 +7,10 @@
 In Abbildung \ref{img:sw-architektur} ist die Software Archiektur des gesamten Systems dargestellt und beinhaltet die wichtigsten Komponenten. In der untersten Schicht befindet sich die Datenbank. Die Models \texttt{User} und \texttt{Product} werden in der Datenbank als Entitäten abgespeichert. Der Abfrage der Datenbank erfolgt mithilfe der \texttt{User} und \texttt{Product} Repositories. \\ \\
 \subsubsection{Authentifizierungs- und Authorisierungsservice}
 \begin{itemize}
-\item \texttt{AuthManager} \\
+\item \textit{AuthManager} \\
 Ist für die Überprüfung der Anmeldedaten und Produktzugehörigkeit sowie das Erstellen der Tokens verantwortlich.
-\item \texttt{AuthController} \\
-Nimmt OpenId Connect Authorize Anfragen entgegen, ruft den \texttt{AuthManager} auf und gibt entsprechende Antworten an den Client zurück.
+\item \textit{AuthController} \\
+Nimmt OpenId Connect Authorize Anfragen entgegen, ruft den \textit{AuthManager} auf und gibt entsprechende Antworten an den Client zurück.
 \end{itemize}
 \subsubsection{Managementservice Backend}
 \begin{itemize}
@@ -66,21 +66,24 @@ Seit Version 2 können Angular Anwendungen mit der \texttt{Angular CLI} erstellt
 NPM steht für \textit{Node Package Manager} und ist ein Paket-Manager für JavaScript \cite{9240695}. Mithilfe dieses Paket-Managers können z.B. die Angular CLI oder andere Komponenten des Angular Frameworks bezogen werden.
 \subsubsection{Material}
 Mit \texttt{Angular Material} stellt das Angular Entwicklerteam UI-Komponenten, wie z.B. Buttons, Eingabefelder, Tabellen,  zur Verfügung, die den Google Material Design Richtlinien entsprechen. Durch die Verwendung des Frameworks wird die Erstellung der grafischen Benutzeroberfläche erheblich erleichtert, da man im Grund nur mehr die HTML-Markup-Tags der Komponenten einfügen muss und evt. die dazugehörige Logik, die die Daten im richtigen Format für die Komponente zur Verfügung stellt, entwickeln muss.
-\section{Authentifizierungs- und Authorisierungsservice - Oskar}
+\section{Authentifizierungs- und Authorisierungsservice}
 \subsection{Mechanismus}
 Open Authorization (OAuth) und Security Assertion Markup Language (SAML) sind 2 weitverbreitete standardisierte offene Protokolle für die Implementierung einer zentralen Authentifizierung.
 
 \subsubsection{SAML}
 Die Security Assertion Markup Language (SAML) ist ein von der Organization for the Advancement of Structured Information Standards (OASIS) entwickeltes Framework zur Authentifizierung \cite{SAML-TECH}.
 Bei SAML wird unterschieden zwischen dem Identity Provider(IDP), der die Benutzer verwaltet und dem Service Porvider (SP), der einen Authentifizierten Nutzer benötigt. 
-Für verschiedene Anforderungen spezifiziert SAML unterschiedliche Abläufe.
-Zuerst wird unterschieden ob der Nutzer den Anmeldevorgang beim SP oder IDP beginnt. In diesem Fall wird hier beim SP begonnen, da sich Nutzer in den jeweiligen Produkten anmelden sollen. Die nächste Entscheidung legt fest auf wie die Nachrichten zwischen den Servern und dem Client ausgetauscht werden. Die Einfachste Variante ist hier das Redirect/POST Binding bei dem der IDP nach erfolgreicher Anmeldung die Response an den Client sendet, der sie an den SP weiterleitet. Aus diesen Entscheidungen ergibt sich als Ablauf "`SSO-SP-redir-POST"'.
 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=.5\linewidth]{SSO-SP-redir-POST}
     \caption{SSO-SP-redir-POST\label{img:SSO-SP-redir-POST}}
 \end{figure}
+
+Für verschiedene Anforderungen spezifiziert SAML unterschiedliche Abläufe.
+Zuerst wird unterschieden ob der Nutzer den Anmeldevorgang beim SP oder IDP beginnt. In diesem Fall wird hier beim SP begonnen, da sich Nutzer in den jeweiligen Produkten anmelden sollen. Die nächste Entscheidung legt fest auf wie die Nachrichten zwischen den Servern und dem Client ausgetauscht werden. Die Einfachste Variante ist hier das Redirect/POST Binding bei dem der IDP nach erfolgreicher Anmeldung die Response an den Client sendet, der sie an den SP weiterleitet. Aus diesen Entscheidungen ergibt sich als Ablauf "`SSO-SP-redir-POST"'.
+
+
 
 Dieser Ablauf (Abb. \ref{img:SSO-SP-redir-POST}) startet damit, dass bei einer nicht Authentifizierten Anfrage an den SP \textbf{(1)} dieser den Client zum IDP mit einem AuthnRequest weiterleitet \textbf{(2)}. Der IDP erhält den AuthnRequest und Antwortet mit einer Seite \textbf{(3)} auf der sich der Nutzer anmeldet \textbf{(4)}. Nach erfolgreicher Anmeldung leitet der IDP eine Signierte Antwort an den Client weiter \textbf{(5)}, der diese anschließend mit einem  Post Request an den SP schickt \textbf{(6)}. Der SP verwendet nun diese Antwort um zu bestätigen, dass der Nutzer berechtigt ist.
 
@@ -148,7 +151,7 @@ Der \texttt{Authorization Server} überprüft ob diese Parameter mit dem \texttt
 
 Durch die expliziten Verwendung eines Token bei OAuth im Vergleich zu SAML bietet sich OAuth besser für dieses Projekt an. Vor allem der Anwendungsfall, dass ein einzelner Client mit verschiedenen Servern nach einmaliger Anmeldung kommuniziert lässt sich mit dem Token elegant implementieren.
 
-\subsection{Synchronisierungskonzept - Christopher}
+\subsection{Synchronisierungskonzept}
 Neben dem Authentifizierungsmechanismus ist die Synchronisierung der Benutzerdaten ein wesentlicher Aspekt des Systems. Dabei stellten sich Anfangs folgende Fragestellungen:
 \begin{enumerate}
 \item Sollen die Benutzerdaten nur \textit{zentral} über die geforderte Webanwendung geändert werden bzw. sollen nur neue Benutzer über diese Webanwendung hinzugefügt werden können?
@@ -269,7 +272,7 @@ Diese 3 Teile ergeben zusammen einen kompakten Token, der sich mit HTTP Anfragen
 Einerseits erfordert die Verwendung von \texttt{OpenID Connect}, den Einsatz von JWT, andererseits Sprechen noch weitere Argumente für die Verwendung dieser Token:
 \begin{itemize}
 \item Im Vergleich zu \texttt{SAML} ist \texttt{JWT} viel einfacher aufgebaut. SAML verwendet \textit{XML} und \textit{XML Digital Signature}\footnote{XML Digital Signature nach RFC3275} und beitet daher auch mehr Sicherheitsoptionen. Auf der anderen Seite ist die Kodierung von \texttt{JWTs} viel kleiner und kompakter im Vergleich zu \texttt{SAML}.  \cite{rfc7519} Zusätzlich werden für die gängigsten Programmiersprachen JSON-Parser zur Verfügung gestellt wodurch JWTs einfacher gelesen werden können. Für XML Dokumente gibt es keine generische Zuordnung zu Objekten.
-\item Im Vergleich zu \texttt{Single Weg Tokens} (kurz SWT), die nur mit durch einen gemeinsam Geheimschlüssel symmetrisch mit \textit{SHA 256 HMAC} signiert werden, unterstützen \texttt{JWT}s eine Signatur mithilfe eines öffentlichen und privaten Schlüssels. \cite{swt}
+\item Im Vergleich zu \texttt{Simple Web Token} (kurz SWT), die nur mit durch einen gemeinsam Geheimschlüssel symmetrisch mit \textit{SHA 256 HMAC} signiert werden, unterstützen \texttt{JWT}s eine Signatur mithilfe eines öffentlichen und privaten Schlüssels. \cite{swt}
 \end{itemize}
 Alle Tokens die vom \texttt{Authentifizierungs- und Autorisierungsservice} ausgestellt werden, verwenden für die Signatur das Verfahren mit öffentlichen und privaten Schlüssel, damit alle Produktserver überprüfen können, dass der Token vom \texttt{Authentifizierungs- und Autorisierungsservice} ausgestellt wurde.
 %
@@ -326,7 +329,7 @@ Nach erfolgreicher Authentifizierung wird der PKCE Ablauf fortgesetzt indem der 
 %
 % Managementservice
 %
-\section{Managementservice - Christopher}
+\section{Managementservice}
 Der Managementservice besteht aus zwei Teilen:
 \begin{itemize}
 \item \texttt{Backend} als ASP.NET Core Webserver der eine REST-API zur Verfügung stellt um die Benutzer- und Produkte zu verwalten. Außerdem stellt der Webserver die Verbindung zum Active Directory her um Benutzer zu aktualisieren bzw. importieren.
