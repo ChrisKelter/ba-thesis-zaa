@@ -67,9 +67,9 @@ Zum Testen wurde das \texttt{NUnit} Testframework verwendet und alle Methoden de
 \subsubsection{Testumgebung}
 Obwohl, wie bereits vorher beschrieben, bei Komponententests isolierte Komponenten getestet werden und benötigte externe Komponenten simuliert werden sollten, wurde die Entscheidung getroffen, dass alle Datenbankabfragen nicht simuliert werden, da es in diesem Fall wichtiger schien, das verhalten der Datenbank richtig abzubilden. Für die Komponententests wird daher eine 
 In-Memory Datenbank verwendet. Damit diese Datenbank für die Tests verwendet werden kann, muss  die \texttt{Startup.cs},  in der die Datenbankverbindung für das System definiert wird überschrieben. Damit jede Testmethode den selben Ausgangspunkt erhält, wird die Datenbank vor jedem Test zurückgesetzt. \\
- \includeCodeSnippet{implementation/Test/Integration/Manager/UserManagerTest.cs}{c}{\label{lst:userManagerTestSetup}UserManagerTest Setup Methode}{27-32}
+ \includeCodeSnippet{implementation/Test/Unit/UserManagerTest.cs}{c}{\label{lst:userManagerTestSetup}UserManagerTest Setup Methode}{27-32}
 In Listing \ref{lst:userManagerTestSetup} ist die Setupmethode gegeben, die vor jedem Test aufgerufen wird. Dort wird mithilfe einer speziellen \textit{Factory} eine neue Instanz der \texttt{Startup.cs} erstellt, die die \texttt{In-Memory Datenbank} mit den Testdaten, für die Tests erstellt. 
-  \includeCodeSnippet{implementation/Test/Integration/Manager/UserManagerTest.cs}{c}{\label{lst:userManagerTestTearDown}UserManagerTest TearDown Methode}{34-42}
+  \includeCodeSnippet{implementation/Test/Unit/UserManagerTest.cs}{c}{\label{lst:userManagerTestTearDown}UserManagerTest TearDown Methode}{34-42}
 Damit es zu keinem Speicherleck kommt, wird nach dem Abschluss jeden Tests die Teardown Methode aus Listing  \ref{lst:userManagerTestTearDown} aufgerufen, die dafür sorgt, dass alle benötigten Daten und Komponenten für den Test wieder freigegeben werden.
 %
 \subsubsection{Testfällle}
@@ -78,19 +78,19 @@ Bei diesen Tests wurde der kontrollflussorientierte Ansatz gewählt, was bedeute
 \subsubsection{Active Directory}
 Der \texttt{ActiveDirectoryManager}, der die Methoden für den Import der Benutzerdaten aus einem konfigurierten Active Directory zur Verfügung stellt, konnte leider nicht automatisiert getestet werden, da kein frei zugängliches Mockframework existiert, dass das Mocken von statischen Klassen ermöglicht, da die Abfragen an das Active Directory über eine statische Klasse die vom .NET-Framework zur Verfügung gestellt wird, verwendet wird.
 \subsubsection{Ergebnisse}
-Insgesamt wurden 59 Komponententest geschrieben. Alle Tests wurde erfolgreich ausgeführt. In Tabelle \ref{tab:komponententestsResults} sind die Instruktion- und Zweigabdeckung der getesteten Klassen abgebildet.
+Insgesamt wurden 59 Komponententest geschrieben. Alle Tests wurde erfolgreich ausgeführt. In Tabelle \ref{tab:komponententestsResults} sind die Instruktionsabdeckung der getesteten Klassen abgebildet.
 \begin{table}[H]
 \centering
 \renewcommand{\arraystretch}{1.5} 
 \begin{tabular}{l c c}
 \hline
-\textbf{Klasse} & \textbf{Instruktion} & \textbf{Zweig} \\
-AuthManager & 68\% & ? \\
-UserManager & 94\% & ? \\
-ProductManager & 100\% & ? \\
+\textbf{Klasse} & \textbf{Instruktion} \\
+AuthManager & 68\%  \\
+UserManager & 94\% \\
+ProductManager & 100\% \\
 \hline
 \end{tabular}
-\caption{\label{tab:komponententestsResults}Komponententests: Instruktion- und Zweigabdeckung der Komponententests}
+\caption{\label{tab:komponententestsResults}Komponententests: Instruktionsabdeckung der Komponententests}
 \renewcommand{\arraystretch}{1} 
 \end{table}
 %
@@ -105,7 +105,7 @@ Da der Managementservice nur von Benutzer verwendet werden kann, die eine Berech
 \texttt{OpenIddictConstants.Claims.Subject}
 \end{center}
 mit einer \texttt{Id} eines Benutzers, der in der Testdatenbank die benötigte Administratorberechtigung besitzt, gesetzt wird. Wie in Listing \ref{lst:removeUser} dargestellt, kann der HTTP-Client so erstellt werden, dass dieser nur mehr Authentifizierte Anfragen an die Schnittstelle sendet.
-\includeCodeSnippet{implementation/Test/Integration/Controller/UserControllerTest.cs}{c}{\label{lst:removeUser}RemoveUser Test}{324-336}
+\includeCodeSnippet{implementation/Test/Integration/UserControllerTest.cs}{c}{\label{lst:removeUser}RemoveUser Test}{324-336}
 Auf diese Weise konnte auch die Windows Authentifizierung getestet werden.
 \subsubsection{Testfälle}
 Wie bei den Komponententest wurde auf eine Zweigabdeckung geachtet, allerdings wurden Laufzeitfehler, die eine Fehlermeldung zurückgeben, wenn zum Beispiel das abspeichern der Daten in die Datenbank fehlschlägt nicht geprüft.

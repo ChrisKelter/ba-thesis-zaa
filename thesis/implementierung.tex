@@ -77,7 +77,7 @@ Bei SAML wird unterschieden zwischen dem Identity Provider(IDP), der die Benutze
 \begin{figure}[ht]
     \centering
     \includegraphics[width=.5\linewidth]{SSO-SP-redir-POST}
-    \caption{SSO-SP-redir-POST\label{img:SSO-SP-redir-POST}}
+    \caption{SSO-SP-redir-POST\label{img:SSO-SP-redir-POST} \cite{SAML-TECH}}
 \end{figure}
 
 Für verschiedene Anforderungen spezifiziert SAML unterschiedliche Abläufe.
@@ -121,7 +121,7 @@ Laut den OAuth 2.0 Security Best Current Practices \cite{I-D.ietf-oauth-security
                                                  +-------------------+
    \end{lstlisting}
    
-    \caption{Proof Key for Code Exchange\label{img:PKCE}}
+    \caption{Proof Key for Code Exchange\label{img:PKCE} \cite{RFC7636}}
 \end{figure}
 
 Dieser Ablauf (Abb. \ref{img:PKCE}) startet damit, dass der \texttt{Resource Owner} einen Token benötigt, um auf den \texttt{Resource Server} zugreifen zu können. Um diesen Token zu erhalten, wird ein \texttt{Authorization Request} an den \texttt{Authorization Server} gesendet \textbf{(A)}. Dieser enthält folgende Parameter:
@@ -220,7 +220,7 @@ address & formatted, street\_address, locality, region, postal\_code, country \\
 phone & phone\_number, phone\_number\_verified \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
-\caption{\label{tab:openconnect-std-claims}OpenID Connect Claims der Standard Scope-Werte \cite{openIdConnect}}
+\caption{\label{tab:openconnect-std-claims}Synchronisierungskonzept: OpenID Connect Claims der Standard Scope-Werte \cite{openIdConnect}}
 \end{table}
 Alternativ können mithilfe des \texttt{Claims}-Parameter selbst definierte Claims oder einzelne Claims über den Benutzerinfo-Endpunkt abgefragt werden.
 
