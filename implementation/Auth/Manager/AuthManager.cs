@@ -142,7 +142,7 @@ namespace Auth.Manager
 
             foreach (var (type, value) in IdentityClaims(principal.GetScopes(), user))
             {
-                identity.AddClaim(type, value);
+                identity.AddClaim(type, value, Destinations.IdentityToken);
             }
 
             identity.AddClaim(Claims.AuthorizedParty, clientId, Destinations.AccessToken);
