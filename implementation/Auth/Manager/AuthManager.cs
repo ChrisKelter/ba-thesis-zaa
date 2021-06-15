@@ -156,7 +156,13 @@ namespace Auth.Manager
             return new ClaimsPrincipal(principal);
         }
 
-        public Dictionary<string, string> IdentityClaims(ImmutableArray<string> scopes, User user)
+        /// <summary>
+        /// Creates the identity claims for specified scopes for a given user
+        /// </summary>
+        /// <param name="scopes">scopes to choose which claims should be returned</param>
+        /// <param name="user">the user whose data will be used to provide the scope values</param>
+        /// <returns>Dictionary with claim type to claim value</returns>
+        public static Dictionary<string, string> IdentityClaims(ImmutableArray<string> scopes, User user)
         {
             var claims = new Dictionary<string, string>();
 

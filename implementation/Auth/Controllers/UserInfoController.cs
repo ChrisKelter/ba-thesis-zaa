@@ -1,7 +1,3 @@
-using System.Collections.Immutable;
-using System.Linq;
-using System.Security;
-using System.Security.Claims;
 using System.Threading.Tasks;
 using Auth.Manager;
 using Management;
@@ -9,51 +5,42 @@ using Management.Data.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json.Linq;
+using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 
 namespace Auth.Controllers
 {
+    /// <summary>
+    /// Implements the Userinfo endpoint
+    /// <a href="https://openid.net/specs/openid-connect-core-1_0.html#UserInfo">OpenID Connect UserInfo Spec</a>
+    /// </summary>
     [ApiController]
     public class UserInfoController : Controller
     {
         private readonly UserManager<User> _userManager;
-        private AuthManager _authManager;
 
-        public UserInfoController(UserManager<User> userManager, AuthManager authManager,
-            SignInManager<User> signInManager)
-        {
-            _userManager = userManager;
-            _authManager = authManager;
-        }
+        /// <inheritdoc />
+        public UserInfoController(UserManager<User> userManager) => _userManager = userManager;
 
+        /// <summary>
+        /// Returns the identity claims for a user
+        /// The access token must be in authorisation header as bearer
+        /// </summary>
+        /// <returns>json object with claim type to claim value</returns>
         [Authorize(AuthenticationSchemes = OpenIddictServerAspNetCoreDefaults.AuthenticationScheme)]
         [HttpGet("~/connect/userinfo")]
         [HttpPost("~/connect/userinfo")]
-        public async Task<IActionResult> Userinfo()
+        public async Task<IActionResult> UserInfo()
         {
-            var id = User.UserId()
-                     ?? throw new SecurityException("not authenticated");
+            var id = User.UserId();
+            if (id is null) return Unauthorized("user_id not available");
 
-            var user = await _userManager.FindByIdAsync(id)
-                       ?? throw new SecurityException("no longer enabled");
+            var user = await _userManager.FindByIdAsync(id);
+            if (user is null) return Unauthorized("no longer an active user");
 
-            var claimsIdentity = User.Identity as ClaimsIdentity
-                                 ?? throw new SecurityException("invalid user identity");
-
-            var scopes = claimsIdentity.Claims
-                .Where(claim => claim.Type.Equals("oi_scp"))
-                .Select(claim => claim.Value)
-                .ToImmutableArray();
-
-            var identityClaims = _authManager.IdentityClaims(scopes, user);
-
-            var claimsJson = new JObject();
-            foreach (var (key, value) in identityClaims)
-            {
-                claimsJson.Add(key, value);
-            }
-            return Ok(claimsJson.ToString());
+            var scopes = User.GetScopes();
+            var identityClaims = AuthManager.IdentityClaims(scopes, user);
+            return Ok(identityClaims);
         }
     }
 }
