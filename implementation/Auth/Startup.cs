@@ -100,7 +100,8 @@ namespace Auth
 
                     options.UseAspNetCore()
                         .EnableAuthorizationEndpointPassthrough()
-                        .EnableStatusCodePagesIntegration();
+                        .EnableStatusCodePagesIntegration()
+                        .EnableUserinfoEndpointPassthrough();
                 });
             
             services.AddAuthentication(IISDefaults.AuthenticationScheme);

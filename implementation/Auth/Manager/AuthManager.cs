@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -139,19 +140,9 @@ namespace Auth.Manager
 
             principal.SetClaim(Claims.Subject, user.Id);
 
-            if (principal.HasScope(Scopes.Profile))
+            foreach (var (type, value) in IdentityClaims(principal.GetScopes(), user))
             {
-                identity.AddClaim(Claims.GivenName, user.FirstName, Destinations.IdentityToken);
-                identity.AddClaim(Claims.FamilyName, user.LastName, Destinations.IdentityToken);
-                identity.AddClaim(Claims.Nickname, user.UserName, Destinations.IdentityToken);
-                if (user.Birthday is not null)
-                    identity.AddClaim(Claims.Birthdate, user.Birthday, Destinations.IdentityToken);
-            }
-
-            if (principal.HasScope(Scopes.Email))
-            {
-                identity.AddClaim(Claims.Email, user.Email, Destinations.IdentityToken);
-                identity.AddClaim(Claims.EmailVerified, user.EmailConfirmed.ToString(), Destinations.IdentityToken);
+                identity.AddClaim(type, value, Destinations.IdentityToken);
             }
 
             identity.AddClaim(Claims.AuthorizedParty, clientId, Destinations.AccessToken);
@@ -163,6 +154,28 @@ namespace Auth.Manager
             }
 
             return new ClaimsPrincipal(principal);
+        }
+
+        public Dictionary<string, string> IdentityClaims(ImmutableArray<string> scopes, User user)
+        {
+            var claims = new Dictionary<string, string>();
+
+            if (scopes.Contains(Scopes.Profile))
+            {
+                claims.Add(Claims.GivenName, user.FirstName);
+                claims.Add(Claims.FamilyName, user.LastName);
+                claims.Add(Claims.Nickname, user.UserName);
+                if (user.Birthday is not null)
+                    claims.Add(Claims.Birthdate, user.Birthday);
+            }
+
+            if (scopes.Contains(Scopes.Email))
+            {
+                claims.Add(Claims.Email, user.Email);
+                claims.Add(Claims.EmailVerified, user.EmailConfirmed.ToString());
+            }
+
+            return claims;
         }
 
         /// <summary>
