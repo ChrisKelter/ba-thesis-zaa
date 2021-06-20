@@ -1,8 +1,8 @@
 \chapter{Softwaredesign}
 \section{Anforderungen}
-Der zentrale Authentifizierungs- und Autorisierungsservice soll Benutzer anhand einer klassischen \texttt{formularbasierten Authentifizierung} mit Benutzername und Kennwort als auch mithilfe der \texttt{Windows Authentifizierung} authentifizieren. Die Autorisierung soll Anhand eines \texttt{Tokens}, der nach erfolgreicher Authentifizierung erstellt wird erfolgen. Dieser Token soll möglichst kompakt gehalten werden und die Produkte enthalten, die dem authentifizierten Benutzer vorab zugewiesen wurden. \\
-Die die Verwaltung der Benutzer- und Produktdaten und die Zuordnung zwischen Benutzer und Produkten soll über eine Webanwendung ermöglicht werden und die Daten sollen auf einem \texttt{Microsoft SQL Server} persistent abgespeichert werden. Außerdem soll der Service, die Funktionalität bieten, Benutzer aus einem \texttt{Active Directory} zu importieren bzw. die Benutzerdaten zu aktualisieren.  \\ \\
-Der Authentifizierungs- und Autorisierungsmechanismus sollte über folgende Technologien möglich sein:
+Der zentrale Authentifizierungs- und Autorisierungsservice soll Benutzer anhand einer klassischen \texttt{formularbasierten Authentifizierung} mit Benutzername und Kennwort, als auch mithilfe der \texttt{Windows Authentifizierung} authentifizieren. Die Autorisierung soll anhand eines \texttt{Tokens}, der nach erfolgreicher Authentifizierung erstellt wird erfolgen. Dieser Token soll möglichst kompakt gehalten werden und die Produkte enthalten, die dem authentifizierten Benutzer vorab zugewiesen wurden. \\
+Die Verwaltung der Benutzer- und Produktdaten und die Zuordnung zwischen Benutzer und Produkten soll über eine Webanwendung ermöglicht werden und die Daten sollen auf einem \texttt{Microsoft SQL Server} persistent abgespeichert werden. Außerdem soll der Service, die Funktionalität bieten, Benutzer aus einem \texttt{Active Directory} zu importieren bzw. die Benutzerdaten zu aktualisieren.  \\ \\
+Der Authentifizierungs- und Autorisierungsmechanismus soll über folgende Technologien möglich sein:
 \begin{itemize}
 \item \textbf{Windows Presentation Foundation (WPF)} und \textbf{Windows Forms}\\
 Grafik-Frameworks des .NET Frameworks.
@@ -13,7 +13,7 @@ TypeScript Webframework
 \end{itemize}
 Außerdem soll die Anwendung einen Mechanismus zur Verfügung stellen, der dafür sorgt, dass die Benutzerdaten zwischen dem zentralen Authentifizierungs- und Autorisierungsservice und den einzelnen Produkten \texttt{synchron} sind.
 \section{Anwendungsfälle}
-Anhand der Anforderungen wurde das System entsprechend in Abbildung. \ref{img:system_parts} dargestellt in zwei Teile aufgeteilt. \\
+Anhand der Anforderungen wurde das System, entsprechend in Abbildung. \ref{img:system_parts} dargestellt, in zwei Teile aufgeteilt. \\
 \begin{figure}[h!]
     \centering
     \includegraphics[width=.8\linewidth]{systemdesign_parts}
@@ -28,8 +28,8 @@ Der Authentifizierungs- und Autorisierungsservice bietet, wie in den Anwendungsf
 \end{figure}
 \subsubsection{Akteure}
 \begin{itemize}
-    \item \texttt{Nutzer} Ein registrierter Benutzer.
-    \item \texttt{Produktserver} Der Server des Produktes, das der \texttt{Nutzer} verwenden möchte.
+    \item \texttt{Nutzer}: Ein registrierter Benutzer.
+    \item \texttt{Produktserver}: Der Server des Produktes, das der \texttt{Nutzer} verwenden möchte.
 \end{itemize}
 \subsubsection{Spezifikation}
 In der Spezifikation werden die Hauptszenarien bezüglich des \texttt{ Authentifizierungs- und Autorisierungsservices} näher erläutert.
@@ -82,15 +82,15 @@ Alternativszenarien &
 \begin{tabular}{ p{3cm}  p{11cm} }
     \hline
     \textbf{Name} & \textbf{Eigene Informationen einsehen} \\ \hline
-    Kurzbeschreibung & Ein angemeldeter Benutzer sollte in der Lage sein im Client eines Produktes seine Nutzerdaten angezeigt zu bekommen.\\
+    Kurzbeschreibung & Ein angemeldeter Benutzer soll in der Lage sein im Client eines Produktes seine Nutzerdaten angezeigt zu bekommen.\\
     Akteure & Benutzer \\
     Vorbedingungen & Der Benutzer ist angemeldet\\
-    Auslösendes Ereignis & Der Benutzer öffnet in einem Produkt eine Ansicht in der Benutzerdaten angezeigt werden.\\ 
+    Auslösendes Ereignis & Der Benutzer öffnet in einem Produkt eine Ansicht, in der Benutzerdaten angezeigt werden.\\ 
     Ergebnis & Der Benutzer sieht seine Nutzerdaten. \\
-    Hauptszenario & 1. Die Nutzerdaten werden aus dem Identity Token ausgelesen.\newline
+    Hauptszenario & 1. Die Nutzerdaten werden aus dem Identitytoken ausgelesen.\newline
     2. Die Nutzerdaten werden dem Benutzer angezeigt.\\
     Alternativszenarien &
-    $\bullet$ Der Client hat keinen Identity Token über den \texttt{profile} Scope angefragt und es sind deshalb keine Nutzerdaten verfügbar.\\ \hline
+    $\bullet$ Der Client hat keinen Identitytoken über den \texttt{profile} Scope angefragt und es sind deshalb keine Nutzerdaten verfügbar.\\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
 \caption{\label{tab:usecase-spec-winAuth}Anwendungsfall Spezifikation: Eigene Informationen einsehen}
@@ -101,15 +101,15 @@ Alternativszenarien &
 \begin{tabular}{ p{3cm}  p{11cm} }
     \hline
     \textbf{Name} & \textbf{Authentifizierung und Autorisierung automatisch verlängern} \\ \hline
-    Kurzbeschreibung & Der Benutzer sollte nach Ablauf des Accesstokens angemeldet bleiben.\\
+    Kurzbeschreibung & Der Benutzer soll nach Ablauf des Accesstokens angemeldet bleiben.\\
     Akteure & Benutzer \\
-    Vorbedingungen & Der Benutzer ist in einem Client angemeldet, sein Access Token ist abgelaufen und er besitzt einen Refreshtoken. \\
+    Vorbedingungen & Der Benutzer ist in einem Client angemeldet, sein Accesstoken ist abgelaufen und er besitzt einen Refreshtoken. \\
     Auslösendes Ereignis & Der Client erkennt, dass der Accesstoken abgelaufen ist.\\ 
     Ergebnis & Die Funktion kann ausgeführt werden.\\
-    Hauptszenario & 1. Eine Refresh Anfrage wird an den Authentifizierungs- und Autorisierungsserver gesendet. 2. Die Refresh Anfrage wird validiert. 3. Neue Tokens werden ausgestellt. \\
+    Hauptszenario & 1. Eine Refresh Anfrage wird an den Authentifizierungs- und Autorisierungsserver gesendet. 2. Die Refresh Anfrage wird validiert. 3. Neue Token werden ausgestellt. \\
     Alternativszenarien &  
-  $\bullet$ Der Benutzer ist für das Produkt nicht mehr autorisiert und erhält keine neuen Tokens.\newline
-  $\bullet$ Der Refreshtoken ist abgelaufen und der Benutzer erhält keine neuen Tokens.
+  $\bullet$ Der Benutzer ist für das Produkt nicht mehr autorisiert und erhält keine neuen Token.\newline
+  $\bullet$ Der Refreshtoken ist abgelaufen und der Benutzer erhält keine neuen Token.
     \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
@@ -121,15 +121,15 @@ Alternativszenarien &
     \begin{tabular}{ p{3cm}  p{11cm} }
         \hline
         \textbf{Name} & \textbf{Authentifizierung und Autorisierung von Benutzer validieren} \\ \hline
-        Kurzbeschreibung & Der Produktserver sollte in der Lage sein den Accesstoken eines Benutzers zu validieren.\\
+        Kurzbeschreibung & Der Produktserver soll in der Lage sein den Accesstoken eines Benutzers zu validieren.\\
         Akteure & Benutzer, Produktserver \\
-        Vorbedingungen & Der Benutzer ist in einem Client angemeldet, sein Access Token ist abgelaufen und er besitzt einen Refreshtoken. \\
+        Vorbedingungen & Der Benutzer ist in einem Client angemeldet, sein Accesstoken ist abgelaufen und er besitzt einen Refreshtoken. \\
         Auslösendes Ereignis & Der Client erkennt, dass der Accesstoken abgelaufen ist.\\ 
         Ergebnis & Die Funktion kann ausgeführt werden.\\
-        Hauptszenario & 1. Eine Refresh Anfrage wird an den Authentifizierungs- und Autorisierungsserver gesendet. 2. Die Refresh Anfrage wird validiert. 3. Neue Tokens werden ausgestellt. \\
+        Hauptszenario & 1. Eine Refresh Anfrage wird an den Authentifizierungs- und Autorisierungsserver gesendet. 2. Die Refresh Anfrage wird validiert. 3. Neue Token werden ausgestellt. \\
         Alternativszenarien &
-      $\bullet$ Der Benutzer ist für das Produkt nicht mehr autorisiert und erhält keine neuen Tokens.\newline
-      $\bullet$ Der Refreshtoken ist abgelaufen und der Benutzer erhält keine neuen Tokens.
+      $\bullet$ Der Benutzer ist für das Produkt nicht mehr autorisiert und erhält keine neuen Token.\newline
+      $\bullet$ Der Refreshtoken ist abgelaufen und der Benutzer erhält keine neuen Token.
 \\ \hline
     \end{tabular}
     \renewcommand{\arraystretch}{1} 
@@ -141,7 +141,7 @@ Alternativszenarien &
     \begin{tabular}{ p{3cm}  p{11cm} }
         \hline
         \textbf{Name} & \textbf{Authentifizierung und Autorisierung von Benutzer weiterleiten} \\ \hline
-        Kurzbeschreibung & Der Produktserver A sollte in der Lage sein für einen Benutzer eine Anfrage an Produktserver B zu senden.\\
+        Kurzbeschreibung & Der Produktserver A soll in der Lage sein für einen Benutzer eine Anfrage an Produktserver B zu senden.\\
         Akteure & Benutzer, Produktserver \\
         Vorbedingungen & Der Produktserver A erhält eine Anfrage mit gültigem Accesstoken \\
         Auslösendes Ereignis & Der Produktserver A führt eine Anfrage an einen weiteren Produktserver B aus.\\ 
@@ -180,12 +180,12 @@ In der Spezifikation werden die Hauptszenarien bezüglich der \texttt{An- und Ab
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Anmeldung} \\ \hline
-Kurzbeschreibung & Anmeldung eines Benutzers am Managementservices. \\ 
+Kurzbeschreibung & Anmeldung eines Benutzers am Managementservice. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer befindet sich auf der Anmeldeseite des Managementservers und ist noch nicht angemeldet. \\
+Vorbedingungen & Der Managementnutzer befindet sich auf der Anmeldeseite des Managementservers und ist noch nicht angemeldet. \\
 Auslösendes Ereignis & Der Benutzer initiiert den Anmeldevorgang  \\ 
 Ergebnis & Der Benutzer wird erfolgreich angemeldet und befindet sich auf der Administrationsseite des Managementservices. \\
-Hauptszenario & 1. Überprüfen ob \texttt{Angemeldet bleiben} gesetzt wurde. 2. Überprüfen ob Anmeldung mithilfe der \texttt{Windows Authentifizierung} erfolgen soll. 3. Benutzerauthentifizierung über den \texttt{Authentifizierungs- und Autorisierungsservice} 4. Weiterleitung auf die Administrationsseite des Managementservices. \\
+Hauptszenario & 1. Überprüfen ob \texttt{Angemeldet bleiben} gesetzt ist. 2. Überprüfen ob die Anmeldung mithilfe der \texttt{Windows Authentifizierung} erfolgen soll. 3. Benutzerauthentifizierung über den \texttt{Authentifizierungs- und Autorisierungsservice} 4. Weiterleitung auf die Administrationsseite des Managementservices. \\
 Alternativszenarien & Benutzerauthentifizierung über den \texttt{Authentifizierungs- und Autorisierungsservice} fehlgeschlagen.\\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
@@ -199,7 +199,7 @@ Alternativszenarien & Benutzerauthentifizierung über den \texttt{Authentifizier
 \textbf{Name} & \textbf{Abmeldung} \\ \hline
 Kurzbeschreibung & Benutzer meldet sich am Managementservice ab. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer befindet sich auf der Anmeldeseite des Managementservers und ist noch nicht angemeldet. \\
+Vorbedingungen & Der Managementnutzer befindet sich auf der Anmeldeseite des Managementservers und ist noch nicht angemeldet. \\
 Auslösendes Ereignis & Der Managementnutzer initiiert den Anmeldevorgang  \\ 
 Ergebnis & Der Benutzer wird erfolgreich abgemeldet und befindet sich auf der Anmeldeseite des Managementservices. \\
 Hauptszenario & Benutzer wird abgemeldet und auf die Anmeldungsseite weitergeleitet. \\ \hline
@@ -219,13 +219,13 @@ Hauptszenario & Benutzer wird abgemeldet und auf die Anmeldungsseite weitergelei
 \textbf{Name} & \textbf{Benutzer erstellen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen neuen Benutzer zu erstellen. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Benutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Benutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Erstellvorgang  \\ 
 Ergebnis & Neuer Benutzer wird persistent abgespeichert \\
-Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Überprüfen ob ein Benutzer mit dem angegeben Benutzernamen bereits existiert. 3. Neuer Benutzer wird persistent abgespeichert. 4. Hinweis anzeigen, dass neuer Benutzer erstellt wurde. \\
+Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt sind. 2. Überprüfen ob ein Benutzer mit dem angegebenen Benutzernamen bereits existiert. 3. Neuer Benutzer wird persistent abgespeichert. 4. Hinweis anzeigen, dass ein neuer Benutzer erstellt wurde. \\
 Alternativszenarien &
-$\bullet$ Mindestens ein erforderliches Attribute wurde nicht gesetzt.\newline
-$\bullet$ Benutzer mit angegeben Benutzernamen existiert bereits.
+$\bullet$ Mindestens ein erforderliches Attribut ist nicht gesetzt worden.\newline
+$\bullet$ Benutzer mit angegebenen Benutzernamen existiert bereits.
 \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
@@ -242,10 +242,10 @@ Akteure & Managementnutzer \\
 Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Die Attribute des Benutzers werden geändert. \\
-Hauptsenzario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Überprüfen ob ein neues Kennwort für den Benutzer gesetzt wurde. 3. Benutzer mit den geänderten Attributen speichern. 4. Hinweis anzeigen, dass er Benutzer erfolgreich gespeichert wurde. \\
+Hauptsenzario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt sind. 2. Überprüfen ob ein neues Kennwort für den Benutzer gesetzt ist. 3. Benutzer mit dem geänderten Attributen speichern. 4. Hinweis anzeigen, dass der Benutzer erfolgreich gespeichert wurde. \\
 Alternativszenarien &
-  $\bullet$ Mindestens ein erforderliches Attribute wurde nicht gesetzt.\newline
-  $\bullet$ Benutzer mit angegeben Benutzernamen existiert bereits.
+  $\bullet$ Mindestens ein erforderliches Attribut ist nicht gesetzt worden.\newline
+  $\bullet$ Benutzer mit angegebenen Benutzernamen existiert bereits.
 \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
@@ -259,7 +259,7 @@ Alternativszenarien &
 \textbf{Name} & \textbf{Benutzer löschen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen vorhandenen Benutzer zu löschen. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Der Benutzer wird vollständig vom System entfernt. \\
 Hauptszenario & 1. Überprüfen ob der Benutzer wirklich gelöscht werden soll. 2. Benutzer vollständig entfernen. 3. Hinweis anzeigen, dass der Benutzer erfolgreich gelöscht wurde. \\
@@ -275,9 +275,9 @@ Alternativszenarien &
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Produkte zuweisen} \\ \hline
-Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einem Benutzer ausgewählte Produkte zugewiesen werden.   \\ 
+Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einen Benutzer ausgewählte Produkte zugewiesen werden.   \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Produktzuweisungsvorgang  \\ 
 Ergebnis & Dem Benutzer werden die gewählten Produkte zugewiesen. \\
 Hauptszenario & 1. Die Produkte werden aus einer filterbaren Liste ausgewählt. 2. Die ausgewählten Produkte werden dem Benutzer zugeordnet. 3. Hinweis anzeigen, dass die Produkte dem Benutzer erfolgreich zugeordnet wurden.\\ \hline
@@ -297,12 +297,12 @@ Hauptszenario & 1. Die Produkte werden aus einer filterbaren Liste ausgewählt. 
 \textbf{Name} & \textbf{Produkt erstellen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein neues Produkt zu erstellen. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
-Auslösendes Ereignis & Der Managementnutzer initiiert einen Erdstellvorgang  \\ 
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Auslösendes Ereignis & Der Managementnutzer initiiert einen Erstellvorgang  \\ 
 Ergebnis & Neues Produkt wird persistent abgespeichert \\
-Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Neues Produkt persistent abspeichern. 3. Hinweis anzeigen, dass neues Produkt erstellt wurde. \\
+Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt sind. 2. Neues Produkt persistent abspeichern. 3. Hinweis anzeigen, dass ein neues Produkt erstellt wurde. \\
 Alternativszenarien &
-  $\bullet$ Mindestens ein erforderliches Attribute wurde nicht gesetzt. \\ \hline
+  $\bullet$ Mindestens ein erforderliches Attribut ist nicht gesetzt worden. \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
 \caption{\label{tab:usecase-spec-manProductCreate}Anwendungsfall Spezifikation: Produkt erstellen}
@@ -315,12 +315,12 @@ Alternativszenarien &
 \textbf{Name} & \textbf{Produkt bearbeiten} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein vorhandenes Produkt zu bearbeiten. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Die Attribute des Produktes werden geändert. \\
-Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt wurden. 2. Produkt mit den geänderten Attributen speichern. 3. Hinweis anzeigen, dass das Produkt erfolgreich gespeichert wurde. \\
+Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt sind. 2. Produkt mit den geänderten Attributen speichern. 3. Hinweis anzeigen, dass das Produkt erfolgreich gespeichert wurde. \\
 Alternativszenarien &
-  $\bullet$ Mindestens ein erforderliches Attribute wurde nicht gesetzt.  \\ \hline
+  $\bullet$ Mindestens ein erforderliches Attribut ist nicht gesetzt worden.  \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
 \caption{\label{tab:usecase-spec-manProductEdit}Anwendungsfall Spezifikation: Produkt bearbeiten}
@@ -333,7 +333,7 @@ Alternativszenarien &
 \textbf{Name} & \textbf{Produkt löschen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein vorhandenes Produkt zu löschen. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Das Produkt wird vollständig vom System entfernt. \\
 Hauptszenario & 1. Überprüfen ob das Produkt wirklich gelöscht werden soll.\newline
@@ -351,9 +351,9 @@ Alternativszenarien &
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Benutzer zuweisen} \\ \hline
-Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einem Produkt ausgewählte Benutzer zugewiesen werden.   \\ 
+Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einen Produkt ausgewählte Benutzer zugewiesen werden.   \\ 
 Akteure & Administrator \\
-Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Benutzerzuweisungsvorgang  \\ 
 Ergebnis & Dem Produkt werden die gewählten Benutzer zugewiesen. \\
 Hauptszenario & 1. Die Benutzer werden aus einer filterbaren Liste ausgewählt.\newline
@@ -378,9 +378,9 @@ Akteure & Scheduler \\
 Vorbedingungen & Verbindung zum Active Directory hergestellt. \\
 Auslösendes Ereignis & Scheduler initiiert einen Importvorgang. \\ 
 Ergebnis & Liste an Benutzern wird persistent abgespeichert. \\
-Hauptszenario & 1. Liste an Benutzern ermitteln, die Importiert werden sollen. 2. Für jeden Benutzer überprüfen ob das Attribut WindowsIdentity gesetzt ist. 2. Für jeden Benutzer Überprüfen ob ein Benutzer mit dem gegebenen Benutzername bereits existiert 3. Für jeden Benutzer überprüfen, ob ein Benutzer mit der gegeben WindowsIdentity bereits existiert 4. Benutzer werden gespeichert \\
+Hauptszenario & 1. Liste an Benutzern ermitteln, die importiert werden sollen. 2. Für jeden Benutzer überprüfen, ob das Attribut WindowsIdentity gesetzt ist. 2. Für jeden Benutzer überprüfen ob ein Benutzer mit dem gegebenen Benutzernamen bereits existiert 3. Für jeden Benutzer überprüfen, ob ein Benutzer mit der gegebenen WindowsIdentity bereits existiert 4. Benutzer werden gespeichert \\
 Alternativszenarien &
-  $\bullet$ WindowsIdentity Attribute wurde nicht gesetzt\newline
+  $\bullet$ WindowsIdentity Attribut ist nicht gesetzt\newline
   $\bullet$ Benutzer  mit Benutzername existiert bereits\newline
   $\bullet$ Benutzer mit WindowsIdentity existiert bereits
  \\ \hline
@@ -399,10 +399,10 @@ Akteure & Scheduler \\
 Vorbedingungen & Verbindung zum Active Directory hergestellt. \\
 Auslösendes Ereignis & Scheduler initiiert einen Aktualisierungsvorgang. \\ 
 Ergebnis & Liste an Benutzern wird aktualisiert abgespeichert. \\
-Hauptszenario & 1. Liste an Benutzern ermitteln, die aktualisiert werden sollen. 2. Für jeden Benutzer überprüfen ob das Attribut WindowsIdentity des Benutzers aus dem Active Directory äquivalent zum bereits abgespeicherten Benutzer ist. 3. Für jeden Benutzer Überprüfen ob die Benutzerdaten aus dem Active Directory aktueller sind, als die Benutzerdaten des abgespeicherten Benutzers. 4. Benutzer werden gespeichert \\
+Hauptszenario & 1. Liste an Benutzern ermitteln, die aktualisiert werden soll. 2. Für jeden Benutzer überprüfen, ob das Attribut WindowsIdentity des Benutzers aus dem Active Directory äquivalent zum bereits abgespeicherten Benutzer ist. 3. Für jeden Benutzer überprüfen ob die Benutzerdaten aus dem Active Directory aktueller sind, als die Benutzerdaten des abgespeicherten Benutzers. 4. Benutzer werden gespeichert \\
 Alternativszenarien & 
-  $\bullet$ WindowsIdentity Attribute aus Active Directory stimmt mit abgespeicherten Benutzer nicht überein.\newline
-  $\bullet$  Benutzerdaten des abgespeicherten Benutzers sind aktueller als Benutzerdaten aus dem Active Directory
+  $\bullet$ WindowsIdentity Attribut aus dem Active Directory stimmt mit abgespeicherten Benutzer nicht überein.\newline
+  $\bullet$  Benutzerdaten des abgespeicherten Benutzers sind aktueller, als die Benutzerdaten aus dem Active Directory
 \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1} 
