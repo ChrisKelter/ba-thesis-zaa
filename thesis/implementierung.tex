@@ -14,7 +14,7 @@ Nimmt OpenId Connect Authorize Anfragen entgegen, ruft den \textit{AuthManager} 
 \end{itemize}
 \subsubsection{Managementservice Backend}
 \begin{itemize}
-\item \textit{ActiveDirectoryManager} und \textit{ProductController} \\
+\item \textit{ActiveDirectoryManager} \\
 Ist für die Interaktion mit dem \texttt{Active Directory} zum Importieren und Aktualisieren von \texttt{Benutzern} verantwortlich.
 \item \textit{UserManager} und \textit{ProductManager} \\
 Ist für alle Operationen die einen \texttt{Benutzer} bzw. ein \texttt{Produkt} betreffen verantwortlich.
@@ -38,7 +38,7 @@ Anwendungen können in C\#, F\# und Visual Basic geschrieben werden, allerdings 
 \subsection{NuGet}
 NuGet ist ein für .NET konzipierter Softwarepaket-Manager. Dieser Manager ermöglicht das einfache Einbinden von Softwarepaketen in .NET-Projekten. Entwickelter Code kann als Paket auf \texttt{nuget.org} oder einem privaten Host veröffentliche werden, diese Pakte können dann von anderen Entwickler*innen wiederum verwendet werden.\cite{nuget-gallery}
 \subsection{ASP.NET Core}
-ASP.NET Core erweitert die .NET Platform und ermöglicht das Erstellen von Webanwendungen. Die Erweiterung bietet unter anderem Bibliotheken zum Erstellen von REST-APIs und Authentifizierungs- und Autorisierungsmechanismen. \cite{what-is-aspnet}
+ASP.NET Core erweitert die .NET Plattform und ermöglicht das Erstellen von Webanwendungen. Die Erweiterung bietet unter anderem Bibliotheken zum Erstellen von REST-APIs und Authentifizierungs- und Autorisierungsmechanismen. \cite{what-is-aspnet}
 \subsection{Entity Framework Core}
 Das Entity Framework Core, kurz EF Core ist die plattformübergreifende Version des Entitiy Frameworks. Das Framework ist für die objektrelationale Abbildung (egl. Object-Relational Mapping, ORM) zuständig und ermöglicht definierte Objekte einer objektorientierten Programmiersprache in eine Datenbank abzulegen.\cite{ef-core} \\
 Der Vorteil bei der Verwendung eines ORM ist, dass man sich nicht mehr um die zugrunde liegende Datenbank mit ihren Tabellen und Spalten,  in denen die persistenten Daten gespeichert werden, kümmern muss. \\
@@ -222,7 +222,7 @@ phone & phone\_number, phone\_number\_verified \\ \hline
 \renewcommand{\arraystretch}{1} 
 \caption{\label{tab:openconnect-std-claims}Synchronisierungskonzept: OpenID Connect Claims der Standard Scope-Werte \cite{openIdConnect}}
 \end{table}
-Alternativ können mithilfe des \texttt{Claims}-Parameter selbst definierte Claims oder einzelne Claims über den Benutzerinfo-Endpunkt abgefragt werden.
+Alternativ können mithilfe des \texttt{Claims}-Parameters selbst definierte Claims oder einzelne Claims über den Benutzerinfo-Endpunkt abgefragt werden.
 
 \subsubsection{JSON Web Token}
 Mit JSON Web Token, kurz JWT, können Daten sicher zwischen zwei oder mehreren Parteien gesendet werden. JWTs können auch verschlüsselt werden, aber der Fokus bei diesen Token liegt in der Signatur, die Gewährleistet, dass die Token nicht durch eine fremde Partei gefälscht wurden.\cite{rfc7519} \\ \\
@@ -231,7 +231,7 @@ Ein JWT besteht aus 3 Teilen, dem \textit{Header}, \textit{Payload} und der \tex
 \begin{center}
 \texttt{xxx.yyy.zzz}
 \end{center}
-Die einzelnen Teil des Tokens setzten sich im Detail wie folgt zusammen:
+Die einzelnen Teile des Tokens setzten sich im Detail wie folgt zusammen:
 \begin{itemize}
 \item \texttt{Header} \\
 Der Header besteht, wie im Beispiel angegeben, meistens aus zwei Teilen:
@@ -290,7 +290,7 @@ Zusätzlich muss in den \texttt{iisSettings} der \texttt{launchSettings.json} Da
 Für ein funktionierendes Gesamtsystem bedarf es gewisser Kommunikationen zwischen den einzelnen Produkten und dem Authentifizierungs- und Autorisierungsserver. Die Management Komponente funktioniert in dieser Betrachtung wie ein beliebiges Produkt. 
 Zur Kommunikation gibt es hier verschiedene Ansätze.
 \begin{itemize}
-    \item [A] Der Client kommuniziert ausschließlich mit seinem Produktserver. Dieser nimmt die Anmeldedaten des Clients entgegen und leitet sie an den Authserver weiter. Der Authserver bestätigt die Anmeldedaten und antwortet dem Produktserver ob der Benutzer autorisiert ist.
+    \item [A] Der Client kommuniziert ausschließlich mit seinem Produktserver. Dieser nimmt die Anmeldedaten des Clients entgegen und leitet sie an den Authentifizierungsserver weiter. Der Authentifizierungsserver bestätigt die Anmeldedaten und antwortet dem Produktserver ob der Benutzer autorisiert ist.
     \item [B] Der Client kommuniziert mit Produkt- und Authentifizierungsserver. Beim Authentifizierungsserver wird die Anmeldung durchgeführt. Nach erfolgreicher Anmeldung erhält der Client eine Bestätigung. Bei einer Anfrage an den Produktserver wird auch diese Bestätigung übermittelt.
 \end{itemize}
 Bei Fall A besteht der Nachteil, dass für jedes Produkt eine Anmeldemaske und die Weiterleitung der Anmeldedaten implementiert werden muss. Zudem wird für die Unterstützung der Windows Authentifizierung vorausgesetzt, dass die einzelnen Produktserver in der Lage sind diese durchzuführen. Bei Option B ist die Implementierung der Anmeldung gänzlich auf den Authentifizierungsserver beschränkt. Aus diesem Grund wird die Option B gewählt.

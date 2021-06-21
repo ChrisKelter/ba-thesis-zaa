@@ -7,7 +7,7 @@ Die beiden Server benötigen eine gemeinsame Datenbank. Diese muss vom Entity Fr
 \subsection{Managementclient}
 Um den Benutzer- und Produktmanager zu verwenden wird ein Browser mit aktiviertem Javascript benötigt, der Angular 2+ unterstützt. Dazu zählen die neuesten Versionen von Chrome, Firefox, Edge und Safari.
 \subsection{Windows Forms Client}
-Um einen Windows Forms Client verwenden zu können ist es nötig einen Webbrowser einzubinden. Dazu wird in der Beispielimplementierung \texttt{WebView2} verwendet. WebView2 wrid unter Windows 10, Windows 8.1 und Windows 7 unterstützt und benötigt die Installation der \texttt{Microsoft Edge WebView2 Runtime}. Die Installationsdatei dazu ist unter \url{https://developer.microsoft.com/en-us/microsoft-edge/webview2} verfügbar. 	
+Um einen Windows Forms Client verwenden zu können ist es nötig einen Webbrowser einzubinden. Dazu wird in der Beispielimplementierung \texttt{WebView2} verwendet. WebView2 wird unter Windows 10, Windows 8.1 und Windows 7 unterstützt und benötigt die Installation der \texttt{Microsoft Edge WebView2 Runtime}. Die Installationsdatei dazu ist unter \url{https://developer.microsoft.com/en-us/microsoft-edge/webview2} verfügbar. 	
 \section{Konfiguration}
 
 Die Konfiguration erfolgt für die Server über die jeweilige \texttt{appsettings.json} Datei und für das Management-Frontend über die \texttt{environment.prod.ts}
@@ -28,7 +28,7 @@ Zusätzlich können die von ASP.NET zur Verfügung gestellten Konfigurationen wi
 \includeCodeSnippet{implementation/Auth/appsettings.json}{json}{Authentifizierungsserver Konfiguration - appsettings.json}{5-10}
 
 \subsection{Managementserver}
-Der Managementserver muss, wie alle Produkte, konfiguriert werden um den Authentifizierungsserver verwenden zu können. Dazu benötigt es die \texttt{ClientId} unter der das Produkt registriert ist. Die URL unter der der Authentifizierungsserver erreichbar ist wird mit dem \texttt{Authority} Attribut angegeben. Um den Authentifizierungstoken zu lesen wird noch das Verschlüsselungszertifikat mit dem \texttt{EncryptionCertThumbprint} Parameter angegeben
+Der Managementserver muss, wie alle Produkte, konfiguriert werden um den Authentifizierungsserver verwenden zu können. Dazu benötigt es die \texttt{ClientId} unter der das Produkt registriert ist. Die URL unter der der Authentifizierungsserver erreichbar ist wird mit dem \texttt{Authority} Attribut angegeben. Um den Authentifizierungstoken zu lesen, wird noch das Verschlüsselungszertifikat mit dem \texttt{EncryptionCertThumbprint} Parameter angegeben
 \\
 Wie auch der Authentifizierungsserver benötigt der Managementserver Zugriff auf die Datenbank. Diese wird auch hier über den \texttt{ConnectionString} festgelegt.\\
 Um die Active Directory Synchronisierung zu verwenden, müssen für diese im Objekt \texttt{ActiveDirectory} die Parameter \texttt{Container}, \texttt{Name} und \texttt{ContextType} gesetzt werden. Wie die Paramter gesetzt werden müssen ist auf \url{https://docs.microsoft.com/en-us/dotnet/api/system.directoryservices.accountmanagement.principalcontext} zu entnehmen. Die Parameter \texttt{Username} und \texttt{Password} sind optional. Das Intervall der Synchronisierung wird im \texttt{ActiveDirectorySyncJob} Parameter mit der Cronjob-Syntax bestimmt.

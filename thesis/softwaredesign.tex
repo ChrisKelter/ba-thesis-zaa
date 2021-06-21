@@ -199,8 +199,8 @@ Alternativszenarien & Benutzerauthentifizierung über den \texttt{Authentifizier
 \textbf{Name} & \textbf{Abmeldung} \\ \hline
 Kurzbeschreibung & Benutzer meldet sich am Managementservice ab. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Der Managementnutzer befindet sich auf der Anmeldeseite des Managementservers und ist noch nicht angemeldet. \\
-Auslösendes Ereignis & Der Managementnutzer initiiert den Anmeldevorgang  \\ 
+Vorbedingungen & Der Managementnutzer ist Angemeldet und befindet sich ein einer Management-Seite. \\
+Auslösendes Ereignis & Der Managementnutzer initiiert den Abmeldevorgang.  \\ 
 Ergebnis & Der Benutzer wird erfolgreich abgemeldet und befindet sich auf der Anmeldeseite des Managementservices. \\
 Hauptszenario & Benutzer wird abgemeldet und auf die Anmeldungsseite weitergeleitet. \\ \hline
 \end{tabular}
@@ -219,7 +219,7 @@ Hauptszenario & Benutzer wird abgemeldet und auf die Anmeldungsseite weitergelei
 \textbf{Name} & \textbf{Benutzer erstellen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen neuen Benutzer zu erstellen. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Der Benutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Benutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement}-Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Erstellvorgang  \\ 
 Ergebnis & Neuer Benutzer wird persistent abgespeichert \\
 Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt sind. 2. Überprüfen ob ein Benutzer mit dem angegebenen Benutzernamen bereits existiert. 3. Neuer Benutzer wird persistent abgespeichert. 4. Hinweis anzeigen, dass ein neuer Benutzer erstellt wurde. \\
@@ -239,7 +239,7 @@ $\bullet$ Benutzer mit angegebenen Benutzernamen existiert bereits.
 \textbf{Name} & \textbf{Benutzer bearbeiten} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen vorhandenen Benutzer zu bearbeiten. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Vorbedingungen & Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement}-Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Die Attribute des Benutzers werden geändert. \\
 Hauptsenzario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt sind. 2. Überprüfen ob ein neues Kennwort für den Benutzer gesetzt ist. 3. Benutzer mit dem geänderten Attributen speichern. 4. Hinweis anzeigen, dass der Benutzer erfolgreich gespeichert wurde. \\
@@ -259,7 +259,7 @@ Alternativszenarien &
 \textbf{Name} & \textbf{Benutzer löschen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um einen vorhandenen Benutzer zu löschen. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement}-Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Der Benutzer wird vollständig vom System entfernt. \\
 Hauptszenario & 1. Überprüfen ob der Benutzer wirklich gelöscht werden soll. 2. Benutzer vollständig entfernen. 3. Hinweis anzeigen, dass der Benutzer erfolgreich gelöscht wurde. \\
@@ -275,9 +275,9 @@ Alternativszenarien &
 \begin{tabular}{ p{3cm}  p{11cm} }
 \hline
 \textbf{Name} & \textbf{Produkte zuweisen} \\ \hline
-Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einen Benutzer ausgewählte Produkte zugewiesen werden.   \\ 
+Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einem Benutzer ausgewählte Produkte zugewiesen werden.   \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Benutzermanagement}-Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Produktzuweisungsvorgang  \\ 
 Ergebnis & Dem Benutzer werden die gewählten Produkte zugewiesen. \\
 Hauptszenario & 1. Die Produkte werden aus einer filterbaren Liste ausgewählt. 2. Die ausgewählten Produkte werden dem Benutzer zugeordnet. 3. Hinweis anzeigen, dass die Produkte dem Benutzer erfolgreich zugeordnet wurden.\\ \hline
@@ -297,7 +297,7 @@ Hauptszenario & 1. Die Produkte werden aus einer filterbaren Liste ausgewählt. 
 \textbf{Name} & \textbf{Produkt erstellen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein neues Produkt zu erstellen. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement}-Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Erstellvorgang  \\ 
 Ergebnis & Neues Produkt wird persistent abgespeichert \\
 Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt sind. 2. Neues Produkt persistent abspeichern. 3. Hinweis anzeigen, dass ein neues Produkt erstellt wurde. \\
@@ -315,7 +315,7 @@ Alternativszenarien &
 \textbf{Name} & \textbf{Produkt bearbeiten} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein vorhandenes Produkt zu bearbeiten. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement}-Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Die Attribute des Produktes werden geändert. \\
 Hauptszenario & 1. Überprüfen ob alle erforderlichen Attribute gesetzt sind. 2. Produkt mit den geänderten Attributen speichern. 3. Hinweis anzeigen, dass das Produkt erfolgreich gespeichert wurde. \\
@@ -333,7 +333,7 @@ Alternativszenarien &
 \textbf{Name} & \textbf{Produkt löschen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt, welche Prüfungen notwendig sind, um ein vorhandenes Produkt zu löschen. \\ 
 Akteure & Managementnutzer \\
-Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement}-Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Bearbeitungsvorgang  \\ 
 Ergebnis & Das Produkt wird vollständig vom System entfernt. \\
 Hauptszenario & 1. Überprüfen ob das Produkt wirklich gelöscht werden soll.\newline
@@ -352,8 +352,8 @@ Alternativszenarien &
 \hline
 \textbf{Name} & \textbf{Benutzer zuweisen} \\ \hline
 Kurzbeschreibung & Der Anwendungsfall beschreibt den Vorgang, bei dem einem Produkt ausgewählte Benutzer zugewiesen werden.   \\ 
-Akteure & Administrator \\
-Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement} Seite der Webanwendung \\
+Akteure & Managementnutzer \\
+Vorbedingungen & Der Managementnutzer ist am Managementservice angemeldet und befindet sich auf der \texttt{Produktmanagement}-Seite der Webanwendung \\
 Auslösendes Ereignis & Der Managementnutzer initiiert einen Benutzerzuweisungsvorgang  \\ 
 Ergebnis & Dem Produkt werden die gewählten Benutzer zugewiesen. \\
 Hauptszenario & 1. Die Benutzer werden aus einer filterbaren Liste ausgewählt.\newline
