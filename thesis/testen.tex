@@ -129,7 +129,7 @@ Um zu gewährleisten, dass die Anwendung den definierten Anforderungen entsprich
 Systemtest sollen vorzugsweise von unabhängigen Parteien erstellt werden, daher sind die Tests auch von der Person geschrieben worden, die den zugrundeliegenden Service nicht entwickelt hat. 
 \subsubsection{Testumgebung}
 Für die Systemtests ist der \texttt{Authentifizierungs- und Autorisierungsservice} mit dem \texttt{IISExpress} Server gestartet worden, damit die Windows Authentifizierung getestet werden kann. Der Managementservice ist, wie bereits bei den Integrationstests, mit einem Testserver gestartet worden. \\ \\
-Beide Services verbinden sich auf die selbe Datenbank, einen \texttt{Microsoft SQL Server localdb}. Die Datenbank wird nach jedem Testfall automatisiert zurückgesetzt. \\ \\
+Beide Services verbinden sich auf die selbe Datenbank, eine \texttt{Microsoft SQL Server localdb}. Die Datenbank wird nach jedem Testfall automatisiert zurückgesetzt. \\ \\
 Das Active Directory wird als \texttt{Active Directory Lightweight Directory Service} auf Windows 10 zur Verfügung gestellt.
 \subsubsection{Testfälle}
 Die Testfälle wurden aus den Anwendungsfällen, die im Kapitel \textit{Softwaredesign} beschrieben werden, abgeleitet. Für jeden Testfall wurden 
