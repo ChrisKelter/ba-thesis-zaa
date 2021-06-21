@@ -19,9 +19,9 @@ Für den Authentifizierungsserver müssen folgende Einstellungen vorgenommen wer
     \item Datenbankverbindung:
      Diese wird über den \texttt{DefaultConnection} Parameter im \texttt{ConnectionStrings} Objekt angegeben.
      \item Zertifikate:
-     Zum Signieren und verschlüsseln der Tokens werden Zertifikate aus dem Zertifikatstore des  Nutzers geladen, der den Server ausführt. Dazu müssen die Thumbprints dieser Zertifikate in den Parametern \texttt{EncryptionCertThumbprint} und \texttt{SigningCertThumbprint} des \texttt{AuthOptions} Objekts angegeben werden. 
+     Zum Signieren und verschlüsseln der Token werden Zertifikate aus dem Zertifikatstore des  Nutzers geladen, der den Server ausführt. Dazu müssen die Thumbprints dieser Zertifikate in den Parametern \texttt{EncryptionCertThumbprint} und \texttt{SigningCertThumbprint} des \texttt{AuthOptions} Objekts angegeben werden. 
 \end{itemize}
-Die Lebenszeiten der Tokens können über die Parameter \texttt{AccessTokenLifetimeMinutes} und \texttt{RefreshTokenLifetimeHours} überschrieben werden. Die Voreinstellung liegt hier bei jeweils 5 Minuten bzw. 5 Stunden.
+Die Lebenszeiten der Token können über die Parameter \texttt{AccessTokenLifetimeMinutes} und \texttt{RefreshTokenLifetimeHours} überschrieben werden. Die Voreinstellung liegt hier bei jeweils 5 Minuten bzw. 5 Stunden.
 Zusätzlich können die von ASP.NET zur Verfügung gestellten Konfigurationen wie etwa LogLevel konfiguriert werden.
 
 
@@ -62,7 +62,7 @@ Der Authentifizierungsserver hat einige Schnittstellen, die für die Authentifiz
         \begin{itemize}
             \item \texttt{openid} Zwingend erforderlich!
             \item \texttt{windows\_auth} Es wird zunächst die Windows Authentifizierung versucht.
-            \item \texttt{offline} Ein Refresh Token wird erzeugt, mit dem nach Ablauf neue Tokens angefordert werden können.
+            \item \texttt{offline} Ein Refresh Token wird erzeugt, mit dem nach Ablauf neue Token angefordert werden können.
             \item \texttt{email} Die Email Adress des Nutzers kommt in den Identity Token.
             \item \texttt{profile} Die Nutzerinformationen Vorname, Nachname und Username kommen in den Identity Token.
         \end{itemize}
@@ -71,7 +71,7 @@ Der Authentifizierungsserver hat einige Schnittstellen, die für die Authentifiz
         \item \texttt{nonce} Vom Client zufällig generierten String, der im ID Token eingebettet wird zum Schutz gegen Replay Attacken.
         \end{itemize}
     \item \texttt{POST} -- \texttt{/connect/token}\\
-    Der Token Endpunkt hat zwei Aufgaben. Nach Erhalt des \texttt{code} wird dieser hier gegen die Tokens eingelöst. Nach Ablauf des Access Token können mit dem Refresh Token neue Tokens angefordert werden.
+    Der Token Endpunkt hat zwei Aufgaben. Nach Erhalt des \texttt{code} wird dieser hier gegen die Token eingelöst. Nach Ablauf des Access Token können mit dem Refresh Token neue Token angefordert werden.
 \\    Beim Einlösen benötigte Parameter:
     \begin{itemize}
         \item \texttt{grant\_type}: \texttt{authorization\_code}

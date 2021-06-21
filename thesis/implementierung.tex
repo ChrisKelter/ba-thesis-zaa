@@ -8,7 +8,7 @@ In Abbildung \ref{img:sw-architektur} ist die Software Architektur des gesamten 
 \subsubsection{Authentifizierungs- und Authorisierungsservice}
 \begin{itemize}
 \item \textit{AuthManager} \\
-Ist für die Überprüfung der Anmeldedaten und Produktzugehörigkeit, sowie das Erstellen der Tokens verantwortlich.
+Ist für die Überprüfung der Anmeldedaten und Produktzugehörigkeit, sowie das Erstellen der Token verantwortlich.
 \item \textit{AuthController} \\
 Nimmt OpenId Connect Authorize Anfragen entgegen, ruft den \textit{AuthManager} auf und gibt entsprechende Antworten an den Client zurück.
 \end{itemize}
@@ -206,7 +206,7 @@ Das OpenID Connect Protokoll bietet zwei Möglichkeiten, die Benutzerdaten an se
 \item Über den geschützten \texttt{Benutzerinfo-Endpunkt} 
 \end{itemize}
 Die einfachste Art ist über die Anmeldung, da einfach dem \texttt{Scope}-Parameter entsprechende Werte hinzugefügt werden müssen, damit die gewünschten Benutzerdaten als Claims im ID Token an die Relying Party gesendet werden. \cite{openIdConnect} \\ \\
-Alternativ kann mithilfe des Benutzerinfo-Endpunkts des OpenID Providers, und dem OAuth 2.0 Access Tokens, den man nach der Anmeldung erhalten hat, die Benutzerdaten abfragen. Dabei ist eine Anfrage mit HTTP Post oder HTTP Get möglich. \cite{openIdConnect}\\ \\
+Alternativ kann mithilfe des Benutzerinfo-Endpunkts des OpenID Providers, und des OAuth 2.0 Access Tokens, den man nach der Anmeldung erhalten hat, die Benutzerdaten abfragen. Dabei ist eine Anfrage mit HTTP Post oder HTTP Get möglich. \cite{openIdConnect}\\ \\
 Die Standard Werte für den Scope-Parameter, um bestimmte Benutzerdaten zu erhalten, sind in Tabelle \ref{tab:openconnect-std-claims} dargestellt. \\
 %
 \begin{table}[H]
@@ -224,8 +224,8 @@ phone & phone\_number, phone\_number\_verified \\ \hline
 \end{table}
 Alternativ können mithilfe des \texttt{Claims}-Parameter selbst definierte Claims oder einzelne Claims über den Benutzerinfo-Endpunkt abgefragt werden.
 
-\subsubsection{JSON Web Tokens}
-Mit JSON Web Tokens, kurz JWT, können Daten sicher zwischen zwei oder mehreren Parteien gesendet werden. JWTs können auch verschlüsselt werden, aber der Fokus bei diesen Tokens liegt in der Signatur, die Gewährleistet, dass die Tokens nicht durch eine fremde Partei gefälscht wurden.\cite{rfc7519} \\ \\
+\subsubsection{JSON Web Token}
+Mit JSON Web Token, kurz JWT, können Daten sicher zwischen zwei oder mehreren Parteien gesendet werden. JWTs können auch verschlüsselt werden, aber der Fokus bei diesen Token liegt in der Signatur, die Gewährleistet, dass die Token nicht durch eine fremde Partei gefälscht wurden.\cite{rfc7519} \\ \\
 %
 Ein JWT besteht aus 3 Teilen, dem \textit{Header}, \textit{Payload} und der \textit{Signatur}. Diese Teile werden durch einen Punkt getrennt und vereinfacht folgendermaßen dargestellt:
 \begin{center}
@@ -241,7 +241,7 @@ Der Header besteht, wie im Beispiel angegeben, meistens aus zwei Teilen:
   "typ": "JWT"
 }
 \end{lstlisting}
-Der Type gibt die Art des Tokens an. Dort wird im Fall von JSON Web Tokens \textit{JWT} angegeben. Im zweiten Attribut wird der zu verwendende Signaturalgorithmus angegeben. Das JSON Objekt, dass den Header beschreibt, muss man Ende noch \texttt{Base64Url} kodiert werden. \cite{rfc7519}
+Der Type gibt die Art des Tokens an. Dort wird im Fall von JSON Web Token \textit{JWT} angegeben. Im zweiten Attribut wird der zu verwendende Signaturalgorithmus angegeben. Das JSON Objekt, dass den Header beschreibt, muss man Ende noch \texttt{Base64Url} kodiert werden. \cite{rfc7519}
 \item \texttt{Payload} \\
 Der zweite Teil des Tokens enthält die sogenannten Claims, von denen zwischen 3 Arten unterschieden wird:
 \begin{enumerate}
@@ -274,7 +274,7 @@ Einerseits erfordert die Verwendung von \texttt{OpenID Connect}, den Einsatz von
 \item Im Vergleich zu \texttt{SAML} ist \texttt{JWT} viel einfacher aufgebaut. SAML verwendet \textit{XML} und \textit{XML Digital Signature}\footnote{XML Digital Signature nach RFC3275} und bietet daher auch mehr Sicherheitsoptionen. Auf der anderen Seite ist die Kodierung von \texttt{JWTs} viel kleiner und kompakter im Vergleich zu \texttt{SAML}.  \cite{rfc7519} Zusätzlich werden für die gängigsten Programmiersprachen JSON-Parser zur Verfügung gestellt, wodurch JWTs einfacher gelesen werden können. Für XML Dokumente gibt es keine generische Zuordnung zu Objekten.
 \item Im Vergleich zu \texttt{Simple Web Token} (kurz SWTs), die nur durch einen gemeinsamen Geheimschlüssel symmetrisch mit \textit{SHA 256 HMAC} signiert werden, unterstützen \texttt{JWT}s eine Signatur mithilfe eines öffentlichen und privaten Schlüssels. \cite{swt}
 \end{itemize}
-Alle Tokens die vom \texttt{Authentifizierungs- und Autorisierungsservice} ausgestellt werden, verwenden für die Signatur das Verfahren mit öffentlichen und privaten Schlüssel, damit alle Produktserver überprüfen können, dass der Token vom \texttt{Authentifizierungs- und Autorisierungsservice} ausgestellt worden ist.
+Alle Token die vom \texttt{Authentifizierungs- und Autorisierungsservice} ausgestellt werden, verwenden für die Signatur das Verfahren mit öffentlichen und privaten Schlüssel, damit alle Produktserver überprüfen können, dass der Token vom \texttt{Authentifizierungs- und Autorisierungsservice} ausgestellt worden ist.
 %
 % Windows Authentifizierung
 %
@@ -365,7 +365,7 @@ Diese Bibliothek bietet einen \texttt{AuthGuard} an, der vom \texttt{Angular Rou
 \item An- und Abmeldung eines Benutzers
 \end{itemize}
 \end{itemize}
-Je nach Anmeldeanforderung, werden alle erhaltenen \texttt{Tokens} im
+Je nach Anmeldeanforderung, werden alle erhaltenen \texttt{Token} im
 \begin{itemize}
 \item \texttt{local storage} bei angemeldet bleiben, oder
 \item \texttt{session storage} bei nicht angemeldet bleiben

@@ -32,10 +32,10 @@ Der gemessene Prozess spiegelt den Anmeldevorgang nach starten eines Produktes w
 \item Anfrage des Anmeldeformulars.
 \item Senden des Anmeldeformulars mit Benutzername und Passwort.
 \item Empfangen des \texttt{code} Parameters.
-\item Anfrage der Tokens im Austausch gegen den \texttt{code}.
+\item Anfrage der Token im Austausch gegen den \texttt{code}.
 \end{enumerate}
 
-Um festzustellen, dass der Prozess erfolgreich abläuft, wird überprüft, ob die drei Tokens für Access, Refresh und Identity in der Antwort von Schritt 5 enthalten sind.
+Um festzustellen, dass der Prozess erfolgreich abläuft, wird überprüft, ob die drei Token für Access, Refresh und Identity in der Antwort von Schritt 5 enthalten sind.
 
 Dieser Prozess wird auf zwei Arten gemessen. Zum einen wird die Performance bei wachsender Zahl, gleichzeitiger einmaliger Anmeldeanfragen gemessen. Dieses Szenario spiegelt überspitzt den realistisch auftretenden Fall wieder, wenn sich zu Beginn der Schicht alle Mitarbeiter zur selben Zeit anmelden. Weiters wird das Verhalten bei konstanter Last über einen längeren Zeitraum betrachtet. Dieser Extremfall testet lediglich die Grenzen aus, wird im Normalbetrieb jedoch so nicht auftreten. Dabei interessant ist die Gesamtdauer des Anmeldeprozesses, als auch die Antwortzeit für einzelne Anfragen.
 
