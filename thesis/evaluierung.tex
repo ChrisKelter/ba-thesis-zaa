@@ -1,14 +1,14 @@
 \chapter{Leistungsanalyse}
-Bei der Leistungsanalyse handelt es sich um Systemtests, die nicht funktionale Anforderungen überprüfen. Es können sowohl einzelne Teile als auch das gesamte System getestet werden. \\ \\
+Bei der Leistungsanalyse handelt es sich um Systemtests, die nicht funktionale Anforderungen überprüfen. Es können sowohl einzelne Teile, als auch das gesamte System getestet werden. \\ \\
 Mithilfe von Leistungstests wird überprüft, ob das System unter erwarteten Auslastungsbedingungen weiterhin funktioniert und entsprechend skaliert. Im Sinne der Leistungstests werden Anfragen an die Anwendung gesendet und bestimmte Metriken gemessen. Bei den Leistungstests wird das System in einer Umgebung ausgeführt, die der Produktionsumgebung nahe kommt.\cite{performance_testing}
 \section{Metriken von Leistungstests}
 \begin{itemize}
 \item \texttt{Antwortzeit} \\
-Die Antwortzeit ist die Zeit, die ein System benötigt um eine Anfrage zu bearbeiten. Bei Webanwendungen beinhaltet die Antwortzeit die Zeit die das System benötigt, um die Anfrage zu beantworten und die Zeit die benötigt wird um die Antwort an die Absender über das Netzwerk zurückzusenden. \cite{survey_performance_testing}
+Die Antwortzeit ist die Zeit, die ein System benötigt, um eine Anfrage zu bearbeiten. Bei Webanwendungen beinhaltet die Antwortzeit die Zeit, die das System benötigt, um die Anfrage zu beantworten und die Zeit, die benötigt wird, um die Antwort an die Absender über das Netzwerk zurückzusenden. \cite{survey_performance_testing}
 \item \texttt{Durchsatz} \\
-Der Durchsatz gibt die Anzahl an Anfragen an, die in einer vorgegeben Zeit ausgeführt werden.
+Der Durchsatz gibt die Anzahl an Anfragen an, die in einer vorgegebenen Zeit ausgeführt werden.
 \item \texttt{Verfügbarkeit} \\
-Die Verfügbarkeit gibt die Zeit in Prozent, in der Anfragen der Anwendung bearbeitet werden. Je nach Anwendungstype sollte die Prozentzahl nahe den 100\% sein. \cite{1020328}
+Die Verfügbarkeit gibt die Zeit in Prozent an, in der Anfragen der Anwendung bearbeitet werden. Je nach Anwendungstype soll die Prozentzahl nahe den 100\% sein. \cite{1020328}
 \item \texttt{Ressourcennutzung} \\
 Die Ressourcennutzung gibt an, wie viele Ressourcen zur Ausführung der Anfragen benötigt werden. Beispiele für Ressourcen die benötigt werden sind Speicher, Netzwerk, Prozessoren. \cite{survey_performance_testing}
 \end{itemize}
@@ -17,13 +17,13 @@ Die Ressourcennutzung gibt an, wie viele Ressourcen zur Ausführung der Anfragen
 \item \texttt{Auslastungstests} \\
 Bei den Auslastungstests wird die Anwendung unter normaler und erhöhter Benutzerauslastung getestet und überprüft ob die Anwendung lauffähig bleibt. \cite{performance_testing}
 \item \texttt{Belastungstests - Stresstests} \\
-Bei den Stresstests wird die Anwendung unter extremen Bedingungen über einen längeren Zeitraum getestet. Mit diesen Tests können Fehler ermittelt werden, die nur unter extremen Bedingungen entstehen bzw. es kann ermittelt werden ob das System in der Lage ist, von selbst wieder in den Fehlerfreien Zustand zu gelangen. \cite{performance_testing}
+Bei den Stresstests wird die Anwendung unter extremen Bedingungen über einen längeren Zeitraum getestet. Mit diesen Tests können Fehler ermittelt werden, die nur unter extremen Bedingungen entstehen bzw. es kann ermittelt werden, ob das System in der Lage ist, von selbst wieder in den Fehlerfreien Zustand zu gelangen. \cite{performance_testing}
 \item \texttt{Kapazitätstests} \\
 Sind eine Ergänzung der Auslastungstests und bestimmen den ultimativen Fehlerpunkt des Systems. \cite{performance_testing}
 \end{itemize}
 \section{Implementation}
 \subsection{Technologien}
-Für die Leistungsanalyse wurde \textit{ k6 Open Source} verwendet. Mit k6 ist es möglich automatisierte Auslastungs- und Belastungstests zu erstellen und auszuführen. Die Tests werden in \textit{JavaScript} geschrieben und können mit der zur Verfügung gestellten \textit{CLI} ausgeführt werden. Für die Ausführung der Tests können verschiedene Szenarien erstellt werden, die Angeben mit wie vielen Benutzer die Tests parallel ausgeführt werden und wie viele Wiederholungen erfolgen sollen.\\
+Für die Leistungsanalyse wurde \textit{ k6 Open Source} verwendet. Mit k6 ist es möglich automatisierte Auslastungs- und Belastungstests zu erstellen und auszuführen. Die Tests werden in \textit{JavaScript} geschrieben und können mit der zur Verfügung gestellten \textit{CLI} ausgeführt werden. Für die Ausführung der Tests können verschiedene Szenarien erstellt werden, die angeben mit wie vielen Benutzern die Tests parallel ausgeführt werden und wie viele Wiederholungen erfolgen sollen.\\
 Die Testergebnisse können als Text im CSV oder JSON Format abgespeichert oder mit speziellen Visualisierungstools dargestellt werden. \cite{k6-docs}
 \subsection{Testszenario}
 Der gemessene Prozess spiegelt den Anmeldevorgang nach starten eines Produktes wieder und besteht aus folgenden Schritten:
@@ -35,24 +35,24 @@ Der gemessene Prozess spiegelt den Anmeldevorgang nach starten eines Produktes w
 \item Anfrage der Tokens im Austausch gegen den \texttt{code}.
 \end{enumerate}
 
-Um festzustellen, dass der Prozess erfolgreich abläuft wird überprüft, ob die drei Tokens für Access, Refresh und Identity in der Antwort von Schritt 5 enthalten sind.
+Um festzustellen, dass der Prozess erfolgreich abläuft, wird überprüft, ob die drei Tokens für Access, Refresh und Identity in der Antwort von Schritt 5 enthalten sind.
 
-Dieser Prozess wird auf zwei Arten gemessen. Zum einen wird die Performance bei wachsender Zahl gleichzeitiger einmaliger Anmeldeanfragen gemessen. Dieses Szenario spiegelt überspitzt den realistischen Auftretenden Fall wieder, wenn sich zu Beginn der Schicht alle Mitarbeiter zur selben Zeit anmelden. Weiters wird das Verhalten bei konstanter Last über einen längeren Zeitraum betrachtet. Dieser Extremfall testet lediglich die Grenzen aus, wird im Normalbetrieb jedoch so nicht auftreten. Dabei interessant ist die Gesamtdauer des Anmeldeprozesses als auch die Antwortzeit für einzelne Anfragen.
+Dieser Prozess wird auf zwei Arten gemessen. Zum einen wird die Performance bei wachsender Zahl, gleichzeitiger einmaliger Anmeldeanfragen gemessen. Dieses Szenario spiegelt überspitzt den realistisch auftretenden Fall wieder, wenn sich zu Beginn der Schicht alle Mitarbeiter zur selben Zeit anmelden. Weiters wird das Verhalten bei konstanter Last über einen längeren Zeitraum betrachtet. Dieser Extremfall testet lediglich die Grenzen aus, wird im Normalbetrieb jedoch so nicht auftreten. Dabei interessant ist die Gesamtdauer des Anmeldeprozesses, als auch die Antwortzeit für einzelne Anfragen.
 
-Die Performance des Managementservices wird hier nicht evaluiert, da im erwarteten Einsatzfall das bearbeiten von Benutzern und Produkten eine selten ausgeführte Aktion ist, die auch nur von einer Minderheit der Mitarbeiter ausgeführt werden kann. In den Systemtests ist ersichtlich geworden, dass hier der Limitierende Faktor die Eingabegeschwindigkeit des Nutzers und nicht das System ist.
+Die Performance des Managementservices wird hier nicht evaluiert, da im erwarteten Einsatzfall das Bearbeiten von Benutzern und Produkten eine selten ausgeführte Aktion ist, die auch nur von einer Minderheit der Mitarbeiter ausgeführt werden kann. In den Systemtests ist ersichtlich geworden, dass hier der limitierende Faktor die Eingabegeschwindigkeit des Nutzers und nicht das System ist.
 
 \subsection{Testumgebung}
 Die Tests wurden lediglich auf einem Dell XPS 9560 Laptop mit einem 2.8GHz 4-Kern Prozessor (i7-7700HQ) und 8GB Arbeitsspeicher ausgeführt und spiegeln somit nicht die finale Einsatzumgebung wieder. Die Ergebnisse können daher nur als untere Schranke betrachtet werden. Zudem lässt sich auf die allgemeine Skalierbarkeit schließen.
 
 \subsection{Testsetup}
-Die Tests werden mit dem PowerShell Skript in \ref{lst:implementation/Test/k6/performance-test.ps1} dabei werden beide Szenarien mit 1 bis 501 gleichzeitigen Anfragen gestartet. Das Szenario und die Anzahl der parallelen Anfragen werden mit dem Umgebungsvariablen Parameter \texttt{-e} an K6 übergeben. Nach der Ausführung werden die Ergebnisse in einer CSV Datei pro Szenario Kombiniert.
+Die Tests werden mit dem PowerShell Skript in Listing \ref{lst:implementation/Test/k6/performance-test.ps1} ausgeführt, dabei werden beide Szenarien mit 1 bis 501 gleichzeitigen Anfragen gestartet. Das Szenario und die Anzahl der parallelen Anfragen werden mit dem Umgebungsvariablen Parameter \texttt{-e} an K6 übergeben. Nach der Ausführung werden die Ergebnisse in einer CSV Datei pro Szenario Kombiniert.
 \includeCode{implementation/Test/k6/performance-test.ps1}{PowerShell}{Performance Test Script}
 
 Das von k6 ausgeführte Skript beinhaltet die Konfiguration für die Ausführung und den Code, um das Testszenario abzubilden und die Überprüfung ob der Anmeldevorgang erfolgreich ist.
 
 \subsection{Ergebnisse}
 
-Wie an Abbildung \ref{img:perf-total} zu sehen ist, steigt die Gesamtdauer des Vorganges linear mit wachsender Anzahl paralleler Anfragen. Die Rate mit der die benötigte Zeit steigt liegt zwischen 816 und 699 Millisekunden pro weiteren 50 Anfragen. Bei dauerhafter Belastung ist keine Verschlechterung über den Gesamtablauf hin beobachtbar. Das System ist also diesbezüglich sehr robust. Lediglich die Wartezeit auf einzelne Anfragen ist bei Dauerbelastung um bis zu 20\% langsamer als bei einmaliger Kurzbelastung wie in Abbildung \ref{img:perf-wait}. Da sich diese Wartezeit jedoch in der Gesamtdauer des Ablaufes nicht widerspiegelt, stellt dies kein Problem dar.
+Wie in Abbildung \ref{img:perf-total} zu sehen ist, steigt die Gesamtdauer des Vorganges linear mit wachsender Anzahl paralleler Anfragen. Die Rate mit der die benötigte Zeit steigt liegt zwischen 816 und 699 Millisekunden pro weiteren 50 Anfragen. Bei dauerhafter Belastung ist keine Verschlechterung über den Gesamtablauf hin beobachtbar. Das System ist also diesbezüglich sehr robust. Lediglich die Wartezeit auf einzelne Anfragen ist bei Dauerbelastung um bis zu 20\% langsamer als bei einmaliger Kurzbelastung wie in Abbildung \ref{img:perf-wait}. Da sich diese Wartezeit jedoch in der Gesamtdauer des Ablaufes nicht widerspiegelt, stellt dies kein Problem dar.
 \begin{figure}[ht]
     \centering
     \includegraphics[width=1\linewidth]{perf-total}
