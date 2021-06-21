@@ -2,7 +2,7 @@
 
 \section{Systemanforderungen}
 \subsection{Server}
-Die beiden Server benötigen eine gemeinsame Datenbank. Diese muss vom Entity Framework Core 5.0 unterstützt werden. Eine Liste der unterstützten Datenbank Anbindungen befindet sich auf \url{https://docs.microsoft.com/en-us/ef/core/providers}. Um Windows Authentifizierung unterstützen zu können muss der Authentifizierungsserver mit Microsoft Internet Information Services (IIS) gehostet werden. Zum Verwenden des automatisierten Nutzerimport wird ein Active Directory Server benötigt.
+Die beiden Server benötigen eine gemeinsame Datenbank. Diese muss vom Entity Framework Core 5.0 unterstützt werden. Eine Liste der unterstützten Datenbank Anbindungen befindet sich auf \url{https://docs.microsoft.com/en-us/ef/core/providers}. Um Windows Authentifizierung unterstützen zu können, muss der Authentifizierungsserver mit Microsoft Internet Information Services (IIS) gehostet werden. Zum Verwenden des automatisierten Nutzerimport wird ein Active Directory Server benötigt.
 
 \subsection{Managementclient}
 Um den Benutzer- und Produktmanager zu verwenden wird ein Browser mit aktiviertem Javascript benötigt, der Angular 2+ unterstützt. Dazu zählen die neuesten Versionen von Chrome, Firefox, Edge und Safari.
@@ -71,7 +71,7 @@ Der Authentifizierungsserver hat einige Schnittstellen, die für die Authentifiz
         \item \texttt{nonce} Vom Client zufällig generierten String, der im ID Token eingebettet wird zum Schutz gegen Replay Attacken.
         \end{itemize}
     \item \texttt{POST} -- \texttt{/connect/token}\\
-    Der Token Endpunkt hat zwei Aufgaben. Nach Erhalt des \texttt{code} wird dieser hier gegen die Tokens eingelöst werden. Nach Ablauf des Access Token können mit dem Refresh Token neue Tokens angefordert werden.
+    Der Token Endpunkt hat zwei Aufgaben. Nach Erhalt des \texttt{code} wird dieser hier gegen die Tokens eingelöst. Nach Ablauf des Access Token können mit dem Refresh Token neue Tokens angefordert werden.
 \\    Beim Einlösen benötigte Parameter:
     \begin{itemize}
         \item \texttt{grant\_type}: \texttt{authorization\_code}
@@ -84,7 +84,7 @@ Der Authentifizierungsserver hat einige Schnittstellen, die für die Authentifiz
     \begin{itemize}
         \item \texttt{grant\_type}: \texttt{refresh\_token}
         \item \texttt{scope}: Wie beim Authorize Request.
-        \item \texttt{refresh\_token}: Der Einlösen erhaltene Refresh Token.
+        \item \texttt{refresh\_token}: Der beim Einlösen des \texttt{code} erhaltene Refreshtoken.
         \item \texttt{client\_id}: Die selbe wie beim Authorize Request
     \end{itemize}    
 \end{itemize}
@@ -99,8 +99,8 @@ Für den Zugriff auf den Managementservice, wo Benutzer und Produkte angelegt we
 \end{figure}
 In Abbildung \ref{img:man-login} ist das Anmeldefenster abgebildet, wo folgendes ausgewählt werden kann:
 \begin{itemize}
-\item \texttt{Angemeldet bleiben}, wenn der Benutzer auch nach dem schließen des Browserfensters am Service angemeldet bleiben soll.
-\item \texttt{Windows Auth}, wenn die Anmeldung am \textit{Authentifizierungs- und Autorisierungsservice} über die Windowsauthentifizierung erfolgen soll. Sollte die Windowsauthentifizierung fehlschlagen, wird auf die formularbasierte Anmeldung umgeleitet.
+\item \texttt{Angemeldet bleiben}, wenn der Benutzer auch nach dem Schließen des Browserfensters am Service angemeldet bleiben soll.
+\item \texttt{Windows Auth}, wenn die Anmeldung am \textit{Authentifizierungs- und Autorisierungsservice} über die Windowsauthentifizierung erfolgen soll. Schlägt die Windowsauthentifizierung fehl, wird auf die formularbasierte Anmeldung umgeleitet.
 \end{itemize}
 %
 \subsection{Navigation}
@@ -115,7 +115,7 @@ Durch klicken auf den Namen am rechten oberen Rand wird ein Menü geöffnet, wo 
 \subsection{Produktverwaltung}
 Auf der Produktverwaltungsseite (siehe Abbildung \ref{img:man-produkt}) werden die einzelnen Produkte seitenweise dargestellt. Zu jedem Produkt werden folgende Möglichkeiten geboten:
 \begin{itemize}
-\item Über das \textit{Benutzersymbol} können die Benutzer die dem Produkt zugewiesen wurden geändert werden.
+\item Über das \textit{Benutzersymbol} können die Benutzer, die dem Produkt zugewiesen wurden, geändert werden.
 \item Über das \textit{Stiftsymbol} können die Produktdaten geändert werden.
 \item Über das \textit{Papierkorbsymbol} kann das Produkt gelöscht werden.
 \end{itemize}
@@ -171,7 +171,7 @@ Für einen neuen Benutzer müssen alle Felder ausgefüllt werden. Der Benutzer e
 \includegraphics[width=0.5\linewidth]{funktionsanleitung/management-benutzer-bearbeiten}
 \caption{\label{img:man-benutzer-bearbeiten}Funktionsanleitung: Benutzer bearbeiten}
 \end{figure}
-Um das Kennwort eines Benutzers zu ändern, muss das neue Kennwort im Feld \texttt{Kennwort} eingegeben werden. Sollte das Feld leer bleiben, bleibt das Kennwort unverändert.
+Um das Kennwort eines Benutzers zu ändern, muss das neue Kennwort im Feld \texttt{Kennwort} eingegeben werden. Falls das Feld leer bleibt, bleibt das Kennwort unverändert.
 \subsubsection{Produkte einem Benutzer zuweisen}
 Über das \textit{Produkt zuordnen} Dialogfenster (Abbildung \ref{img:man-benutzer-zuordnung}) können Produkte dem Benutzer zugeordnet oder entfernt werden.
 \begin{figure}[H]
