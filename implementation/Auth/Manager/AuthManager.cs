@@ -165,6 +165,7 @@ namespace Auth.Manager
         public static Dictionary<string, string> IdentityClaims(ImmutableArray<string> scopes, User user)
         {
             var claims = new Dictionary<string, string>();
+            claims.Add(Claims.Subject, user.Id);
 
             if (scopes.Contains(Scopes.Profile))
             {
